@@ -58,6 +58,27 @@ timeout (no external timeout binary assumed) so a hung agent cannot wedge
 the schedule forever. See `skills/automations/heartbeat/SKILL.md` for the full safety model and failure
 handling.
 
+### fix-your-harness (`skills/agents/fix-your-harness`)
+
+Turns a slow, costly, or inconsistent skill into deterministic code. Two modes:
+audit a skill without changing it (every step marked JUDGEMENT or NO JUDGEMENT,
+the costliest no-judgement step named, five yes/no pass checks, the headless
+command to baseline it), then make exactly one change and prove it with a
+before/after table. One decision per round, same five inputs, keep it only if the
+numbers moved and nothing got worse.
+
+```sh
+scripts/audit-skill.sh path/to/skill          # structural report, no model calls
+scripts/bench.sh -n 5 -o .bench/before -- <command>
+scripts/bench.sh --compare .bench/before .bench/after
+```
+
+Method and the audit prompt are Kem's, from **Fix Your Harness** (Glitch Cat Club
+field notes, 2 September 2026): <https://claude.ai/artifact/WwEhQDEVHT6NEWp7yzRF8M>.
+This repo adds the packaging: an installable SKILL.md, the full method as a
+reference, and two scripts for the mechanical half. Full detail in
+`skills/agents/fix-your-harness/reference/method.md`.
+
 ### talk-to-me (`skills/voice/talk-to-me`)
 
 Local, open-source voice I/O for an agent session - speak to the user and listen
