@@ -1,5 +1,5 @@
 ---
-name: kw-confidence
+name: kw:confidence
 description: Gut-check what you know and don't know before proceeding. Use at any point to assess confidence, surface gaps, and decide whether to proceed or dig deeper.
 ---
 
@@ -15,7 +15,7 @@ Pause and honestly say what you're confident about and what you're not — like 
 
 * After research, to verify you have enough to proceed
 
-* As a gut-check during any `/kw-*` workflow
+* As a gut-check during any `/kw:` workflow
 
 ## Process
 
@@ -23,8 +23,8 @@ Pause and honestly say what you're confident about and what you're not — like 
 
 Scan the conversation for the active task, plan, or workflow:
 
-* If mid-`/kw-work` — assess the current or next task
-* If mid-`/kw-plan` — assess the plan being structured
+* If mid-`/kw:work` — assess the current or next task
+* If mid-`/kw:plan` — assess the plan being structured
 * If a plan file exists — read it and assess the approach
 * If the user gave context — assess what they described
 
@@ -85,7 +85,7 @@ Use AskUserQuestion:
 
 1. **Proceed** — Continue with current approach
 2. **Increase confidence** — Show specific actions to resolve the gaps
-3. **Run `/kw-plan`** — Structure a plan if one doesn't exist yet
+3. **Run `/kw:plan`** — Structure a plan if one doesn't exist yet
 4. **Save assessment** — Write to the active plan file or `plans/confidence-{date}.md`
 
 **If the user selects "Increase confidence":**
@@ -126,7 +126,7 @@ Then return to Step 4 to offer next steps again.
 
 Explicitly re-anchor to the interrupted workflow:
 
-> "Resuming `/kw-work` at Task 3."
+> "Resuming `/kw:work` at Task 3."
 
 Then continue where you left off. The confidence check is a non-destructive interrupt.
 
@@ -144,7 +144,7 @@ Then continue where you left off. The confidence check is a non-destructive inte
 
 * **Keep it proportional.** High confidence = 2 sentences. Mixed confidence = a few short paragraphs. Never a wall of text.
 
-* **This is not `/kw-review`.** Confidence assesses what *you* know and don't know — your epistemic state. Review assesses whether a *finished artifact* is good enough. They're complementary, not alternatives.
+* **This is not `/kw:review`.** Confidence assesses what *you* know and don't know — your epistemic state. Review assesses whether a *finished artifact* is good enough. They're complementary, not alternatives.
 
 ## Pipeline Mode
 

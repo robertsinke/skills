@@ -19,7 +19,9 @@ Every HTTP request needs `Authorization: Bearer <MCP_API_KEY>`.
 from __future__ import annotations
 
 import hmac
+import json
 import os
+import re
 import sys
 from pathlib import Path
 from typing import Any
@@ -35,6 +37,17 @@ SKILLS_DIR = (Path(__file__).resolve().parent / "skills").resolve()
 SKILL_FILE = "SKILL.md"
 IGNORED_NAMES = {"__pycache__", ".DS_Store"}
 IGNORED_SUFFIXES = {".pyc", ".pyo"}
+URI_MAP_FILE = Path(__file__).resolve().parent / "skill_uri_map.json"
+
+
+def _load_uri_map() -> dict[str, str]:
+    """URI-safe id -> folder id, for upstream skills we must not edit."""
+    data = json.loads(URI_MAP_FILE.read_text(encoding="utf-8")) if URI_MAP_FILE.is_file() else {}
+    return {k: v for k, v in data.items() if not k.startswith("_")}
+
+
+ID_TO_FOLDER = _load_uri_map()
+FOLDER_TO_ID = {v: k for k, v in ID_TO_FOLDER.items()}
 
 
 class SkillError(ValueError):
@@ -97,7 +110,7 @@ def _is_ignored(path: Path) -> bool:
     )
 
 
-def _skill_ids() -> list[str]:
+def _folder_ids() -> list[str]:
     ids = []
     for skill_md in SKILLS_DIR.rglob(SKILL_FILE):
         rel = skill_md.parent.relative_to(SKILLS_DIR)
@@ -106,10 +119,16 @@ def _skill_ids() -> list[str]:
     return sorted(ids)
 
 
+def _skill_ids() -> list[str]:
+    """Public skill ids: folder ids, with aliased folders under their URI-safe id."""
+    return sorted(FOLDER_TO_ID.get(i, i) for i in _folder_ids())
+
+
 def _skill_dir(skill_id: str) -> Path:
     """Resolve a skill id to its folder. Reject anything outside SKILLS_DIR."""
     if not skill_id or not isinstance(skill_id, str):
         raise SkillError("skill_id is required")
+    skill_id = ID_TO_FOLDER.get(skill_id, skill_id)  # accept alias id or original folder id
     resolved = (SKILLS_DIR / skill_id).resolve()
     if resolved == SKILLS_DIR or not resolved.is_relative_to(SKILLS_DIR):
         raise SkillError(f"Invalid skill_id {skill_id!r}: path escapes the skills directory")
@@ -140,7 +159,7 @@ def _supporting_files(skill_dir: Path) -> list[str]:
 def list_skills_impl() -> list[dict[str, Any]]:
     skills = []
     for skill_id in _skill_ids():
-        skill_dir = SKILLS_DIR / skill_id
+        skill_dir = _skill_dir(skill_id)
         meta = _parse_frontmatter(_read_text(skill_dir / SKILL_FILE, f"{skill_id}/{SKILL_FILE}"))
         name = meta.get("name") or skill_dir.name
         description = meta.get("description") or ""
@@ -181,7 +200,7 @@ def read_skill_uri(path: str) -> str:
     Match the longest known skill id instead: exact id -> SKILL.md, id prefix -> file.
     """
     path = path.strip("/")
-    ids = _skill_ids()
+    ids = _skill_ids() + list(FOLDER_TO_ID)  # public ids, plus original folder ids
     if path in ids:
         return load_skill_impl(path)
     for skill_id in sorted(ids, key=len, reverse=True):
@@ -191,6 +210,24 @@ def read_skill_uri(path: str) -> str:
 
 
 # --- Official Skills extension ----------------------------------------------
+
+
+def _aliased_skill(skill_id: str) -> Skill:
+    """Build a skill from an upstream folder, serving it under its URI-safe name.
+
+    Only the `name:` line in the SKILL.md frontmatter is rewritten, in memory.
+    Files on disk stay byte-identical to upstream.
+    """
+    folder = _skill_dir(skill_id)
+    files = {SKILL_FILE: (folder / SKILL_FILE).read_bytes()}
+    for rel in _supporting_files(folder):
+        files[rel] = (folder / rel).read_bytes()
+    head, sep, rest = files[SKILL_FILE].decode("utf-8").partition("\n---\n")
+    head, n = re.subn(r"(?m)^name:.*$", f"name: {skill_id}", head, count=1)
+    if not sep or n != 1:
+        raise SkillError(f"{skill_id}: cannot rewrite frontmatter name")
+    files[SKILL_FILE] = (head + sep + rest).encode("utf-8")
+    return Skill.from_files(files)
 
 
 def load_spec_skills() -> dict[str, Skill]:
@@ -203,7 +240,10 @@ def load_spec_skills() -> dict[str, Skill]:
     skills: dict[str, Skill] = {}
     for skill_id in _skill_ids():
         try:
-            skills[skill_id] = Skill.from_directory(SKILLS_DIR / skill_id)
+            if skill_id in ID_TO_FOLDER:
+                skills[skill_id] = _aliased_skill(skill_id)
+            else:
+                skills[skill_id] = Skill.from_directory(SKILLS_DIR / skill_id)
         except (OSError, ValueError) as exc:
             reason = str(exc).splitlines()[0] if str(exc) else type(exc).__name__
             print(f"WARN: skill {skill_id!r} not in Skills extension: {reason}", file=sys.stderr)

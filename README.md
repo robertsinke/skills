@@ -90,10 +90,23 @@ curl -s -o /dev/null -w '%{http_code}\n' -X POST https://skills.inhouse.works/mc
 ### Skill ids
 
 A skill id is the skill folder path relative to `skills/`, POSIX style. The
-layout is flat, so ids are folder names, e.g. `fix-your-skills`, `ce-plan`,
-`kw-plan`. Folder name must equal the `name` in the `SKILL.md` frontmatter and
-use only lowercase letters, digits and hyphens (Agent Skills spec), so the id
-is URI-safe.
+layout is flat, so ids are folder names, e.g. `fix-your-skills`, `ce-plan`.
+
+The six `kw_*` skills come from an upstream every.to plugin and stay
+byte-identical to upstream (folders `kw_brainstorm`, ..., frontmatter name
+`kw:brainstorm`, ...), because their names are not URI-safe. `skill_uri_map.json`
+maps URI-safe ids to those folders at serve time:
+
+| URI-safe id (official `skill://` URI) | Folder |
+|---|---|
+| `kw-brainstorm` -> `skill://kw-brainstorm/SKILL.md` | `skills/kw_brainstorm` |
+| `kw-compound`, `kw-confidence`, `kw-plan`, `kw-review`, `kw-work` | `skills/kw_compound`, ... |
+
+The official extension serves them under the URI-safe id, with the SKILL.md
+frontmatter `name` rewritten in memory (digests describe the served bytes). The
+compatibility tools and legacy resources accept both forms (`kw-plan` and
+`kw_plan`) and return the upstream file unchanged. Add a skill with a
+non-URI-safe name by adding a line to `skill_uri_map.json`.
 
 ### Access method A: official MCP Skills extension
 
@@ -227,6 +240,7 @@ Do not set a Railway healthcheck path: every route, including `/mcp`, returns
 ### Spec deviations
 
 - **Auth:** a Starlette ASGI middleware (`BearerAuthMiddleware`) passed through `mcp.run(transport="http", middleware=[...])`, not a FastMCP `TokenVerifier`. It guards every HTTP route, compares with `hmac.compare_digest`, and returns `401` with `WWW-Authenticate: Bearer`.
+- **URI map:** `skill_uri_map.json` renames upstream skills at serve time instead of editing them (see Skill ids).
 - **Skills provider:** `SkillCatalogProvider` fed by `load_spec_skills()` in `server.py`, not `SkillsDirectoryProvider`. The directory provider refuses to start when any folder fails the spec; this loader skips such a folder with a `WARN` and keeps it in method B.
 - **Legacy file URIs:** for skills in the extension, `skill://<id>/<file>` now resolves to the extension's concrete resource (it wins over the legacy template). Content is the same, but a file whose mime type is not `text/*` (e.g. `.sh`, `.json`) comes back as a base64 `blob`, not `text`. `read_skill_file` still returns text.
 - **Resource templates:** ids may contain `/` (nested folders are supported), so the templates are `skill://{skill_id*}` and `skill://{skill_id*}/{relative_path*}`. Both resolve by the longest matching skill id.

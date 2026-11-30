@@ -1,5 +1,5 @@
 ---
-name: kw-review
+name: kw:review
 description: Multi-reviewer quality check for knowledge work. Runs strategic alignment and data accuracy reviewers on plans, briefs, and strategy docs.
 argument-hint: "[file path or content to review]"
 ---
@@ -12,7 +12,7 @@ Two automated reviewers check your work for the errors that damage credibility: 
 
 ## When to Use
 
-* After `/kw-plan` to validate a plan before executing
+* After `/kw:plan` to validate a plan before executing
 
 * Before sharing a strategy doc, brief, or analysis with stakeholders
 
@@ -26,7 +26,7 @@ The most recently produced artifact. Determined by context:
 
 | Situation             | What to review                                                         |
 | --------------------- | ---------------------------------------------------------------------- |
-| `/kw-plan` just ran   | The plan file it produced                                              |
+| `/kw:plan` just ran   | The plan file it produced                                              |
 | User points to a file | That file                                                              |
 | User pastes content   | That content                                                           |
 | Ambiguous             | Ask: "What should I review? Provide a file path or paste the content." |
@@ -104,8 +104,8 @@ Use AskUserQuestion:
 **Options:**
 
 1. **Fix P1/P2 issues now** — Address findings inline, then re-review
-2. **Run `/kw-work`** — Plan passes. Start executing it
-3. **Run `/kw-compound`** — Save review insights as learnings
+2. **Run `/kw:work`** — Plan passes. Start executing it
+3. **Run `/kw:compound`** — Save review insights as learnings
 4. **Push to Proof** — Share review findings for discussion
 5. **Ship as-is** — Acknowledge findings and proceed without fixing
 

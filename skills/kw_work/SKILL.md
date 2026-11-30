@@ -1,5 +1,5 @@
 ---
-name: kw-work
+name: kw:work
 description: Execute a knowledge work plan. Break it into tasks, do the work, and track what happened. Use after planning to actually produce the deliverables.
 argument-hint: "[plan file to execute]"
 ---
@@ -12,7 +12,7 @@ You have a plan. Now execute it. Break it into tasks, do them, track what happen
 
 ## When to Use
 
-* After `/kw-plan` or `/kw-review` — the plan is ready, time to execute
+* After `/kw:plan` or `/kw:review` — the plan is ready, time to execute
 
 * "Start working on this", "Execute the plan", "Let's do this"
 
@@ -148,7 +148,7 @@ As you work, maintain a running log. After each batch completes, **append the lo
 ```
 
 <critical_requirement>
-Write the execution log to the plan file after each batch. Do not keep it only in conversation. This log feeds /kw-compound with concrete material to extract learnings from.
+Write the execution log to the plan file after each batch. Do not keep it only in conversation. This log feeds /kw:compound with concrete material to extract learnings from.
 </critical_requirement>
 
 ### Step 7: Wrap up
@@ -179,21 +179,21 @@ Use AskUserQuestion:
 
 **Options:**
 
-1. **Run `/kw-review`** — Quality check the outputs
-2. **Run `/kw-compound`** — Save learnings from this session
+1. **Run `/kw:review`** — Quality check the outputs
+2. **Run `/kw:compound`** — Save learnings from this session
 3. **Push to Proof** — Share execution summary for review
 4. **Continue working** — Pick up blocked tasks or add new ones
 5. **Ship it** — Done, move on
 
 ## Important Rules
 
-* **Produce, don't plan.** This is execution mode. If you find yourself writing another plan, you're in the wrong workflow. Use `/kw-plan` for that.
+* **Produce, don't plan.** This is execution mode. If you find yourself writing another plan, you're in the wrong workflow. Use `/kw:plan` for that.
 
 * **Show your work.** After each task, show the actual output. Don't say "I would create a doc that..." — create the doc.
 
 * **Respect scope.** The plan defines what to do. If something isn't in the plan, ask before adding it. Scope creep is the enemy of finishing.
 
-* **Track everything.** The work log is how you know what happened. It also feeds `/kw-compound` with concrete results to learn from.
+* **Track everything.** The work log is how you know what happened. It also feeds `/kw:compound` with concrete results to learn from.
 
 * **Ask for feedback between batches.** Knowledge work is subjective. Check in after each batch rather than producing everything and hoping it's right. Independent tasks within a batch don't need individual sign-off.
 

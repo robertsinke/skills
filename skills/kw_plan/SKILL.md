@@ -1,5 +1,5 @@
 ---
-name: kw-plan
+name: kw:plan
 description: Research past work and structure a knowledge work plan. Use when starting strategy docs, campaign plans, content briefs, research synthesis, or operational playbooks.
 argument-hint: "[what to plan]"
 ---
@@ -302,8 +302,8 @@ Use AskUserQuestion:
 
 **Options:**
 
-1. **Run `/kw-review`** — Check strategic alignment and data accuracy
-2. **Start `/kw-work`** — Begin executing this plan
+1. **Run `/kw:review`** — Check strategic alignment and data accuracy
+2. **Start `/kw:work`** — Begin executing this plan
 3. **Push to Proof** — Share the plan for collaborative review
 4. **Refine** — Adjust specific sections
 5. **Open in editor** — View the full plan

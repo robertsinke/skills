@@ -1,0 +1,9 @@
+{
+  "_comment": "URI-safe skill id -> folder under skills/. For upstream skills whose folder/frontmatter name is not URI-safe and must stay byte-identical. server.py serves them under the id (frontmatter name rewritten in memory only).",
+  "kw-brainstorm": "kw_brainstorm",
+  "kw-compound": "kw_compound",
+  "kw-confidence": "kw_confidence",
+  "kw-plan": "kw_plan",
+  "kw-review": "kw_review",
+  "kw-work": "kw_work"
+}

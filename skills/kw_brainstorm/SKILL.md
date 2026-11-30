@@ -1,5 +1,5 @@
 ---
-name: kw-brainstorm
+name: kw:brainstorm
 description: Brain dump and compile knowledge before structuring a plan. Use when starting any non-trivial knowledge work — after a meeting, when tackling a new problem, or when you need to pull together what you know before planning.
 argument-hint: "[topic, brain dump, or meeting notes]"
 ---
@@ -162,7 +162,7 @@ If all open questions are non-load-bearing (i.e., any answer leads to roughly th
 
 > "The open questions won't change the plan's shape — we can resolve them during execution."
 
-**Important:** This step is a bridge, not an interrogation. 1-3 questions max. The goal is to give `/kw-plan` clean inputs, not to turn brainstorming into a requirements gathering session.
+**Important:** This step is a bridge, not an interrogation. 1-3 questions max. The goal is to give `/kw:plan` clean inputs, not to turn brainstorming into a requirements gathering session.
 
 ### Step 6: Suggest a direction
 
@@ -180,14 +180,14 @@ Use AskUserQuestion:
 
 **Options:**
 
-1. **Run `/kw-plan`** — Structure this into an actionable plan
+1. **Run `/kw:plan`** — Structure this into an actionable plan
 2. **Dig deeper** — Research a specific theme or question further
 3. **Push to Proof** — Share the brainstorm for team feedback
 4. **Save and continue later** — Write to `plans/brainstorm-{descriptive-name}.md`
 5. **Keep going** — Add more context or refine the themes
 
 <critical_requirement>
-If "Save" or "Run /kw-plan" is selected: ALWAYS write the brainstorm to `plans/brainstorm-{descriptive-name}.md` first. This file becomes the origin document that `/kw-plan` will search for. Never skip the file write.
+If "Save" or "Run /kw:plan" is selected: ALWAYS write the brainstorm to `plans/brainstorm-{descriptive-name}.md` first. This file becomes the origin document that `/kw:plan` will search for. Never skip the file write.
 </critical_requirement>
 
 ## Important Rules
