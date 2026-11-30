@@ -1,7 +1,12 @@
 # skills
 
-Personal agent skills, installed from a single repo into every agent harness that
-reads `~/.claude/skills` or `~/.agents/skills`.
+Personal agent skills library, plus a read-only MCP server that serves it.
+
+`skills/` holds the full library, copied from the local skills-manager
+collection (`~/.skills-manager/skills`). Each folder `skills/<id>/` contains a
+`SKILL.md` and its supporting files (`scripts/`, `references/`, ...). The local
+skills-manager collection remains the working copy; this repo is a published
+snapshot.
 
 ## Install
 
@@ -10,55 +15,12 @@ git clone https://github.com/robertsinke/skills.git ~/.local/share/robert-skills
 ~/.local/share/robert-skills/scripts/link-skills.sh
 ```
 
-`git pull` in that clone keeps every installed skill up to date - each one is a symlink
-into this repo, not a copy. The install script also symlinks each skill's CLI (`heartbeat`, `talk-to-me`) onto
-PATH via `~/.agents/bin` (add that to your PATH if the script tells you to).
+`git pull` in that clone keeps every installed skill up to date - each one is a
+symlink into this repo, not a copy.
 
 ## Skills
 
-### heartbeat (`skills/automations/heartbeat`)
-
-Scheduled, local automations for a project - works with any coding agent CLI
-that has a scriptable non-interactive mode, not just Claude Code, Codex, and
-Cursor: those three plus OpenCode are built-in presets, and anything else
-(pi, a future tool) plugs in via agent_command in .heartbeat.json. Not
-literally filesystem-only: uses a local SQLite file for run history, cron for
-scheduling, and a small global registry file for cross-project discovery. No
-server, no cloud service, no account - no external dependencies beyond sh,
-sqlite3, python3, and git (all present by default on macOS / most Linux dev
-machines).
-
-Set up in a project (init + register + schedule enable, composed):
-
-```sh
-cd /path/to/any/project
-heartbeat automations create
-```
-
-This creates automations/heartbeat/ in that project (HEARTBEAT.md checklist,
-validated against a small schema before every run, plus .heartbeat.db
-history and auto-generated RUNS.md), registers a cron entry, points the
-project AGENTS.md at it, and registers it in
-~/.agents/heartbeat/registry.txt. Each of those three steps (init, register,
-schedule enable) is also independently callable.
-
-CLI commands (full reference: `skills/automations/heartbeat/reference/CLI.md`):
-
-```sh
-heartbeat init / register / unregister / schedule <enable|disable>   # primitives
-heartbeat automations create / list / show / edit / pause / resume / delete
-heartbeat runs list / show <id> / annotate <id> "note"
-```
-
-Runs are unattended, so heartbeat-run.sh enforces a fixed safety prefix (no
-destructive commands, no unscoped git commits, no reading secrets) that
-cannot be overridden from HEARTBEAT.md, takes a lock so a slow run is never
-duplicated by the next cron tick, and runs the agent CLI under a portable
-timeout (no external timeout binary assumed) so a hung agent cannot wedge
-the schedule forever. See `skills/automations/heartbeat/SKILL.md` for the full safety model and failure
-handling.
-
-### fix-your-harness (`skills/agents/fix-your-harness`)
+### fix-your-skills (`skills/fix-your-skills`)
 
 Turns a slow, costly, or inconsistent skill into deterministic code. Two modes:
 audit a skill without changing it (every step marked JUDGEMENT or NO JUDGEMENT,
@@ -77,33 +39,10 @@ Method and the audit prompt are Kem's, from **Fix Your Harness** (Glitch Cat Clu
 field notes, 2 September 2026): <https://claude.ai/artifact/WwEhQDEVHT6NEWp7yzRF8M>.
 This repo adds the packaging: an installable SKILL.md, the full method as a
 reference, and two scripts for the mechanical half. Full detail in
-`skills/agents/fix-your-harness/reference/method.md`.
+`skills/fix-your-skills/reference/method.md`.
 
-### talk-to-me (`skills/voice/talk-to-me`)
-
-Local, open-source voice I/O for an agent session - speak to the user and listen
-for their spoken reply. Text-to-speech via [Piper](https://github.com/OHF-Voice/piper1-gpl)
-(GPL-3.0), speech-to-text via [Vosk](https://alphacephei.com/vosk) (Apache-2.0).
-No account, no API key, no cloud call, no browser dependency - both engines run
-fully offline on the user's machine, installed into an isolated venv that never
-touches system/global Python.
-
-One-time setup (creates the venv, installs the 4 pip packages it needs, downloads
-a small default voice/model, ~100MB total):
-
-```sh
-talk-to-me setup
-talk-to-me status   # verify
-```
-
-Then, in a session:
-
-```sh
-talk-to-me say "Here's what I found. Want me to go ahead?"
-talk-to-me listen   # records the mic, auto-stops on silence, prints the transcript
-```
-
-See `skills/voice/talk-to-me/SKILL.md` for voice/model customization and usage notes.
+All other skills live in `skills/<id>/SKILL.md`; use the MCP server's
+`list_skills` (or browse the folder) for the full list.
 
 ## Central Skills MCP server
 
@@ -112,14 +51,14 @@ HTTP at `/mcp`. Read-only: it returns file text and never runs skill scripts.
 
 ### Skill ids
 
-A skill id is the skill folder path relative to `skills/`, POSIX style. Any
-folder that contains `SKILL.md` is a skill:
+A skill id is the skill folder path relative to `skills/`, POSIX style. The
+layout is flat, so ids are folder names. Any folder that contains `SKILL.md`
+is a skill (nested folders also work):
 
 | id | folder |
 |---|---|
-| `automations/heartbeat` | `skills/automations/heartbeat` |
-| `agents/fix-your-harness` | `skills/agents/fix-your-harness` |
-| `voice/talk-to-me` | `skills/voice/talk-to-me` |
+| `fix-your-skills` | `skills/fix-your-skills` |
+| `ce-plan` | `skills/ce-plan` |
 
 `name` and `description` come from the `SKILL.md` YAML frontmatter
 (`yaml.safe_load`); other frontmatter keys are returned as `metadata`. Without
@@ -135,8 +74,8 @@ frontmatter, `name` is the folder name.
 
 | Resource | Mirrors |
 |---|---|
-| `skill://{skill_id}` e.g. `skill://automations/heartbeat` | `load_skill` |
-| `skill://{skill_id}/{relative_path}` e.g. `skill://automations/heartbeat/reference/CLI.md` | `read_skill_file` |
+| `skill://{skill_id}` e.g. `skill://fix-your-skills` | `load_skill` |
+| `skill://{skill_id}/{relative_path}` e.g. `skill://fix-your-skills/reference/method.md` | `read_skill_file` |
 
 Every path is checked with `Path.resolve()` + `is_relative_to()` before any
 read. A `skill_id` must resolve to a folder inside `skills/` that has
@@ -220,10 +159,10 @@ committed file.
 ### Spec deviations
 
 - **Auth:** a Starlette ASGI middleware (`BearerAuthMiddleware`) passed through `mcp.run(transport="http", middleware=[...])`, not a FastMCP `TokenVerifier`. It guards every HTTP route, compares with `hmac.compare_digest`, and returns `401` with `WWW-Authenticate: Bearer`.
-- **Resource templates:** ids contain `/`, so the templates are `skill://{skill_id*}` and `skill://{skill_id*}/{relative_path*}`. Both resolve by the longest matching skill id, so `skill://automations/heartbeat/SKILL.md` gives the same result from either template.
+- **Resource templates:** ids may contain `/` (nested folders are supported), so the templates are `skill://{skill_id*}` and `skill://{skill_id*}/{relative_path*}`. Both resolve by the longest matching skill id, so `skill://fix-your-skills/SKILL.md` gives the same result from either template.
 - **`list_skills`:** returns `files` (supporting file paths) plus an optional `metadata` key with extra frontmatter.
 - **`update_skills.sh`:** adds `--init` to the submodule update, and a failed update is a warning (exit 0), so the daily job does not fail on upstream problems.
-- **FastMCP version:** `requirements.txt` keeps `fastmcp>=2.0`, but tests ran on FastMCP 4.2.6. `transport="http"`, `run(middleware=...)` and `{x*}` templates need a newer FastMCP than 2.0.
+- **FastMCP version:** `requirements.txt` pins `fastmcp>=4.2` (tested on 4.2.6) instead of the originally specified `>=2.0`, because `run(middleware=...)` and `{x*}` resource templates need a newer FastMCP.
 
 ### Automatic skill updates
 

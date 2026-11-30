@@ -105,17 +105,17 @@ async def main() -> None:
         check(len(templates) == 2, f"resource templates {templates}")
 
         # 4. Traversal
-        for sid in ["../server.py", "..", "", ".", "automations", "/etc", "automations/heartbeat/../../..", "../.git"]:
+        for sid in ["../server.py", "..", "", ".", "agents", "/etc", "fix-your-skills/../../..", "../.git"]:
             await expect_error(c.call_tool("load_skill", {"skill_id": sid}), f"load_skill({sid!r})")
-        for rel in ["../../.env", "../../../server.py", "/etc/passwd", "..", ".", "../fix-your-harness/SKILL.md", "scripts/../../../../server.py"]:
+        for rel in ["../../.env", "../../../server.py", "/etc/passwd", "..", ".", "../ce-plan/SKILL.md", "scripts/../../../../server.py"]:
             await expect_error(
-                c.call_tool("read_skill_file", {"skill_id": "automations/heartbeat", "relative_path": rel}),
-                f"read_skill_file(heartbeat, {rel!r})",
+                c.call_tool("read_skill_file", {"skill_id": "fix-your-skills", "relative_path": rel}),
+                f"read_skill_file(fix-your-skills, {rel!r})",
             )
         await expect_error(c.call_tool("read_skill_file", {"skill_id": "../..", "relative_path": "server.py"}), "read_skill_file('../..', 'server.py')")
-        for uri in ["skill://../server.py", "skill://automations/heartbeat/../../../server.py",
-                    "skill://automations/heartbeat/%2e%2e/%2e%2e/%2e%2e/server.py", "skill://%2e%2e/server.py",
-                    "skill://automations/heartbeat/../../agents/fix-your-harness/SKILL.md"]:
+        for uri in ["skill://../server.py", "skill://fix-your-skills/../../server.py",
+                    "skill://fix-your-skills/%2e%2e/%2e%2e/server.py", "skill://%2e%2e/server.py",
+                    "skill://fix-your-skills/../ce-plan/SKILL.md"]:
             await expect_error(c.read_resource(uri), f"resource {uri}")
 
     print(f"\n{len(FAILS)} failure(s)")

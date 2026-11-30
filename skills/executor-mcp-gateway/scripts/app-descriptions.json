@@ -1,0 +1,21 @@
+{
+  "bb": "Your software factory. Use to start and message coding-agent threads, and to manage projects, environments, terminals, files, machines and plugins. Holds the state of all agent work.",
+  "cloudflare": "Use to manage Cloudflare: DNS, zones, Workers, abuse reports and account settings (3,000+ API tools). Holds Cloudflare account config.",
+  "context7-mcp": "Use to look up current library and framework docs and code examples. Holds public documentation, no personal data.",
+  "github": "Use for repos, code search, issues, pull requests, Actions, releases and orgs. Holds code and project history.",
+  "google": "Use for Gmail, Calendar, Drive, Docs, Sheets, Slides, Contacts, Tasks and Meet across linked Google accounts. Holds mail, events and files.",
+  "inhouse-context": "Use to read and write the Inhouse knowledge base (context.inhouse.works): docs, CRM dossiers, projects, research. Read the inhouse-context-usage skill first.",
+  "inhouse-context-comments": "Use to read, create, reply to and resolve comment threads on inhouse context pages.",
+  "monologue": "Use to read the user's Monologue voice notes: search, list, transcripts, summaries, shares. Holds spoken notes and recordings.",
+  "o11": "Use for the o11 agent wallet: cards, balance, spending limits and paid tool calls. Holds payment credentials and spend history. Ask before spending.",
+  "paper": "Use to create and edit designs in Paper: files, pages, artboards, nodes, tokens, exports. Holds design files.",
+  "ploy": "Use for Ploy sites and designs: generate images, read documents and artifacts, form submissions, import designs. Holds site content and drafts.",
+  "railway": "Use to deploy and manage Railway projects: services, deployments, buckets, functions, variables. Some tools are destructive; confirm before accepting deploys.",
+  "reducto": "Use to parse, extract fields from, classify, split and edit documents (PDF, DOCX). Holds uploaded files and job results.",
+  "rocketreach": "Use to find people and companies: contact lookup, email verification, people and company search. Holds prospect data; usage may be limited by plan.",
+  "roma": "Use for the user's tasks, notes and lists, plus automations and experts. Source of truth for tasks (synced to tasks/).",
+  "spiral": "Use to write in the user's learned voice and to humanize AI-sounding text. Holds styles, workspaces, knowledge files and drafts.",
+  "superfocus": "Use for the user's goals, tasks and calendar blocks, focus scores and activity timeline. Holds schedule and time-use data.",
+  "taste-engine": "Use to extract brand systems from websites, guideline PDFs, assets and photos, and to check brand adherence. Holds brand kits and results.",
+  "twenty-mcp": "Use for the Twenty CRM: create, read, update records and edit the data model (objects, fields). Holds CRM contacts and companies."
+}

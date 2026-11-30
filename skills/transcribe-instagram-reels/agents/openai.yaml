@@ -1,0 +1,4 @@
+interface:
+  display_name: "Transcribe Instagram Reels"
+  short_description: "Download, transcribe, and honestly verify Instagram media."
+  default_prompt: "Download and transcribe the Instagram media itself, deduplicate by shortcode, verify speaker identity separately from transcript wording, and save a complete clipping without overstating the evidence."
