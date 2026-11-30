@@ -1,9 +1,10 @@
 .env
-.env.*
+**/.env
+**/.env.*
 .venv
 venv
-__pycache__
-*.pyc
+**/__pycache__
+**/*.pyc
 .git
 node_modules
 .DS_Store

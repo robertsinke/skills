@@ -179,7 +179,9 @@ MCP_API_KEY=test-key .venv/bin/python tests/acceptance.py
 4. Check: `curl -i https://<domain>/mcp` returns `401`.
 5. Read the key back when you configure clients: `railway variables --kv | grep MCP_API_KEY`.
 
-Redeploys happen on each push to `main`, including the daily skill update below.
+With the GitHub-connected (dashboard) setup, Railway redeploys on each push to `main`, including the daily skill update below. `railway up` deploys only when you run it.
+
+Do not set a Railway healthcheck path: every route, including `/mcp`, returns `401` without a token.
 
 ### Client config
 
@@ -214,6 +216,14 @@ Cursor (`~/.cursor/mcp.json` or `.cursor/mcp.json`):
 
 Keep the key in an environment variable (`SKILLS_MCP_API_KEY`), not in a
 committed file.
+
+### Spec deviations
+
+- **Auth:** a Starlette ASGI middleware (`BearerAuthMiddleware`) passed through `mcp.run(transport="http", middleware=[...])`, not a FastMCP `TokenVerifier`. It guards every HTTP route, compares with `hmac.compare_digest`, and returns `401` with `WWW-Authenticate: Bearer`.
+- **Resource templates:** ids contain `/`, so the templates are `skill://{skill_id*}` and `skill://{skill_id*}/{relative_path*}`. Both resolve by the longest matching skill id, so `skill://automations/heartbeat/SKILL.md` gives the same result from either template.
+- **`list_skills`:** returns `files` (supporting file paths) plus an optional `metadata` key with extra frontmatter.
+- **`update_skills.sh`:** adds `--init` to the submodule update, and a failed update is a warning (exit 0), so the daily job does not fail on upstream problems.
+- **FastMCP version:** `requirements.txt` keeps `fastmcp>=2.0`, but tests ran on FastMCP 4.2.6. `transport="http"`, `run(middleware=...)` and `{x*}` templates need a newer FastMCP than 2.0.
 
 ### Automatic skill updates
 
