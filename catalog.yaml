@@ -17,7 +17,7 @@ categories:
   - modes
 skills:
   archify: {category: communication, tags: [diagrams]}
-  baoyu-article-illustrator: {category: design, tags: [images, writing]}
+  baoyu-article-illustrator: {category: design, tags: [images, writing], exclude: true, exclude_reason: removed from server by owner decision}
   caveman: {category: modes, tags: []}
   ce-agent-native-architecture: {category: engineering, tags: [pack:ce, agents]}
   ce-agent-native-audit: {category: engineering, tags: [pack:ce, agents, audit, user-invoked]}
@@ -66,7 +66,7 @@ skills:
   human-review: {category: communication, tags: [human-review]}
   i-have-adhd: {category: modes, tags: [user-invoked, personal], exclude: true, exclude_reason: personal skill}
   icm-architect: {category: knowledge, tags: [workspace-structure, agents]}
-  imessage: {category: operations, tags: [messaging, requires:macos, requires:local, personal]}
+  imessage: {category: operations, tags: [messaging, requires:macos, requires:local, personal], exclude: true, exclude_reason: removed from server by owner decision}
   improve-codebase-architecture: {category: engineering, tags: [architecture, user-invoked]}
   knowledge-base: {category: knowledge, tags: [pack:inkeep]}
   kw_brainstorm: {category: knowledge, tags: [pack:kw], name: kw-brainstorm}
