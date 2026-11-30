@@ -58,10 +58,10 @@ def test_kw_aliases():
 
 
 def test_exclusions():
-    expected = {"search-skills", "grill-with-docs", "today", "tomorrow", "complete-task", "wait-what", "i-have-adhd"}
+    expected = {"search-skills", "grill-with-docs", "today", "tomorrow", "complete-task", "wait-what", "i-have-adhd", "baoyu-article-illustrator", "imessage"}
     assert {e.folder for e in server.CATALOG.entries if e.exclude} == expected
     assert all(e.exclude_reason for e in server.CATALOG.entries if e.exclude)
-    assert len(server.CATALOG.served) == len(RAW["skills"]) - len(expected) == 101
+    assert len(server.CATALOG.served) == len(RAW["skills"]) - len(expected) == 99
 
 
 @pytest.mark.parametrize(
