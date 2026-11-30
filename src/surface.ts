@@ -1,0 +1,148 @@
+import * as z from 'zod';
+import { McpServer, ProtocolError, ProtocolErrorCode, ResourceTemplate, type ClientCapabilities } from '@modelcontextprotocol/server';
+import type { SkillCatalog } from '@modelcontextprotocol/server/ext/skills';
+import { SKILL_FILE, SkillError } from './catalog.js';
+import type { CatalogSkillFiles } from './skillFiles.js';
+import type { Library } from './library.js';
+
+export const SKILLS_EXT = 'io.modelcontextprotocol/skills';
+export const COMPAT_TOOLS = ['list_skills', 'load_skill', 'read_skill_file'] as const;
+export const SERVER_NAME = 'central-skills';
+
+export const INSTRUCTIONS =
+  'Read-only library of agent skills, grouped by category. Call list_skills, then ' +
+  "load_skill(<id>) and read_skill_file(<id>, <path>) for supporting files. A skill id " +
+  "is its served name, e.g. 'ce-debug'. URIs: skill://<category>/<name>/SKILL.md, or " +
+  'skill://<name>. Clients with the io.modelcontextprotocol/skills extension can use ' +
+  'skills/list and skills/get.';
+
+export const hasSkillsExt = (caps: ClientCapabilities | Record<string, unknown> | undefined): boolean => {
+  const ext = (caps as { extensions?: Record<string, unknown> } | undefined)?.extensions;
+  return typeof ext === 'object' && ext !== null && SKILLS_EXT in ext;
+};
+
+export interface Deps {
+  lib: Library;
+  files: CatalogSkillFiles;
+  catalog: SkillCatalog;
+  version: string;
+}
+
+/** `{name*}` in the Python server matches across slashes. The SDK's own `{name*}` is one segment, so match by regex. */
+class WideTemplate {
+  readonly #re: RegExp;
+  constructor(
+    private readonly text: string,
+    re: string,
+  ) {
+    this.#re = new RegExp(re);
+  }
+  match(uri: string): Record<string, string> | null {
+    const m = this.#re.exec(uri);
+    return m?.groups ? { ...m.groups } : null;
+  }
+  toString(): string {
+    return this.text;
+  }
+}
+
+const MIME: Record<string, string> = {
+  md: 'text/markdown', json: 'application/json', html: 'text/html', txt: 'text/plain', yaml: 'application/yaml',
+  yml: 'application/yaml', css: 'text/css', js: 'text/javascript', ts: 'text/typescript', svg: 'image/svg+xml',
+  png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', gif: 'image/gif', webp: 'image/webp', pdf: 'application/pdf',
+};
+const mimeOf = (path: string): string => MIME[path.split('.').pop()?.toLowerCase() ?? ''] ?? 'application/octet-stream';
+const utf8 = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true });
+
+const toolError = (tool: string, exc: unknown): Error => new Error(`Error calling tool '${tool}': ${(exc as Error).message}`);
+
+/**
+ * One McpServer with the official skills extension, plus (when `withCompat`) the compat tools and the legacy
+ * templates. Clients that declare the extension get `withCompat: false`: nothing duplicates what skills/list serves.
+ */
+export function buildServer(deps: Deps, opts: { withCompat: boolean }): McpServer {
+  const { lib, files, catalog } = deps;
+  const mcp = new McpServer({ name: SERVER_NAME, version: deps.version }, { instructions: INSTRUCTIONS });
+
+  if (opts.withCompat) {
+    const readOnly = { readOnlyHint: true };
+    const wrapped = <T>(tool: string, fn: () => Promise<T>) => fn().catch((exc: unknown) => { throw toolError(tool, exc); });
+
+    mcp.registerTool('list_skills', {
+      title: 'List Skills',
+      description: 'List served skills: id (served name), category, tags, uri, description, and supporting file paths (relative to the skill folder).',
+      inputSchema: z.object({}).strict(),
+      outputSchema: z.object({ result: z.array(z.record(z.string(), z.unknown())) }),
+      annotations: readOnly,
+    }, async () => {
+      const result = await wrapped('list_skills', () => lib.listSkills());
+      return { content: [{ type: 'text', text: JSON.stringify(result) }], structuredContent: { result } };
+    });
+
+    mcp.registerTool('load_skill', {
+      title: 'Load Skill',
+      description: "Return the full SKILL.md of a skill. skill_id is a served name, e.g. 'ce-debug' (old folder ids like 'kw_plan' also work).",
+      inputSchema: z.object({ skill_id: z.string() }).strict(),
+      outputSchema: z.object({ result: z.string() }),
+      annotations: readOnly,
+    }, async ({ skill_id }) => {
+      const result = await wrapped('load_skill', () => lib.loadSkill(skill_id));
+      return { content: [{ type: 'text', text: result }], structuredContent: { result } };
+    });
+
+    mcp.registerTool('read_skill_file', {
+      title: 'Read Skill File',
+      description: "Return the text of a supporting file inside a skill folder, e.g. ('fix-your-skills', 'reference/method.md').",
+      inputSchema: z.object({ skill_id: z.string(), relative_path: z.string() }).strict(),
+      outputSchema: z.object({ result: z.string() }),
+      annotations: readOnly,
+    }, async ({ skill_id, relative_path }) => {
+      const result = await wrapped('read_skill_file', () => lib.readSkillFile(skill_id, relative_path));
+      return { content: [{ type: 'text', text: result }], structuredContent: { result } };
+    });
+
+    // Registered BEFORE catalog.attach so they match first (the SDK takes the first matching template).
+    // They serve every skill:// URI for plain clients: concrete category paths exactly as the extension does,
+    // everything else (served name, old folder id, category path of a bare skill) through the shared resolver.
+    const read = async (uri: URL, mimeType: string) => {
+      try {
+        const path = uri.href.slice('skill://'.length).replace(/^\/+|\/+$/g, '');
+        const [cat, name, ...rest] = path.split('/');
+        const rel = rest.join('/');
+        if (rel !== '' && files.has(`${cat}/${name}`, rel)) {
+          const bytes = await files.read(path);
+          try {
+            return { contents: [{ uri: uri.href, mimeType: mimeOf(rel), text: utf8.decode(bytes) }] };
+          } catch {
+            return { contents: [{ uri: uri.href, mimeType: mimeOf(rel), blob: Buffer.from(bytes).toString('base64') }] };
+          }
+        }
+        return { contents: [{ uri: uri.href, mimeType, text: await lib.readSkillUri(path) }] };
+      } catch (exc) {
+        const msg = exc instanceof SkillError ? exc.message : (exc as Error).message;
+        throw new Error(`Error reading resource '${uri.href}': ${msg}`);
+      }
+    };
+    const tpl = (text: string, re: string) => new ResourceTemplate(new WideTemplate(text, re) as never, { list: undefined });
+    mcp.registerResource('skill_resource', tpl('skill://{skill_id*}', '^skill://(?<skill_id>.+)$'),
+      { description: 'SKILL.md of a skill (mirrors load_skill).', mimeType: 'text/markdown' },
+      (uri) => read(uri, 'text/markdown'));
+    mcp.registerResource('skill_file_resource', tpl('skill://{skill_id*}/{relative_path*}', '^skill://(?<skill_id>.+)/(?<relative_path>.+)$'),
+      { description: 'Supporting file of a skill (mirrors read_skill_file).', mimeType: 'text/plain' },
+      (uri) => read(uri, 'text/plain'));
+  }
+
+  if (!opts.withCompat) {
+    // No tools for extension clients, but tools/list must still answer (empty) instead of "Method not found".
+    mcp.server.registerCapabilities({ tools: {} });
+    mcp.server.setRequestHandler('tools/list', () => ({ tools: [] }));
+    mcp.server.setRequestHandler('tools/call', (request) => {
+      throw new ProtocolError(ProtocolErrorCode.InvalidParams, `Tool ${request.params.name} not found`);
+    });
+  }
+
+  catalog.attach(mcp);
+  return mcp;
+}
+
+export { SKILL_FILE };

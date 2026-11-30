@@ -1,0 +1,14 @@
+version: 1
+categories: [engineering, product, knowledge, modes]
+skills:
+  alpha: {category: engineering, tags: [pack:test, demo]}
+  kw_plan: {category: knowledge, tags: [pack:kw], name: kw-plan}
+  nested: {category: product, tags: []}
+  hidden: {category: modes, tags: [], exclude: true, exclude_reason: test}
+  bulky:
+    category: engineering
+    tags: [big]
+    exclude_glob: ["big/*.html", "examples/**/*-rendered.html"]
+  crlf: {category: product, tags: [], description: "Overridden description"}
+  blockdesc: {category: product, tags: []}
+  deep/nest: {category: engineering, tags: [], name: nest}
