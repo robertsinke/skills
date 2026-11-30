@@ -9,3 +9,16 @@ venv
 node_modules
 .DS_Store
 tests
+
+# TypeScript server files are built by Dockerfile.production only.
+/src/
+/test/
+/parity/
+/dist/
+/package.json
+/package-lock.json
+/tsconfig.json
+/tsconfig.build.json
+/catalog.ts.yaml
+/Dockerfile.production
+/Dockerfile.production.dockerignore
