@@ -104,3 +104,124 @@ talk-to-me listen   # records the mic, auto-stops on silence, prints the transcr
 ```
 
 See `skills/voice/talk-to-me/SKILL.md` for voice/model customization and usage notes.
+
+## Central Skills MCP server
+
+`server.py` serves every skill in `skills/` to any MCP client over Streamable
+HTTP at `/mcp`. Read-only: it returns file text and never runs skill scripts.
+
+### Skill ids
+
+A skill id is the skill folder path relative to `skills/`, POSIX style. Any
+folder that contains `SKILL.md` is a skill:
+
+| id | folder |
+|---|---|
+| `automations/heartbeat` | `skills/automations/heartbeat` |
+| `agents/fix-your-harness` | `skills/agents/fix-your-harness` |
+| `voice/talk-to-me` | `skills/voice/talk-to-me` |
+
+`name` and `description` come from the `SKILL.md` YAML frontmatter
+(`yaml.safe_load`); other frontmatter keys are returned as `metadata`. Without
+frontmatter, `name` is the folder name.
+
+### Tools and resources
+
+| Tool | Returns |
+|---|---|
+| `list_skills()` | `[{id, name, description, files, metadata?}]` - `files` are relative to the skill folder |
+| `load_skill(skill_id)` | full `SKILL.md` |
+| `read_skill_file(skill_id, relative_path)` | text of one file in the skill folder |
+
+| Resource | Mirrors |
+|---|---|
+| `skill://{skill_id}` e.g. `skill://automations/heartbeat` | `load_skill` |
+| `skill://{skill_id}/{relative_path}` e.g. `skill://automations/heartbeat/reference/CLI.md` | `read_skill_file` |
+
+Every path is checked with `Path.resolve()` + `is_relative_to()` before any
+read. A `skill_id` must resolve to a folder inside `skills/` that has
+`SKILL.md`; a `relative_path` must resolve to a file inside that skill folder.
+Anything else (`../server.py`, `../../.env`, absolute paths) is an error.
+
+### Run locally
+
+```sh
+python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
+MCP_API_KEY=$(openssl rand -hex 32) .venv/bin/python server.py   # 0.0.0.0:${PORT:-8000}/mcp
+```
+
+The server exits at startup if `MCP_API_KEY` is missing or empty. Every HTTP
+request needs `Authorization: Bearer $MCP_API_KEY`; otherwise the response is
+`401`. Acceptance tests (server must be running):
+
+```sh
+MCP_API_KEY=test-key .venv/bin/python tests/acceptance.py
+```
+
+### Deploy to Railway
+
+1. Create a project from this GitHub repo: Railway dashboard -> **New Project** -> **Deploy from GitHub repo** -> `robertsinke/skills`. Railway builds the `Dockerfile`.
+   CLI alternative:
+   ```sh
+   railway login
+   railway init            # create a project
+   railway up              # deploy from this folder
+   ```
+2. Set the API key (generate it locally; never commit it):
+   ```sh
+   railway variables --set "MCP_API_KEY=$(openssl rand -hex 32)"
+   ```
+   Railway sets `PORT` itself; do not set it.
+3. Generate a public domain: service **Settings** -> **Networking** -> **Generate Domain**, or:
+   ```sh
+   railway domain
+   ```
+4. Check: `curl -i https://<domain>/mcp` returns `401`.
+5. Read the key back when you configure clients: `railway variables --kv | grep MCP_API_KEY`.
+
+Redeploys happen on each push to `main`, including the daily skill update below.
+
+### Client config
+
+Claude Code (`.mcp.json` in a project, or `~/.claude.json`):
+
+```json
+{
+  "mcpServers": {
+    "skills": {
+      "type": "http",
+      "url": "https://<domain>/mcp",
+      "headers": { "Authorization": "Bearer ${SKILLS_MCP_API_KEY}" }
+    }
+  }
+}
+```
+
+Or: `claude mcp add --transport http skills https://<domain>/mcp --header "Authorization: Bearer $SKILLS_MCP_API_KEY"`
+
+Cursor (`~/.cursor/mcp.json` or `.cursor/mcp.json`):
+
+```json
+{
+  "mcpServers": {
+    "skills": {
+      "url": "https://<domain>/mcp",
+      "headers": { "Authorization": "Bearer ${env:SKILLS_MCP_API_KEY}" }
+    }
+  }
+}
+```
+
+Keep the key in an environment variable (`SKILLS_MCP_API_KEY`), not in a
+committed file.
+
+### Automatic skill updates
+
+`update_skills.sh` pulls upstream skill changes and exits 0 when there is
+nothing to do:
+
+- `git submodule update --init --remote --merge` if `.gitmodules` exists.
+- `npx skills update --project --yes` inside `skills/` if `skills/skills-lock.json` (the [skills.sh](https://skills.sh) lockfile) exists.
+
+`.github/workflows/update-skills.yml` runs it daily at 06:00 UTC and on manual
+dispatch, then commits and pushes to `main` only if the working tree changed.
