@@ -110,7 +110,7 @@ describe('behind Cloudflare Access (tunnel)', () => {
     const sid = init.headers.get('mcp-session-id') as string;
     const tools = await raw(app, { body: rpc(2, 'tools/list'), headers: { ...cf, 'mcp-session-id': sid } });
     expect(tools.status).toBe(200);
-    expect(tools.body.result.tools).toHaveLength(3);
+    expect(tools.body.result.tools).toHaveLength(4);
   });
 
   it('the Bearer key is the only credential: Access headers alone get 401', async () => {

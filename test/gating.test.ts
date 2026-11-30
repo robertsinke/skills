@@ -19,7 +19,7 @@ for (const era of ERAS) {
   describe(`era ${era}`, () => {
     it('extension client: compat tools and legacy templates hidden, skills/list works, digests verify', async () => {
       const c = await connect(app, { ext: true, era });
-      expect(await names(c)).toEqual([]); // tools/list answers (empty), not "method not found"
+      expect(await names(c)).toEqual(['suggest_skills']);
       const tpl = (await c.listResourceTemplates()).resourceTemplates;
       expect(tpl.map((t) => t.name)).toEqual([SKILLS_EXT]);
       const sc = new SkillsClient(c);
@@ -54,7 +54,7 @@ for (const era of ERAS) {
 
     it('plain client: compat tools and legacy templates present, outputs match the Python shape', async () => {
       const c = await connect(app, { ext: false, era });
-      expect((await names(c)).sort()).toEqual(['list_skills', 'load_skill', 'read_skill_file']);
+      expect((await names(c)).sort()).toEqual(['list_skills', 'load_skill', 'read_skill_file', 'suggest_skills']);
       const tpl = (await c.listResourceTemplates()).resourceTemplates;
       expect(tpl.map((t) => [t.name, t.uriTemplate])).toEqual([
         ['skill_resource', 'skill://{skill_id*}'],
@@ -110,17 +110,17 @@ for (const era of ERAS) {
       await c.close();
     });
 
-    it('server instructions text is the Python text', async () => {
+    it('server instructions describe skill selection', async () => {
       const c = await connect(app, { ext: false, era });
       expect(c.getInstructions()).toBe(INSTRUCTIONS);
-      expect(INSTRUCTIONS).toContain('Read-only library of agent skills, grouped by category.');
+      expect(INSTRUCTIONS).toContain('Call suggest_skills first');
       await c.close();
     });
   });
 }
 
 describe('clients whose capabilities are unknown get the full compat set', () => {
-  const full = ['list_skills', 'load_skill', 'read_skill_file'];
+  const full = ['list_skills', 'load_skill', 'read_skill_file', 'suggest_skills'];
 
   const tamper = (edit: (meta: Record<string, unknown>) => void): typeof fetch => async (input, init) => {
     const msg = typeof init?.body === 'string' ? JSON.parse(init.body) : undefined;
@@ -173,7 +173,7 @@ describe('clients whose capabilities are unknown get the full compat set', () =>
   it('legacy: a client that declares the extension at initialize is known even without notifications/initialized', async () => {
     const sid = await legacyInit(app, extCaps);
     const r = await raw(app, { body: rpc(2, 'tools/list'), headers: { 'mcp-session-id': sid } });
-    expect(r.body.result.tools).toEqual([]);
+    expect(r.body.result.tools.map((t: { name: string }) => t.name)).toEqual(['suggest_skills']);
   });
 
   it('legacy: initialize with unparseable capabilities counts as unknown', async () => {
@@ -182,7 +182,7 @@ describe('clients whose capabilities are unknown get the full compat set', () =>
     if (r.status === 200) {
       const sid = r.headers.get('mcp-session-id') as string;
       const l = await raw(app, { body: rpc(2, 'tools/list'), headers: { 'mcp-session-id': sid } });
-      expect((l.body.result.tools as { name: string }[]).length).toBe(3);
+      expect((l.body.result.tools as { name: string }[]).length).toBe(4);
     } else expect(r.status).toBeLessThan(500);
   });
 });
