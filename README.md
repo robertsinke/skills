@@ -42,7 +42,7 @@ reference, and two scripts for the mechanical half. Full detail in
 `skills/fix-your-skills/reference/method.md`.
 
 All other skills live in `skills/<id>/SKILL.md`; use the MCP server's
-`skills/list` or `list_skills` (or browse the folder) for the full list.
+`skills/list` or `list_skills` (or `catalog.yaml`) for the full list.
 
 ## Central Skills MCP server
 
@@ -87,26 +87,62 @@ curl -s -o /dev/null -w '%{http_code}\n' -X POST https://skills.inhouse.works/mc
   -d '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"curl","version":"0"}}}'
 ```
 
-### Skill ids
+### Catalog: `catalog.yaml`
 
-A skill id is the skill folder path relative to `skills/`, POSIX style. The
-layout is flat, so ids are folder names, e.g. `fix-your-skills`, `ce-plan`.
+`catalog.yaml` is the only place that says how a skill is served. Keys are
+folder ids under `skills/`; every folder needs exactly one entry.
+
+```yaml
+version: 1
+categories: [product, engineering, shipping, design, knowledge, communication, operations, agents, modes]
+skills:
+  ce-debug: {category: engineering, tags: [pack:ce, debugging]}
+  kw_brainstorm: {category: knowledge, tags: [pack:kw], name: kw-brainstorm}
+  search-skills: {category: agents, tags: [skills], exclude: true, exclude_reason: local hook only}
+```
+
+| Field | Meaning |
+|---|---|
+| `category` | one of the nine categories: `product`, `engineering`, `shipping`, `design`, `knowledge`, `communication`, `operations`, `agents`, `modes` |
+| `tags` | free-form labels, returned by `list_skills` (`pack:<name>` = upstream pack, `requires:<x>` = needs a tool or app, `user-invoked`, `personal`) |
+| `name` | served name, when the folder/frontmatter name is not a valid spec name (`^[a-z0-9]+(-[a-z0-9]+)*$`, max 64) |
+| `description` | overrides the frontmatter description in `list_skills` |
+| `exclude` | `true` = not served at all; the folder stays in the repo. `exclude_reason` says why |
+
+Excluded skills are not listed and do not resolve by any URI form, `load_skill`
+or `read_skill_file`. Currently excluded: `search-skills` (local hook only),
+`grill-with-docs` (replaced by `domain-model`), and the personal set `today`,
+`tomorrow`, `complete-task`, `wait-what`, `i-have-adhd`.
+
+The server exits at startup if `catalog.yaml` is invalid. A folder without an
+entry is not served (`WARN` at startup); the test suite fails on it.
+
+### Skill ids and URIs
+
+A skill id is its served name, e.g. `ce-debug`. Each skill has these URIs:
+
+| URI | Use |
+|---|---|
+| `skill://<category>/<name>/SKILL.md` | official; listed by `skills/list`. Supporting files: `skill://<category>/<name>/<path>` |
+| `skill://<name>` (and `skill://<name>/<path>`) | flat fallback, e.g. `skill://ce-debug` |
+| `skill://<folder-id>` | old folder id, e.g. `skill://kw_plan` (same skill as `kw-plan`) |
 
 The six `kw_*` skills come from an upstream every.to plugin and stay
 byte-identical to upstream (folders `kw_brainstorm`, ..., frontmatter name
-`kw:brainstorm`, ...), because their names are not URI-safe. `skill_uri_map.json`
-maps URI-safe ids to those folders at serve time:
+`kw:brainstorm`, ...), because their names are not valid spec names. The
+catalog serves them as `kw-brainstorm`, `kw-compound`, `kw-confidence`,
+`kw-plan`, `kw-review`, `kw-work`. The official extension rewrites the
+frontmatter `name` in memory (digests describe the served bytes). Tools and
+templates return the upstream file unchanged and accept both names.
 
-| URI-safe id (official `skill://` URI) | Folder |
-|---|---|
-| `kw-brainstorm` -> `skill://kw-brainstorm/SKILL.md` | `skills/kw_brainstorm` |
-| `kw-compound`, `kw-confidence`, `kw-plan`, `kw-review`, `kw-work` | `skills/kw_compound`, ... |
+### Add a skill
 
-The official extension serves them under the URI-safe id, with the SKILL.md
-frontmatter `name` rewritten in memory (digests describe the served bytes). The
-compatibility tools and legacy resources accept both forms (`kw-plan` and
-`kw_plan`) and return the upstream file unchanged. Add a skill with a
-non-URI-safe name by adding a line to `skill_uri_map.json`.
+1. Put the folder in `skills/<id>/` with a `SKILL.md`.
+2. Add `<id>: {category: ..., tags: [...]}` to `catalog.yaml`. If the frontmatter name is not a valid spec name, add `name:`. Do not edit upstream skill files.
+3. Run `python -m pytest`. CI runs the same on every push and PR.
+
+The daily update job can add new upstream folders. CI fails until they have a
+catalog entry.
 
 ### Access method A: official MCP Skills extension
 
@@ -117,10 +153,10 @@ The server declares the `io.modelcontextprotocol/skills` extension
 
 | Request | Returns |
 |---|---|
-| `skills/list` | one entry per skill: `uri` (`skill://<id>/SKILL.md`), `frontmatter`, and `resources` - every file with `uri`, `digest` (`sha256:...`) and `size` in bytes |
-| `skills/get` `{uri: "skill://<id>/SKILL.md"}` | the same entry for one skill |
-| `resources/read` `skill://<id>/SKILL.md` | the SKILL.md |
-| `resources/read` `skill://<id>/<file>` | a supporting file, e.g. `skill://fix-your-skills/reference/method.md` |
+| `skills/list` | one entry per skill: `uri` (`skill://<category>/<name>/SKILL.md`), `frontmatter`, and `resources` - every file with `uri`, `digest` (`sha256:...`) and `size` in bytes |
+| `skills/get` `{uri: "skill://<category>/<name>/SKILL.md"}` | the same entry for one skill |
+| `resources/read` `skill://<category>/<name>/SKILL.md` | the SKILL.md |
+| `resources/read` `skill://<category>/<name>/<file>` | a supporting file, e.g. `skill://agents/fix-your-skills/reference/method.md` |
 
 FastMCP client:
 
@@ -130,33 +166,35 @@ from fastmcp.skills import SkillsClientExtension
 
 async with Client(transport, extensions=[SkillsClientExtension()]) as c:
     skills = await c.list_skills()
-    plan = await c.get_skill("skill://kw-plan/SKILL.md")
-    text = await c.read_resource("skill://kw-plan/SKILL.md")
+    plan = await c.get_skill("skill://knowledge/kw-plan/SKILL.md")
+    text = await c.read_resource("skill://knowledge/kw-plan/SKILL.md")
 ```
 
 Skills that fail the spec are left out of the extension with a startup
 `WARN` and stay available through method B. Today that is only `archify`
-(18 MiB; the spec limit is 16 MiB per skill).
+(18 MiB; the spec limit is 16 MiB per skill), so `skills/list` shows 100 skills
+and `list_skills` shows 101.
 
 ### Access method B: compatibility tools and legacy resources
 
 | Tool | Returns |
 |---|---|
-| `list_skills()` | `[{id, name, description, files, metadata?}]` - `files` are relative to the skill folder |
+| `list_skills()` | `[{id, name, category, tags, uri, description, files, metadata?}]` - `files` are relative to the skill folder |
 | `load_skill(skill_id)` | full `SKILL.md` |
 | `read_skill_file(skill_id, relative_path)` | text of one file in the skill folder |
 
 | Resource template | Mirrors |
 |---|---|
-| `skill://{skill_id}` e.g. `skill://fix-your-skills` | `load_skill` |
-| `skill://{skill_id}/{relative_path}` e.g. `skill://fix-your-skills/reference/method.md` | `read_skill_file` |
+| `skill://{ref}` e.g. `skill://fix-your-skills` or `skill://agents/fix-your-skills` | `load_skill` |
+| `skill://{ref}/{relative_path}` e.g. `skill://fix-your-skills/reference/method.md` | `read_skill_file` |
 
-`name` and `description` come from the `SKILL.md` YAML frontmatter
-(`yaml.safe_load`); other frontmatter keys are returned as `metadata`.
+`description` comes from the `SKILL.md` YAML frontmatter (`yaml.safe_load`)
+unless `catalog.yaml` overrides it; other frontmatter keys are returned as
+`metadata`. A `description` override applies to `list_skills` only.
 
 Every path is checked with `Path.resolve()` + `is_relative_to()` before any
-read. A `skill_id` must resolve to a folder inside `skills/` that has
-`SKILL.md`; a `relative_path` must resolve to a file inside that skill folder.
+read. A `skill_id` must be a served name from the catalog (excluded skills never
+resolve); a `relative_path` must resolve to a file inside that skill folder.
 Anything else (`../server.py`, `../../.env`, absolute paths) is an error.
 
 ### Client config
@@ -220,11 +258,11 @@ MCP_API_KEY=$(openssl rand -hex 32) .venv/bin/python server.py   # 0.0.0.0:${POR
 The server exits at startup if `MCP_API_KEY` is missing or empty. Locally there
 is no Cloudflare layer: only the Bearer key. Every HTTP request needs
 `Authorization: Bearer $MCP_API_KEY`; otherwise the response is `401`.
-Acceptance tests (server must be running; covers auth, both access methods,
-digests/sizes, and path traversal):
+Tests (in process, no server needed; cover the catalog, URI forms,
+exclusions, digests/sizes, path traversal and the 401):
 
 ```sh
-MCP_API_KEY=test-key .venv/bin/python tests/acceptance.py [http://127.0.0.1:8000/mcp]
+.venv/bin/pip install -r requirements-dev.txt && .venv/bin/python -m pytest
 ```
 
 ### Deploy
@@ -240,10 +278,10 @@ Do not set a Railway healthcheck path: every route, including `/mcp`, returns
 ### Spec deviations
 
 - **Auth:** a Starlette ASGI middleware (`BearerAuthMiddleware`) passed through `mcp.run(transport="http", middleware=[...])`, not a FastMCP `TokenVerifier`. It guards every HTTP route, compares with `hmac.compare_digest`, and returns `401` with `WWW-Authenticate: Bearer`.
-- **URI map:** `skill_uri_map.json` renames upstream skills at serve time instead of editing them (see Skill ids).
-- **Skills provider:** `SkillCatalogProvider` fed by `load_spec_skills()` in `server.py`, not `SkillsDirectoryProvider`. The directory provider refuses to start when any folder fails the spec; this loader skips such a folder with a `WARN` and keeps it in method B.
+- **Catalog:** `catalog.yaml` renames upstream skills at serve time (`name:`) instead of editing them (see Catalog).
+- **Skills provider:** `SkillCatalogProvider` fed by `load_spec_skills()` in `server.py` at `<category>/<name>` paths, not `SkillsDirectoryProvider`. The directory provider refuses to start when any folder fails the spec; this loader skips such a folder with a `WARN` and keeps it in method B.
 - **Legacy file URIs:** for skills in the extension, `skill://<id>/<file>` now resolves to the extension's concrete resource (it wins over the legacy template). Content is the same, but a file whose mime type is not `text/*` (e.g. `.sh`, `.json`) comes back as a base64 `blob`, not `text`. `read_skill_file` still returns text.
-- **Resource templates:** ids may contain `/` (nested folders are supported), so the templates are `skill://{skill_id*}` and `skill://{skill_id*}/{relative_path*}`. Both resolve by the longest matching skill id.
+- **Resource templates:** refs may contain `/` (`category/name`), so the templates are `skill://{skill_id*}` and `skill://{skill_id*}/{relative_path*}`. Both resolve by the longest matching ref (served name, `category/name` or folder id).
 - **`list_skills`:** returns `files` (supporting file paths) plus an optional `metadata` key with extra frontmatter.
 - **`update_skills.sh`:** adds `--init` to the submodule update, and a failed update is a warning (exit 0), so the daily job does not fail on upstream problems.
 - **FastMCP version:** `requirements.txt` pins `fastmcp>=4.2` (tested on 4.2.6), needed for the Skills extension, `run(middleware=...)` and `{x*}` templates.
