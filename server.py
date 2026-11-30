@@ -5,13 +5,17 @@ Skill scripts are served as text and never executed.
 
 Two access paths:
 - Official MCP Skills extension (io.modelcontextprotocol/skills, SEP-2640):
-  skills/list, skills/get, and resources/read at skill://<id>/<file>, served by
-  FastMCP's SkillCatalogProvider (sha256 digests + sizes in each manifest).
+  skills/list, skills/get, and resources/read at
+  skill://<category>/<name>/<file>, served by FastMCP's SkillCatalogProvider
+  (sha256 digests + sizes in each manifest).
 - Compatibility layer: tools list_skills / load_skill / read_skill_file and the
-  legacy skill://{skill_id} and skill://{skill_id}/{relative_path} templates.
+  resource templates skill://{ref} and skill://{ref}/{relative_path}, where ref
+  is a served name (skill://ce-debug), a category path (skill://engineering/ce-debug)
+  or an old folder id (skill://kw_plan).
 
-Skill id = path of the skill folder relative to ./skills, POSIX style,
-e.g. "automations/heartbeat". A skill folder is any folder that has SKILL.md.
+catalog.yaml is the only source of category, tags, served names, description
+overrides and exclusions. Excluded skills are never listed or resolvable.
+A skill folder is any folder under ./skills that has SKILL.md.
 
 Every HTTP request needs `Authorization: Bearer <MCP_API_KEY>`.
 """
@@ -19,10 +23,10 @@ Every HTTP request needs `Authorization: Bearer <MCP_API_KEY>`.
 from __future__ import annotations
 
 import hmac
-import json
 import os
 import re
 import sys
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
@@ -33,25 +37,23 @@ from fastmcp.skills.provider import SkillCatalogProvider
 from starlette.middleware import Middleware
 from starlette.responses import JSONResponse
 
-SKILLS_DIR = (Path(__file__).resolve().parent / "skills").resolve()
+ROOT = Path(__file__).resolve().parent
+SKILLS_DIR = (ROOT / "skills").resolve()
+CATALOG_FILE = ROOT / "catalog.yaml"
 SKILL_FILE = "SKILL.md"
 IGNORED_NAMES = {"__pycache__", ".DS_Store"}
 IGNORED_SUFFIXES = {".pyc", ".pyo"}
-URI_MAP_FILE = Path(__file__).resolve().parent / "skill_uri_map.json"
-
-
-def _load_uri_map() -> dict[str, str]:
-    """URI-safe id -> folder id, for upstream skills we must not edit."""
-    data = json.loads(URI_MAP_FILE.read_text(encoding="utf-8")) if URI_MAP_FILE.is_file() else {}
-    return {k: v for k, v in data.items() if not k.startswith("_")}
-
-
-ID_TO_FOLDER = _load_uri_map()
-FOLDER_TO_ID = {v: k for k, v in ID_TO_FOLDER.items()}
+SERVED_NAME_RE = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
+MAX_NAME_LEN = 64
+ENTRY_KEYS = {"category", "tags", "name", "description", "exclude", "exclude_reason"}
 
 
 class SkillError(ValueError):
     """Bad skill id or file path. The message is safe to show to the client."""
+
+
+class CatalogError(ValueError):
+    """catalog.yaml is invalid. The server refuses to start."""
 
 
 # --- Auth -------------------------------------------------------------------
@@ -119,17 +121,131 @@ def _folder_ids() -> list[str]:
     return sorted(ids)
 
 
-def _skill_ids() -> list[str]:
-    """Public skill ids: folder ids, with aliased folders under their URI-safe id."""
-    return sorted(FOLDER_TO_ID.get(i, i) for i in _folder_ids())
+# --- Catalog ----------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class Entry:
+    folder: str  # folder id under skills/
+    name: str  # served name: URI segment, tool id
+    category: str
+    tags: tuple[str, ...] = ()
+    description: str | None = None  # overrides the frontmatter description in list_skills
+    exclude: bool = False
+    exclude_reason: str = ""
+    path: str = field(init=False)  # category/name: URI path in the Skills extension
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, "path", f"{self.category}/{self.name}")
+
+
+class Catalog:
+    """Parsed catalog.yaml. Resolves skill refs; excluded skills never resolve."""
+
+    def __init__(self, categories: list[str], entries: list[Entry]) -> None:
+        self.categories = categories
+        self.entries = entries  # every catalog entry, excluded ones included
+        self.served = sorted((e for e in entries if not e.exclude), key=lambda e: e.name)
+        self._refs: dict[str, Entry] = {}
+        for e in self.served:
+            for ref in (e.name, e.folder, e.path):
+                self._refs[ref] = e
+        # longest-first, so skill://<ref>/<file> picks the most specific skill
+        self._prefixes = sorted(self._refs.items(), key=lambda kv: len(kv[0]), reverse=True)
+
+    def resolve(self, ref: str) -> Entry:
+        entry = self._refs.get(ref) if isinstance(ref, str) else None
+        if entry is None:
+            raise SkillError(f"Unknown skill_id {ref!r}")
+        return entry
+
+    def split_uri_path(self, path: str) -> tuple[Entry, str | None]:
+        """Split the path of skill://<path> into (skill, file or None for SKILL.md)."""
+        path = path.strip("/")
+        for ref, entry in self._prefixes:
+            if path == ref:
+                return entry, None
+            if path.startswith(ref + "/"):
+                return entry, path[len(ref) + 1 :]
+        raise SkillError(f"No skill matches resource path {path!r}")
+
+
+def load_catalog(path: Path = CATALOG_FILE, skills_dir: Path | None = None) -> Catalog:
+    """Read and validate catalog.yaml. Raise CatalogError on any problem."""
+    skills_dir = skills_dir or SKILLS_DIR
+    try:
+        data = yaml.safe_load(path.read_text(encoding="utf-8"))
+    except (OSError, yaml.YAMLError) as exc:
+        raise CatalogError(f"cannot read {path.name}: {exc}") from None
+    if not isinstance(data, dict) or data.get("version") != 1:
+        raise CatalogError("catalog must be a mapping with `version: 1`")
+    categories = data.get("categories")
+    if not isinstance(categories, list) or not categories or len(set(categories)) != len(categories):
+        raise CatalogError("`categories` must be a non-empty list of unique ids")
+    bad = [c for c in categories if not isinstance(c, str) or not SERVED_NAME_RE.match(c)]
+    if bad:
+        raise CatalogError(f"invalid category ids: {bad}")
+    raw = data.get("skills")
+    if not isinstance(raw, dict) or not raw:
+        raise CatalogError("`skills` must be a non-empty mapping of folder id -> entry")
+
+    errors: list[str] = []
+    entries: list[Entry] = []
+    for folder, spec in raw.items():
+        where = f"skills.{folder}"
+        if not isinstance(spec, dict):
+            errors.append(f"{where}: must be a mapping")
+            continue
+        if unknown := set(spec) - ENTRY_KEYS:
+            errors.append(f"{where}: unknown keys {sorted(unknown)}")
+        if not (skills_dir / str(folder) / SKILL_FILE).is_file():
+            errors.append(f"{where}: no folder skills/{folder}/{SKILL_FILE}")
+            continue
+        category = spec.get("category")
+        if category not in categories:
+            errors.append(f"{where}: category {category!r} is not one of {categories}")
+        tags = spec.get("tags") or []
+        if not isinstance(tags, list) or not all(isinstance(t, str) and t for t in tags):
+            errors.append(f"{where}: tags must be a list of strings")
+            tags = []
+        description = spec.get("description")
+        if description is not None and not isinstance(description, str):
+            errors.append(f"{where}: description must be a string")
+            description = None
+        exclude = spec.get("exclude", False)
+        if not isinstance(exclude, bool):
+            errors.append(f"{where}: exclude must be true or false")
+        name = spec.get("name")
+        if name is None:
+            text = (skills_dir / str(folder) / SKILL_FILE).read_text(encoding="utf-8")
+            name = str(_parse_frontmatter(text).get("name") or folder)
+        if not isinstance(name, str) or not SERVED_NAME_RE.match(name) or len(name) > MAX_NAME_LEN:
+            errors.append(f"{where}: served name {name!r} is not a valid spec name (add `name:`)")
+            continue
+        if isinstance(category, str):
+            entries.append(
+                Entry(str(folder), name, category, tuple(tags), description, exclude is True,
+                      str(spec.get("exclude_reason") or ""))
+            )
+    seen: dict[str, str] = {}
+    for e in entries:
+        if e.name in seen:
+            errors.append(f"served name {e.name!r} used by both {seen[e.name]} and {e.folder}")
+        seen[e.name] = e.folder
+    if errors:
+        raise CatalogError("invalid catalog.yaml:\n- " + "\n- ".join(errors))
+    return Catalog(categories, entries)
+
+
+def _uncataloged(catalog: Catalog) -> list[str]:
+    known = {e.folder for e in catalog.entries}
+    return [f for f in _folder_ids() if f not in known]
 
 
 def _skill_dir(skill_id: str) -> Path:
-    """Resolve a skill id to its folder. Reject anything outside SKILLS_DIR."""
-    if not skill_id or not isinstance(skill_id, str):
-        raise SkillError("skill_id is required")
-    skill_id = ID_TO_FOLDER.get(skill_id, skill_id)  # accept alias id or original folder id
-    resolved = (SKILLS_DIR / skill_id).resolve()
+    """Resolve a served skill ref to its folder. Excluded and unknown skills fail."""
+    entry = CATALOG.resolve(skill_id)
+    resolved = (SKILLS_DIR / entry.folder).resolve()
     if resolved == SKILLS_DIR or not resolved.is_relative_to(SKILLS_DIR):
         raise SkillError(f"Invalid skill_id {skill_id!r}: path escapes the skills directory")
     if not (resolved / SKILL_FILE).is_file():
@@ -158,21 +274,23 @@ def _supporting_files(skill_dir: Path) -> list[str]:
 
 def list_skills_impl() -> list[dict[str, Any]]:
     skills = []
-    for skill_id in _skill_ids():
-        skill_dir = _skill_dir(skill_id)
-        meta = _parse_frontmatter(_read_text(skill_dir / SKILL_FILE, f"{skill_id}/{SKILL_FILE}"))
-        name = meta.get("name") or skill_dir.name
-        description = meta.get("description") or ""
+    for entry in CATALOG.served:
+        skill_dir = _skill_dir(entry.name)
+        meta = _parse_frontmatter(_read_text(skill_dir / SKILL_FILE, f"{entry.name}/{SKILL_FILE}"))
+        description = entry.description if entry.description is not None else meta.get("description")
         extra = {k: v for k, v in meta.items() if k not in ("name", "description")}
-        entry: dict[str, Any] = {
-            "id": skill_id,
-            "name": str(name),
-            "description": str(description),
+        item: dict[str, Any] = {
+            "id": entry.name,
+            "name": entry.name,
+            "category": entry.category,
+            "tags": list(entry.tags),
+            "uri": f"skill://{entry.path}/{SKILL_FILE}",
+            "description": str(description or ""),
             "files": _supporting_files(skill_dir),
         }
         if extra:
-            entry["metadata"] = extra
-        skills.append(entry)
+            item["metadata"] = extra
+        skills.append(item)
     return skills
 
 
@@ -196,92 +314,97 @@ def read_skill_file_impl(skill_id: str, relative_path: str) -> str:
 def read_skill_uri(path: str) -> str:
     """Resolve the path part of skill://<path>.
 
-    Skill ids contain "/", so skill://<id>/<file> is ambiguous for URI templates.
-    Match the longest known skill id instead: exact id -> SKILL.md, id prefix -> file.
+    <path> starts with a served name (ce-debug), a category path (engineering/ce-debug)
+    or an old folder id (kw_plan). Match the longest known prefix: the bare ref is
+    SKILL.md, anything after it is a supporting file.
     """
-    path = path.strip("/")
-    ids = _skill_ids() + list(FOLDER_TO_ID)  # public ids, plus original folder ids
-    if path in ids:
-        return load_skill_impl(path)
-    for skill_id in sorted(ids, key=len, reverse=True):
-        if path.startswith(skill_id + "/"):
-            return read_skill_file_impl(skill_id, path[len(skill_id) + 1 :])
-    raise SkillError(f"No skill matches resource path {path!r}")
+    entry, rel = CATALOG.split_uri_path(path)
+    return load_skill_impl(entry.name) if rel is None else read_skill_file_impl(entry.name, rel)
 
 
 # --- Official Skills extension ----------------------------------------------
 
 
-def _aliased_skill(skill_id: str) -> Skill:
-    """Build a skill from an upstream folder, serving it under its URI-safe name.
+def _extension_skill(entry: Entry) -> Skill:
+    """Build the Skills-extension view of a skill.
 
-    Only the `name:` line in the SKILL.md frontmatter is rewritten, in memory.
-    Files on disk stay byte-identical to upstream.
+    Normally the folder as is. When the frontmatter name differs from the served name
+    (SEP-2640 needs name == last URI segment), only the `name:` line of SKILL.md is
+    rewritten, in memory. Files on disk stay byte-identical to upstream.
     """
-    folder = _skill_dir(skill_id)
+    folder = _skill_dir(entry.name)
+    if _parse_frontmatter(_read_text(folder / SKILL_FILE, entry.folder)).get("name") == entry.name:
+        return Skill.from_directory(folder)
     files = {SKILL_FILE: (folder / SKILL_FILE).read_bytes()}
     for rel in _supporting_files(folder):
         files[rel] = (folder / rel).read_bytes()
     head, sep, rest = files[SKILL_FILE].decode("utf-8").partition("\n---\n")
-    head, n = re.subn(r"(?m)^name:.*$", f"name: {skill_id}", head, count=1)
+    head, n = re.subn(r"(?m)^name:.*$", f"name: {entry.name}", head, count=1)
     if not sep or n != 1:
-        raise SkillError(f"{skill_id}: cannot rewrite frontmatter name")
+        raise SkillError(f"{entry.name}: cannot rewrite frontmatter name")
     files[SKILL_FILE] = (head + sep + rest).encode("utf-8")
     return Skill.from_files(files)
 
 
 def load_spec_skills() -> dict[str, Skill]:
-    """Snapshot every skill that meets the Agent Skills spec, keyed by skill id.
+    """Snapshot every served skill that meets the Agent Skills spec, keyed by URI path.
 
     SkillsDirectoryProvider refuses to start when any folder is invalid. Here an
     invalid folder (e.g. over the 16 MiB per-skill limit) is skipped with a
-    warning instead: it stays reachable through the compatibility tools.
+    warning instead: it stays reachable through the compatibility tools and templates.
     """
     skills: dict[str, Skill] = {}
-    for skill_id in _skill_ids():
+    for entry in CATALOG.served:
         try:
-            if skill_id in ID_TO_FOLDER:
-                skills[skill_id] = _aliased_skill(skill_id)
-            else:
-                skills[skill_id] = Skill.from_directory(SKILLS_DIR / skill_id)
+            skills[entry.path] = _extension_skill(entry)
         except (OSError, ValueError) as exc:
             reason = str(exc).splitlines()[0] if str(exc) else type(exc).__name__
-            print(f"WARN: skill {skill_id!r} not in Skills extension: {reason}", file=sys.stderr)
+            print(f"WARN: skill {entry.name!r} not in Skills extension: {reason}", file=sys.stderr)
     return skills
 
 
 # --- MCP surface -------------------------------------------------------------
 
+try:
+    CATALOG = load_catalog()
+except CatalogError as exc:
+    print(f"FATAL: {exc}", file=sys.stderr)
+    sys.exit(1)
+for _folder in _uncataloged(CATALOG):
+    print(f"WARN: skills/{_folder} has no catalog.yaml entry: not served", file=sys.stderr)
+
 mcp = FastMCP(
     "central-skills",
     instructions=(
-        "Read-only library of agent skills. Call list_skills, then load_skill(<id>) and "
-        "read_skill_file(<id>, <path>) for supporting files. Skill ids are folder paths "
-        "relative to skills/, e.g. 'automations/heartbeat'. Clients with the "
-        "io.modelcontextprotocol/skills extension can use skills/list and skills/get."
+        "Read-only library of agent skills, grouped by category. Call list_skills, then "
+        "load_skill(<id>) and read_skill_file(<id>, <path>) for supporting files. A skill id "
+        "is its served name, e.g. 'ce-debug'. URIs: skill://<category>/<name>/SKILL.md, or "
+        "skill://<name>. Clients with the io.modelcontextprotocol/skills extension can use "
+        "skills/list and skills/get."
     ),
 )
 # Registers the io.modelcontextprotocol/skills extension and the concrete
-# skill://<id>/<file> resources. Concrete resources win over the legacy
-# templates below, which still serve skill://<id> and spec-invalid skills.
+# skill://<category>/<name>/<file> resources. Concrete resources win over the
+# templates below, which serve skill://<name>[/<file>], old folder ids and
+# spec-invalid skills.
 mcp.add_provider(SkillCatalogProvider(load_spec_skills()))
 
 
 @mcp.tool(annotations={"readOnlyHint": True})
 def list_skills() -> list[dict[str, Any]]:
-    """List all skills: id, name, description, and supporting file paths (relative to the skill folder)."""
+    """List served skills: id (served name), category, tags, uri, description, and supporting file paths (relative to the skill folder)."""
     return list_skills_impl()
 
 
 @mcp.tool(annotations={"readOnlyHint": True})
 def load_skill(skill_id: str) -> str:
-    """Return the full SKILL.md of a skill. skill_id is a path relative to skills/, e.g. 'automations/heartbeat'."""
+    """Return the full SKILL.md of a skill. skill_id is a served name, e.g. 'ce-debug' (old folder ids like 'kw_plan' also work)."""
     return load_skill_impl(skill_id)
 
 
 @mcp.tool(annotations={"readOnlyHint": True})
 def read_skill_file(skill_id: str, relative_path: str) -> str:
-    """Return the text of a supporting file inside a skill folder, e.g. ('automations/heartbeat', 'reference/CLI.md')."""
+    """Return the text of a supporting file inside a skill folder, e.g. ('fix-your-skills', 'reference/method.md')."""
     return read_skill_file_impl(skill_id, relative_path)
 
 
