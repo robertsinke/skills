@@ -169,7 +169,7 @@ async def main():
     async with py, ts, pye, tse:
         # initialize
         pi, ti = raw_init(os.environ["PY_URL"]), raw_init(os.environ["TS_URL"])
-        rec("initialize", "instructions", pi.get("instructions"), ti.get("instructions"))
+        rec("initialize", "instructions", pi.get("instructions"), ti.get("instructions"), "TS instructs clients to use suggest_skills first")
         rec("initialize", "serverInfo.name", pi["serverInfo"]["name"], ti["serverInfo"]["name"])
         rec("initialize", "protocolVersion", pi["protocolVersion"], ti["protocolVersion"])
         rec("initialize", "version", pi["serverInfo"]["version"], ti["serverInfo"]["version"], "server version string differs by design")
@@ -182,7 +182,8 @@ async def main():
             return json.dumps(d, sort_keys=True)
         pt = {t.name: t for t in await py.list_tools()}
         tt = {t.name: t for t in await ts.list_tools()}
-        rec("tools/list", "names", sorted(pt), sorted(tt))
+        rec("tools/list", "names", sorted(pt), sorted(set(tt) - {"suggest_skills"}))
+        rec("tools/list", "TS suggestion tool", True, "suggest_skills" in tt)
         for n in pt:
             if n in tt:
                 for f in ("title", "description", "annotations"):
@@ -204,7 +205,8 @@ async def main():
         # extension clients
         pt_e = {t.name for t in await pye.list_tools()}
         tt_e = {t.name for t in await tse.list_tools()}
-        rec("ext-client tools/list", "tools visible to extension clients", sorted(pt_e), sorted(tt_e), "TS hides the compat tools from extension clients (spike design); Python shows them")
+        rec("ext-client tools/list", "tools visible to extension clients", sorted(pt_e), sorted(tt_e - {"suggest_skills"}), "TS hides the compat tools from extension clients (spike design); Python shows them")
+        rec("ext-client tools/list", "TS suggestion tool", True, "suggest_skills" in tt_e)
         ptpe = {t.name for t in await pye.list_resource_templates()}
         ttpe = {t.name for t in await tse.list_resource_templates()}
         rec("ext-client templates", "templates visible to extension clients", sorted(ptpe), sorted(ttpe), "TS hides the legacy templates from extension clients")

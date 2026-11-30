@@ -1,20 +1,19 @@
 import * as z from 'zod';
-import { McpServer, ProtocolError, ProtocolErrorCode, ResourceTemplate, type ClientCapabilities } from '@modelcontextprotocol/server';
+import { McpServer, ResourceTemplate, type ClientCapabilities } from '@modelcontextprotocol/server';
 import type { SkillCatalog } from '@modelcontextprotocol/server/ext/skills';
 import { SKILL_FILE, SkillError } from './catalog.js';
 import type { CatalogSkillFiles } from './skillFiles.js';
 import type { Library } from './library.js';
+import { suggestSkills } from './rank.js';
 
 export const SKILLS_EXT = 'io.modelcontextprotocol/skills';
 export const COMPAT_TOOLS = ['list_skills', 'load_skill', 'read_skill_file'] as const;
 export const SERVER_NAME = 'central-skills';
 
 export const INSTRUCTIONS =
-  'Read-only library of agent skills, grouped by category. Call list_skills, then ' +
-  "load_skill(<id>) and read_skill_file(<id>, <path>) for supporting files. A skill id " +
-  "is its served name, e.g. 'ce-debug'. URIs: skill://<category>/<name>/SKILL.md, or " +
-  'skill://<name>. Clients with the io.modelcontextprotocol/skills extension can use ' +
-  'skills/list and skills/get.';
+  'Read-only library of agent skills, grouped by category. Call suggest_skills first with the user request, ' +
+  'then load only the returned skills using load_skill or skills/get or resources/read as appropriate. ' +
+  'Use list_skills as a fallback when available. Use read_skill_file or resources/read for supporting files.';
 
 export const hasSkillsExt = (caps: ClientCapabilities | Record<string, unknown> | undefined): boolean => {
   const ext = (caps as { extensions?: Record<string, unknown> } | undefined)?.extensions;
@@ -63,6 +62,17 @@ const toolError = (tool: string, exc: unknown): Error => new Error(`Error callin
 export function buildServer(deps: Deps, opts: { withCompat: boolean }): McpServer {
   const { lib, files, catalog } = deps;
   const mcp = new McpServer({ name: SERVER_NAME, version: deps.version }, { instructions: INSTRUCTIONS });
+
+  mcp.registerTool('suggest_skills', {
+    title: 'Suggest Skills',
+    description: 'Rank skills for a user request, excluding skills already loaded.',
+    inputSchema: z.object({ task: z.string(), loaded: z.array(z.string()).default([]), k: z.number().int().default(3) }).strict(),
+    outputSchema: z.object({ result: z.array(z.object({ uri: z.string(), name: z.string(), score: z.number(), reason: z.string() })) }),
+    annotations: { readOnlyHint: true },
+  }, async ({ task, loaded, k }) => {
+    const result = suggestSkills(task, await lib.listSkills(), loaded, k);
+    return { content: [{ type: 'text', text: JSON.stringify(result) }], structuredContent: { result } };
+  });
 
   if (opts.withCompat) {
     const readOnly = { readOnlyHint: true };
@@ -130,15 +140,6 @@ export function buildServer(deps: Deps, opts: { withCompat: boolean }): McpServe
     mcp.registerResource('skill_file_resource', tpl('skill://{skill_id*}/{relative_path*}', '^skill://(?<skill_id>.+)/(?<relative_path>.+)$'),
       { description: 'Supporting file of a skill (mirrors read_skill_file).', mimeType: 'text/plain' },
       (uri) => read(uri, 'text/plain'));
-  }
-
-  if (!opts.withCompat) {
-    // No tools for extension clients, but tools/list must still answer (empty) instead of "Method not found".
-    mcp.server.registerCapabilities({ tools: {} });
-    mcp.server.setRequestHandler('tools/list', () => ({ tools: [] }));
-    mcp.server.setRequestHandler('tools/call', (request) => {
-      throw new ProtocolError(ProtocolErrorCode.InvalidParams, `Tool ${request.params.name} not found`);
-    });
   }
 
   catalog.attach(mcp);
