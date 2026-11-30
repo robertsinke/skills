@@ -8,7 +8,10 @@ Usage:
 from __future__ import annotations
 
 import asyncio
+import base64
+import hashlib
 import json
+import time
 import os
 import sys
 import urllib.error
@@ -17,6 +20,7 @@ from pathlib import Path
 
 from fastmcp import Client
 from fastmcp.client.transports import StreamableHttpTransport
+from fastmcp.skills import Skill, SkillsClientExtension
 
 URL = sys.argv[1] if len(sys.argv) > 1 else "http://127.0.0.1:8000/mcp"
 KEY = os.environ["MCP_API_KEY"]
@@ -58,6 +62,29 @@ def text_of(result) -> str:
     return result.content[0].text if hasattr(result, "content") else result[0].text
 
 
+def bytes_of(contents) -> bytes:
+    """Resource contents as bytes. Spec resources with a non-text/* mime type are blobs."""
+    item = contents[0]
+    blob = getattr(item, "blob", None)
+    return base64.b64decode(blob) if blob is not None else item.text.encode("utf-8")
+
+
+def spec_ids(ids: list[str]) -> list[str]:
+    """Skill ids the server can serve through the official extension (same check as server.py)."""
+    ok = []
+    for sid in ids:
+        try:
+            Skill.from_directory(SKILLS / sid)
+            ok.append(sid)
+        except (OSError, ValueError):
+            pass
+    return ok
+
+
+def digest(path: Path) -> str:
+    return "sha256:" + hashlib.sha256(path.read_bytes()).hexdigest()
+
+
 async def expect_error(coro, label: str) -> None:
     try:
         out = await coro
@@ -92,17 +119,26 @@ async def main() -> None:
             check(got == disk, f"load_skill({s['id']}) byte-equal ({len(got)} chars)")
             res = text_of(await c.read_resource(f"skill://{s['id']}"))
             check(res == disk, f"resource skill://{s['id']} byte-equal")
-            res2 = text_of(await c.read_resource(f"skill://{s['id']}/SKILL.md"))
+            res2 = bytes_of(await c.read_resource(f"skill://{s['id']}/SKILL.md")).decode()
             check(res2 == disk, f"resource skill://{s['id']}/SKILL.md byte-equal")
             if s["files"]:
                 f = next((x for x in s["files"] if x.endswith((".md", ".sh", ".py"))), s["files"][0])
                 disk_f = (SKILLS / s["id"] / f).read_text()
                 got = text_of(await c.call_tool("read_skill_file", {"skill_id": s["id"], "relative_path": f}))
                 check(got == disk_f, f"read_skill_file({s['id']}, {f}) byte-equal")
-                res = text_of(await c.read_resource(f"skill://{s['id']}/{f}"))
-                check(res == disk_f, f"resource skill://{s['id']}/{f} byte-equal")
+                res = bytes_of(await c.read_resource(f"skill://{s['id']}/{f}"))
+                check(res == (SKILLS / s["id"] / f).read_bytes(), f"resource skill://{s['id']}/{f} byte-equal")
         templates = [t.uriTemplate for t in await c.list_resource_templates()]
         check(len(templates) == 2, f"resource templates {templates}")
+        check(not any("kw_" in i or ":" in i for i in ids), "legacy ids have no kw_ or ':'")
+        check(all(f"kw-{n}" in ids for n in ("brainstorm", "compound", "confidence", "plan", "review", "work")),
+              "legacy list_skills returns kw-* ids")
+        names = {s["id"]: s["name"] for s in skills}
+        check(all(names[f"kw-{n}"] == f"kw-{n}" for n in ("plan", "work")), "kw-* frontmatter name == folder")
+        excluded = sorted(set(ids) - set(spec_ids(ids)))
+        for sid in excluded:
+            got = text_of(await c.call_tool("load_skill", {"skill_id": sid}))
+            check(got == (SKILLS / sid / "SKILL.md").read_text(), f"spec-invalid {sid} still served by load_skill")
 
         # 4. Traversal
         for sid in ["../server.py", "..", "", ".", "agents", "/etc", "fix-your-skills/../../..", "../.git"]:
@@ -117,6 +153,44 @@ async def main() -> None:
                     "skill://fix-your-skills/%2e%2e/%2e%2e/server.py", "skill://%2e%2e/server.py",
                     "skill://fix-your-skills/../ce-plan/SKILL.md"]:
             await expect_error(c.read_resource(uri), f"resource {uri}")
+
+    # 5. Official Skills extension (io.modelcontextprotocol/skills, SEP-2640)
+    async with Client(transport, extensions=[SkillsClientExtension()]) as c:
+        exts = (c.server_capabilities.extensions or {}).keys()
+        check("io.modelcontextprotocol/skills" in exts, f"server declares skills extension {list(exts)}")
+        check(c.server_capabilities.resources is not None, "server declares resources capability")
+        t0 = time.monotonic()
+        official = await c.list_skills()
+        print(f"INFO skills/list took {time.monotonic() - t0:.2f}s for {len(official)} skills")
+        by_id = {e.uri.removeprefix("skill://").removesuffix("/SKILL.md"): e for e in official}
+        check(sorted(by_id) == spec_ids(ids), f"official ids == spec-valid legacy ids ({len(by_id)})")
+        bad = []
+        for sid, e in by_id.items():
+            fm = e.frontmatter.model_dump()
+            if e.uri != f"skill://{sid}/SKILL.md" or fm.get("name") != sid.split("/")[-1] or not fm.get("description"):
+                bad.append(f"{sid}: entry")
+            uris = {r.uri for r in e.resources}
+            if f"skill://{sid}/SKILL.md" not in uris:
+                bad.append(f"{sid}: no SKILL.md resource")
+            for r in e.resources:
+                path = SKILLS / sid / r.uri.removeprefix(f"skill://{sid}/")
+                if r.digest != digest(path) or r.size != path.stat().st_size:
+                    bad.append(f"{r.uri}: digest/size")
+        check(not bad, f"official entries: uri, frontmatter, sha256 digest + size match disk {bad[:5]}")
+
+        e = await c.get_skill("skill://kw-plan/SKILL.md")
+        check(e.uri == "skill://kw-plan/SKILL.md" and e.frontmatter.model_dump()["name"] == "kw-plan",
+              "skills/get skill://kw-plan/SKILL.md")
+        md = bytes_of(await c.read_resource("skill://kw-plan/SKILL.md"))
+        check(md == (SKILLS / "kw-plan" / "SKILL.md").read_bytes(), "resources/read skill://kw-plan/SKILL.md byte-equal")
+
+        sid = "fix-your-skills"
+        e = await c.get_skill(f"skill://{sid}/SKILL.md")
+        files = sorted(r.uri.removeprefix(f"skill://{sid}/") for r in e.resources)
+        check(len(files) > 1 and "SKILL.md" in files, f"skills/get {sid}: {files}")
+        for f in files:
+            got = bytes_of(await c.read_resource(f"skill://{sid}/{f}"))
+            check(got == (SKILLS / sid / f).read_bytes(), f"resources/read skill://{sid}/{f} byte-equal")
 
     print(f"\n{len(FAILS)} failure(s)")
     sys.exit(1 if FAILS else 0)

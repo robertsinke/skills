@@ -3,6 +3,13 @@
 Read-only MCP server that serves the skills in ./skills over Streamable HTTP.
 Skill scripts are served as text and never executed.
 
+Two access paths:
+- Official MCP Skills extension (io.modelcontextprotocol/skills, SEP-2640):
+  skills/list, skills/get, and resources/read at skill://<id>/<file>, served by
+  FastMCP's SkillCatalogProvider (sha256 digests + sizes in each manifest).
+- Compatibility layer: tools list_skills / load_skill / read_skill_file and the
+  legacy skill://{skill_id} and skill://{skill_id}/{relative_path} templates.
+
 Skill id = path of the skill folder relative to ./skills, POSIX style,
 e.g. "automations/heartbeat". A skill folder is any folder that has SKILL.md.
 
@@ -19,6 +26,8 @@ from typing import Any
 
 import yaml
 from fastmcp import FastMCP
+from fastmcp.skills import Skill
+from fastmcp.skills.provider import SkillCatalogProvider
 from starlette.middleware import Middleware
 from starlette.responses import JSONResponse
 
@@ -181,6 +190,26 @@ def read_skill_uri(path: str) -> str:
     raise SkillError(f"No skill matches resource path {path!r}")
 
 
+# --- Official Skills extension ----------------------------------------------
+
+
+def load_spec_skills() -> dict[str, Skill]:
+    """Snapshot every skill that meets the Agent Skills spec, keyed by skill id.
+
+    SkillsDirectoryProvider refuses to start when any folder is invalid. Here an
+    invalid folder (e.g. over the 16 MiB per-skill limit) is skipped with a
+    warning instead: it stays reachable through the compatibility tools.
+    """
+    skills: dict[str, Skill] = {}
+    for skill_id in _skill_ids():
+        try:
+            skills[skill_id] = Skill.from_directory(SKILLS_DIR / skill_id)
+        except (OSError, ValueError) as exc:
+            reason = str(exc).splitlines()[0] if str(exc) else type(exc).__name__
+            print(f"WARN: skill {skill_id!r} not in Skills extension: {reason}", file=sys.stderr)
+    return skills
+
+
 # --- MCP surface -------------------------------------------------------------
 
 mcp = FastMCP(
@@ -188,9 +217,14 @@ mcp = FastMCP(
     instructions=(
         "Read-only library of agent skills. Call list_skills, then load_skill(<id>) and "
         "read_skill_file(<id>, <path>) for supporting files. Skill ids are folder paths "
-        "relative to skills/, e.g. 'automations/heartbeat'."
+        "relative to skills/, e.g. 'automations/heartbeat'. Clients with the "
+        "io.modelcontextprotocol/skills extension can use skills/list and skills/get."
     ),
 )
+# Registers the io.modelcontextprotocol/skills extension and the concrete
+# skill://<id>/<file> resources. Concrete resources win over the legacy
+# templates below, which still serve skill://<id> and spec-invalid skills.
+mcp.add_provider(SkillCatalogProvider(load_spec_skills()))
 
 
 @mcp.tool(annotations={"readOnlyHint": True})

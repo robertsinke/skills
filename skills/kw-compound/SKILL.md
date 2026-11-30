@@ -1,5 +1,5 @@
 ---
-name: kw:compound
+name: kw-compound
 description: Extract and save learnings from a completed knowledge work session. Saves to docs/knowledge/ so future plans automatically find them.
 ---
 
@@ -137,7 +137,7 @@ source: [brief description of what triggered this]
 **Saved:**
 - docs/knowledge/{filename}.md
 
-**This learning will be surfaced by /kw:plan** when future work touches:
+**This learning will be surfaced by /kw-plan** when future work touches:
 - [list the tags that would trigger retrieval]
 ```
 
@@ -146,7 +146,7 @@ Use AskUserQuestion:
 **Question:** "Learnings saved. What next?"
 
 **Options:**
-1. **Run `/kw:plan`** — Start a new planning cycle (the learnings will be found)
+1. **Run `/kw-plan`** — Start a new planning cycle (the learnings will be found)
 2. **Push to Proof** — Share the learnings for team review
 3. **Done** — Session complete
 
@@ -162,7 +162,7 @@ Use AskUserQuestion:
 
 * **Confidence matters.** Mark `low` if based on one data point. Mark `high` if verified across multiple sessions or with data.
 
-* **Tags are for retrieval.** Choose tags that `/kw:plan`'s grep search would match on. Think: "What future question would this answer?"
+* **Tags are for retrieval.** Choose tags that `/kw-plan`'s grep search would match on. Think: "What future question would this answer?"
 
 ## Pipeline Mode
 

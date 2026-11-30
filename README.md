@@ -42,29 +42,90 @@ reference, and two scripts for the mechanical half. Full detail in
 `skills/fix-your-skills/reference/method.md`.
 
 All other skills live in `skills/<id>/SKILL.md`; use the MCP server's
-`list_skills` (or browse the folder) for the full list.
+`skills/list` or `list_skills` (or browse the folder) for the full list.
 
 ## Central Skills MCP server
 
 `server.py` serves every skill in `skills/` to any MCP client over Streamable
 HTTP at `/mcp`. Read-only: it returns file text and never runs skill scripts.
 
+Public URL: **<https://skills.inhouse.works/mcp>**
+
+### Auth: two layers
+
+Every request needs both:
+
+1. **Cloudflare Access** service token headers: `CF-Access-Client-Id` and
+   `CF-Access-Client-Secret`. Without them Cloudflare answers (403 or a
+   redirect to the Access login) before the request reaches the server.
+2. **Bearer key**: `Authorization: Bearer <MCP_API_KEY>`. Without it the server
+   answers `401`.
+
+On Robert's Mac the values live outside the repo (never commit them):
+
+| File | Contents |
+|---|---|
+| `~/.config/skills-mcp/cf_access` | two lines: line 1 `CF-Access-Client-Id` (ends in `.access`), line 2 `CF-Access-Client-Secret` |
+| `~/.config/skills-mcp/api_key` | the `MCP_API_KEY` Bearer key |
+
+Export them as environment variables for client configs:
+
+```sh
+export SKILLS_CF_ACCESS_CLIENT_ID="$(sed -n 1p ~/.config/skills-mcp/cf_access)"
+export SKILLS_CF_ACCESS_CLIENT_SECRET="$(sed -n 2p ~/.config/skills-mcp/cf_access)"
+export SKILLS_MCP_API_KEY="$(cat ~/.config/skills-mcp/api_key)"
+```
+
+Check (expect `200`; drop a header to see `403`/`401`):
+
+```sh
+curl -s -o /dev/null -w '%{http_code}\n' -X POST https://skills.inhouse.works/mcp \
+  -H "CF-Access-Client-Id: $SKILLS_CF_ACCESS_CLIENT_ID" \
+  -H "CF-Access-Client-Secret: $SKILLS_CF_ACCESS_CLIENT_SECRET" \
+  -H "Authorization: Bearer $SKILLS_MCP_API_KEY" \
+  -H 'Content-Type: application/json' -H 'Accept: application/json, text/event-stream' \
+  -d '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"curl","version":"0"}}}'
+```
+
 ### Skill ids
 
 A skill id is the skill folder path relative to `skills/`, POSIX style. The
-layout is flat, so ids are folder names. Any folder that contains `SKILL.md`
-is a skill (nested folders also work):
+layout is flat, so ids are folder names, e.g. `fix-your-skills`, `ce-plan`,
+`kw-plan`. Folder name must equal the `name` in the `SKILL.md` frontmatter and
+use only lowercase letters, digits and hyphens (Agent Skills spec), so the id
+is URI-safe.
 
-| id | folder |
+### Access method A: official MCP Skills extension
+
+The server declares the `io.modelcontextprotocol/skills` extension
+([SEP-2640](https://modelcontextprotocol.io/extensions/skills/overview)) and the
+`resources` capability, served by FastMCP's `SkillCatalogProvider`
+([docs](https://gofastmcp.com/docs/servers/skills)).
+
+| Request | Returns |
 |---|---|
-| `fix-your-skills` | `skills/fix-your-skills` |
-| `ce-plan` | `skills/ce-plan` |
+| `skills/list` | one entry per skill: `uri` (`skill://<id>/SKILL.md`), `frontmatter`, and `resources` - every file with `uri`, `digest` (`sha256:...`) and `size` in bytes |
+| `skills/get` `{uri: "skill://<id>/SKILL.md"}` | the same entry for one skill |
+| `resources/read` `skill://<id>/SKILL.md` | the SKILL.md |
+| `resources/read` `skill://<id>/<file>` | a supporting file, e.g. `skill://fix-your-skills/reference/method.md` |
 
-`name` and `description` come from the `SKILL.md` YAML frontmatter
-(`yaml.safe_load`); other frontmatter keys are returned as `metadata`. Without
-frontmatter, `name` is the folder name.
+FastMCP client:
 
-### Tools and resources
+```python
+from fastmcp import Client
+from fastmcp.skills import SkillsClientExtension
+
+async with Client(transport, extensions=[SkillsClientExtension()]) as c:
+    skills = await c.list_skills()
+    plan = await c.get_skill("skill://kw-plan/SKILL.md")
+    text = await c.read_resource("skill://kw-plan/SKILL.md")
+```
+
+Skills that fail the spec are left out of the extension with a startup
+`WARN` and stay available through method B. Today that is only `archify`
+(18 MiB; the spec limit is 16 MiB per skill).
+
+### Access method B: compatibility tools and legacy resources
 
 | Tool | Returns |
 |---|---|
@@ -72,55 +133,18 @@ frontmatter, `name` is the folder name.
 | `load_skill(skill_id)` | full `SKILL.md` |
 | `read_skill_file(skill_id, relative_path)` | text of one file in the skill folder |
 
-| Resource | Mirrors |
+| Resource template | Mirrors |
 |---|---|
 | `skill://{skill_id}` e.g. `skill://fix-your-skills` | `load_skill` |
 | `skill://{skill_id}/{relative_path}` e.g. `skill://fix-your-skills/reference/method.md` | `read_skill_file` |
+
+`name` and `description` come from the `SKILL.md` YAML frontmatter
+(`yaml.safe_load`); other frontmatter keys are returned as `metadata`.
 
 Every path is checked with `Path.resolve()` + `is_relative_to()` before any
 read. A `skill_id` must resolve to a folder inside `skills/` that has
 `SKILL.md`; a `relative_path` must resolve to a file inside that skill folder.
 Anything else (`../server.py`, `../../.env`, absolute paths) is an error.
-
-### Run locally
-
-```sh
-python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
-MCP_API_KEY=$(openssl rand -hex 32) .venv/bin/python server.py   # 0.0.0.0:${PORT:-8000}/mcp
-```
-
-The server exits at startup if `MCP_API_KEY` is missing or empty. Every HTTP
-request needs `Authorization: Bearer $MCP_API_KEY`; otherwise the response is
-`401`. Acceptance tests (server must be running):
-
-```sh
-MCP_API_KEY=test-key .venv/bin/python tests/acceptance.py
-```
-
-### Deploy to Railway
-
-1. Create a project from this GitHub repo: Railway dashboard -> **New Project** -> **Deploy from GitHub repo** -> `robertsinke/skills`. Railway builds the `Dockerfile`.
-   CLI alternative:
-   ```sh
-   railway login
-   railway init            # create a project
-   railway up              # deploy from this folder
-   ```
-2. Set the API key (generate it locally; never commit it):
-   ```sh
-   railway variables --set "MCP_API_KEY=$(openssl rand -hex 32)"
-   ```
-   Railway sets `PORT` itself; do not set it.
-3. Generate a public domain: service **Settings** -> **Networking** -> **Generate Domain**, or:
-   ```sh
-   railway domain
-   ```
-4. Check: `curl -i https://<domain>/mcp` returns `401`.
-5. Read the key back when you configure clients: `railway variables --kv | grep MCP_API_KEY`.
-
-With the GitHub-connected (dashboard) setup, Railway redeploys on each push to `main`, including the daily skill update below. `railway up` deploys only when you run it.
-
-Do not set a Railway healthcheck path: every route, including `/mcp`, returns `401` without a token.
 
 ### Client config
 
@@ -131,14 +155,28 @@ Claude Code (`.mcp.json` in a project, or `~/.claude.json`):
   "mcpServers": {
     "skills": {
       "type": "http",
-      "url": "https://<domain>/mcp",
-      "headers": { "Authorization": "Bearer ${SKILLS_MCP_API_KEY}" }
+      "url": "https://skills.inhouse.works/mcp",
+      "headers": {
+        "CF-Access-Client-Id": "${SKILLS_CF_ACCESS_CLIENT_ID}",
+        "CF-Access-Client-Secret": "${SKILLS_CF_ACCESS_CLIENT_SECRET}",
+        "Authorization": "Bearer ${SKILLS_MCP_API_KEY}"
+      }
     }
   }
 }
 ```
 
-Or: `claude mcp add --transport http skills https://<domain>/mcp --header "Authorization: Bearer $SKILLS_MCP_API_KEY"`
+Or:
+
+```sh
+claude mcp add --transport http skills https://skills.inhouse.works/mcp \
+  --header "CF-Access-Client-Id: $SKILLS_CF_ACCESS_CLIENT_ID" \
+  --header "CF-Access-Client-Secret: $SKILLS_CF_ACCESS_CLIENT_SECRET" \
+  --header "Authorization: Bearer $SKILLS_MCP_API_KEY"
+```
+
+(The CLI form writes the expanded values into `~/.claude.json`; the JSON form
+keeps only variable references.)
 
 Cursor (`~/.cursor/mcp.json` or `.cursor/mcp.json`):
 
@@ -146,23 +184,55 @@ Cursor (`~/.cursor/mcp.json` or `.cursor/mcp.json`):
 {
   "mcpServers": {
     "skills": {
-      "url": "https://<domain>/mcp",
-      "headers": { "Authorization": "Bearer ${env:SKILLS_MCP_API_KEY}" }
+      "url": "https://skills.inhouse.works/mcp",
+      "headers": {
+        "CF-Access-Client-Id": "${env:SKILLS_CF_ACCESS_CLIENT_ID}",
+        "CF-Access-Client-Secret": "${env:SKILLS_CF_ACCESS_CLIENT_SECRET}",
+        "Authorization": "Bearer ${env:SKILLS_MCP_API_KEY}"
+      }
     }
   }
 }
 ```
 
-Keep the key in an environment variable (`SKILLS_MCP_API_KEY`), not in a
-committed file.
+Keep the values in environment variables, not in a committed file.
+
+### Run locally
+
+```sh
+python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
+MCP_API_KEY=$(openssl rand -hex 32) .venv/bin/python server.py   # 0.0.0.0:${PORT:-8000}/mcp
+```
+
+The server exits at startup if `MCP_API_KEY` is missing or empty. Locally there
+is no Cloudflare layer: only the Bearer key. Every HTTP request needs
+`Authorization: Bearer $MCP_API_KEY`; otherwise the response is `401`.
+Acceptance tests (server must be running; covers auth, both access methods,
+digests/sizes, and path traversal):
+
+```sh
+MCP_API_KEY=test-key .venv/bin/python tests/acceptance.py [http://127.0.0.1:8000/mcp]
+```
+
+### Deploy
+
+Railway builds the `Dockerfile` and redeploys on each push to `main`
+(including the daily skill update below). `MCP_API_KEY` is a Railway variable;
+Railway sets `PORT`. Public traffic reaches it only through
+`https://skills.inhouse.works` behind Cloudflare Access.
+
+Do not set a Railway healthcheck path: every route, including `/mcp`, returns
+`401` without a token.
 
 ### Spec deviations
 
 - **Auth:** a Starlette ASGI middleware (`BearerAuthMiddleware`) passed through `mcp.run(transport="http", middleware=[...])`, not a FastMCP `TokenVerifier`. It guards every HTTP route, compares with `hmac.compare_digest`, and returns `401` with `WWW-Authenticate: Bearer`.
-- **Resource templates:** ids may contain `/` (nested folders are supported), so the templates are `skill://{skill_id*}` and `skill://{skill_id*}/{relative_path*}`. Both resolve by the longest matching skill id, so `skill://fix-your-skills/SKILL.md` gives the same result from either template.
+- **Skills provider:** `SkillCatalogProvider` fed by `load_spec_skills()` in `server.py`, not `SkillsDirectoryProvider`. The directory provider refuses to start when any folder fails the spec; this loader skips such a folder with a `WARN` and keeps it in method B.
+- **Legacy file URIs:** for skills in the extension, `skill://<id>/<file>` now resolves to the extension's concrete resource (it wins over the legacy template). Content is the same, but a file whose mime type is not `text/*` (e.g. `.sh`, `.json`) comes back as a base64 `blob`, not `text`. `read_skill_file` still returns text.
+- **Resource templates:** ids may contain `/` (nested folders are supported), so the templates are `skill://{skill_id*}` and `skill://{skill_id*}/{relative_path*}`. Both resolve by the longest matching skill id.
 - **`list_skills`:** returns `files` (supporting file paths) plus an optional `metadata` key with extra frontmatter.
 - **`update_skills.sh`:** adds `--init` to the submodule update, and a failed update is a warning (exit 0), so the daily job does not fail on upstream problems.
-- **FastMCP version:** `requirements.txt` pins `fastmcp>=4.2` (tested on 4.2.6) instead of the originally specified `>=2.0`, because `run(middleware=...)` and `{x*}` resource templates need a newer FastMCP.
+- **FastMCP version:** `requirements.txt` pins `fastmcp>=4.2` (tested on 4.2.6), needed for the Skills extension, `run(middleware=...)` and `{x*}` templates.
 
 ### Automatic skill updates
 
