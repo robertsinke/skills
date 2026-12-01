@@ -31,6 +31,7 @@ describe('bearer auth (same behaviour as the Python middleware)', () => {
     const r = await raw(app, { body: initializeBody(), auth: false, headers: { authorization: header } });
     expect(r.status).toBe(401);
     expect(r.body).toEqual(UNAUTH);
+    expect(r.headers.get('www-authenticate')).toBe('Bearer realm="skills-mcp"');
   });
 
   it('accepts the key, scheme case-insensitively, and ignores surrounding spaces in the token', async () => {
@@ -40,15 +41,15 @@ describe('bearer auth (same behaviour as the Python middleware)', () => {
     }
   });
 
-  it('every method and path is gated, before routing', async () => {
-    for (const [method, path] of [['GET', '/mcp'], ['DELETE', '/mcp'], ['POST', '/nope'], ['GET', '/'], ['OPTIONS', '/mcp'], ['GET', '/health']] as const) {
+  it('every MCP method remains gated', async () => {
+    for (const [method, path] of [['GET', '/mcp'], ['DELETE', '/mcp'], ['OPTIONS', '/mcp']] as const) {
       const r = await raw(app, { method, path, auth: false });
       expect(r.status, `${method} ${path}`).toBe(401);
     }
   });
 
   it('an authorized request to an unknown path is 404 Not Found (as FastMCP)', async () => {
-    for (const path of ['/', '/nope', '/health', '/mcp/x']) {
+    for (const path of ['/nope', '/health', '/mcp/x']) {
       const r = await raw(app, { method: 'GET', path });
       expect(r.status, path).toBe(404);
       expect(r.text).toBe('Not Found');

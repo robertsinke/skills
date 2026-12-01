@@ -16,3 +16,7 @@ node_modules/
 .bench/
 .lavish/
 .DS_Store
+
+/build-ui/
+
+/dist/

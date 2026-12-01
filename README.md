@@ -51,9 +51,13 @@ HTTP at `/mcp`. Read-only: it returns file text and never runs skill scripts.
 
 Public URL: **<https://skills.inhouse.works/mcp>**
 
-### Auth: two layers
+### Browse and auth
 
-Every request needs both:
+The read-only UI will be at <https://skills.inhouse.works/> behind Cloudflare Access. Its page and read-only APIs do not require the MCP API key. The Node server does not verify Access credentials, so keep it behind Access and restrict direct access to the origin.
+
+For a local preview, run `npm ci`, then `MCP_API_KEY=local-preview npm run dev` and open <http://localhost:8000/>.
+
+Requests to `/mcp` need both:
 
 1. **Cloudflare Access** service token headers: `CF-Access-Client-Id` and
    `CF-Access-Client-Secret`. Without them Cloudflare answers (403 or a
