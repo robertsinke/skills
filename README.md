@@ -148,12 +148,16 @@ templates return the upstream file unchanged and accept both names.
 The daily update job can add new upstream folders. CI fails until they have a
 catalog entry.
 
-### Adding skills from the UI
+### Managing skills from the UI
 
 The web UI has an **Add skills** view (sidebar). It never writes to `main` and never writes to the server disk: it opens a pull request on `robertsinke/skills` for review, and merging deploys as usual.
 
 1. **From GitHub:** paste `owner/repo`, a `github.com` URL, a `.git` URL, or a `/tree/<branch>/<folder>` URL and click "Fetch and preview". Every folder with a `SKILL.md` is listed with its description, `SKILL.md`, file list and a warning for scripts. **skills.sh:** search the market, then "Preview" a GitHub-hosted result to land in the same list (non-GitHub results only link to skills.sh).
 2. Select skills, edit the id, category and tags, and click "Open pull request". The server re-fetches the files at the previewed commit SHA (client content is never trusted), commits `skills/<id>/...` plus entries in `catalog.ts.yaml` and `catalog.yaml` to a new branch `add-skill/...`, and returns the PR link.
+
+Select a skill in the list to manage it. If a source is recorded, **Check for updates** compares the recorded upstream commit with its current ref and shows file diffs and local changes. **Open update PR** replaces the skill files at the selected commit and warns about local changes. **Edit** changes SKILL.md, category or tags. **Remove** requires typing the skill id. Each action opens a pull request; review it before merging.
+
+Imports record the repository, path, ref, commit and import time in the sorted root file `skill-sources.json`. Existing skills without an entry are local-only. The server updates the sidecar in the same PR as imports, updates and removals. Catalog edits preserve surrounding text and refuse entries they cannot safely edit. Binary files and large text files do not get a diff.
 
 Limits: 200 files and 5 MiB per skill, at most 20 skills per PR. Ids must match `^[a-z0-9][a-z0-9-]{0,63}$` and not exist yet.
 
@@ -163,7 +167,7 @@ Limits: 200 files and 5 MiB per skill, at most 20 skills per PR. Ids must match 
 | `SKILLS_GITHUB_REPO` | Optional target repo, default `robertsinke/skills`. |
 | `SKILLS_GITHUB_BASE` | Optional base branch, default `main`. |
 
-Endpoints: `GET /api/skillssh/search`, `POST /api/github/preview`, `GET /api/github/status` (reads, no app auth) and `POST /api/github/pr` (write). The write endpoint accepts a request with a non-empty `Cf-Access-Authenticated-User-Email` header or a valid `Authorization: Bearer <MCP_API_KEY>`. It trusts that header, so the origin must stay reachable only through Cloudflare Access (which sets it); never expose the origin directly.
+Endpoints: `GET /api/skillssh/search`, `POST /api/github/preview`, `GET /api/github/status` (reads, no app auth) and `GET /api/skills/:id/source`, `POST /api/github/updates/check` (reads). Writes are `POST /api/github/pr`, `POST /api/github/updates/pr`, `POST /api/github/edit/pr`, and `POST /api/github/remove/pr`. Each write endpoint accepts a request with a non-empty `Cf-Access-Authenticated-User-Email` header or a valid `Authorization: Bearer <MCP_API_KEY>`. It trusts that header, so the origin must stay reachable only through Cloudflare Access (which sets it); never expose the origin directly.
 
 ### Access method A: official MCP Skills extension
 

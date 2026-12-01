@@ -8,7 +8,7 @@ export const KEY = 'test-key-not-a-secret';
 export const FIXTURE_SKILLS = resolve('test/fixtures/skills');
 export const FIXTURE_CATALOG = resolve('test/fixtures/catalog.yaml');
 /** The real library, read-only. Tests that need it skip when it is not on this machine. */
-export const REAL_REPO = process.env.SKILLS_REPO ?? '/Users/robert/dev/skills';
+export const REAL_REPO = process.env.SKILLS_REPO ?? resolve('.');
 export const REAL_SKILLS = process.env.SKILLS_DIR ?? `${REAL_REPO}/skills`;
 export const REAL_CATALOG = resolve('catalog.ts.yaml');
 

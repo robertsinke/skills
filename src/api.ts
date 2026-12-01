@@ -4,12 +4,13 @@ import type { Config } from './config.js';
 import { GitHub, buildPreview } from './github.js';
 import type { Library } from './library.js';
 import { DEFAULT_BASE, DEFAULT_REPO, createPullRequest, validatePrRequest } from './pr.js';
+import { checkUpdates, editPr, getSource, idFrom, removePr, updatePr } from './manage.js';
 import { HttpError, clampLimit, searchSkillsSh } from './skillssh.js';
 
-const MAX_BODY = 64 * 1024;
+const MAX_BODY = 2 * 1024 * 1024;
 const JSON_TYPE = 'application/json; charset=utf-8';
 
-export const isApiPath = (path: string): boolean => path.startsWith('/api/github/') || path.startsWith('/api/skillssh/');
+export const isApiPath = (path: string): boolean => path.startsWith('/api/github/') || path.startsWith('/api/skillssh/') || /^\/api\/skills\/[a-z0-9_-]+\/source$/.test(path);
 
 async function readJson(req: IncomingMessage): Promise<unknown> {
   const chunks: Buffer[] = [];
@@ -69,17 +70,37 @@ export async function handleApi(req: IncomingMessage, res: ServerResponse, path:
         ? { canWrite: true, ...info }
         : { canWrite: false, ...info, reason: 'Adding skills needs a GitHub token on the server (env var SKILLS_GITHUB_TOKEN). Search and preview still work.' });
     }
-    if (req.method === 'POST' && (path === '/api/github/preview' || path === '/api/github/pr')) requireJson(req);
+    const sourceMatch = /^\/api\/skills\/([a-z0-9_-]+)\/source$/.exec(path);
+    const ctx = { gh, targetRepo, base: cfg.githubBase ?? DEFAULT_BASE };
+    if (sourceMatch && req.method === 'GET') {
+      const id = idFrom({ id: sourceMatch[1] });
+      if (!existing(id)) throw new HttpError(404, 'Skill not found.');
+      return send(200, await getSource(ctx, id));
+    }
+    const writes = ['/api/github/pr', '/api/github/updates/pr', '/api/github/edit/pr', '/api/github/remove/pr'];
+    if (req.method === 'POST' && (path === '/api/github/preview' || path === '/api/github/updates/check' || writes.includes(path))) requireJson(req);
+    if (path === '/api/github/updates/check' && req.method === 'POST') {
+      const id = idFrom(await readJson(req));
+      if (!existing(id)) throw new HttpError(404, 'Skill not found.');
+      return send(200, await checkUpdates(ctx, id));
+    }
     if (path === '/api/github/preview' && req.method === 'POST') {
       const body = (await readJson(req)) as { source?: unknown; skillId?: unknown };
       return send(200, await buildPreview(gh, { source: body?.source, skillId: body?.skillId }, existing));
     }
-    if (path === '/api/github/pr' && req.method === 'POST') {
+    if (writes.includes(path) && req.method === 'POST') {
       requireSameSite(req);
       const email = header(req, 'cf-access-authenticated-user-email');
       if (!email && !isAuthorized(req.headers.authorization, cfg.apiKey)) return send(401, { error: 'unauthorized', message: 'Sign in through Cloudflare Access or send the Bearer key.' });
       if (!cfg.githubToken) return send(503, { error: 'no_token', message: 'Adding skills needs a GitHub token on the server (env var SKILLS_GITHUB_TOKEN).' });
       const body = await readJson(req);
+      if (path !== '/api/github/pr') {
+        const id = idFrom(body);
+        if (!existing(id)) throw new HttpError(404, 'Skill not found.');
+        if (path === '/api/github/updates/pr') return send(200, await updatePr(ctx, id, body));
+        if (path === '/api/github/edit/pr') return send(200, await editPr(ctx, id, body, library.catalog.categories));
+        return send(200, await removePr(ctx, id, body));
+      }
       const request = validatePrRequest(body, library.catalog.categories, new Set(library.catalog.entries.map((e) => e.folder)));
       const result = await createPullRequest({
         gh, targetRepo, base: cfg.githubBase ?? DEFAULT_BASE, ...(email ? { requestedBy: email } : {}),

@@ -180,7 +180,7 @@ async function openPullRequest() {
   const { picked } = problems(); const { preview } = state;
   const button = document.querySelector('#open-pr'); button.disabled = true; prBox.textContent = 'Opening pull request...';
   try {
-    const result = await api('/api/github/pr', { owner: preview.owner, repo: preview.repo, sha: preview.sha, skills: picked.map(row => ({ path: row.skill.path, id: row.id, category: row.category, tags: row.tags.split(',').map(tag => tag.trim()).filter(Boolean) })) });
+    const result = await api('/api/github/pr', { owner: preview.owner, repo: preview.repo, sha: preview.sha, ref: preview.ref, skills: picked.map(row => ({ path: row.skill.path, id: row.id, category: row.category, tags: row.tags.split(',').map(tag => tag.trim()).filter(Boolean) })) });
     const link = make('a', result.url, 'link'); link.href = result.url; link.target = '_blank'; link.rel = 'noreferrer noopener';
     const done = make('div', '', 'note'); done.append(make('strong', 'Pull request opened: '), link, document.createTextNode('. Review and merge it on GitHub to publish the skills.'));
     state.listBox.append(done); prBox.textContent = '';
