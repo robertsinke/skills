@@ -120,7 +120,7 @@ async function serveUi(method: string | undefined, path: string, library: Librar
   try {
     const item = (await library.listSkills()).find((skill) => skill.id === match[1]);
     if (!item) return notFound;
-    return { status: 200, type: 'application/json; charset=utf-8', body: JSON.stringify({ ...item, content: await library.loadSkill(item.id) }) };
+    return { status: 200, type: 'application/json; charset=utf-8', body: JSON.stringify({ ...item, folder: library.catalog.resolve(item.id).folder, content: await library.loadSkill(item.id) }) };
   } catch (exc) {
     if (exc instanceof SkillError) return notFound;
     throw exc;

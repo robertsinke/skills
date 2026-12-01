@@ -98,6 +98,7 @@ function fakeGitHub() {
     if (url === 'https://api.github.com/repos/o/limited/commits/HEAD') return json({}, 403, { 'x-ratelimit-remaining': '0', 'x-ratelimit-reset': '1800000000' });
     if (url === 'https://api.github.com/repos/robertsinke/skills/git/ref/heads/main') return json({ object: { sha: 'b'.repeat(40) } });
     if (url === `https://api.github.com/repos/robertsinke/skills/git/commits/${'b'.repeat(40)}` && method === 'GET') return json({ tree: { sha: 'c'.repeat(40) } });
+    if (/\/contents\/skill-sources\.json\?ref=/.test(url)) return json({ content: Buffer.from('{}').toString('base64'), encoding: 'base64' });
     if ((m = /\/contents\/(catalog(?:\.ts)?\.yaml)\?ref=/.exec(url))) return json({ content: Buffer.from(catalog).toString('base64'), encoding: 'base64' });
     if (url.endsWith('/git/blobs') && method === 'POST') return json({ sha: `blob${calls.length}` }, 201);
     if (url.endsWith('/git/trees') && method === 'POST') return json({ sha: 'd'.repeat(40) }, 201);
@@ -179,7 +180,7 @@ describe('pull request flow', () => {
   let app: App; let fake: ReturnType<typeof fakeGitHub>;
   beforeAll(async () => { fake = fakeGitHub(); app = await startFixtureApp({ githubToken: 'tok-test' }, { fetch: fake.fetch }); });
   afterAll(async () => { await app.close(); });
-  const good = { owner: 'o', repo: 'r', sha: SHA, skills: [{ path: 'skills/cool', id: 'cool', category: 'engineering', tags: ['a', 'pack:b'] }] };
+  const good = { owner: 'o', repo: 'r', sha: SHA, ref: 'main', skills: [{ path: 'skills/cool', id: 'cool', category: 'engineering', tags: ['a', 'pack:b'] }] };
   const mail = { 'cf-access-authenticated-user-email': 'me@example.com' };
 
   it('status says canWrite', async () => {
@@ -216,7 +217,8 @@ describe('pull request flow', () => {
     expect(fake.calls.some((c) => c.url === `https://raw.githubusercontent.com/o/r/${SHA}/skills/cool/notes.md`)).toBe(true);
     const tree = fake.calls.find((c) => c.url.endsWith('/git/trees'))!.body;
     expect(tree.base_tree).toBe('c'.repeat(40));
-    expect(tree.tree.map((t: any) => t.path)).toEqual(['skills/cool/SKILL.md', 'skills/cool/notes.md', 'skills/cool/scripts/run.sh', 'catalog.ts.yaml', 'catalog.yaml']);
+    expect(tree.tree.map((t: any) => t.path)).toEqual(['skills/cool/SKILL.md', 'skills/cool/notes.md', 'skills/cool/scripts/run.sh', 'catalog.ts.yaml', 'catalog.yaml', 'skill-sources.json']);
+    expect(JSON.parse(tree.tree[5].content).cool).toMatchObject({ repo: 'o/r', path: 'skills/cool', ref: 'main', sha: SHA });
     expect(tree.tree[2].mode).toBe('100755');
     const ts = tree.tree[3].content as string;
     expect(ts).toBe('version: 1\nskills:\n  alpha: {category: engineering, tags: []}\n  cool: {category: engineering, tags: [a, pack:b]}\n  omega: {category: engineering, tags: []}\n');

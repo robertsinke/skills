@@ -20,3 +20,5 @@ node_modules/
 /build-ui/
 
 /dist/
+
+.npm-cache/

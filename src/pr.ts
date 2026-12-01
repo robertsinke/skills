@@ -4,7 +4,7 @@ import { HttpError } from './skillssh.js';
 
 export const DEFAULT_REPO = 'robertsinke/skills';
 export const DEFAULT_BASE = 'main';
-const TAG_RE = /^[A-Za-z0-9][A-Za-z0-9:_.+-]{0,39}$/;
+export const TAG_RE = /^[A-Za-z0-9][A-Za-z0-9:_.+-]{0,39}$/;
 const SEG = /^[A-Za-z0-9_.-]+$/;
 const CATALOG_FILES = ['catalog.ts.yaml', 'catalog.yaml'] as const;
 const MAX_SKILLS_PER_PR = 20;
@@ -13,6 +13,7 @@ export interface PrRequest {
   owner: string;
   repo: string;
   sha: string;
+  ref: string;
   skills: { path: string; id: string; category: string; tags: string[] }[];
 }
 
@@ -23,6 +24,12 @@ export interface PrContext {
   requestedBy?: string;
   now?: () => number;
 }
+
+const sref = (v: unknown): string => {
+  if (v === undefined) return 'HEAD';
+  if (typeof v !== 'string' || !v || v.length > 255 || /[\x00-\x20~^:?*\[\\]/.test(v) || v.includes('..')) throw new HttpError(400, 'Invalid source ref.');
+  return v;
+};
 
 const str = (v: unknown): string => (typeof v === 'string' ? v : '');
 
@@ -52,7 +59,8 @@ export function validatePrRequest(body: unknown, categories: readonly string[], 
     for (const t of tags) if (!TAG_RE.test(t)) throw new HttpError(400, `Invalid tag "${t.slice(0, 40)}": use letters, digits and - _ . : +`);
     return { path, id, category, tags };
   });
-  return { owner, repo, sha, skills };
+  const ref = sref(b.ref);
+  return { owner, repo, sha, ref, skills };
 }
 
 const b64 = (bytes: Uint8Array): string => Buffer.from(bytes).toString('base64');
@@ -87,6 +95,9 @@ export async function createPullRequest(ctx: PrContext, req: PrRequest): Promise
     for (const p of plans) if (hasCatalogKey(catalogs[name]!, p.skill.id)) throw new HttpError(409, `"${p.skill.id}" is already in ${name} on ${base}.`);
   }
 
+  const sidecar = await gh.api<{ content: string }>(`/repos/${T}/contents/skill-sources.json?ref=${baseCommitSha}`, 'Source metadata');
+  const sources = JSON.parse(Buffer.from(sidecar.content, 'base64').toString('utf8')) as Record<string, unknown>;
+  for (const s of req.skills) sources[s.id] = { repo: `${req.owner}/${req.repo}`, path: s.path, ref: req.ref, sha: req.sha, importedAt: new Date((ctx.now ?? Date.now)()).toISOString() };
   const treeEntries: Record<string, unknown>[] = [];
   const fileSummary: string[] = [];
   const flagged: string[] = [];
@@ -108,6 +119,8 @@ export async function createPullRequest(ctx: PrContext, req: PrRequest): Promise
   for (const name of CATALOG_FILES) {
     treeEntries.push({ path: name, mode: '100644', type: 'blob', content: insertCatalogEntries(catalogs[name]!, req.skills) });
   }
+
+  treeEntries.push({ path: 'skill-sources.json', mode: '100644', type: 'blob', content: JSON.stringify(Object.fromEntries(Object.entries(sources).sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0)), null, 2) + '\n' });
 
   const post = <R>(path: string, body: unknown, what: string): Promise<R> =>
     gh.api<R>(path, what, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });

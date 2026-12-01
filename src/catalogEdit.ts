@@ -39,3 +39,55 @@ export function insertCatalogEntries(text: string, entries: readonly NewEntry[])
   }
   return lines.join(eol);
 }
+
+function entryBounds(lines: string[], id: string): { start: number; end: number; key: number } {
+  const key = lines.findIndex((line) => KEY_LINE.exec(line)?.[2] === id);
+  if (key < 0) throw new Error(`catalog has no entry for ${id}`);
+  let start = key;
+  while (start > 0 && /^ {2}#/.test(lines[start - 1]!)) start--;
+  let end = key + 1;
+  while (end < lines.length && !KEY_LINE.test(lines[end]!) && !/^\S/.test(lines[end]!)) {
+    if (/^ {2}#/.test(lines[end]!)) break;
+    end++;
+  }
+  while (end > key + 1 && !lines[end - 1]!.trim()) end--;
+  return { start, end, key };
+}
+
+export function removeCatalogEntry(text: string, id: string): string {
+  const eol = text.includes('\r\n') ? '\r\n' : '\n';
+  const lines = text.split(/\r?\n/);
+  const { start, end } = entryBounds(lines, id);
+  lines.splice(start, end - start);
+  return lines.join(eol);
+}
+
+export function editCatalogEntry(text: string, id: string, category?: string, tags?: readonly string[]): string {
+  const eol = text.includes('\r\n') ? '\r\n' : '\n';
+  const lines = text.split(/\r?\n/);
+  const { key, end } = entryBounds(lines, id);
+  const line = lines[key]!;
+  if (/\{.*\}/.test(line)) {
+    let out = line;
+    if (category !== undefined) {
+      if (!/\bcategory:\s*[^,}]+/.test(out)) throw new Error('Cannot safely edit catalog category.');
+      out = out.replace(/(\bcategory:\s*)[^,}]+/, `$1${category}`);
+    }
+    if (tags !== undefined) {
+      if (!/\btags:\s*\[[^\]]*\]/.test(out)) throw new Error('Cannot safely edit catalog tags.');
+      out = out.replace(/(\btags:\s*)\[[^\]]*\]/, `$1[${tags.join(', ')}]`);
+    }
+    lines[key] = out;
+  } else {
+    for (const [field, value] of [['category', category], ['tags', tags === undefined ? undefined : `[${tags.join(', ')}]`]] as const) {
+      if (value === undefined) continue;
+      const indexes = Array.from({ length: end - key - 1 }, (_, i) => key + 1 + i).filter((i) => new RegExp(`^ {4}${field}:`).test(lines[i]!));
+      if (indexes.length !== 1) throw new Error(`Cannot safely edit catalog ${field}.`);
+      const i = indexes[0]!;
+      const pattern = field === 'tags' ? /^( {4}tags:\s*)\[[^\]]*\](\s*(?:#.*)?)$/ : /^( {4}category:\s*)[^#\s]+(\s*(?:#.*)?)$/;
+      if (!pattern.test(lines[i]!)) throw new Error(`Cannot safely edit catalog ${field}.`);
+      lines[i] = lines[i]!.replace(pattern, `$1${value}$2`);
+    }
+  }
+  return lines.join(eol);
+}
