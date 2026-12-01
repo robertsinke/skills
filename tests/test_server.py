@@ -71,7 +71,7 @@ def test_list_skills_has_category_tags_and_hides_excluded():
     async def go():
         async with Client(server.mcp) as c:
             skills = (await c.call_tool("list_skills")).structured_content["result"]
-            assert len(skills) == 99
+            assert len(skills) == 100
             ids = {s["id"] for s in skills}
             assert not ids & set(EXCLUDED)
             s = next(s for s in skills if s["id"] == "ce-debug")

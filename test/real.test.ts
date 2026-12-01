@@ -19,7 +19,7 @@ const ARCHIFY_EXCLUDED = [
   'examples/waterfall-example-rebuild-rendered.html',
 ];
 const FLATTENED = ['macos-computer-use'];
-const PYTHON_SKILLS_LIST_COUNT = 98; // verify_remote.py: 99 served minus archify (over 16 MiB on the Python server)
+const PYTHON_SKILLS_LIST_COUNT = 99; // verify_remote.py: 100 served minus archify (over 16 MiB on the Python server)
 
 let app: App;
 beforeAll(async () => {
@@ -28,8 +28,8 @@ beforeAll(async () => {
 afterAll(async () => { await app?.close(); });
 
 describe.skipIf(!have)('real library: catalog parity with the Python server', () => {
-  it('serves 99 skills, starts with no warnings, and every skill is in the catalog', async () => {
-    expect(app.library.catalog.served).toHaveLength(99);
+  it('serves 100 skills, starts with no warnings, and every skill is in the catalog', async () => {
+    expect(app.library.catalog.served).toHaveLength(100);
     expect(app.warnings).toEqual([]);
     expect(await app.library.uncataloged()).toEqual([]);
   });
@@ -72,7 +72,7 @@ describe.skipIf(!have)('real library: catalog parity with the Python server', ()
   it('list_skills shape checks from verify_remote.py (the full 31 run in parity/verify.py)', async () => {
     const c = await connect(app, { ext: false, era: '2025-11-25' });
     const res = ((await c.callTool({ name: 'list_skills', arguments: {} })).structuredContent as { result: { id: string; category: string; tags: string[]; uri: string }[] }).result;
-    expect(res).toHaveLength(99);
+    expect(res).toHaveLength(100);
     expect(res.every((s) => s.category && Array.isArray(s.tags))).toBe(true);
     expect(res.map((s) => s.id)).toContain('domain-model');
     expect(res.every((s) => s.uri === `skill://${s.category}/${s.id}/SKILL.md`)).toBe(true);
@@ -81,7 +81,7 @@ describe.skipIf(!have)('real library: catalog parity with the Python server', ()
 });
 
 describe.skipIf(!have)('archify: exclude_glob keeps it inside the Skills extension limits', () => {
-  it('skills/list has 99 entries (Python 98 + archify), archify among them', async () => {
+  it('skills/list has 100 entries (Python 99 + archify), archify among them', async () => {
     const ext = await connect(app, { ext: true, era: '2025-11-25' });
     const { skills } = await new SkillsClient(ext).list();
     expect(skills).toHaveLength(PYTHON_SKILLS_LIST_COUNT + 1);
