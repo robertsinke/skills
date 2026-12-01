@@ -9,6 +9,7 @@ import { CatalogSkillFiles } from './skillFiles.js';
 import { Library } from './library.js';
 import { createRouter, type Router } from './router.js';
 import type { Config } from './config.js';
+import { handleApi, isApiPath } from './api.js';
 
 export interface App {
   url: string;
@@ -22,7 +23,7 @@ export interface App {
 
 export const VERSION = '0.1.0';
 
-export async function startApp(cfg: Config, log: (msg: string) => void = () => {}, opts: { now?: () => number } = {}): Promise<App> {
+export async function startApp(cfg: Config, log: (msg: string) => void = () => {}, opts: { now?: () => number; fetch?: typeof fetch } = {}): Promise<App> {
   const library = await Library.load(cfg.skillsDir, cfg.catalogFile);
   for (const folder of await library.uncataloged()) log(`WARN: skills/${folder} has no catalog.yaml entry: not served`);
 
@@ -47,6 +48,14 @@ export async function startApp(cfg: Config, log: (msg: string) => void = () => {
     // Explicit opt-in for platform liveness. Default routing has no open route.
     if (cfg.enableHealthz && path === '/healthz' && (req.method === 'GET' || req.method === 'HEAD')) {
       res.writeHead(200, { 'content-type': 'application/json' }).end(req.method === 'HEAD' ? undefined : '{"status":"ok"}');
+      return;
+    }
+    if (isApiPath(path)) {
+      handleApi(req, res, path, cfg, library, opts.fetch ?? fetch).catch((exc: unknown) => {
+        log(`ERROR: ${String(exc)}`);
+        if (!res.headersSent) res.writeHead(500, { 'content-type': 'text/plain; charset=utf-8' });
+        res.end('Internal Server Error');
+      });
       return;
     }
     if (path !== '/mcp' && path !== '/healthz') {
@@ -93,6 +102,7 @@ export async function startApp(cfg: Config, log: (msg: string) => void = () => {
 const assets: Record<string, { file: string; type: string }> = {
   '/': { file: 'index.html', type: 'text/html; charset=utf-8' },
   '/app.js': { file: 'app.js', type: 'text/javascript; charset=utf-8' },
+  '/add.js': { file: 'add.js', type: 'text/javascript; charset=utf-8' },
   '/app.css': { file: 'app.css', type: 'text/css; charset=utf-8' },
 };
 const notFound = { status: 404, type: 'text/plain; charset=utf-8', body: 'Not Found' };

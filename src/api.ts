@@ -1,0 +1,94 @@
+import type { IncomingMessage, ServerResponse } from 'node:http';
+import { isAuthorized } from './auth.js';
+import type { Config } from './config.js';
+import { GitHub, buildPreview } from './github.js';
+import type { Library } from './library.js';
+import { DEFAULT_BASE, DEFAULT_REPO, createPullRequest, validatePrRequest } from './pr.js';
+import { HttpError, clampLimit, searchSkillsSh } from './skillssh.js';
+
+const MAX_BODY = 64 * 1024;
+const JSON_TYPE = 'application/json; charset=utf-8';
+
+export const isApiPath = (path: string): boolean => path.startsWith('/api/github/') || path.startsWith('/api/skillssh/');
+
+async function readJson(req: IncomingMessage): Promise<unknown> {
+  const chunks: Buffer[] = [];
+  let size = 0;
+  for await (const chunk of req) {
+    size += (chunk as Buffer).length;
+    if (size > MAX_BODY) throw new HttpError(413, 'Request body is too large.');
+    chunks.push(chunk as Buffer);
+  }
+  try { return JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}'); } catch { throw new HttpError(400, 'Request body must be JSON.'); }
+}
+
+const header = (req: IncomingMessage, name: string): string => {
+  const v = req.headers[name];
+  return (Array.isArray(v) ? v[0] : v)?.trim() ?? '';
+};
+
+const requireJson = (req: IncomingMessage): void => {
+  const type = header(req, 'content-type').split(';')[0]?.trim().toLowerCase();
+  if (type !== 'application/json') throw new HttpError(415, 'Content-Type must be application/json.');
+};
+
+/** Refuse browser requests that did not originate from this site. Requests without these headers (curl) pass. */
+const requireSameSite = (req: IncomingMessage): void => {
+  const site = header(req, 'sec-fetch-site').toLowerCase();
+  if (site && site !== 'same-origin' && site !== 'none') throw new HttpError(403, 'Cross-site requests are not allowed.');
+  const origin = header(req, 'origin');
+  if (origin) {
+    const expected = (header(req, 'x-forwarded-host') || header(req, 'host')).toLowerCase();
+    let host = '';
+    try { host = new URL(origin).host.toLowerCase(); } catch { /* invalid origin, including "null" */ }
+    if (!host || host !== expected) throw new HttpError(403, 'Origin does not match this host.');
+  }
+};
+
+/**
+ * Add-skills API. Reads (search, preview, status) rely on Cloudflare Access in front of the host.
+ * The write endpoint additionally requires the Access identity header or the Bearer key.
+ */
+export async function handleApi(req: IncomingMessage, res: ServerResponse, path: string, cfg: Config, library: Library, doFetch: typeof fetch): Promise<void> {
+  const send = (status: number, data: unknown): void => {
+    res.writeHead(status, { 'content-type': JSON_TYPE, 'x-content-type-options': 'nosniff', 'cache-control': 'no-store' }).end(JSON.stringify(data));
+  };
+  try {
+    const url = new URL(req.url ?? '/', 'http://local');
+    const gh = new GitHub(doFetch, cfg.githubToken);
+    const targetRepo = cfg.githubRepo ?? DEFAULT_REPO;
+    const existing = (id: string): boolean => library.catalog.entries.some((e) => e.folder === id);
+
+    if (path === '/api/skillssh/search' && req.method === 'GET') {
+      const results = await searchSkillsSh(url.searchParams.get('q') ?? '', clampLimit(url.searchParams.get('limit')), doFetch);
+      return send(200, { query: url.searchParams.get('q') ?? '', count: results.length, skills: results });
+    }
+    if (path === '/api/github/status' && req.method === 'GET') {
+      const info = { repo: targetRepo, categories: library.catalog.categories, existingIds: library.catalog.entries.map((e) => e.folder).sort() };
+      return send(200, cfg.githubToken
+        ? { canWrite: true, ...info }
+        : { canWrite: false, ...info, reason: 'Adding skills needs a GitHub token on the server (env var SKILLS_GITHUB_TOKEN). Search and preview still work.' });
+    }
+    if (req.method === 'POST' && (path === '/api/github/preview' || path === '/api/github/pr')) requireJson(req);
+    if (path === '/api/github/preview' && req.method === 'POST') {
+      const body = (await readJson(req)) as { source?: unknown; skillId?: unknown };
+      return send(200, await buildPreview(gh, { source: body?.source, skillId: body?.skillId }, existing));
+    }
+    if (path === '/api/github/pr' && req.method === 'POST') {
+      requireSameSite(req);
+      const email = header(req, 'cf-access-authenticated-user-email');
+      if (!email && !isAuthorized(req.headers.authorization, cfg.apiKey)) return send(401, { error: 'unauthorized', message: 'Sign in through Cloudflare Access or send the Bearer key.' });
+      if (!cfg.githubToken) return send(503, { error: 'no_token', message: 'Adding skills needs a GitHub token on the server (env var SKILLS_GITHUB_TOKEN).' });
+      const body = await readJson(req);
+      const request = validatePrRequest(body, library.catalog.categories, new Set(library.catalog.entries.map((e) => e.folder)));
+      const result = await createPullRequest({
+        gh, targetRepo, base: cfg.githubBase ?? DEFAULT_BASE, ...(email ? { requestedBy: email } : {}),
+      }, request);
+      return send(200, result);
+    }
+    return send(404, { error: 'not_found', message: 'Not Found' });
+  } catch (exc) {
+    if (exc instanceof HttpError) return send(exc.status, { error: 'request_failed', message: exc.message });
+    throw exc;
+  }
+}
