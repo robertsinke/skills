@@ -5,7 +5,8 @@
   "type": "module",
   "engines": { "node": ">=22" },
   "scripts": {
-    "build": "tsc -p tsconfig.build.json",
+    "build": "tsc -p tsconfig.build.json && npm run build:ui",
+    "build:ui": "node -e \"require('node:fs').cpSync('ui', 'build-ui', {recursive:true})\"",
     "start": "node dist/main.js",
     "dev": "tsx src/main.ts",
     "test": "vitest run",

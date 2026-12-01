@@ -1,4 +1,7 @@
 import { createServer, type Server as HttpServer } from 'node:http';
+import { readFile } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
+import { SkillError } from './catalog.js';
 import { toNodeHandler } from '@modelcontextprotocol/node';
 import { SkillCatalog } from '@modelcontextprotocol/server/ext/skills';
 import { UNAUTHORIZED_BODY, UNAUTHORIZED_HEADERS, isAuthorized } from './auth.js';
@@ -40,10 +43,19 @@ export async function startApp(cfg: Config, log: (msg: string) => void = () => {
   const handle = toNodeHandler({ fetch: (req: Request) => router.fetch(req) });
 
   const http: HttpServer = createServer((req, res) => {
-    const path = (req.url ?? '/').split('?')[0];
+    const path = (req.url ?? '/').split('?')[0] ?? '/';
     // Explicit opt-in for platform liveness. Default routing has no open route.
     if (cfg.enableHealthz && path === '/healthz' && (req.method === 'GET' || req.method === 'HEAD')) {
       res.writeHead(200, { 'content-type': 'application/json' }).end(req.method === 'HEAD' ? undefined : '{"status":"ok"}');
+      return;
+    }
+    if (path !== '/mcp' && path !== '/healthz') {
+      void serveUi(req.method, path, library).then(({ status, type, body }) => {
+        res.writeHead(status, { 'content-type': type, 'x-content-type-options': 'nosniff' }).end(body);
+      }).catch((exc: unknown) => {
+        log(`ERROR: ${String(exc)}`);
+        res.writeHead(500, { 'content-type': 'text/plain; charset=utf-8' }).end('Internal Server Error');
+      });
       return;
     }
     if (!isAuthorized(req.headers.authorization, cfg.apiKey)) {
@@ -76,4 +88,31 @@ export async function startApp(cfg: Config, log: (msg: string) => void = () => {
       await new Promise((r) => http.close(r));
     },
   };
+}
+
+const assets: Record<string, { file: string; type: string }> = {
+  '/': { file: 'index.html', type: 'text/html; charset=utf-8' },
+  '/app.js': { file: 'app.js', type: 'text/javascript; charset=utf-8' },
+  '/app.css': { file: 'app.css', type: 'text/css; charset=utf-8' },
+};
+const notFound = { status: 404, type: 'text/plain; charset=utf-8', body: 'Not Found' };
+
+async function serveUi(method: string | undefined, path: string, library: Library): Promise<{ status: number; type: string; body: string }> {
+  if (method !== 'GET') return notFound;
+  const asset = Object.hasOwn(assets, path) ? assets[path] : undefined;
+  if (asset) {
+    const body = await readFile(fileURLToPath(new URL(`../ui/${asset.file}`, import.meta.url)), 'utf8');
+    return { status: 200, type: asset.type, body };
+  }
+  if (path === '/api/skills') return { status: 200, type: 'application/json; charset=utf-8', body: JSON.stringify(await library.listSkills()) };
+  const match = /^\/api\/skills\/([a-z0-9]+(?:-[a-z0-9]+)*)$/.exec(path);
+  if (!match) return notFound;
+  try {
+    const item = (await library.listSkills()).find((skill) => skill.id === match[1]);
+    if (!item) return notFound;
+    return { status: 200, type: 'application/json; charset=utf-8', body: JSON.stringify({ ...item, content: await library.loadSkill(item.id) }) };
+  } catch (exc) {
+    if (exc instanceof SkillError) return notFound;
+    throw exc;
+  }
 }
