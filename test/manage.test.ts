@@ -1,3 +1,5 @@
+import { readFileSync, statSync } from 'node:fs';
+import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { App } from '../src/app.js';
 import { editCatalogEntry, removeCatalogEntry } from '../src/catalogEdit.js';
@@ -7,7 +9,7 @@ import { raw, startFixtureApp } from './helpers.js';
 const oldSha = 'a'.repeat(40), newSha = 'b'.repeat(40), baseSha = 'c'.repeat(40);
 const catalog = 'version: 1\nskills:\n  # alpha comment\n  alpha: {category: engineering, tags: [old]}\n  # bulky comment\n  bulky:\n    category: engineering # keep\n    tags: [old]\n    exclude_glob: [x]\n';
 const json = (data: unknown, status = 200) => new Response(JSON.stringify(data), { status, headers: { 'content-type': 'application/json' } });
-const sources = { alpha: { repo: 'o/r', path: 'skills/a', ref: 'main', sha: oldSha, importedAt: '2026-01-01T00:00:00.000Z' }, bulky: { repo: 'o/r', path: 'skills/a', ref: 'main', sha: oldSha, importedAt: '2026-01-01T00:00:00.000Z' } };
+const sources = { alpha: { repo: 'o/r', path: 'skills/a', ref: 'main', sha: oldSha, importedAt: '2026-01-01T00:00:00.000Z' }, bulky: { repo: 'o/r', path: 'skills/a', ref: 'main', sha: null, importedAt: '2026-01-01T00:00:00.000Z' } };
 function fake() {
   const writes: { path: string; body: any }[] = [];
   const fetcher: typeof fetch = async (input, init) => {
@@ -34,6 +36,25 @@ function fake() {
 const mail = { 'cf-access-authenticated-user-email': 'test@example.com' };
 const post = (app: App, path: string, body: unknown, headers: Record<string, string> = mail) => raw(app, { method: 'POST', path, body, headers, auth: false });
 
+describe('recorded sources', () => {
+  it('contains sorted, valid sources for existing skill directories', () => {
+    const text = readFileSync('skill-sources.json', 'utf8');
+    const sources = JSON.parse(text);
+    const keys = Object.keys(sources);
+    expect(keys).toEqual([...keys].sort());
+    expect(text).toBe(JSON.stringify(sources, null, 2) + '\n');
+    for (const [id, value] of Object.entries(sources)) {
+      const source = value as { repo: string; path: string; ref: string; sha: string | null; importedAt: string };
+      expect(statSync(join('skills', id)).isDirectory()).toBe(true);
+      expect(source.repo).toMatch(/^[^/]+\/[^/]+$/);
+      expect(typeof source.path).toBe('string');
+      expect(source.ref).toEqual(expect.any(String));
+      expect(source.ref.length).toBeGreaterThan(0);
+      expect(new Date(source.importedAt).toISOString()).toBe(source.importedAt);
+      expect(source.sha === null || /^[0-9a-f]{40}$/.test(source.sha)).toBe(true);
+    }
+  });
+});
 describe('catalog text and diffs', () => {
   it('edits flow and block entries without discarding other fields or comments', () => {
     expect(editCatalogEntry(catalog, 'alpha', 'product', ['new'])).toContain('alpha: {category: product, tags: [new]}');
@@ -61,6 +82,17 @@ describe('management API', () => {
     expect(r.status).toBe(200); expect(r.body.localChanges).toEqual(['SKILL.md', 'extra.txt']);
     expect(r.body.files.map((f: any) => f.status)).toEqual(['modified', 'added', 'removed', 'unchanged']);
     expect(r.body.files[0].diff).toContain('-old\n+new');
+  });
+  it('checks and creates an update when the imported commit is unknown', async () => {
+    const r = await post(app, '/api/github/updates/check', { id: 'bulky' }, {});
+    expect(r.status).toBe(200);
+    expect(r.body).toMatchObject({ unknownCommit: true, fromSha: null, toSha: newSha, upToDate: false, message: expect.stringContaining('imported commit is not recorded') });
+    expect(r.body.files).toEqual(expect.arrayContaining([expect.objectContaining({ path: 'SKILL.md', status: 'modified' })]));
+    expect(r.body.localChanges).toContain('SKILL.md');
+    gh.writes.length = 0;
+    expect((await post(app, '/api/github/updates/pr', { id: 'bulky', toSha: newSha })).status).toBe(200);
+    const tree = gh.writes.find(w => w.path.endsWith('/git/trees'))!.body.tree;
+    expect(JSON.parse(tree.find((x: any) => x.path === 'skill-sources.json').content).bulky.sha).toBe(newSha);
   });
   it('creates an update tree with replacements, deletions and bumped source', async () => {
     gh.writes.length = 0;

@@ -82,7 +82,8 @@ async function manageSkill(skill, current) {
         check.disabled = true; output.textContent = 'Checking upstream...';
         try {
           const result = await managementApi('/api/github/updates/check', { id });
-          output.replaceChildren(element('p', result.upToDate ? 'Up to date.' : `Update available: ${result.fromSha.slice(0, 7)} to ${result.toSha.slice(0, 7)}`, 'sub'));
+          output.replaceChildren(element('p', result.unknownCommit ? result.message : result.upToDate ? 'Up to date.' : `Update available: ${result.fromSha.slice(0, 7)} to ${result.toSha.slice(0, 7)}`, 'sub'));
+          if (result.unknownCommit) output.append(element('p', 'Opening an update PR will replace this skill with the selected upstream commit.', 'note warn'));
           if (result.localChanges.length) output.append(element('p', `Local changes will be overwritten: ${result.localChanges.join(', ')}`, 'note warn'));
           for (const file of result.files) { const detail = document.createElement('details'); const summary = element('summary', `${file.status}: ${file.path}`); detail.append(summary); if (file.diff) detail.append(element('pre', file.diff)); output.append(detail); }
           const open = element('button', 'Open update PR', 'btn primary'); open.type = 'button'; open.disabled = !status.canWrite || (result.upToDate && !result.localChanges.length);

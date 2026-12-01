@@ -4,7 +4,7 @@ import { parseFrontmatter } from './frontmatter.js';
 import { TAG_RE, type PrContext, type PrResult } from './pr.js';
 import { HttpError } from './skillssh.js';
 
-interface Source { repo: string; path: string; ref: string; sha: string; importedAt: string }
+interface Source { repo: string; path: string; ref: string; sha: string | null; importedAt: string }
 type Sources = Record<string, Source>;
 type TreeEntry = { path: string; mode: string; type: 'blob'; sha?: string | null; content?: string };
 const catalogs = ['catalog.ts.yaml', 'catalog.yaml'] as const;
@@ -29,7 +29,7 @@ async function sourcesAt(ctx: PrContext, ref: string): Promise<Sources> {
     if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error();
     for (const [id, raw] of Object.entries(value)) {
       const s = object(raw);
-      if (!folderId.test(id) || typeof s.repo !== 'string' || !/^[A-Za-z0-9_-][A-Za-z0-9_.-]*\/(?!\.{1,2}$)[A-Za-z0-9_.-]+$/.test(s.repo) || typeof s.path !== 'string' || s.path.startsWith('/') || s.path.split('/').some(p => p === '.' || p === '..' || p === '.git') || s.path.includes('\\') || typeof s.ref !== 'string' || !s.ref || typeof s.sha !== 'string' || !shaPattern.test(s.sha) || typeof s.importedAt !== 'string') throw new Error();
+      if (!folderId.test(id) || typeof s.repo !== 'string' || !/^[A-Za-z0-9_-][A-Za-z0-9_.-]*\/(?!\.{1,2}$)[A-Za-z0-9_.-]+$/.test(s.repo) || typeof s.path !== 'string' || s.path.startsWith('/') || s.path.split('/').some(p => p === '.' || p === '..' || p === '.git') || s.path.includes('\\') || typeof s.ref !== 'string' || !s.ref || (s.sha !== null && (typeof s.sha !== 'string' || !shaPattern.test(s.sha))) || typeof s.importedAt !== 'string') throw new Error();
     }
     return value as Sources;
   } catch (e) { if (e instanceof HttpError) throw e; throw new HttpError(502, 'Invalid skill-sources.json.'); }
@@ -70,7 +70,8 @@ export function unifiedDiff(path: string, oldBytes: Uint8Array, newBytes: Uint8A
   return [`--- a/${path}`, `+++ b/${path}`, `@@ -${before.length ? '1' : '0'},${before.length} +${after.length ? '1' : '0'},${after.length} @@`, ...before.map(x => `-${x}`), ...(a && !a.endsWith('\n') ? ['\\ No newline at end of file'] : []), ...after.map(x => `+${x}`), ...(b && !b.endsWith('\n') ? ['\\ No newline at end of file'] : [])].join('\n');
 }
 async function comparison(ctx: PrContext, id: string, source: Source, targetSha: string, toSha: string) {
-  const [before, after, local] = await Promise.all([sourceFiles(ctx.gh, source, source.sha), sourceFiles(ctx.gh, source, toSha), targetFiles(ctx, targetSha, id)]);
+  const [upstreamBefore, after, local] = await Promise.all([source.sha === null ? Promise.resolve(null) : sourceFiles(ctx.gh, source, source.sha), sourceFiles(ctx.gh, source, toSha), targetFiles(ctx, targetSha, id)]);
+  const before = upstreamBefore ?? local;
   const paths = [...new Set([...before.keys(), ...after.keys()])].sort();
   const [owner, repo] = source.repo.split('/') as [string, string];
   const files = await Promise.all(paths.map(async path => {
@@ -78,12 +79,14 @@ async function comparison(ctx: PrContext, id: string, source: Source, targetSha:
     const status = !a ? 'added' : !b ? 'removed' : same(a, b) ? 'unchanged' : 'modified';
     let diff: string | undefined;
     if (status !== 'unchanged' && (a?.size ?? 0) + (b?.size ?? 0) <= 128 * 1024) {
-      const [oldBytes, newBytes] = await Promise.all([a ? ctx.gh.raw(owner, repo, source.sha, a.path) : new Uint8Array(), b ? ctx.gh.raw(owner, repo, toSha, b.path) : new Uint8Array()]);
+      const [oldBytes, newBytes] = await Promise.all([a ? source.sha === null ? ctx.gh.raw(...ctx.targetRepo.split('/') as [string, string], targetSha, a.path) : ctx.gh.raw(owner, repo, source.sha, a.path) : new Uint8Array(), b ? ctx.gh.raw(owner, repo, toSha, b.path) : new Uint8Array()]);
       diff = unifiedDiff(path, oldBytes, newBytes);
     }
     return { path, status, ...(diff === undefined ? {} : { diff }) };
   }));
-  const localChanges = [...new Set([...before.keys(), ...local.keys()])].filter(p => !same(before.get(p), local.get(p))).sort();
+  const localChanges = source.sha === null
+    ? [...local.keys()].filter(p => !same(local.get(p), after.get(p))).sort()
+    : [...new Set([...before.keys(), ...local.keys()])].filter(p => !same(before.get(p), local.get(p))).sort();
   return { files, localChanges, after, local };
 }
 export async function checkUpdates(ctx: PrContext, id: string) {
@@ -92,7 +95,7 @@ export async function checkUpdates(ctx: PrContext, id: string) {
   const [owner, repo] = source.repo.split('/') as [string, string];
   const toSha = await ctx.gh.commitSha(owner, repo, source.ref === 'HEAD' ? undefined : source.ref);
   const result = await comparison(ctx, id, source, base.sha, toSha);
-  return { id, fromSha: source.sha, toSha, upToDate: source.sha === toSha, files: result.files, localChanges: result.localChanges };
+  return { id, fromSha: source.sha, toSha, upToDate: source.sha === toSha, files: result.files, localChanges: result.localChanges, ...(source.sha === null ? { unknownCommit: true, message: 'The imported commit is not recorded, so it cannot be compared with a known baseline.' } : {}) };
 }
 async function publish(ctx: PrContext, base: { sha: string; tree: string }, title: string, entries: TreeEntry[], body: string): Promise<PrResult> {
   const post = <T>(path: string, data: unknown): Promise<T> => ctx.gh.api<T>(`/repos/${ctx.targetRepo}${path}`, title, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) });
@@ -126,7 +129,7 @@ export async function updatePr(ctx: PrContext, id: string, body: unknown): Promi
   for (const path of compared.local.keys()) if (!compared.after.has(path)) entries.push({ path: `skills/${id}/${path}`, mode: '100644', type: 'blob', sha: null });
   sources[id] = { ...source, sha: toSha }; entries.push(blob('skill-sources.json', sorted(sources)));
   const flagged = [...compared.after].filter(([p, f]) => isScript(p, f.mode)).map(([p]) => p);
-  return publish(ctx, base, `Update skill: ${id}`, entries, [`Source: https://github.com/${source.repo}/tree/${toSha}/${source.path}`, `From: ${source.sha}`, `To: ${toSha}`, '', 'Changed files:', ...compared.files.filter(f => f.status !== 'unchanged').map(f => `- ${f.status}: ${f.path}`), '', 'Scripts to review:', ...(flagged.length ? flagged.map(p => `- ${p}`) : ['- None']), '', 'Local changes that will be overwritten:', ...(compared.localChanges.length ? compared.localChanges.map(p => `- ${p}`) : ['- None'])].join('\n'));
+  return publish(ctx, base, `Update skill: ${id}`, entries, [`Source: https://github.com/${source.repo}/tree/${toSha}/${source.path}`, `From: ${source.sha ?? 'Unknown imported commit'}`, `To: ${toSha}`, '', 'Changed files:', ...compared.files.filter(f => f.status !== 'unchanged').map(f => `- ${f.status}: ${f.path}`), '', 'Scripts to review:', ...(flagged.length ? flagged.map(p => `- ${p}`) : ['- None']), '', 'Local changes that will be overwritten:', ...(compared.localChanges.length ? compared.localChanges.map(p => `- ${p}`) : ['- None'])].join('\n'));
 }
 export async function editPr(ctx: PrContext, id: string, body: unknown, categories: readonly string[]): Promise<PrResult> {
   const b = object(body), md = b.skillMd, category = b.category, tags = b.tags;
