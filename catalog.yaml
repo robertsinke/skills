@@ -44,7 +44,7 @@ skills:
   ce-work: {category: engineering, tags: [pack:ce]}
   ce-worktree: {category: shipping, tags: [pack:ce, git]}
   check-pr: {category: shipping, tags: [pr, review, requires:gh]}
-  cli-agents: {category: agents, tags: [cli, box]}
+  cli-agents: {category: agents, tags: [cli, box, test]}
   clean-transcript: {category: knowledge, tags: [pack:monologue, transcripts]}
   code-to-design: {category: design, tags: [pack:paper, requires:paper]}
   complete-task: {category: operations, tags: [tasks, requires:roma, requires:executor, personal], exclude: true, exclude_reason: personal skill}
