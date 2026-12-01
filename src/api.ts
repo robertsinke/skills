@@ -27,6 +27,24 @@ const header = (req: IncomingMessage, name: string): string => {
   return (Array.isArray(v) ? v[0] : v)?.trim() ?? '';
 };
 
+const requireJson = (req: IncomingMessage): void => {
+  const type = header(req, 'content-type').split(';')[0]?.trim().toLowerCase();
+  if (type !== 'application/json') throw new HttpError(415, 'Content-Type must be application/json.');
+};
+
+/** Refuse browser requests that did not originate from this site. Requests without these headers (curl) pass. */
+const requireSameSite = (req: IncomingMessage): void => {
+  const site = header(req, 'sec-fetch-site').toLowerCase();
+  if (site && site !== 'same-origin' && site !== 'none') throw new HttpError(403, 'Cross-site requests are not allowed.');
+  const origin = header(req, 'origin');
+  if (origin) {
+    const expected = (header(req, 'x-forwarded-host') || header(req, 'host')).toLowerCase();
+    let host = '';
+    try { host = new URL(origin).host.toLowerCase(); } catch { /* invalid origin, including "null" */ }
+    if (!host || host !== expected) throw new HttpError(403, 'Origin does not match this host.');
+  }
+};
+
 /**
  * Add-skills API. Reads (search, preview, status) rely on Cloudflare Access in front of the host.
  * The write endpoint additionally requires the Access identity header or the Bearer key.
@@ -51,11 +69,13 @@ export async function handleApi(req: IncomingMessage, res: ServerResponse, path:
         ? { canWrite: true, ...info }
         : { canWrite: false, ...info, reason: 'Adding skills needs a GitHub token on the server (env var SKILLS_GITHUB_TOKEN). Search and preview still work.' });
     }
+    if (req.method === 'POST' && (path === '/api/github/preview' || path === '/api/github/pr')) requireJson(req);
     if (path === '/api/github/preview' && req.method === 'POST') {
       const body = (await readJson(req)) as { source?: unknown; skillId?: unknown };
       return send(200, await buildPreview(gh, { source: body?.source, skillId: body?.skillId }, existing));
     }
     if (path === '/api/github/pr' && req.method === 'POST') {
+      requireSameSite(req);
       const email = header(req, 'cf-access-authenticated-user-email');
       if (!email && !isAuthorized(req.headers.authorization, cfg.apiKey)) return send(401, { error: 'unauthorized', message: 'Sign in through Cloudflare Access or send the Bearer key.' });
       if (!cfg.githubToken) return send(503, { error: 'no_token', message: 'Adding skills needs a GitHub token on the server (env var SKILLS_GITHUB_TOKEN).' });

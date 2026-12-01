@@ -232,6 +232,25 @@ describe('pull request flow', () => {
     expect(pr.body).not.toContain('\u2014');
   });
 
+  it('rejects non-JSON content types and cross-site requests, and allows same-origin', async () => {
+    const url = app.url.replace(/\/mcp$/, '/api/github/pr');
+    const send = (headers: Record<string, string>) => fetch(url, { method: 'POST', headers: { ...mail, ...headers }, body: JSON.stringify({ ...good, skills: [] }) });
+    const json = { 'content-type': 'application/json' };
+    expect((await send({ 'content-type': 'text/plain' })).status).toBe(415);
+    expect((await fetch(url.replace('/pr', '/preview'), { method: 'POST', headers: { 'content-type': 'text/plain' }, body: '{}' })).status).toBe(415);
+    expect((await send({ ...json, 'sec-fetch-site': 'cross-site' })).status).toBe(403);
+    expect((await send({ ...json, 'sec-fetch-site': 'same-site' })).status).toBe(403);
+    expect((await send({ ...json, origin: 'https://evil.example' })).status).toBe(403);
+    expect((await send({ ...json, origin: 'null' })).status).toBe(403);
+    // Same-origin headers pass the guards and reach validation (400 for the empty skills list).
+    const host = new URL(url).host;
+    expect((await send({ 'content-type': 'application/json; charset=utf-8', 'sec-fetch-site': 'same-origin', origin: `http://${host}` })).status).toBe(400);
+    expect((await send({ ...json, 'sec-fetch-site': 'none' })).status).toBe(400);
+    expect((await send({ ...json, origin: 'https://skills.example.com', 'x-forwarded-host': 'skills.example.com' })).status).toBe(400);
+    const ok = await post(app, '/api/github/pr', good, { ...mail, 'sec-fetch-site': 'same-origin', origin: `http://${host}` });
+    expect(ok.status).toBe(200);
+  });
+
   it('refuses an id already on the target branch and a path with no SKILL.md', async () => {
     const dup = await post(app, '/api/github/pr', { ...good, skills: [{ ...good.skills[0], id: 'omega' }] }, mail);
     expect(dup.status).toBe(409);
