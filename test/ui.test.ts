@@ -23,7 +23,7 @@ describe('read-only UI', () => {
     expect(result.status).toBe(200);
     expect(result.body.content).toContain('# Alpha');
     const bulky = await raw(app, { method: 'GET', path: '/api/skills/bulky', auth: false });
-    expect(bulky.body.files.every((file: string) => !file.startsWith('big/') && !file.endsWith('-rendered.html'))).toBe(true);
+    expect(bulky.body.files).toEqual(['big/keep.md']);
     for (const path of ['/api/skills/hidden', '/api/skills/missing', '/api/skills/%2e%2e%2falpha', '/api/skills/alpha%2f..%2fhidden']) {
       expect((await raw(app, { method: 'GET', path, auth: false })).status, path).toBe(404);
     }
