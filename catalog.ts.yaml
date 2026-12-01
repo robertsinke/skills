@@ -124,6 +124,7 @@ skills:
   typesafe-ai: {category: engineering, tags: [ai, sdk]}
   ub-mode: {category: modes, tags: [engineering]}
   ubiquitous-language: {category: product, tags: [domain-language, user-invoked]}
+  ui-phase2-test-template: {category: engineering, tags: []}
   visual-design-foundations: {category: design, tags: []}
   voice-inbox: {category: operations, tags: [pack:monologue]}
   wait-what: {category: modes, tags: [user-invoked], exclude: true, exclude_reason: personal skill}
