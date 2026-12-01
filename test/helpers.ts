@@ -17,7 +17,7 @@ export const cfg = (over: Partial<Config> = {}): Config => ({
   sessionTtlMs: 60_000, sessionSweepMs: 60_000, maxSessions: 100, ...over,
 });
 
-export const startFixtureApp = (over: Partial<Config> = {}, opts?: { now?: () => number }): Promise<App> => startApp(cfg(over), () => {}, opts);
+export const startFixtureApp = (over: Partial<Config> = {}, opts?: { now?: () => number; fetch?: typeof fetch }): Promise<App> => startApp(cfg(over), () => {}, opts);
 
 export type Era = '2025-11-25' | '2026-07-28';
 export const ERAS: Era[] = ['2025-11-25', '2026-07-28'];
