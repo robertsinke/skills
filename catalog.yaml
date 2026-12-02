@@ -98,6 +98,7 @@ skills:
   retro: {category: agents, tags: [harness, user-invoked]}
   review-a-design: {category: product, tags: [pack:inkeep, review]}
   reviewloop: {category: shipping, tags: [pr, review]}
+  roma: {category: agents, tags: [tools, requires:roma]}
   search-skills: {category: agents, tags: [skills, requires:local], exclude: true, exclude_reason: local skill-gateway hook only}
   setup-home-repo: {category: agents, tags: [harness]}
   setup-ts-deep-modules: {category: engineering, tags: [typescript, architecture, user-invoked]}
