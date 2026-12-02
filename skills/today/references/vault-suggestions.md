@@ -31,17 +31,17 @@ During `/today`, for each unstamped row:
 | Matches existing open action | **Link source** to `[existing action](../actions/…)` — do not duplicate |
 | Email-only follow-up | **Stamp action** or **append checkbox** on company/person first, then stamp |
 
-Phrase ownership questions directly: "Who owns 'lock webinar content' — you, Jordan, or shared?"
+Phrase ownership questions directly: "Who owns 'lock webinar content' — you, Alexander, or shared?"
 
 ## Suggestion format (chat)
 
 ```markdown
 ## Vault suggestions
 
-1. **Stamp action** `entity-vault/actions/robert-acme-outreach.md` — owner `robert`; from [Acme Capital dossier](../entity-vault/companies/acme-capital.md) checkbox (email thread).
-2. **Assign owner** — `entity-vault/meetings/2026-08-18-globex-call.md`: "Both: lock webinar content over email" — who owns?
-3. **Link scratch** — meeting checkbox duplicates [send template](../entity-vault/actions/send-globex-template.md); tick source or link line.
-4. **Skip** — Newsletter marketing; not CRM material.
+1. **Stamp action** `entity-vault/actions/robert-fsn-maja-outreach.md` — owner `robert`; from [FSN dossier](../entity-vault/companies/fsn-capital-partners.md) checkbox (email thread).
+2. **Assign owner** — `entity-vault/meetings/2026-08-18-heliad-call.md`: "Both: lock webinar content over email" — who owns?
+3. **Link scratch** — meeting checkbox duplicates [send template](../entity-vault/actions/send-heliad-template.md); tick source or link line.
+4. **Skip** — Quantic marketing; not CRM material.
 ```
 
 Number each item. Include **Skip** rows when you considered and rejected a stamp (shows you did not miss it).
@@ -57,8 +57,8 @@ Number each item. Include **Skip** rows when you considered and rejected a stamp
 
 Same gates as [`entity-vault/CONTEXT.md`](../../../entity-vault/CONTEXT.md), but phrase as questions:
 
-- "Stamp `decisions/globex-webinar-lock.md` with `decided: jordan`, `raised_in: 2026-08-18-globex-call`?"
-- "Stamp `actions/robert-acme-intro.md` with `owner: robert`, link from Acme company checkbox?"
+- "Stamp `decisions/heliad-webinar-lock.md` with `decided: alexander`, `raised_in: 2026-08-18-heliad-call`?"
+- "Stamp `actions/robert-fsn-outreach.md` with `owner: robert`, link from FSN company checkbox?"
 
 ## After approval
 
