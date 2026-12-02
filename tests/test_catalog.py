@@ -24,6 +24,14 @@ def test_every_folder_has_an_entry_and_every_entry_a_folder():
     assert entries - folders == set(), "catalog.yaml entries without a skills/ folder"
 
 
+def test_typescript_catalog_matches_python_catalog():
+    # The TypeScript catalog adds exclude_glob for its Skills extension.
+    catalog = yaml.safe_load((server.ROOT / "catalog.ts.yaml").read_text(encoding="utf-8"))
+    for spec in catalog["skills"].values():
+        spec.pop("exclude_glob", None)
+    assert catalog == RAW
+
+
 def test_exactly_the_nine_categories():
     assert set(RAW["categories"]) == CATEGORIES
     assert len(RAW["categories"]) == len(CATEGORIES)
