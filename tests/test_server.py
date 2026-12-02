@@ -16,7 +16,8 @@ from starlette.testclient import TestClient
 
 import server
 
-EXCLUDED = ["search-skills", "grill-with-docs", "today", "tomorrow", "complete-task", "wait-what", "i-have-adhd", "baoyu-article-illustrator", "imessage"]
+EXCLUDED = []
+ADDED = ["baoyu-article-illustrator", "complete-task", "fix-your-harness", "grill-with-docs", "i-have-adhd", "imessage", "search-skills", "today", "tomorrow", "wait-what"]
 SAMPLES = [
     ("engineering/ce-debug", "ce-debug"),
     ("product/ce-plan", "ce-plan"),
@@ -71,9 +72,10 @@ def test_list_skills_has_category_tags_and_hides_excluded():
     async def go():
         async with Client(server.mcp) as c:
             skills = (await c.call_tool("list_skills")).structured_content["result"]
-            assert len(skills) == 113
+            assert len(skills) == 123
             ids = {s["id"] for s in skills}
             assert not ids & set(EXCLUDED)
+            assert set(ADDED) <= ids
             s = next(s for s in skills if s["id"] == "ce-debug")
             assert s["category"] == "engineering" and "debugging" in s["tags"]
             assert s["uri"] == "skill://engineering/ce-debug/SKILL.md"
@@ -98,6 +100,16 @@ def test_excluded_not_resolvable(name):
                     await c.read_resource(uri)
         async with Client(server.mcp, extensions=[SkillsClientExtension()]) as e:
             assert not any(name == s.uri.rstrip("/").split("/")[-2] for s in await e.list_skills())
+
+    run(go())
+
+
+def test_added_skills_load():
+    async def go():
+        async with Client(server.mcp) as c:
+            for name in ADDED:
+                result = await c.call_tool("load_skill", {"skill_id": name})
+                assert result.content[0].text == _disk(name).decode()
 
     run(go())
 

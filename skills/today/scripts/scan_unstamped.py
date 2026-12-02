@@ -31,10 +31,12 @@ EMAIL_COMMENT_RE = re.compile(r"\s+<!--\s*email:[^>]+-->\s*$")
 UNCLEAR_OWNERS = frozenset(
     {"both", "team", "we", "shared", "all", "everyone", "us", "joint", "together"}
 )
-# First-name -> person slug. Extend per vault with --owner-alias sam=sam-example
-# (repeatable) or a JSON object in <root>/.owner-aliases.json.
-OWNER_ALIASES: dict[str, str] = {"robert": "robert"}
-ALIASES_FILE = ".owner-aliases.json"
+OWNER_ALIASES: dict[str, str] = {
+    "robert": "robert",
+    "alex": "alexander-wagner",
+    "alexander": "alexander-wagner",
+    "tom": "tom-dartmouth",
+}
 
 
 @dataclass
@@ -157,7 +159,7 @@ def normalize_tokens(text: str) -> set[str]:
     stop = {
         "with", "from", "that", "this", "have", "will", "send", "them", "they",
         "their", "about", "after", "before", "into", "over", "when", "what",
-        "Robert", "template", "meeting", "email",
+        "Robert", "Alexander", "template", "meeting", "email",
     }
     return {w for w in words if w not in stop}
 
@@ -339,21 +341,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--root", type=Path, default=Path.cwd(), help="Personal OS repo root")
     parser.add_argument("--markdown", action="store_true", help="Print markdown table to stdout")
     parser.add_argument("--json", action="store_true", dest="as_json", help="Print JSON (default)")
-    parser.add_argument(
-        "--owner-alias", action="append", default=[], metavar="NAME=SLUG",
-        help="Map an owner prefix to a person slug, e.g. sam=sam-example (repeatable)",
-    )
     args = parser.parse_args(argv)
 
     root = args.root.resolve()
-    aliases_path = root / ALIASES_FILE
-    if aliases_path.is_file():
-        OWNER_ALIASES.update({k.lower(): v for k, v in json.loads(aliases_path.read_text()).items()})
-    for pair in args.owner_alias:
-        name, sep, slug = pair.partition("=")
-        if not sep or not name or not slug:
-            parser.error(f"--owner-alias expects NAME=SLUG, got {pair!r}")
-        OWNER_ALIASES[name.strip().lower()] = slug.strip()
     hits = scan_checkboxes(root)
     emails = scan_email_only(root, hits)
 
