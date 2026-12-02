@@ -11,6 +11,8 @@ export interface Config {
   sessionTtlMs: number;
   sessionSweepMs: number;
   maxSessions: number;
+  /** Optional. suggest_skills calls TypeSafe with this key. Never logged or returned. */
+  typesafeApiKey?: string;
   /** Optional. Enables PR creation and authenticated GitHub reads. Never logged or returned. */
   githubToken?: string;
   githubRepo?: string;
@@ -41,6 +43,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     sessionTtlMs: posInt(env, 'SESSION_TTL_MS', 30 * 60_000),
     sessionSweepMs: posInt(env, 'SESSION_SWEEP_MS', 60_000),
     maxSessions: posInt(env, 'MAX_SESSIONS', 1000),
+    ...(env.TYPESAFE_API_KEY?.trim() ? { typesafeApiKey: env.TYPESAFE_API_KEY.trim() } : {}),
     ...(env.SKILLS_GITHUB_TOKEN?.trim() ? { githubToken: env.SKILLS_GITHUB_TOKEN.trim() } : {}),
     ...(env.SKILLS_GITHUB_REPO?.trim() ? { githubRepo: env.SKILLS_GITHUB_REPO.trim() } : {}),
     ...(env.SKILLS_GITHUB_BASE?.trim() ? { githubBase: env.SKILLS_GITHUB_BASE.trim() } : {}),

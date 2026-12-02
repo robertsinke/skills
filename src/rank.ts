@@ -167,6 +167,7 @@ function singularize(word: string): string {
   return word;
 }
 
+/** Lexical ranking kept for tests. suggest_skills on the server uses the TypeSafe decision in jev.ts. */
 export function suggestSkills(task: string, documents: Document[], loaded: string[] = [], k = 3) {
   const excluded = new Set(loaded);
   return rank(task, documents.filter((document) => !excluded.has(document.name)), Math.max(0, Math.min(k, 10)))
