@@ -135,6 +135,8 @@ describe('config', () => {
     const c = loadConfig({ MCP_API_KEY: ' k ', PORT: '9001', HOST: '127.0.0.1', SKILLS_DIR: '/tmp/s', CATALOG_FILE: '/tmp/c.yaml', SESSION_TTL_MS: '5', SESSION_SWEEP_MS: '6', MAX_SESSIONS: '7' });
     expect(c).toMatchObject({ apiKey: 'k', port: 9001, host: '127.0.0.1', skillsDir: '/tmp/s', catalogFile: '/tmp/c.yaml', sessionTtlMs: 5, sessionSweepMs: 6, maxSessions: 7 });
     expect(loadConfig({ MCP_API_KEY: 'k' })).toMatchObject({ port: 8000, host: '0.0.0.0', maxSessions: 1000 });
+    expect(loadConfig({ MCP_API_KEY: 'k', TYPESAFE_API_KEY: ' secret ' }).typesafeApiKey).toBe('secret');
+    expect(loadConfig({ MCP_API_KEY: 'k' }).typesafeApiKey).toBeUndefined();
     expect(() => loadConfig({ MCP_API_KEY: 'k', PORT: 'abc' })).toThrow('PORT must be a positive integer');
     expect(() => loadConfig({ MCP_API_KEY: 'k', MAX_SESSIONS: '-1' })).toThrow('MAX_SESSIONS');
   });
