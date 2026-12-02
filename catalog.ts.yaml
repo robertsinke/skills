@@ -19,7 +19,19 @@ categories:
   - modes
 skills:
   archify:
+  beautiful-shadows: {category: design, tags: [frontend]}
     category: communication
+  design-taste-frontend: {category: design, tags: [frontend]}
+  editorial-tech: {category: design, tags: [frontend]}
+  html-explainer-video: {category: design, tags: [video]}
+  html-reel: {category: design, tags: [video]}
+  illustration-flat: {category: design, tags: [illustration]}
+  illustration-ink-sketch: {category: design, tags: [illustration]}
+  illustration-isometric-mono: {category: design, tags: [illustration]}
+  illustration-one-line: {category: design, tags: [illustration]}
+  no-ai-design-slop: {category: design, tags: [frontend]}
+  number-details: {category: design, tags: [frontend]}
+  progressive-blur: {category: design, tags: [frontend]}
     tags: [diagrams]
     exclude_glob:
       - examples/subscription-billing-rendered.html

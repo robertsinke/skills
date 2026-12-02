@@ -18,6 +18,7 @@ categories:
 skills:
   archify: {category: communication, tags: [diagrams]}
   baoyu-article-illustrator: {category: design, tags: [images, writing], exclude: true, exclude_reason: removed from server by owner decision}
+  beautiful-shadows: {category: design, tags: [frontend]}
   caveman: {category: modes, tags: []}
   ce-agent-native-architecture: {category: engineering, tags: [pack:ce, agents]}
   ce-agent-native-audit: {category: engineering, tags: [pack:ce, agents, audit, user-invoked]}
@@ -52,9 +53,11 @@ skills:
   customer-call-to-product-work: {category: product, tags: [pack:monologue]}
   defuddle: {category: knowledge, tags: [web, research]}
   design-an-interface: {category: engineering, tags: [architecture]}
+  design-taste-frontend: {category: design, tags: [frontend]}
   design-to-code: {category: design, tags: [pack:paper, engineering, requires:paper]}
   diagnose: {category: engineering, tags: [debugging]}
   domain-model: {category: product, tags: [domain-language, user-invoked]}
+  editorial-tech: {category: design, tags: [frontend]}
   executor-mcp-gateway: {category: agents, tags: [tools, requires:executor]}
   familiar: {category: operations, tags: [memory, requires:local]}
   fix-your-skills: {category: agents, tags: [skills]}
@@ -64,9 +67,15 @@ skills:
   grill-with-docs: {category: product, tags: [domain-language], exclude: true, exclude_reason: dropped; near-duplicate of domain-model (served)}
   handoff: {category: agents, tags: [sessions]}
   hooks-use: {category: agents, tags: [harness]}
+  html-explainer-video: {category: design, tags: [video]}
+  html-reel: {category: design, tags: [video]}
   human-review: {category: communication, tags: [human-review]}
   i-have-adhd: {category: modes, tags: [user-invoked, personal], exclude: true, exclude_reason: personal skill}
   icm-architect: {category: knowledge, tags: [workspace-structure, agents]}
+  illustration-flat: {category: design, tags: [illustration]}
+  illustration-ink-sketch: {category: design, tags: [illustration]}
+  illustration-isometric-mono: {category: design, tags: [illustration]}
+  illustration-one-line: {category: design, tags: [illustration]}
   imessage: {category: operations, tags: [messaging, requires:macos, requires:local, personal], exclude: true, exclude_reason: removed from server by owner decision}
   improve-codebase-architecture: {category: engineering, tags: [architecture, user-invoked]}
   knowledge-base: {category: knowledge, tags: [pack:inkeep]}
@@ -83,6 +92,8 @@ skills:
   mece: {category: knowledge, tags: [thinking, consulting]}
   monologue-notes: {category: knowledge, tags: [pack:monologue, requires:monologue]}
   morning-note-to-work-session: {category: operations, tags: [pack:monologue, daily]}
+  no-ai-design-slop: {category: design, tags: [frontend]}
+  number-details: {category: design, tags: [frontend]}
   okf-knowledge-base: {category: knowledge, tags: [pack:inkeep, okf]}
   open-knowledge: {category: knowledge, tags: [pack:inkeep, okf]}
   personal-crm: {category: operations, tags: [pack:inkeep, crm, people]}
@@ -92,6 +103,7 @@ skills:
   ponytail-gain: {category: modes, tags: [pack:ponytail, pack-help]}
   ponytail-help: {category: modes, tags: [pack:ponytail, pack-help]}
   ponytail-review: {category: shipping, tags: [pack:ponytail, review]}
+  progressive-blur: {category: design, tags: [frontend]}
   prototype: {category: product, tags: [design, engineering]}
   record-a-decision: {category: product, tags: [pack:inkeep, docs, adr]}
   research-with-sources: {category: knowledge, tags: [pack:inkeep, research]}
