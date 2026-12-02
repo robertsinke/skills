@@ -103,9 +103,16 @@ def test_excluded_not_resolvable(name):
 
 
 def test_extension_listing_matches_catalog():
-    spec_valid = set(server.load_spec_skills())  # category/name; archify is over the 16 MiB limit
+    spec_valid = set(server.load_spec_skills())  # category/name
     served = {e.path for e in server.CATALOG.served}
-    assert spec_valid <= served and served - spec_valid == {"communication/archify"}
+    # The extension applies size, file-count, and frontmatter rules beyond the tools.
+    assert spec_valid <= served and served - spec_valid == {
+        "communication/archify",  # over 16 MiB
+        "design/design-taste-frontend",  # over 512 files
+        "design/html-reel",  # description exceeds the extension limit
+        "design/illustration-flat",  # invalid YAML frontmatter
+        "design/illustration-isometric-mono",  # invalid YAML frontmatter
+    }
 
     async def go():
         async with Client(server.mcp, extensions=[SkillsClientExtension()]) as c:
