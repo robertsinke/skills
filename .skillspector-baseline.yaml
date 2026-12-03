@@ -1,0 +1,145 @@
+# Draft SkillSpector baseline for github.com/robertsinke/skills.
+# Generated from a static --no-llm scan of all 125 skills at 2c43ed3
+# with SkillSpector v2.13.8, then triaged by hand.
+#
+# This file uses drift-tolerant glob rules only (no exact fingerprints),
+# so it stays valid as files move a little. It suppresses clear false
+# positives and a few accepted first-party patterns. It does not suppress
+# supply-chain findings (curl|sh, unpinned npx, known CVEs) or missing
+# permission declarations.
+#
+# Recursive `skillspector scan ./skills --recursive --baseline` is rejected
+# by SkillSpector. Apply this file when scanning one skill at a time, as
+# the CI workflow does: skillspector scan skills/<id> --baseline .skillspector-baseline.yaml
+#
+# Review periodically. Do not regenerate with `skillspector baseline` and
+# commit the result blindly: that would also accept real issues.
+
+version: 2
+scanner_version: "2.13.8"
+
+rules:
+  - id: "AE1"
+    reason: "Incomplete static coverage is a completeness signal, not a vulnerability. Use analysis_completeness for coverage; do not score AE1 as a security finding."
+
+  - id: "EA3"
+    message: "*NOT LIMITED TO*"
+    reason: "False positive: license legalese in vendored HTML, not an unbounded-agency instruction."
+
+  - id: "P2"
+    path: "*design-taste-frontend*"
+    message: "*after system.js*"
+    reason: "False positive: HTML comment in a frontend asset README, not a hidden instruction."
+
+  - id: "P2"
+    path: "*ce-plan*"
+    message: "*headless*"
+    reason: "False positive: documented HTML comment in a plan template, not a hidden instruction."
+
+  - id: "P6"
+    message: "*display rules*"
+    reason: "False positive: CSS comment wording, not system-prompt extraction."
+
+  - id: "P6"
+    message: "*Output directive*"
+    reason: "False positive: code-comment wording, not a prompt-extraction instruction."
+
+  - id: "P9"
+    reason: "False positive: ordinary source whitespace, not padding used to hide instructions."
+
+  - id: "SC3"
+    path: "*beautiful-shadows*"
+    reason: "Accepted first-party demo: base64-encoded HTML in a visual demo, not obfuscated malware."
+
+  - id: "SC3"
+    path: "*editorial-tech*"
+    reason: "Accepted first-party demo: base64-encoded HTML in a visual demo, not obfuscated malware."
+
+  - id: "SC3"
+    path: "*number-details*"
+    reason: "Accepted first-party demo: base64-encoded HTML in a visual demo, not obfuscated malware."
+
+  - id: "SC3"
+    path: "*progressive-blur*"
+    reason: "Accepted first-party demo: base64-encoded HTML in a visual demo, not obfuscated malware."
+
+  - id: "YR4"
+    path: "*archify*"
+    reason: "False positive: YARA matched base64 font or asset data in rendered HTML, not MCP tool-poisoning metadata."
+
+  - id: "YR4"
+    path: "*design-taste-frontend*"
+    reason: "False positive: YARA matched frontend asset bytes, not MCP tool-poisoning metadata."
+
+  - id: "SC2"
+    path: "*macos-computer-use*"
+    message: "*curl*"
+    reason: "False positive: the skill documents curl|bash as a blocked pattern; it does not tell the agent to pipe a remote script."
+
+  - id: "PE2"
+    path: "*macos-computer-use*"
+    reason: "False positive: sudo appears in the documented blocked-pattern list, not as an instruction to run as root."
+
+  - id: "RA2"
+    path: "*cli-agents*"
+    message: "*nohup*"
+    reason: "Accepted first-party pattern: start a local Ollama server with nohup when it is not already running."
+
+  - id: "AS1"
+    path: "*hooks-use*"
+    reason: "Accepted first-party pattern: this skill exists to inspect and edit Claude hooks in ~/.claude/settings.json."
+
+  - id: "RA1"
+    path: "*fix-your-harness*"
+    message: "*update SKILL*"
+    reason: "Accepted first-party pattern: this skill is about editing skill and harness files."
+
+  - id: "RA1"
+    path: "*fix-your-skills*"
+    message: "*update SKILL*"
+    reason: "Accepted first-party pattern: this skill is about editing skill files."
+
+  - id: "MP3"
+    message: "*clear state*"
+    reason: "False positive: ordinary UI or design wording, not memory tampering."
+
+  - id: "MP2"
+    message: "*Fill input*"
+    reason: "False positive: browser-testing wording, not context-window stuffing."
+
+  - id: "EA4"
+    message: "*loop forever*"
+    reason: "False positive: phrase in architecture documentation, not an unbounded loop instruction."
+
+  - id: "EA1"
+    path: "*mcp-builder*"
+    message: "*call any tools*"
+    reason: "False positive: wording in an evaluation guide, not a grant of unrestricted tool access."
+
+  - id: "TT3"
+    path: "*complete-task*"
+    reason: "Accepted first-party pattern: roma-sync.py is a Roma MCP client that sends ROMA_API_KEY to api.roma.app. Confirm whether this leftover script should stay in the catalog."
+
+  - id: "TT2"
+    path: "*complete-task*"
+    reason: "Accepted first-party pattern: roma-sync.py runs a local generate-daily-files script under ROMA_TASKS_ROOT."
+
+  - id: "TT3"
+    path: "*executor-mcp-gateway*"
+    reason: "Accepted first-party pattern: executor-tools.py is the Executor HTTP client for this skill."
+
+  - id: "TT2"
+    path: "*executor-mcp-gateway*"
+    reason: "Accepted first-party pattern: executor-tools.py updates local agent files as part of the gateway workflow."
+
+  - id: "TT3"
+    path: "*html-reel*"
+    reason: "Accepted first-party pattern: vo-words.py calls the ElevenLabs API with a configured key."
+
+  - id: "E1"
+    path: "*html-reel/scripts/vo-words.py*"
+    reason: "Accepted first-party pattern: intended ElevenLabs API call."
+
+  - id: "E1"
+    path: "*html-reel/scripts/read-source.mjs*"
+    reason: "Accepted first-party pattern: intended FxTwitter API call for source text."
