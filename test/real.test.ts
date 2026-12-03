@@ -76,7 +76,7 @@ describe.skipIf(!have)('real library', () => {
     await c.close();
   });
 
-  it('list_skills shape checks from verify_remote.py (the full 31 run in parity/verify.py)', async () => {
+  it('list_skills returns every served skill with category, tags and uri', async () => {
     const c = await connect(app, { ext: false, era: '2025-11-25' });
     const res = ((await c.callTool({ name: 'list_skills', arguments: {} })).structuredContent as { result: { id: string; category: string; tags: string[]; uri: string }[] }).result;
     expect(res).toHaveLength(app.library.catalog.served.length);

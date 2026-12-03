@@ -7,7 +7,7 @@ import { parseFrontmatter } from './frontmatter.js';
 const IGNORED_NAMES = new Set(['__pycache__', '.DS_Store']);
 const IGNORED_SUFFIXES = ['.pyc', '.pyo'];
 
-/** Same rule as the Python server: hidden or cache path parts and compiled python files are never listed. */
+/** Hidden or cache path parts and compiled Python files are never listed. */
 export function isIgnored(relPath: string): boolean {
   const parts = relPath.split('/');
   return parts.some((p) => IGNORED_NAMES.has(p) || p.startsWith('.')) || IGNORED_SUFFIXES.some((s) => relPath.endsWith(s));
@@ -36,7 +36,7 @@ export class Library {
     return new Library(root, await loadCatalog(catalogFile, root));
   }
 
-  /** Folders under skills/ with a SKILL.md that catalog.yaml does not mention. */
+  /** Folders under skills/ with a SKILL.md that the catalog does not mention. */
   async uncataloged(): Promise<string[]> {
     const known = new Set(this.catalog.entries.map((e) => e.folder));
     const found: string[] = [];

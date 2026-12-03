@@ -25,12 +25,12 @@ export const VERSION = '0.1.0';
 
 export async function startApp(cfg: Config, log: (msg: string) => void = () => {}, opts: { now?: () => number; fetch?: typeof fetch; typesafeFetch?: typeof fetch } = {}): Promise<App> {
   const library = await Library.load(cfg.skillsDir, cfg.catalogFile);
-  for (const folder of await library.uncataloged()) log(`WARN: skills/${folder} has no catalog.yaml entry: not served`);
+  for (const folder of await library.uncataloged()) log(`WARN: skills/${folder} has no catalog.ts.yaml entry: not served`);
 
   const warnings: string[] = [];
   const warn = (msg: string): void => { warnings.push(msg); log(`WARN: ${msg}`); };
   const files = await CatalogSkillFiles.create(library, warn);
-  // Not strict: a skill that breaks a spec limit is dropped from the extension with a warning (as the Python server does)
+  // Not strict: a skill that breaks a spec limit is dropped from the extension with a warning
   // and stays reachable through the compat tools and templates.
   const catalog = await SkillCatalog.load(files, { onWarning: (w) => warn(`${w.path}: ${w.message}`) });
 

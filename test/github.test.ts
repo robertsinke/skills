@@ -217,8 +217,8 @@ describe('pull request flow', () => {
     expect(fake.calls.some((c) => c.url === `https://raw.githubusercontent.com/o/r/${SHA}/skills/cool/notes.md`)).toBe(true);
     const tree = fake.calls.find((c) => c.url.endsWith('/git/trees'))!.body;
     expect(tree.base_tree).toBe('c'.repeat(40));
-    expect(tree.tree.map((t: any) => t.path)).toEqual(['skills/cool/SKILL.md', 'skills/cool/notes.md', 'skills/cool/scripts/run.sh', 'catalog.ts.yaml', 'catalog.yaml', 'skill-sources.json']);
-    expect(JSON.parse(tree.tree[5].content).cool).toMatchObject({ repo: 'o/r', path: 'skills/cool', ref: 'main', sha: SHA });
+    expect(tree.tree.map((t: any) => t.path)).toEqual(['skills/cool/SKILL.md', 'skills/cool/notes.md', 'skills/cool/scripts/run.sh', 'catalog.ts.yaml', 'skill-sources.json']);
+    expect(JSON.parse(tree.tree[4].content).cool).toMatchObject({ repo: 'o/r', path: 'skills/cool', ref: 'main', sha: SHA });
     expect(tree.tree[2].mode).toBe('100755');
     const ts = tree.tree[3].content as string;
     expect(ts).toBe('version: 1\nskills:\n  alpha: {category: engineering, tags: []}\n  cool: {category: engineering, tags: [a, pack:b]}\n  omega: {category: engineering, tags: []}\n');

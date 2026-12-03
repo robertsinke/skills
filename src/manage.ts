@@ -7,7 +7,7 @@ import { HttpError } from './skillssh.js';
 interface Source { repo: string; path: string; ref: string; sha: string | null; importedAt: string }
 type Sources = Record<string, Source>;
 type TreeEntry = { path: string; mode: string; type: 'blob'; sha?: string | null; content?: string };
-const catalogs = ['catalog.ts.yaml', 'catalog.yaml'] as const;
+const CATALOG_FILE = 'catalog.ts.yaml';
 const folderId = /^[a-z0-9][a-z0-9_-]{0,63}$/;
 const shaPattern = /^[0-9a-f]{40}$/;
 const object = (v: unknown): Record<string, unknown> => v !== null && typeof v === 'object' && !Array.isArray(v) ? v as Record<string, unknown> : {};
@@ -111,9 +111,7 @@ export async function updatePr(ctx: PrContext, id: string, body: unknown): Promi
   if (typeof toSha !== 'string' || !shaPattern.test(toSha)) throw new HttpError(400, 'toSha must be a full commit sha.');
   const base = await baseState(ctx), sources = await sourcesAt(ctx, base.sha), source = Object.hasOwn(sources, id) ? sources[id] : undefined;
   if (!source) throw new HttpError(404, 'No upstream source recorded for this skill.');
-  for (const name of catalogs) {
-    if (!hasCatalogKey(await contents(ctx.gh, ctx.targetRepo, base.sha, name), id)) throw new HttpError(404, `Skill is absent from ${name}.`);
-  }
+  if (!hasCatalogKey(await contents(ctx.gh, ctx.targetRepo, base.sha, CATALOG_FILE), id)) throw new HttpError(404, `Skill is absent from ${CATALOG_FILE}.`);
   const [owner, repo] = source.repo.split('/') as [string, string];
   if (await ctx.gh.commitSha(owner, repo, toSha) !== toSha) throw new HttpError(400, 'Invalid upstream commit.');
   const compared = await comparison(ctx, id, source, base.sha, toSha);
@@ -142,13 +140,11 @@ export async function editPr(ctx: PrContext, id: string, body: unknown, categori
   if (category !== undefined && (typeof category !== 'string' || !categories.includes(category))) throw new HttpError(400, 'Unknown category.');
   if (tags !== undefined && (!Array.isArray(tags) || tags.length > 12 || tags.some(t => typeof t !== 'string' || !TAG_RE.test(t)))) throw new HttpError(400, 'Invalid tags.');
   const base = await baseState(ctx), entries: TreeEntry[] = [];
-  for (const name of catalogs) {
-    const text = await contents(ctx.gh, ctx.targetRepo, base.sha, name);
-    if (!hasCatalogKey(text, id)) throw new HttpError(404, `Skill is absent from ${name}.`);
-    if (category !== undefined || tags !== undefined) {
-      try { entries.push(blob(name, editCatalogEntry(text, id, category as string | undefined, tags as string[] | undefined))); }
-      catch { throw new HttpError(400, `Cannot safely edit this entry in ${name}. Edit SKILL.md separately.`); }
-    }
+  const text = await contents(ctx.gh, ctx.targetRepo, base.sha, CATALOG_FILE);
+  if (!hasCatalogKey(text, id)) throw new HttpError(404, `Skill is absent from ${CATALOG_FILE}.`);
+  if (category !== undefined || tags !== undefined) {
+    try { entries.push(blob(CATALOG_FILE, editCatalogEntry(text, id, category as string | undefined, tags as string[] | undefined))); }
+    catch { throw new HttpError(400, `Cannot safely edit this entry in ${CATALOG_FILE}. Edit SKILL.md separately.`); }
   }
   if (typeof md === 'string') entries.push(blob(`skills/${id}/SKILL.md`, md));
   return publish(ctx, base, `Edit skill: ${id}`, entries, `Edits ${id} via the skills web UI.`);
@@ -156,12 +152,10 @@ export async function editPr(ctx: PrContext, id: string, body: unknown, categori
 export async function removePr(ctx: PrContext, id: string, body: unknown): Promise<PrResult> {
   if (object(body).confirm !== id) throw new HttpError(400, 'Confirmation must match the skill id.');
   const base = await baseState(ctx), entries: TreeEntry[] = [];
-  for (const name of catalogs) {
-    const text = await contents(ctx.gh, ctx.targetRepo, base.sha, name);
-    if (!hasCatalogKey(text, id)) throw new HttpError(404, `Skill is absent from ${name}.`);
-    entries.push(blob(name, removeCatalogEntry(text, id)));
-  }
+  const text = await contents(ctx.gh, ctx.targetRepo, base.sha, CATALOG_FILE);
+  if (!hasCatalogKey(text, id)) throw new HttpError(404, `Skill is absent from ${CATALOG_FILE}.`);
+  entries.push(blob(CATALOG_FILE, removeCatalogEntry(text, id)));
   for (const path of (await targetFiles(ctx, base.sha, id)).keys()) entries.push({ path: `skills/${id}/${path}`, mode: '100644', type: 'blob', sha: null });
   const sources = await sourcesAt(ctx, base.sha); delete sources[id]; entries.push(blob('skill-sources.json', sorted(sources)));
-  return publish(ctx, base, `Remove skill: ${id}`, entries, `Removes ${id} and its catalog entries via the skills web UI.`);
+  return publish(ctx, base, `Remove skill: ${id}`, entries, `Removes ${id} and its catalog entry via the skills web UI.`);
 }
