@@ -116,9 +116,7 @@ skills:
 | `exclude` | `true` = not served at all; the folder stays in the repo. `exclude_reason` says why |
 
 Excluded skills are not listed and do not resolve by any URI form, `load_skill`
-or `read_skill_file`. Currently excluded: `search-skills` (local hook only),
-`grill-with-docs` (replaced by `domain-model`), and the personal set `today`,
-`tomorrow`, `complete-task`, `wait-what`, `i-have-adhd`.
+or `read_skill_file`. Nothing is excluded right now.
 
 The server exits at startup if `catalog.ts.yaml` is invalid. A folder without an
 entry is not served (`WARN` at startup); the test suite fails on it.
