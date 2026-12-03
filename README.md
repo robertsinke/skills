@@ -195,9 +195,12 @@ async with Client(transport, extensions=[SkillsClientExtension()]) as c:
 ```
 
 Skills that fail the spec are left out of the extension with a startup
-`WARN` and stay available through method B. Today that is only `archify`
-(18 MiB; the spec limit is 16 MiB per skill), so `skills/list` shows 100 skills
-and `list_skills` shows 101.
+`WARN` and stay available through method B. Six skills are skipped for
+invalid frontmatter: `baoyu-article-illustrator`, `html-reel`,
+`illustration-flat`, `illustration-isometric-mono`, `i-have-adhd`, and
+`imessage`. `archify` stays in the extension because `exclude_glob` drops
+its five largest example files. `skills/list` shows 117 skills and
+`list_skills` shows 123.
 
 ### Access method B: compatibility tools and legacy resources
 
