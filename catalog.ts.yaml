@@ -89,6 +89,7 @@ skills:
   illustration-isometric-mono: {category: design, tags: [illustration]}
   illustration-one-line: {category: design, tags: [illustration]}
   imessage: {category: operations, tags: [messaging, requires:macos, requires:local, personal]}
+  inhouse-brand-guidelines: {category: design, tags: [brand]}
   improve-codebase-architecture: {category: engineering, tags: [architecture, user-invoked]}
   knowledge-base: {category: knowledge, tags: [pack:inkeep]}
   kw_brainstorm: {category: knowledge, tags: [pack:kw], name: kw-brainstorm}
