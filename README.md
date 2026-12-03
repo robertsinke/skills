@@ -42,12 +42,13 @@ reference, and two scripts for the mechanical half. Full detail in
 `skills/fix-your-skills/reference/method.md`.
 
 All other skills live in `skills/<id>/SKILL.md`; use the MCP server's
-`skills/list` or `list_skills` (or `catalog.yaml`) for the full list.
+`skills/list` or `list_skills` (or `catalog.ts.yaml`) for the full list.
 
 ## Central Skills MCP server
 
-`server.py` serves every skill in `skills/` to any MCP client over Streamable
-HTTP at `/mcp`. Read-only: it returns file text and never runs skill scripts.
+The TypeScript server in `src/` serves every skill in `skills/` to any MCP
+client over Streamable HTTP at `/mcp`. Read-only: it returns file text and
+never runs skill scripts. Production runs `node dist/main.js`.
 
 Public URL: **<https://skills.inhouse.works/mcp>**
 
@@ -91,10 +92,11 @@ curl -s -o /dev/null -w '%{http_code}\n' -X POST https://skills.inhouse.works/mc
   -d '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"curl","version":"0"}}}'
 ```
 
-### Catalog: `catalog.yaml`
+### Catalog: `catalog.ts.yaml`
 
-`catalog.yaml` is the only place that says how a skill is served. Keys are
-folder ids under `skills/`; every folder needs exactly one entry.
+`catalog.ts.yaml` is the catalog production serves. Keys are folder ids under
+`skills/`; every folder needs exactly one entry. `catalog.yaml` has the same
+shape and is updated with it.
 
 ```yaml
 version: 1
@@ -118,7 +120,7 @@ or `read_skill_file`. Currently excluded: `search-skills` (local hook only),
 `grill-with-docs` (replaced by `domain-model`), and the personal set `today`,
 `tomorrow`, `complete-task`, `wait-what`, `i-have-adhd`.
 
-The server exits at startup if `catalog.yaml` is invalid. A folder without an
+The server exits at startup if `catalog.ts.yaml` is invalid. A folder without an
 entry is not served (`WARN` at startup); the test suite fails on it.
 
 ### Skill ids and URIs
@@ -142,8 +144,8 @@ templates return the upstream file unchanged and accept both names.
 ### Add a skill
 
 1. Put the folder in `skills/<id>/` with a `SKILL.md`.
-2. Add `<id>: {category: ..., tags: [...]}` to `catalog.yaml`. If the frontmatter name is not a valid spec name, add `name:`. Do not edit upstream skill files.
-3. Run `python -m pytest`. CI runs the same on every push and PR.
+2. Add `<id>: {category: ..., tags: [...]}` to `catalog.ts.yaml` and `catalog.yaml`. If the frontmatter name is not a valid spec name, add `name:`. Do not edit upstream skill files.
+3. Run `npm test`.
 
 The daily update job can add new upstream folders. CI fails until they have a
 catalog entry.
@@ -173,8 +175,8 @@ Endpoints: `GET /api/skillssh/search`, `POST /api/github/preview`, `GET /api/git
 
 The server declares the `io.modelcontextprotocol/skills` extension
 ([SEP-2640](https://modelcontextprotocol.io/extensions/skills/overview)) and the
-`resources` capability, served by FastMCP's `SkillCatalogProvider`
-([docs](https://gofastmcp.com/docs/servers/skills)).
+`resources` capability, served by `SkillCatalog` from
+`@modelcontextprotocol/server`.
 
 | Request | Returns |
 |---|---|
@@ -276,40 +278,38 @@ Keep the values in environment variables, not in a committed file.
 ### Run locally
 
 ```sh
-python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
-MCP_API_KEY=$(openssl rand -hex 32) .venv/bin/python server.py   # 0.0.0.0:${PORT:-8000}/mcp
+npm ci
+MCP_API_KEY=$(openssl rand -hex 32) npm run dev   # 0.0.0.0:${PORT:-8000}/mcp
 ```
 
 The server exits at startup if `MCP_API_KEY` is missing or empty. Locally there
-is no Cloudflare layer: only the Bearer key. Every HTTP request needs
+is no Cloudflare layer: only the Bearer key. Every `/mcp` request needs
 `Authorization: Bearer $MCP_API_KEY`; otherwise the response is `401`.
-Tests (in process, no server needed; cover the catalog, URI forms,
-exclusions, digests/sizes, path traversal and the 401):
 
 ```sh
-.venv/bin/pip install -r requirements-dev.txt && .venv/bin/python -m pytest
+npm test
 ```
 
 ### Deploy
 
-Railway builds the `Dockerfile` and redeploys on each push to `main`
-(including the daily skill update below). `MCP_API_KEY` is a Railway variable;
-Railway sets `PORT`. Public traffic reaches it only through
-`https://skills.inhouse.works` behind Cloudflare Access.
+Railway service `skills-mcp-ts` builds `Dockerfile` and redeploys on each push
+to `main` (including the daily skill update below). The image is Node 22 and
+starts `node dist/main.js`. It serves `catalog.ts.yaml`. `MCP_API_KEY` and
+`TYPESAFE_API_KEY` are Railway variables; Railway sets `PORT`. Public traffic
+reaches it only through `https://skills.inhouse.works` behind Cloudflare Access.
 
-Do not set a Railway healthcheck path: every route, including `/mcp`, returns
-`401` without a token.
+Do not set a Railway healthcheck path: `/mcp` returns `401` without a token.
+The UI at `/` does not require the MCP API key.
 
 ### Spec deviations
 
-- **Auth:** a Starlette ASGI middleware (`BearerAuthMiddleware`) passed through `mcp.run(transport="http", middleware=[...])`, not a FastMCP `TokenVerifier`. It guards every HTTP route, compares with `hmac.compare_digest`, and returns `401` with `WWW-Authenticate: Bearer`.
-- **Catalog:** `catalog.yaml` renames upstream skills at serve time (`name:`) instead of editing them (see Catalog).
-- **Skills provider:** `SkillCatalogProvider` fed by `load_spec_skills()` in `server.py` at `<category>/<name>` paths, not `SkillsDirectoryProvider`. The directory provider refuses to start when any folder fails the spec; this loader skips such a folder with a `WARN` and keeps it in method B.
+- **Auth:** `src/auth.ts` checks `Authorization: Bearer <key>` on `/mcp` with a constant-time compare and returns `401` with `WWW-Authenticate: Bearer`. The browse UI and its read APIs do not require that key.
+- **Catalog:** `catalog.ts.yaml` renames upstream skills at serve time (`name:`) instead of editing them (see Catalog).
+- **Skills provider:** `SkillCatalog` from `@modelcontextprotocol/server` loads skills at `<category>/<name>` paths. A folder that fails the spec is left out of the extension with a startup `WARN` and stays available through method B.
 - **Legacy file URIs:** for skills in the extension, `skill://<id>/<file>` now resolves to the extension's concrete resource (it wins over the legacy template). Content is the same, but a file whose mime type is not `text/*` (e.g. `.sh`, `.json`) comes back as a base64 `blob`, not `text`. `read_skill_file` still returns text.
 - **Resource templates:** refs may contain `/` (`category/name`), so the templates are `skill://{skill_id*}` and `skill://{skill_id*}/{relative_path*}`. Both resolve by the longest matching ref (served name, `category/name` or folder id).
 - **`list_skills`:** returns `files` (supporting file paths) plus an optional `metadata` key with extra frontmatter.
 - **`update_skills.sh`:** adds `--init` to the submodule update, and a failed update is a warning (exit 0), so the daily job does not fail on upstream problems.
-- **FastMCP version:** `requirements.txt` pins `fastmcp>=4.2` (tested on 4.2.6), needed for the Skills extension, `run(middleware=...)` and `{x*}` templates.
 
 ### Automatic skill updates
 
