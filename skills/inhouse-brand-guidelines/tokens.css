@@ -1,0 +1,41 @@
+/* Inhouse brand tokens. Source of truth for colour and type on web and in HTML. */
+
+:root {
+  /* Core */
+  --inhouse-white: #ffffff;
+  --inhouse-carbon: #242424;
+  --inhouse-blue: #2463eb;
+  --inhouse-paper: #fcfcfc;
+
+  /* Office set: only for marking offices */
+  --inhouse-green: #3f6656;
+  --inhouse-plum: #734d68;
+  --inhouse-red: #ae6a50;
+
+  /* Role aliases */
+  --inhouse-accent: var(--inhouse-blue);
+  --inhouse-office-people: var(--inhouse-green);
+  --inhouse-office-process: var(--inhouse-red);
+  --inhouse-office-third: var(--inhouse-plum);
+
+  /* Greys, 100 light to 500 dark */
+  --inhouse-grey-100: #edeff7; /* cloud */
+  --inhouse-grey-200: #d3d6e0; /* smoke */
+  --inhouse-grey-300: #bcbfcc; /* steel */
+  --inhouse-grey-400: #9da2b3; /* space */
+  --inhouse-grey-500: #6e7180; /* graphite */
+
+  /* Type */
+  --inhouse-font-display: "Signifier", "Instrument Serif", Georgia, "Times New Roman", serif;
+  --inhouse-font-body: "Geist", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --inhouse-display: 150px;
+  --inhouse-h1: 100px;
+  --inhouse-h2: 75px;
+  --inhouse-h3: 60px;
+  --inhouse-h4: 36px;
+  --inhouse-body: 24px;
+  --inhouse-caption: 20px;
+  --inhouse-display-tracking: -0.03em;
+  --inhouse-body-tracking: -0.02em;
+  --inhouse-caption-tracking: 0em;
+}
