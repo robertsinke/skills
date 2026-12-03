@@ -29,7 +29,7 @@ skills:
       - examples/waterfall-example-rebuild-rendered.html
   baoyu-article-illustrator: {category: design, tags: [images, writing]}
   beautiful-shadows: {category: design, tags: [frontend]}
-  brandkit: {category: engineering, tags: []}
+  brandkit: {category: design, tags: []}
   caveman: {category: modes, tags: []}
   ce-agent-native-architecture: {category: engineering, tags: [pack:ce, agents]}
   ce-agent-native-audit: {category: engineering, tags: [pack:ce, agents, audit, user-invoked]}
