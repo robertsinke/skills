@@ -269,7 +269,15 @@ def write_llm_status(
     reason = ""
     report_name: str | None = None
     parsed = read_json(report) if report.is_file() else None
-    if code in {124, 137}:
+    parse_errors = log_text.count("StructuredOutputParseError")
+    cap_hit = code == 124 and (
+        "StructuredOutputParseError" in log_text
+        or "structured response validation failed" in log_text
+    )
+    if cap_hit:
+        status = "invalid_output"
+        reason = "model returned non-JSON; SkillSpector was still retrying when the cap hit"
+    elif code in {124, 137}:
         status = "timed_out"
     elif parsed is not None:
         report_name = report.name
@@ -289,6 +297,7 @@ def write_llm_status(
         "exit_code": code,
         "report": report_name,
         "reason": reason,
+        "parse_errors": parse_errors,
     }
     dest.write_text(json.dumps(row, indent=2) + "\n", encoding="utf-8")
 
@@ -373,7 +382,15 @@ def llm_cell(row: dict | None, report: dict | None, skip_reason: str) -> str:
         return f"timed out after {row.get('seconds')}s"
     if status == "invalid_output":
         reason = row.get("reason") or "structured output was not usable"
-        return f"invalid output ({reason})"
+        text = f"invalid output ({reason})"
+        count = row.get("parse_errors")
+        if (
+            reason == "model returned non-JSON; SkillSpector was still retrying when the cap hit"
+            and isinstance(count, int)
+            and not isinstance(count, bool)
+        ):
+            text += f"; {count} parse errors"
+        return text
     if status == "error":
         return f"error (exit {row.get('exit_code')})"
     return str(status or "not run")

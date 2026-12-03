@@ -142,8 +142,9 @@ jobs:
     needs: plan
     if: needs.plan.outputs.has_skills == 'true' && needs.plan.outputs.llm_enabled == 'true'
     runs-on: ubuntu-latest
-    # A 24 KB skill produced 30 structured-output errors in 53s on deepseek-v4.1-flash.
-    # 180s is enough to record invalid output. It is not enough to stall the run.
+    # 180s stops one skill from stalling the run. The process usually dies
+    # before a JSON report exists. Parse errors already in the log are
+    # invalid_output. A log with no parse errors stays a plain timeout.
     timeout-minutes: 8
     strategy:
       fail-fast: false
