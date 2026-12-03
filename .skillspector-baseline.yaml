@@ -64,10 +64,6 @@ rules:
     reason: "Accepted first-party demo: base64-encoded HTML in a visual demo, not obfuscated malware."
 
   - id: "YR4"
-    path: "*archify*"
-    reason: "False positive: YARA matched base64 font or asset data in rendered HTML, not MCP tool-poisoning metadata."
-
-  - id: "YR4"
     path: "*design-taste-frontend*"
     reason: "False positive: YARA matched frontend asset bytes, not MCP tool-poisoning metadata."
 

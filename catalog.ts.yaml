@@ -18,15 +18,6 @@ categories:
   - agents
   - modes
 skills:
-  archify:
-    category: communication
-    tags: [diagrams]
-    exclude_glob:
-      - examples/subscription-billing-rendered.html
-      - examples/tree-archify-repository-rendered.html
-      - examples/class-payment-processors-rendered.html
-      - examples/timeline-archify-dev-activity-rendered.html
-      - examples/waterfall-example-rebuild-rendered.html
   baoyu-article-illustrator: {category: design, tags: [images, writing]}
   beautiful-shadows: {category: design, tags: [frontend]}
   brandkit: {category: design, tags: []}
