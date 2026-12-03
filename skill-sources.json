@@ -13,6 +13,13 @@
     "sha": "bf1ff076e25f8da4a339eb1c8cf03361fea5ea4c",
     "importedAt": "2026-11-24T12:52:54.401Z"
   },
+  "brandkit": {
+    "repo": "leonxlnx/imagegen-skills",
+    "path": "skills/brandkit",
+    "ref": "HEAD",
+    "sha": "beb16b0d0f4dae9a6f5cb04ea41e97b93a54ab8e",
+    "importedAt": "2026-12-03T13:33:45.445Z"
+  },
   "caveman": {
     "repo": "mattpocock/skills",
     "path": "skills/productivity/caveman",
