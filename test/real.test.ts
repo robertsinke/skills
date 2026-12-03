@@ -17,7 +17,7 @@ const ARCHIFY_EXCLUDED = [
   'examples/timeline-archify-dev-activity-rendered.html',
   'examples/waterfall-example-rebuild-rendered.html',
 ];
-const FLATTENED = ['macos-computer-use'];
+const FLATTENED = ['baoyu-article-illustrator', 'i-have-adhd', 'imessage', 'macos-computer-use'];
 
 /** `category/name/SKILL.md: … (skill skipped)` — kept on the compat tools, omitted from skills/list. */
 const skippedByExtension = (warnings: readonly string[]): string[] => warnings
@@ -93,6 +93,7 @@ describe.skipIf(!have)('archify: exclude_glob keeps it inside the Skills extensi
     const { skills } = await new SkillsClient(ext).list();
     const skipped = skippedByExtension(app.warnings);
     const served = app.library.catalog.served;
+    expect(skipped, 'every served skill must be valid for skills/list').toEqual([]);
     expect(skills).toHaveLength(served.length - skipped.length);
     expect(skills.map((s) => s.uri)).toContain('skill://communication/archify/SKILL.md');
     for (const name of skipped) {
@@ -190,10 +191,10 @@ describe.skipIf(!have)('upstream byte test: every skill is borrowed, nothing on 
         const text = disk.toString('utf8');
         const wantName = parseFrontmatter(text).name !== entry.name;
         let want = wantName ? rewriteName(text, entry.name) : text;
-        if (entry.name === 'macos-computer-use') want = flattenMetadata(want) ?? want;
+        want = flattenMetadata(want) ?? want;
         expect(got.toString('utf8'), entry.folder).toBe(want);
         if (wantName) renamed.push(entry.folder);
-        if (entry.name === 'macos-computer-use' && flattenMetadata(wantName ? rewriteName(text, entry.name) : text) !== undefined) flattened.push(entry.folder);
+        if (flattenMetadata(wantName ? rewriteName(text, entry.name) : text) !== undefined) flattened.push(entry.folder);
         // outside the touched lines nothing moved
         const a = text.split('\n'); const b = want.split('\n');
         const diff = a.map((l, i) => [l, b[i]] as const).filter(([x, y]) => x !== y);
