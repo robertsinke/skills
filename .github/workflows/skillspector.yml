@@ -24,9 +24,9 @@ jobs:
   scan:
     name: SkillSpector
     runs-on: ubuntu-latest
-    # A full catalog is 25-45 minutes on a fast machine (archify alone can take
-    # ~15 minutes). Pull requests only scan changed skills, so 15 minutes is
-    # enough. workflow_dispatch needs a longer budget.
+    # A full catalog is 25-45 minutes on a fast machine. Pull requests only
+    # scan changed skills, so 15 minutes is enough. workflow_dispatch needs
+    # a longer budget.
     timeout-minutes: ${{ github.event_name == 'workflow_dispatch' && 60 || 15 }}
     steps:
       - name: Checkout

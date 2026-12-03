@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
-import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { SkillsClient } from '@modelcontextprotocol/client/ext/skills';
 import type { App } from '../src/app.js';
@@ -10,13 +10,6 @@ import { startApp } from '../src/app.js';
 import { KEY, REAL_CATALOG, REAL_REPO, REAL_SKILLS, connect, cfg } from './helpers.js';
 
 const have = existsSync(join(REAL_SKILLS)) && existsSync(join(REAL_REPO, '.git'));
-const ARCHIFY_EXCLUDED = [
-  'examples/subscription-billing-rendered.html',
-  'examples/tree-archify-repository-rendered.html',
-  'examples/class-payment-processors-rendered.html',
-  'examples/timeline-archify-dev-activity-rendered.html',
-  'examples/waterfall-example-rebuild-rendered.html',
-];
 const FLATTENED = ['baoyu-article-illustrator', 'i-have-adhd', 'imessage', 'macos-computer-use'];
 
 /** `category/name/SKILL.md: … (skill skipped)` — kept on the compat tools, omitted from skills/list. */
@@ -87,15 +80,15 @@ describe.skipIf(!have)('real library', () => {
   });
 });
 
-describe.skipIf(!have)('archify: exclude_glob keeps it inside the Skills extension limits', () => {
-  it('skills/list includes archify and omits only skills the extension skips', async () => {
+describe.skipIf(!have)('exclude_glob: the live catalog omits no files', () => {
+  it('skills/list includes every served skill and omits only skills the extension skips', async () => {
     const ext = await connect(app, { ext: true, era: '2025-11-25' });
     const { skills } = await new SkillsClient(ext).list();
     const skipped = skippedByExtension(app.warnings);
     const served = app.library.catalog.served;
     expect(skipped, 'every served skill must be valid for skills/list').toEqual([]);
     expect(skills).toHaveLength(served.length - skipped.length);
-    expect(skills.map((s) => s.uri)).toContain('skill://communication/archify/SKILL.md');
+    expect(skills.map((s) => s.uri)).toContain('skill://engineering/floorplan/SKILL.md');
     for (const name of skipped) {
       const entry = served.find((e) => e.name === name);
       expect(entry, name).toBeDefined();
@@ -104,42 +97,13 @@ describe.skipIf(!have)('archify: exclude_glob keeps it inside the Skills extensi
     await ext.close();
   });
 
-  it('serves ~13,458 KiB in <= 512 files, under 16 MiB, without exactly the 5 excluded examples', async () => {
-    const entry = app.library.catalog.resolve('archify');
-    expect(entry.excludeGlob).toEqual(ARCHIFY_EXCLUDED);
-    const served = await app.library.allFiles(entry);
-    const onDisk = walk(join(REAL_SKILLS, 'archify'));
-    expect(onDisk.filter((f) => !served.includes(f)).sort()).toEqual([...ARCHIFY_EXCLUDED].sort());
-    expect(served.length).toBeLessThanOrEqual(512);
-    expect(served).toHaveLength(onDisk.length - 5);
-    let bytes = 0;
-    for (const f of served) bytes += (await app.files.read(`communication/archify/${f}`)).byteLength;
-    const kib = bytes / 1024;
-    console.log(`archify served: ${served.length} files, ${kib.toFixed(0)} KiB (before exclude_glob: ${onDisk.length} files, ${(onDisk.reduce((n, f) => n + statSync(join(REAL_SKILLS, 'archify', f)).size, 0) / 1024).toFixed(0)} KiB)`);
-    expect(kib).toBeGreaterThan(13_000);
-    expect(kib).toBeLessThan(13_900);
-    expect(bytes).toBeLessThan(16 * 1024 * 1024);
-    // ...and the SDK agrees: the entry is published with a digest for every served file
-    const ext = await connect(app, { ext: true, era: '2026-07-28' });
-    const sc = new SkillsClient(ext);
-    const archify = (await sc.list()).skills.find((s) => s.frontmatter.name === 'archify')!;
-    const resources = archify.resources === 'dynamic' ? [] : archify.resources;
-    expect(resources.length).toBe(served.length);
-    for (const e of ARCHIFY_EXCLUDED) expect(resources.some((r) => r.uri.endsWith(`/${e}`))).toBe(false);
-    await ext.close();
-  });
-
-  it('the excluded files are gone from list_skills, read_skill_file and the category URIs', async () => {
-    const c = await connect(app, { ext: false, era: '2025-11-25' });
-    const list = ((await c.callTool({ name: 'list_skills', arguments: {} })).structuredContent as { result: { id: string; files: string[] }[] }).result;
-    const files = list.find((s) => s.id === 'archify')!.files;
-    for (const e of ARCHIFY_EXCLUDED) {
-      expect(files).not.toContain(e);
-      expect((await c.callTool({ name: 'read_skill_file', arguments: { skill_id: 'archify', relative_path: e } })).isError).toBe(true);
-      await expect(c.readResource({ uri: `skill://communication/archify/${e}` })).rejects.toThrow();
+  it('no served skill sets exclude_glob, so every on-disk file is served', async () => {
+    expect(app.library.catalog.served.flatMap((e) => e.excludeGlob)).toEqual([]);
+    for (const entry of app.library.catalog.served) {
+      const served = new Set(await app.library.allFiles(entry));
+      const omitted = walk(join(REAL_SKILLS, entry.folder)).filter((f) => !served.has(f));
+      expect(omitted, entry.folder).toEqual([]);
     }
-    expect(files).toContain('examples/class-payments-rendered.html'); // neighbours stay
-    await c.close();
   });
 });
 
@@ -203,7 +167,7 @@ describe.skipIf(!have)('upstream byte test: every skill is borrowed, nothing on 
     }
     expect(renamed.sort()).toEqual(['kw_brainstorm', 'kw_compound', 'kw_confidence', 'kw_plan', 'kw_review', 'kw_work']);
     expect(flattened.sort()).toEqual(FLATTENED);
-    expect(omitted.sort()).toEqual(ARCHIFY_EXCLUDED.map((f) => `archify/${f}`).sort());
+    expect(omitted).toEqual([]);
     expect(compared).toBeGreaterThan(500);
   });
 

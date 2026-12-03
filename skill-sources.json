@@ -1,11 +1,4 @@
 {
-  "archify": {
-    "repo": "tt-a1i/archify",
-    "path": "archify",
-    "ref": "main",
-    "sha": "44781293f38728baf04dbad33ce1a0cef8c39cca",
-    "importedAt": "2026-08-30T18:00:10.062Z"
-  },
   "baoyu-article-illustrator": {
     "repo": "jimliu/baoyu-skills",
     "path": "skills/baoyu-article-illustrator",
