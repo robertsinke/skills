@@ -26,8 +26,8 @@ for (const era of ERAS) {
       expect(sc.supported).toBe(true);
       const { skills } = await sc.list();
       const byName = new Map(skills.map((s) => [s.frontmatter.name, s]));
-      expect([...byName.keys()].sort()).toEqual(['alpha', 'blockdesc', 'bulky', 'crlf', 'kw-plan', 'nest']);
-      expect(byName.has('nested')).toBe(false); // Nested metadata is not flattened for other skills.
+      expect([...byName.keys()].sort()).toEqual(['alpha', 'blockdesc', 'bulky', 'crlf', 'kw-plan', 'nest', 'nested']);
+      expect(byName.has('nested')).toBe(true); // Nested metadata is flattened in memory for every skill.
       expect(byName.get('kw-plan')!.uri).toBe('skill://knowledge/kw-plan/SKILL.md');
       for (const s of skills) await sc.read(s); // throws SkillVerificationError on digest / size / frontmatter mismatch
       // published digest is the sha256 of the REWRITTEN bytes, not of the disk bytes
