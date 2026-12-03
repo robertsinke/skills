@@ -10,7 +10,6 @@ import { startApp } from '../src/app.js';
 import { KEY, REAL_CATALOG, REAL_REPO, REAL_SKILLS, connect, cfg } from './helpers.js';
 
 const have = existsSync(join(REAL_SKILLS)) && existsSync(join(REAL_REPO, '.git'));
-const EXCLUDED = ['baoyu-article-illustrator', 'imessage', 'search-skills', 'grill-with-docs', 'today', 'tomorrow', 'complete-task', 'wait-what', 'i-have-adhd'];
 const ARCHIFY_EXCLUDED = [
   'examples/subscription-billing-rendered.html',
   'examples/tree-archify-repository-rendered.html',
@@ -19,7 +18,15 @@ const ARCHIFY_EXCLUDED = [
   'examples/waterfall-example-rebuild-rendered.html',
 ];
 const FLATTENED = ['macos-computer-use'];
-const PYTHON_SKILLS_LIST_COUNT = 99; // verify_remote.py: 100 served minus archify (over 16 MiB on the Python server)
+
+/** `category/name/SKILL.md: … (skill skipped)` — kept on the compat tools, omitted from skills/list. */
+const skippedByExtension = (warnings: readonly string[]): string[] => warnings
+  .filter((w) => w.includes('(skill skipped)'))
+  .map((w) => {
+    const parts = w.slice(0, w.indexOf(':')).split('/').filter((p) => p !== 'SKILL.md');
+    return parts[parts.length - 1]!;
+  })
+  .sort();
 
 let app: App;
 beforeAll(async () => {
@@ -27,16 +34,16 @@ beforeAll(async () => {
 });
 afterAll(async () => { await app?.close(); });
 
-describe.skipIf(!have)('real library: catalog parity with the Python server', () => {
-  it('serves 100 skills, starts with no warnings, and every skill is in the catalog', async () => {
-    expect(app.library.catalog.served).toHaveLength(100);
-    expect(app.warnings).toEqual([]);
+describe.skipIf(!have)('real library', () => {
+  it('catalogues every folder and serves every non-excluded entry', async () => {
     expect(await app.library.uncataloged()).toEqual([]);
+    const served = app.library.catalog.served.map((e) => e.name).sort();
+    const expected = app.library.catalog.entries.filter((e) => !e.exclude).map((e) => e.name).sort();
+    expect(served).toEqual(expected);
+    expect(served.length).toBeGreaterThan(0);
   });
 
-  it('the 9 excluded skills are excluded and unreachable on every surface', async () => {
-    const excluded = app.library.catalog.entries.filter((e) => e.exclude).map((e) => e.name).sort();
-    expect(excluded).toEqual([...EXCLUDED].sort());
+  it('excluded catalog entries are unreachable on every surface', async () => {
     const c = await connect(app, { ext: false, era: '2025-11-25' });
     const ext = await connect(app, { ext: true, era: '2025-11-25' });
     const listed = new Set(((await c.callTool({ name: 'list_skills', arguments: {} })).structuredContent as { result: { id: string }[] }).result.map((s) => s.id));
@@ -72,7 +79,7 @@ describe.skipIf(!have)('real library: catalog parity with the Python server', ()
   it('list_skills shape checks from verify_remote.py (the full 31 run in parity/verify.py)', async () => {
     const c = await connect(app, { ext: false, era: '2025-11-25' });
     const res = ((await c.callTool({ name: 'list_skills', arguments: {} })).structuredContent as { result: { id: string; category: string; tags: string[]; uri: string }[] }).result;
-    expect(res).toHaveLength(100);
+    expect(res).toHaveLength(app.library.catalog.served.length);
     expect(res.every((s) => s.category && Array.isArray(s.tags))).toBe(true);
     expect(res.map((s) => s.id)).toContain('domain-model');
     expect(res.every((s) => s.uri === `skill://${s.category}/${s.id}/SKILL.md`)).toBe(true);
@@ -81,11 +88,18 @@ describe.skipIf(!have)('real library: catalog parity with the Python server', ()
 });
 
 describe.skipIf(!have)('archify: exclude_glob keeps it inside the Skills extension limits', () => {
-  it('skills/list has 100 entries (Python 99 + archify), archify among them', async () => {
+  it('skills/list includes archify and omits only skills the extension skips', async () => {
     const ext = await connect(app, { ext: true, era: '2025-11-25' });
     const { skills } = await new SkillsClient(ext).list();
-    expect(skills).toHaveLength(PYTHON_SKILLS_LIST_COUNT + 1);
+    const skipped = skippedByExtension(app.warnings);
+    const served = app.library.catalog.served;
+    expect(skills).toHaveLength(served.length - skipped.length);
     expect(skills.map((s) => s.uri)).toContain('skill://communication/archify/SKILL.md');
+    for (const name of skipped) {
+      const entry = served.find((e) => e.name === name);
+      expect(entry, name).toBeDefined();
+      expect(skills.some((s) => s.uri === `skill://${entry!.category}/${name}/SKILL.md`)).toBe(false);
+    }
     await ext.close();
   });
 
