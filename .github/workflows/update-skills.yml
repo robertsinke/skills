@@ -4,9 +4,19 @@ on:
   schedule:
     - cron: "0 6 * * *"
   workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Print the plan and create nothing
+        required: false
+        type: boolean
+        default: true
 
+# contents: write creates the skills-update/* branch ref through the API.
+# pull-requests: write opens the pull request.
+# The script refuses to update the base branch. The workflow does not push commits.
 permissions:
   contents: write
+  pull-requests: write
 
 jobs:
   update:
@@ -14,24 +24,21 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          submodules: recursive
-          fetch-depth: 0
+          persist-credentials: false
 
       - uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          node-version: "22"
+          cache: npm
 
-      - name: Update skills
-        run: ./update_skills.sh
+      - run: npm ci
 
-      - name: Commit and push if changed
-        run: |
-          if [ -z "$(git status --porcelain)" ]; then
-            echo "No changes."
-            exit 0
-          fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A
-          git commit -m "chore: update skills"
-          git push origin HEAD:main
+      - name: Open update pull requests
+        env:
+          # A fine-grained PAT in SKILLS_UPDATE_TOKEN lets CI and SkillSpector
+          # run on the new pull requests. github.token does not.
+          SKILLS_UPDATE_TOKEN: ${{ secrets.SKILLS_UPDATE_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.SKILLS_UPDATE_TOKEN || github.token }}
+          DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run && '1' || '0' }}
+          SKILLS_GITHUB_REPO: ${{ github.repository }}
+        run: npm run update-skills

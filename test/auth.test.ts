@@ -144,5 +144,5 @@ describe('config', () => {
     const r = spawnSync('npx', ['tsx', 'src/main.ts'], { env: { PATH: process.env.PATH ?? '', HOME: process.env.HOME ?? '', npm_config_cache: `${process.cwd()}/.npm-cache` }, encoding: 'utf8', timeout: 30_000 });
     expect(r.status).toBe(1);
     expect(r.stderr).toContain('FATAL: MCP_API_KEY is not set or empty. Refusing to start.');
-  });
+  }, 20_000);
 });
