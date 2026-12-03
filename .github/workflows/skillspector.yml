@@ -72,7 +72,7 @@ jobs:
     needs: plan
     if: needs.plan.outputs.has_skills == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: ${{ needs.plan.outputs.mode == 'full' && 70 || 25 }}
+    timeout-minutes: ${{ needs.plan.outputs.mode == 'full' && 70 || 12 }}
     strategy:
       fail-fast: false
       max-parallel: 12
@@ -93,7 +93,7 @@ jobs:
       - name: Scan shard
         continue-on-error: true
         env:
-          PER_SKILL: ${{ needs.plan.outputs.mode == 'full' && '900' || '480' }}
+          PER_SKILL: ${{ needs.plan.outputs.mode == 'full' && '900' || '240' }}
           SKILL_LIST: ${{ matrix.shard.skills }}
           PYTHONUNBUFFERED: "1"
           CI: "true"
@@ -142,13 +142,12 @@ jobs:
     needs: plan
     if: needs.plan.outputs.has_skills == 'true' && needs.plan.outputs.llm_enabled == 'true'
     runs-on: ubuntu-latest
-    # monologue-notes (24 KB) took 584s to finish with invalid structured output.
-    # 660s lets that finish be recorded as invalid_output. The job budget covers
-    # install plus one skill.
-    timeout-minutes: 20
+    # A 24 KB skill produced 30 structured-output errors in 53s on deepseek-v4.1-flash.
+    # 180s is enough to record invalid output. It is not enough to stall the run.
+    timeout-minutes: 8
     strategy:
       fail-fast: false
-      max-parallel: 6
+      max-parallel: 9
       matrix:
         shard: ${{ fromJSON(needs.plan.outputs.llm_shards) }}
     steps:
@@ -166,7 +165,7 @@ jobs:
       - name: Scan skill
         continue-on-error: true
         env:
-          PER_SKILL: "660"
+          PER_SKILL: "180"
           SKILL_LIST: ${{ matrix.shard.skills }}
           PYTHONUNBUFFERED: "1"
           CI: "true"
