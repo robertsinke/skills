@@ -20,8 +20,44 @@ This skill is intentionally shell-first so it works across agents that can run t
 If the `monologue` CLI is missing, install it:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/EveryInc/monologue-toolkit/main/install.sh | sh
+TAG=v0.3.0
+REPO=MonologueInc/monologue-toolkit
+case "$(uname -s)" in
+  Darwin) os=darwin ;;
+  Linux) os=linux ;;
+  *)
+    echo "For Windows, download monologue_windows_amd64.zip or monologue_windows_arm64.zip and checksums.txt from https://github.com/${REPO}/releases/tag/${TAG}, verify the zip, and put monologue.exe on PATH." >&2
+    exit 1
+    ;;
+esac
+case "$(uname -m)" in
+  x86_64|amd64) arch=amd64 ;;
+  arm64|aarch64) arch=arm64 ;;
+  *) echo "Unsupported architecture: $(uname -m)" >&2; exit 1 ;;
+esac
+asset="monologue_${os}_${arch}.tar.gz"
+base="https://github.com/${REPO}/releases/download/${TAG}"
+dir="$(mktemp -d)"
+curl -fsSL -o "$dir/$asset" "$base/$asset"
+curl -fsSL -o "$dir/checksums.txt" "$base/checksums.txt"
+(
+  cd "$dir"
+  if command -v shasum >/dev/null 2>&1; then
+    expected="$(awk -v f="$asset" '$2 == f { print $1 }' checksums.txt)"
+    actual="$(shasum -a 256 "$asset" | awk '{ print $1 }')"
+    [ -n "$expected" ] && [ "$actual" = "$expected" ] || { echo "Checksum verification failed for $asset" >&2; exit 1; }
+  else
+    grep "  ${asset}$" checksums.txt | sha256sum -c -
+  fi
+)
+install_dir="${INSTALL_DIR:-$HOME/.local/bin}"
+mkdir -p "$install_dir"
+tar -xzf "$dir/$asset" -C "$dir"
+install -m 755 "$dir/monologue" "$install_dir/monologue"
+rm -rf "$dir"
 ```
+
+The tag is `v0.3.0` on `MonologueInc/monologue-toolkit` (the current repository; `EveryInc/monologue-toolkit` redirects there). The archive and `checksums.txt` come from that same release. Do not pipe a remote install script into a shell. The Go module path is still `github.com/EveryInc/monologue-toolkit`; a fallback with no checksum file is `go install github.com/EveryInc/monologue-toolkit/cli/cmd/monologue@v0.3.0`. Put `$HOME/.local/bin` on `PATH` if `monologue` is not found after install.
 
 If credentials are not configured yet, run onboarding:
 

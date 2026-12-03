@@ -1,148 +1,289 @@
-# Report-only SkillSpector gate for skills served by skills.inhouse.works.
-# Pull requests scan only changed skill directories. A full catalog scan runs
-# only on workflow_dispatch. Static analysis always uses --no-llm. An optional
-# Ollama Cloud LLM pass runs only when the repository variable
-# SKILLSPECTOR_LLM_MODEL is set (and the OLLAMA_API_KEY Actions secret is
-# present). The job fails only if the static scanner itself errors (exit 2),
-# never on findings.
+# Report-only SkillSpector check.
+# pull_request scans changed skills. workflow_dispatch scans the named skills,
+# or the full catalog when skills is empty. The Monday schedule scans the full
+# catalog with static analysis only.
+# One slow skill cannot block another skill, the LLM scan, or the comment.
+# A timeout is recorded and is not a pass. Findings do not fail the check.
 name: SkillSpector
 
 on:
   pull_request:
   workflow_dispatch:
+    inputs:
+      skills:
+        description: Comma separated skill names. Empty means the full catalog.
+        required: false
+        type: string
+        default: ""
+      llm:
+        description: Run the LLM scan. Used only for workflow_dispatch.
+        required: false
+        type: boolean
+        default: false
+  schedule:
+    - cron: "17 3 * * 1"
 
 permissions:
   contents: read
-  pull-requests: write
-  security-events: write
 
 concurrency:
   group: skillspector-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  SKILLSPECTOR_VERSION: v2.13.8
+  SKILLSPECTOR_PIP: git+https://github.com/NVIDIA/SkillSpector.git@v2.13.8
 
 jobs:
-  scan:
-    name: SkillSpector
+  plan:
+    name: Plan
     runs-on: ubuntu-latest
-    # A full catalog is 25-45 minutes on a fast machine (archify alone can take
-    # ~15 minutes). Pull requests only scan changed skills, so 15 minutes is
-    # enough. workflow_dispatch needs a longer budget.
-    timeout-minutes: ${{ github.event_name == 'workflow_dispatch' && 60 || 15 }}
+    timeout-minutes: 5
+    outputs:
+      shards: ${{ steps.plan.outputs.shards }}
+      llm_shards: ${{ steps.plan.outputs.llm_shards }}
+      count: ${{ steps.plan.outputs.count }}
+      has_skills: ${{ steps.plan.outputs.has_skills }}
+      mode: ${{ steps.plan.outputs.mode }}
+      llm_enabled: ${{ steps.plan.outputs.llm_enabled }}
+      llm_skip_reason: ${{ steps.plan.outputs.llm_skip_reason }}
+      llm_skipped: ${{ steps.plan.outputs.llm_skipped }}
+      removed: ${{ steps.plan.outputs.removed }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
 
+      - name: Choose skills
+        id: plan
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_REF: ${{ github.base_ref }}
+          INPUT_SKILLS: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.skills || '' }}
+          INPUT_LLM: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.llm || '' }}
+          LLM_MODEL: ${{ vars.SKILLSPECTOR_LLM_MODEL }}
+          OLLAMA_API_KEY: ${{ secrets.OLLAMA_API_KEY }}
+          PYTHONUNBUFFERED: "1"
+        run: python3 .github/workflows/skillspector_report.py plan
+
+  static:
+    name: Static (${{ matrix.shard.name }})
+    needs: plan
+    if: needs.plan.outputs.has_skills == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: ${{ needs.plan.outputs.mode == 'full' && 70 || 12 }}
+    strategy:
+      fail-fast: false
+      max-parallel: 12
+      matrix:
+        shard: ${{ fromJSON(needs.plan.outputs.shards) }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
       - name: Set up Python 3.12
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
 
-      - name: Install SkillSpector v2.13.8
-        run: python -m pip install --upgrade pip && python -m pip install "git+https://github.com/NVIDIA/SkillSpector.git@v2.13.8"
+      - name: Install SkillSpector
+        run: python -m pip install --upgrade pip && python -m pip install "${SKILLSPECTOR_PIP}"
 
-      - name: Static scan
-        id: static
-        timeout-minutes: ${{ github.event_name == 'workflow_dispatch' && 55 || 12 }}
+      - name: Scan shard
+        continue-on-error: true
         env:
-          SKILLSPECTOR_LOG_LEVEL: INFO
-          # Per-process budget. A new process is started for each skill.
-          # Keep this under the step timeout.
-          SKILLSPECTOR_MAX_WORKFLOW_SECONDS: ${{ github.event_name == 'workflow_dispatch' && '1200' || '600' }}
+          PER_SKILL: ${{ needs.plan.outputs.mode == 'full' && '900' || '240' }}
+          SKILL_LIST: ${{ matrix.shard.skills }}
           PYTHONUNBUFFERED: "1"
           CI: "true"
-          EVENT_NAME: ${{ github.event_name }}
-          BASE_REF: ${{ github.base_ref }}
+          SKILLSPECTOR_LOG_LEVEL: INFO
         run: |
           set +e
-          mkdir -p skillspector-out
-          scanned=0
-          tool_errors=0
-
-          if [ "${EVENT_NAME}" = "workflow_dispatch" ]; then
-            mode=full
-            targets=""
-            for dir in skills/*/; do
-              targets="${targets}${dir}"$'\n'
-            done
-            per_skill=1200
-          else
-            mode=changed
-            per_skill=600
-            if [ -z "${BASE_REF}" ]; then
-              echo "BASE_REF is empty; cannot resolve changed skills."
-              exit 2
+          mkdir -p out
+          for skill in ${SKILL_LIST}; do
+            if [ -z "${skill}" ]; then
+              continue
             fi
-            git fetch --no-tags origin "${BASE_REF}"
-            targets=$(git diff --name-only "origin/${BASE_REF}...HEAD" -- skills/ \
-              | awk -F/ 'NF>=2 {print $1"/"$2}' | sort -u)
-          fi
-
-          skill_dirs=""
-          while IFS= read -r dir; do
-            dir="${dir%/}"
-            [ -n "${dir}" ] || continue
-            if [ -f "${dir}/SKILL.md" ] || [ -f "${dir}/skill.md" ]; then
-              skill_dirs="${skill_dirs}${dir}"$'\n'
-            fi
-          done <<EOF
-          ${targets}
-          EOF
-
-          if [ -z "${skill_dirs}" ]; then
-            echo "No skill directories to scan (mode=${mode})."
-            cat > skillspector-comment.md <<'EOF'
-          ## SkillSpector static scan
-
-          No skill directories under `skills/` changed in this pull request, so the static scan was skipped. A full catalog scan is available via workflow_dispatch.
-
-          Pinned to SkillSpector v2.13.8, `--no-llm`. This check is report-only and does not fail on findings.
-          EOF
-            echo "scanned=0" >> "${GITHUB_OUTPUT}"
-            echo "tool_errors=0" >> "${GITHUB_OUTPUT}"
-            exit 0
-          fi
-
-          echo "Scan mode=${mode}; per-skill timeout=${per_skill}s"
-          while IFS= read -r dir; do
-            [ -n "${dir}" ] || continue
-            name=$(basename "${dir}")
-            echo "Scanning ${name}"
+            echo "Static scan ${skill}"
+            report="out/${skill}.json"
+            log="out/${skill}.scan.log"
+            rm -f "${report}"
+            start=$(date +%s)
             baseline_args=()
             if [ -f .skillspector-baseline.yaml ]; then
               baseline_args=(--baseline .skillspector-baseline.yaml)
             fi
-            # Redirect stdin so a prompt cannot block the runner.
-            timeout --signal=TERM --kill-after=10s "${per_skill}" \
-              skillspector scan "${dir}" --no-llm "${baseline_args[@]}" --format json --output "skillspector-out/${name}.json" < /dev/null
+            timeout --signal=TERM --kill-after=10s "${PER_SKILL}" \
+              skillspector scan "skills/${skill}" --no-llm \
+              "${baseline_args[@]}" \
+              --format json --output "${report}" \
+              < /dev/null > "${log}" 2>&1
             code=$?
-            if [ "${code}" -eq 124 ] || [ "${code}" -eq 137 ]; then
-              echo "SkillSpector timed out on ${name} after ${per_skill}s"
-              tool_errors=$((tool_errors + 1))
-            elif [ "${code}" -eq 2 ]; then
-              echo "SkillSpector execution error on ${name}"
-              tool_errors=$((tool_errors + 1))
-            else
-              scanned=$((scanned + 1))
-            fi
-          done <<EOF
-          ${skill_dirs}
-          EOF
-
-          echo "scanned=${scanned}" >> "${GITHUB_OUTPUT}"
-          echo "tool_errors=${tool_errors}" >> "${GITHUB_OUTPUT}"
-          if [ "${scanned}" -eq 0 ]; then
-            echo "SkillSpector produced no skill reports."
-            exit 2
-          fi
-          python3 .github/workflows/skillspector_report.py merge-static skillspector-out
-          merge=$?
-          if [ "${merge}" -ne 0 ]; then
-            echo "Failed to merge SkillSpector reports."
-            exit 2
-          fi
+            end=$(date +%s)
+            seconds=$((end - start))
+            python3 .github/workflows/skillspector_report.py write-static-status \
+              "${skill}" "${code}" "${seconds}" "${report}" "out/${skill}.status.json"
+            rm -f "${log}"
+          done
           exit 0
+
+      - name: Upload static shard
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: static-${{ matrix.shard.name }}
+          path: out/
+          if-no-files-found: warn
+          retention-days: 14
+
+  llm:
+    name: LLM (${{ matrix.shard.skills }})
+    needs: plan
+    if: needs.plan.outputs.has_skills == 'true' && needs.plan.outputs.llm_enabled == 'true'
+    runs-on: ubuntu-latest
+    # 180s stops one skill from stalling the run. The process usually dies
+    # before a JSON report exists. Parse errors already in the log are
+    # invalid_output. A log with no parse errors stays a plain timeout.
+    timeout-minutes: 8
+    strategy:
+      fail-fast: false
+      max-parallel: 9
+      matrix:
+        shard: ${{ fromJSON(needs.plan.outputs.llm_shards) }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install SkillSpector
+        run: python -m pip install --upgrade pip && python -m pip install "${SKILLSPECTOR_PIP}"
+
+      - name: Scan skill
+        continue-on-error: true
+        env:
+          PER_SKILL: "180"
+          SKILL_LIST: ${{ matrix.shard.skills }}
+          PYTHONUNBUFFERED: "1"
+          CI: "true"
+          SKILLSPECTOR_LOG_LEVEL: INFO
+          SKILLSPECTOR_PROVIDER: openai_compatible
+          SKILLSPECTOR_COMPAT_BASE_URL: https://ollama.com/v1
+          SKILLSPECTOR_COMPAT_API_KEY: ${{ secrets.OLLAMA_API_KEY }}
+          OLLAMA_API_KEY: ${{ secrets.OLLAMA_API_KEY }}
+          SKILLSPECTOR_MODEL: ${{ vars.SKILLSPECTOR_LLM_MODEL }}
+        run: |
+          set +e
+          mkdir -p out
+          if [ -z "${OLLAMA_API_KEY}" ] || [ -z "${SKILLSPECTOR_MODEL}" ]; then
+            echo "LLM credentials or model are empty. Skipping."
+            exit 0
+          fi
+          for skill in ${SKILL_LIST}; do
+            if [ -z "${skill}" ]; then
+              continue
+            fi
+            echo "LLM scan ${skill}"
+            report="out/${skill}.json"
+            log="out/${skill}.scan.log"
+            rm -f "${report}"
+            start=$(date +%s)
+            baseline_args=()
+            if [ -f .skillspector-baseline.yaml ]; then
+              baseline_args=(--baseline .skillspector-baseline.yaml)
+            fi
+            timeout --signal=TERM --kill-after=10s "${PER_SKILL}" \
+              skillspector scan "skills/${skill}" \
+              "${baseline_args[@]}" \
+              --format json --output "${report}" \
+              < /dev/null > "${log}" 2>&1
+            code=$?
+            end=$(date +%s)
+            seconds=$((end - start))
+            python3 .github/workflows/skillspector_report.py write-llm-status \
+              "${skill}" "${code}" "${seconds}" "${report}" "${log}" "out/${skill}.status.json"
+            python3 .github/workflows/skillspector_report.py scrub-log \
+              "${log}" "out/${skill}.llm.log.txt"
+            rm -f "${log}"
+          done
+          exit 0
+
+      - name: Upload LLM result
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: llm-${{ matrix.shard.skills }}
+          path: out/
+          if-no-files-found: warn
+          retention-days: 14
+
+  report:
+    name: Report
+    needs: [plan, static, llm]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read
+      pull-requests: write
+      security-events: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Download static artifacts
+        uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          pattern: static-*
+          merge-multiple: true
+          path: collected/static
+
+      - name: Download LLM artifacts
+        uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          pattern: llm-*
+          merge-multiple: true
+          path: collected/llm
+
+      - name: Build the report
+        env:
+          REMOVED: ${{ needs.plan.outputs.removed }}
+          LLM_SKIPPED: ${{ needs.plan.outputs.llm_skipped }}
+          LLM_SKIP_REASON: ${{ needs.plan.outputs.llm_skip_reason }}
+          LLM_ENABLED: ${{ needs.plan.outputs.llm_enabled }}
+          LLM_MODEL: ${{ vars.SKILLSPECTOR_LLM_MODEL }}
+          MODE: ${{ needs.plan.outputs.mode }}
+          STATIC_RESULT: ${{ needs.static.result }}
+          LLM_RESULT: ${{ needs.llm.result }}
+          PLAN_RESULT: ${{ needs.plan.result }}
+          EVENT_NAME: ${{ github.event_name }}
+          PYTHONUNBUFFERED: "1"
+        run: |
+          python3 .github/workflows/skillspector_report.py aggregate \
+            --static collected/static \
+            --llm collected/llm \
+            --md skillspector-comment.md \
+            --sarif skillspector.sarif
+          cat skillspector-comment.md >> "$GITHUB_STEP_SUMMARY"
+          mkdir -p report-upload
+          cp skillspector-comment.md report-upload/
+          if [ -f skillspector.sarif ]; then
+            cp skillspector.sarif report-upload/
+          fi
+
+      - name: Comment on the pull request
+        if: github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: python3 .github/workflows/skillspector_report.py post-comment skillspector-comment.md
 
       - name: Upload SARIF
         if: hashFiles('skillspector.sarif') != ''
@@ -152,107 +293,11 @@ jobs:
           sarif_file: skillspector.sarif
           category: skillspector
 
-      - name: Upload static report
-        if: hashFiles('skillspector-static.json') != ''
+      - name: Upload report artifact
+        if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: skillspector-static
-          path: |
-            skillspector-static.json
-            skillspector.sarif
-            skillspector-comment.md
-          if-no-files-found: ignore
+          name: skillspector-report
+          path: report-upload/
+          if-no-files-found: warn
           retention-days: 14
-
-      # Native SKILLSPECTOR_PROVIDER=ollama cannot be used against Ollama Cloud:
-      # v2.13.8 hardcodes the API key placeholder "ollama" and ignores OLLAMA_API_KEY.
-      # The openai_compatible provider sends the bearer key to https://ollama.com/v1.
-      # The model id must come from the SKILLSPECTOR_LLM_MODEL repository variable.
-      - name: Optional Ollama Cloud LLM scan
-        if: ${{ vars.SKILLSPECTOR_LLM_MODEL != '' }}
-        env:
-          OLLAMA_API_KEY: ${{ secrets.OLLAMA_API_KEY }}
-          SKILLSPECTOR_PROVIDER: openai_compatible
-          SKILLSPECTOR_COMPAT_BASE_URL: https://ollama.com/v1
-          SKILLSPECTOR_COMPAT_API_KEY: ${{ secrets.OLLAMA_API_KEY }}
-          SKILLSPECTOR_MODEL: ${{ vars.SKILLSPECTOR_LLM_MODEL }}
-          SKILLSPECTOR_LOG_LEVEL: WARNING
-          PYTHONUNBUFFERED: "1"
-          CI: "true"
-          EVENT_NAME: ${{ github.event_name }}
-          BASE_REF: ${{ github.base_ref }}
-          BEFORE_SHA: ${{ github.event.before }}
-        run: |
-          set +e
-          if [ -z "${OLLAMA_API_KEY}" ]; then
-            echo "OLLAMA_API_KEY is empty; skipping LLM scan."
-            exit 0
-          fi
-          if [ -z "${SKILLSPECTOR_MODEL}" ]; then
-            echo "SKILLSPECTOR_LLM_MODEL is unset; skipping LLM scan."
-            exit 0
-          fi
-          echo "LLM scan enabled; model is taken from vars.SKILLSPECTOR_LLM_MODEL."
-
-          targets=""
-          if [ "${EVENT_NAME}" = "pull_request" ] && [ -n "${BASE_REF}" ]; then
-            git fetch --no-tags origin "${BASE_REF}"
-            targets=$(git diff --name-only "origin/${BASE_REF}...HEAD" -- skills/ \
-              | awk -F/ 'NF>=2 {print $1"/"$2}' | sort -u)
-          elif [ "${EVENT_NAME}" = "workflow_dispatch" ]; then
-            echo "Skipping the optional LLM pass on workflow_dispatch (static full scan only)."
-            exit 0
-          fi
-
-          if [ -z "${targets}" ]; then
-            echo "No changed skills for an LLM scan; skipping."
-            echo "_No changed skills under \`skills/\` for the optional LLM scan._" >> skillspector-llm.md
-            exit 0
-          fi
-
-          count=0
-          : > skillspector-llm.md
-          echo "## Optional LLM scan" >> skillspector-llm.md
-          echo >> skillspector-llm.md
-          echo "Provider: Ollama Cloud (\`openai_compatible\` at \`https://ollama.com/v1\`). Model: from \`vars.SKILLSPECTOR_LLM_MODEL\`. Changed skills only." >> skillspector-llm.md
-          echo >> skillspector-llm.md
-
-          printf '%s\n' "${targets}" | while IFS= read -r dir; do
-            [ -n "${dir}" ] || continue
-            if [ ! -f "${dir}/SKILL.md" ] && [ ! -f "${dir}/skill.md" ]; then
-              continue
-            fi
-            count=$((count + 1))
-            if [ "${count}" -gt 20 ]; then
-              echo "More than 20 changed skills; remaining LLM scans skipped to control cost." >> skillspector-llm.md
-              break
-            fi
-            echo "Scanning ${dir} with LLM analysis."
-            out="skillspector-llm-$(echo "${dir}" | tr '/ ' '__').json"
-            timeout --signal=TERM --kill-after=10s 180 \
-              skillspector scan "${dir}" --format json --output "${out}" < /dev/null
-            code=$?
-            echo "- \`${dir}\`: skillspector exit ${code}" >> skillspector-llm.md
-            if [ "${code}" -eq 2 ] || [ "${code}" -eq 124 ] || [ "${code}" -eq 137 ]; then
-              echo "  LLM scan could not complete for this skill; static findings still stand." >> skillspector-llm.md
-            elif [ -f "${out}" ]; then
-              python3 .github/workflows/skillspector_report.py summarize-llm "${out}" >> skillspector-llm.md
-            fi
-          done
-          exit 0
-
-      - name: Comment on the pull request
-        if: github.event_name == 'pull_request' && hashFiles('skillspector-comment.md') != ''
-        env:
-          GH_TOKEN: ${{ github.token }}
-          PR_NUMBER: ${{ github.event.pull_request.number }}
-        run: |
-          {
-            echo "<!-- skillspector-report -->"
-            cat skillspector-comment.md
-            if [ -f skillspector-llm.md ]; then
-              echo
-              cat skillspector-llm.md
-            fi
-          } > skillspector-pr-body.md
-          python3 .github/workflows/skillspector_report.py post-comment skillspector-pr-body.md

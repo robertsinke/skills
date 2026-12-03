@@ -41,7 +41,7 @@ async function readCues(page0) {
     try { const m = await import(n); chromium = m.chromium || m.default.chromium; break; } catch {}
     try { const m = await import(pathToFileURL(req.resolve(n)).href); chromium = m.chromium || m.default.chromium; break; } catch {}
   }
-  if (!chromium) throw new Error('playwright not found: npm i playwright && npx playwright install chromium');
+  if (!chromium) throw new Error('playwright not found: npm i playwright@1.65.2 && npx playwright@1.65.2 install chromium');
   const b = await chromium.launch({ channel: 'chromium', args: ['--allow-file-access-from-files'] });
   const p = await b.newPage();
   await p.addInitScript(() => { window.__driven = true; });

@@ -27,7 +27,7 @@ for (const n of ['playwright', 'playwright-core']) {
   try { const m = await import(n); chromium = m.chromium || m.default.chromium; break; } catch {}
   try { const m = await import(pathToFileURL(req.resolve(n)).href); chromium = m.chromium || m.default.chromium; break; } catch {}
 }
-if (!chromium) { console.error('playwright not found: npm i playwright && npx playwright install chromium'); process.exit(1); }
+if (!chromium) { console.error('playwright not found: npm i playwright@1.65.2 && npx playwright@1.65.2 install chromium'); process.exit(1); }
 const src = positionals[0];
 const url = /^[a-z]+:\/\//i.test(src) ? src : pathToFileURL(path.resolve(src)).href;
 const browser = await chromium.launch({ channel: 'chromium', args: ['--allow-file-access-from-files'] });
