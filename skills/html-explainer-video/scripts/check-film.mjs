@@ -34,7 +34,7 @@ for (const n of ['playwright', 'playwright-core']) {
   try { const m = await import(n); chromium = m.chromium || m.default.chromium; break; } catch {}
   try { const m = await import(pathToFileURL(req.resolve(n)).href); chromium = m.chromium || m.default.chromium; break; } catch {}
 }
-if (!chromium) { console.error('playwright not found: npm i playwright && npx playwright install chromium'); process.exit(1); }
+if (!chromium) { console.error('playwright not found: npm i playwright@1.65.2 && npx playwright@1.65.2 install chromium'); process.exit(1); }
 const page0 = positionals[0];
 const u = new URL(/^[a-z]+:\/\//i.test(page0) ? page0 : pathToFileURL(path.resolve(page0)).href);
 for (const k of ['look', 'shape', 'camera']) if (o[k]) u.searchParams.set(k, o[k]);

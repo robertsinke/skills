@@ -96,7 +96,7 @@ def transcribe_mlx(uvx, media, offset=0.0):
     env["UV_TOOL_DIR"]              = "/private/tmp/uv-tools"
     env["UV_PYTHON_INSTALL_DIR"]    = "/private/tmp/uv-python"
     subprocess.check_call(
-        [uvx, "--from", "mlx-whisper", "mlx_whisper",
+        [uvx, "--from", "mlx-whisper==0.4.3", "mlx_whisper",
          media,
          "--model", MLX_MODEL,
          "--language", "en",

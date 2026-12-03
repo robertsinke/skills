@@ -2,18 +2,54 @@
 
 ## Preferred
 
-Install from GitHub Releases:
+Install pinned release `v0.3.0` from `MonologueInc/monologue-toolkit`. `EveryInc/monologue-toolkit` redirects to that repository. Download the archive and `checksums.txt` from the same release, verify the checksum, then install the binary. Do not pipe a remote install script into a shell.
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/EveryInc/monologue-toolkit/main/install.sh | sh
+TAG=v0.3.0
+REPO=MonologueInc/monologue-toolkit
+case "$(uname -s)" in
+  Darwin) os=darwin ;;
+  Linux) os=linux ;;
+  *)
+    echo "For Windows, download monologue_windows_amd64.zip or monologue_windows_arm64.zip and checksums.txt from https://github.com/${REPO}/releases/tag/${TAG}, verify the zip, and put monologue.exe on PATH." >&2
+    exit 1
+    ;;
+esac
+case "$(uname -m)" in
+  x86_64|amd64) arch=amd64 ;;
+  arm64|aarch64) arch=arm64 ;;
+  *) echo "Unsupported architecture: $(uname -m)" >&2; exit 1 ;;
+esac
+asset="monologue_${os}_${arch}.tar.gz"
+base="https://github.com/${REPO}/releases/download/${TAG}"
+dir="$(mktemp -d)"
+curl -fsSL -o "$dir/$asset" "$base/$asset"
+curl -fsSL -o "$dir/checksums.txt" "$base/checksums.txt"
+(
+  cd "$dir"
+  if command -v shasum >/dev/null 2>&1; then
+    expected="$(awk -v f="$asset" '$2 == f { print $1 }' checksums.txt)"
+    actual="$(shasum -a 256 "$asset" | awk '{ print $1 }')"
+    [ -n "$expected" ] && [ "$actual" = "$expected" ] || { echo "Checksum verification failed for $asset" >&2; exit 1; }
+  else
+    grep "  ${asset}$" checksums.txt | sha256sum -c -
+  fi
+)
+install_dir="${INSTALL_DIR:-$HOME/.local/bin}"
+mkdir -p "$install_dir"
+tar -xzf "$dir/$asset" -C "$dir"
+install -m 755 "$dir/monologue" "$install_dir/monologue"
+rm -rf "$dir"
 ```
+
+Release `v0.3.0` publishes `checksums.txt` plus `monologue_<os>_<arch>.tar.gz`. The archive contains `monologue` and `README.md`. Put `$HOME/.local/bin` on `PATH` if the new binary is not found.
 
 ## Alternative
 
-Install with Go:
+The Go module path is still `github.com/EveryInc/monologue-toolkit`. This build is not checksum-verified:
 
 ```bash
-go install github.com/EveryInc/monologue-toolkit/cli/cmd/monologue@latest
+go install github.com/EveryInc/monologue-toolkit/cli/cmd/monologue@v0.3.0
 ```
 
 ## Onboarding

@@ -38,7 +38,7 @@ bun <WRAPPER>/main.ts \
   [--log-file <ABSOLUTE_jsonl_log_path>]
 ```
 
-If `bun` is missing, `npx -y bun <WRAPPER>/main.ts ...` works as a fallback.
+If `bun` is missing, `npx -y bun@1.4.5 <WRAPPER>/main.ts ...` works as a fallback.
 
 ## Parameter notes
 
