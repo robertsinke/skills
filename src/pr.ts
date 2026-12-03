@@ -6,7 +6,7 @@ export const DEFAULT_REPO = 'robertsinke/skills';
 export const DEFAULT_BASE = 'main';
 export const TAG_RE = /^[A-Za-z0-9][A-Za-z0-9:_.+-]{0,39}$/;
 const SEG = /^[A-Za-z0-9_.-]+$/;
-const CATALOG_FILES = ['catalog.ts.yaml', 'catalog.yaml'] as const;
+const CATALOG_FILE = 'catalog.ts.yaml';
 const MAX_SKILLS_PER_PR = 20;
 
 export interface PrRequest {
@@ -88,12 +88,9 @@ export async function createPullRequest(ctx: PrContext, req: PrRequest): Promise
   const baseCommitSha = ref.object.sha;
   const baseCommit = await gh.api<{ tree: { sha: string } }>(`/repos/${T}/git/commits/${baseCommitSha}`, `Commit ${baseCommitSha.slice(0, 7)} of ${T}`);
 
-  const catalogs: Record<string, string> = {};
-  for (const name of CATALOG_FILES) {
-    const res = await gh.api<{ content: string; encoding: string }>(`/repos/${T}/contents/${name}?ref=${baseCommitSha}`, `${name} in ${T}`);
-    catalogs[name] = Buffer.from(res.content, 'base64').toString('utf8');
-    for (const p of plans) if (hasCatalogKey(catalogs[name]!, p.skill.id)) throw new HttpError(409, `"${p.skill.id}" is already in ${name} on ${base}.`);
-  }
+  const catalogRes = await gh.api<{ content: string; encoding: string }>(`/repos/${T}/contents/${CATALOG_FILE}?ref=${baseCommitSha}`, `${CATALOG_FILE} in ${T}`);
+  const catalog = Buffer.from(catalogRes.content, 'base64').toString('utf8');
+  for (const p of plans) if (hasCatalogKey(catalog, p.skill.id)) throw new HttpError(409, `"${p.skill.id}" is already in ${CATALOG_FILE} on ${base}.`);
 
   const sidecar = await gh.api<{ content: string }>(`/repos/${T}/contents/skill-sources.json?ref=${baseCommitSha}`, 'Source metadata');
   const sources = JSON.parse(Buffer.from(sidecar.content, 'base64').toString('utf8')) as Record<string, unknown>;
@@ -116,9 +113,7 @@ export async function createPullRequest(ctx: PrContext, req: PrRequest): Promise
     }
     fileSummary.push(`- \`skills/${p.skill.id}\` (${p.files.length} files, ${(p.bytes / 1024).toFixed(1)} KiB) from \`${p.skill.path || '/'}\``);
   }
-  for (const name of CATALOG_FILES) {
-    treeEntries.push({ path: name, mode: '100644', type: 'blob', content: insertCatalogEntries(catalogs[name]!, req.skills) });
-  }
+  treeEntries.push({ path: CATALOG_FILE, mode: '100644', type: 'blob', content: insertCatalogEntries(catalog, req.skills) });
 
   treeEntries.push({ path: 'skill-sources.json', mode: '100644', type: 'blob', content: JSON.stringify(Object.fromEntries(Object.entries(sources).sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0)), null, 2) + '\n' });
 
@@ -150,7 +145,7 @@ export async function createPullRequest(ctx: PrContext, req: PrRequest): Promise
     '',
     '### Files',
     ...fileSummary,
-    `Total: ${count} files. Catalog entries were added to \`catalog.ts.yaml\` and \`catalog.yaml\`.`,
+    `Total: ${count} files. Catalog entries were added to \`catalog.ts.yaml\`.`,
     '',
     '### Review before merging',
     flagged.length

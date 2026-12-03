@@ -111,7 +111,9 @@ describe('management API', () => {
     gh.writes.length = 0;
     expect((await post(app, '/api/github/edit/pr', { id: 'bulky', category: 'product', tags: ['ok'], skillMd: '---\nname: bulky\ndescription: test\n---\n' })).status).toBe(200);
     const tree = gh.writes.find(w => w.path.endsWith('/git/trees'))!.body.tree;
-    expect(tree.filter((e: any) => e.path.startsWith('catalog')).every((e: any) => e.content.includes('category: product # keep'))).toBe(true);
+    const catalogs = tree.filter((e: any) => e.path.startsWith('catalog'));
+    expect(catalogs.map((e: any) => e.path)).toEqual(['catalog.ts.yaml']);
+    expect(catalogs.every((e: any) => e.content.includes('category: product # keep'))).toBe(true);
   });
   it('requires confirmation and removes files, catalogs and metadata', async () => {
     expect((await post(app, '/api/github/remove/pr', { id: 'alpha', confirm: 'no' })).status).toBe(400);
@@ -119,7 +121,9 @@ describe('management API', () => {
       gh.writes.length = 0; expect((await post(app, '/api/github/remove/pr', { id, confirm: id })).status).toBe(200);
       const tree = gh.writes.find(w => w.path.endsWith('/git/trees'))!.body.tree;
       expect(tree).toContainEqual(expect.objectContaining({ path: `skills/${id}/SKILL.md`, sha: null }));
-      expect(tree.filter((e: any) => e.path.startsWith('catalog')).every((e: any) => !e.content.includes(`${id}:`))).toBe(true);
+      const catalogs = tree.filter((e: any) => e.path.startsWith('catalog'));
+      expect(catalogs.map((e: any) => e.path)).toEqual(['catalog.ts.yaml']);
+      expect(catalogs.every((e: any) => !e.content.includes(`${id}:`))).toBe(true);
       expect(JSON.parse(tree.find((e: any) => e.path === 'skill-sources.json').content)[id]).toBeUndefined();
     }
   });

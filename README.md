@@ -95,8 +95,7 @@ curl -s -o /dev/null -w '%{http_code}\n' -X POST https://skills.inhouse.works/mc
 ### Catalog: `catalog.ts.yaml`
 
 `catalog.ts.yaml` is the catalog production serves. Keys are folder ids under
-`skills/`; every folder needs exactly one entry. `catalog.yaml` has the same
-shape and is updated with it.
+`skills/`; every folder needs exactly one entry.
 
 ```yaml
 version: 1
@@ -142,7 +141,7 @@ templates return the upstream file unchanged and accept both names.
 ### Add a skill
 
 1. Put the folder in `skills/<id>/` with a `SKILL.md`.
-2. Add `<id>: {category: ..., tags: [...]}` to `catalog.ts.yaml` and `catalog.yaml`. If the frontmatter name is not a valid spec name, add `name:`. Do not edit upstream skill files.
+2. Add `<id>: {category: ..., tags: [...]}` to `catalog.ts.yaml`. If the frontmatter name is not a valid spec name, add `name:`. Do not edit upstream skill files.
 3. Run `npm test`.
 
 The daily update job can add new upstream folders. CI fails until they have a
@@ -153,7 +152,7 @@ catalog entry.
 The web UI has an **Add skills** view (sidebar). It never writes to `main` and never writes to the server disk: it opens a pull request on `robertsinke/skills` for review, and merging deploys as usual.
 
 1. **From GitHub:** paste `owner/repo`, a `github.com` URL, a `.git` URL, or a `/tree/<branch>/<folder>` URL and click "Fetch and preview". Every folder with a `SKILL.md` is listed with its description, `SKILL.md`, file list and a warning for scripts. **skills.sh:** search the market, then "Preview" a GitHub-hosted result to land in the same list (non-GitHub results only link to skills.sh).
-2. Select skills, edit the id, category and tags, and click "Open pull request". The server re-fetches the files at the previewed commit SHA (client content is never trusted), commits `skills/<id>/...` plus entries in `catalog.ts.yaml` and `catalog.yaml` to a new branch `add-skill/...`, and returns the PR link.
+2. Select skills, edit the id, category and tags, and click "Open pull request". The server re-fetches the files at the previewed commit SHA (client content is never trusted), commits `skills/<id>/...` plus an entry in `catalog.ts.yaml` to a new branch `add-skill/...`, and returns the PR link.
 
 Select a skill in the list to manage it. If a source is recorded, **Check for updates** compares the recorded upstream commit with its current ref and shows file diffs and local changes. **Open update PR** replaces the skill files at the selected commit and warns about local changes. **Edit** changes SKILL.md, category or tags. **Remove** requires typing the skill id. Each action opens a pull request; review it before merging.
 
@@ -213,14 +212,14 @@ and `list_skills` shows 101.
 | `skill://{ref}` e.g. `skill://fix-your-skills` or `skill://agents/fix-your-skills` | `load_skill` |
 | `skill://{ref}/{relative_path}` e.g. `skill://fix-your-skills/reference/method.md` | `read_skill_file` |
 
-`description` comes from the `SKILL.md` YAML frontmatter (`yaml.safe_load`)
-unless `catalog.yaml` overrides it; other frontmatter keys are returned as
+`description` comes from the `SKILL.md` YAML frontmatter
+unless `catalog.ts.yaml` overrides it; other frontmatter keys are returned as
 `metadata`. A `description` override applies to `list_skills` only.
 
 Every path is checked with `Path.resolve()` + `is_relative_to()` before any
 read. A `skill_id` must be a served name from the catalog (excluded skills never
 resolve); a `relative_path` must resolve to a file inside that skill folder.
-Anything else (`../server.py`, `../../.env`, absolute paths) is an error.
+Anything else (`../package.json`, `../../.env`, absolute paths) is an error.
 
 ### Client config
 

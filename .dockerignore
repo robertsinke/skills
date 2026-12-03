@@ -1,14 +1,8 @@
 .env
 **/.env
 **/.env.*
-.venv
-venv
-**/__pycache__
-**/*.pyc
 .git
 node_modules
 .DS_Store
-tests
 /test/
-/parity/
 /dist/

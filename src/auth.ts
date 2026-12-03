@@ -2,7 +2,7 @@ import { createHash, timingSafeEqual } from 'node:crypto';
 
 const digest = (s: string): Buffer => createHash('sha256').update(s).digest();
 
-/** Same rule as the Python middleware: `Authorization: Bearer <key>`, scheme case-insensitive, constant-time compare. */
+/** `Authorization: Bearer <key>`, scheme case-insensitive, constant-time compare. */
 export function isAuthorized(authorization: string | undefined, apiKey: string): boolean {
   if (authorization === undefined) return false;
   const i = authorization.indexOf(' ');
