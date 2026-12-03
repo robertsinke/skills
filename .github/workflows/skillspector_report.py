@@ -1,113 +1,499 @@
 #!/usr/bin/env python3
-"""Build skillspector-comment.md and skillspector.sarif from a SkillSpector JSON report."""
+"""Plan SkillSpector shards and build the pull request report. Stdlib only."""
 from __future__ import annotations
 
 import json
+import math
+import os
+import re
+import subprocess
 import sys
-from collections import Counter
 from pathlib import Path
 
 SARIF_SCHEMA = "https://json.schemastore.org/sarif-2.1.0.json"
+SKILL_NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,80}$")
+REF_NAME = re.compile(r"^[A-Za-z0-9._/-]+$")
+LLM_ANALYZERS = (
+    "semantic_security_discovery",
+    "semantic_developer_intent",
+    "semantic_quality_policy",
+    "meta_analyzer",
+)
+LOG_NEEDLES = (
+    "StructuredOutputParseError",
+    "structured response validation failed",
+    "response is not a complete JSON object",
+    "llm_format_recovery_exhausted",
+    "structured output rejected by provider",
+)
+
+
+def has_skill_md(directory: Path) -> bool:
+    return (directory / "SKILL.md").is_file() or (directory / "skill.md").is_file()
+
+
+def shard_names(names: list[str], max_shards: int = 12) -> list[dict[str, str]]:
+    """Shard size is ceil(n/12), so the result has at most 12 shards."""
+    count = len(names)
+    if count == 0:
+        return []
+    size = max(1, math.ceil(count / max_shards))
+    shards: list[dict[str, str]] = []
+    for index in range(0, count, size):
+        chunk = names[index : index + size]
+        shards.append({"name": f"s{len(shards) + 1:02d}", "skills": " ".join(chunk)})
+    return shards
+
+
+def llm_shards_for(names: list[str], limit: int = 12) -> tuple[list[dict[str, str]], list[str]]:
+    chosen = names[:limit]
+    skipped = names[limit:]
+    shards = [{"name": f"l{index + 1:02d}", "skills": name} for index, name in enumerate(chosen)]
+    return shards, skipped
+
+
+def catalog_skills(root: Path) -> list[str]:
+    skills_dir = root / "skills"
+    if not skills_dir.is_dir():
+        return []
+    names = [path.name for path in skills_dir.iterdir() if path.is_dir() and has_skill_md(path)]
+    return sorted(names)
+
+
+def changed_skills(root: Path, base_ref: str) -> tuple[list[str], list[str]]:
+    if not REF_NAME.fullmatch(base_ref or ""):
+        raise SystemExit("BASE_REF is empty or not a branch name.")
+    fetch = subprocess.run(
+        ["git", "fetch", "--no-tags", "origin", base_ref],
+        cwd=root,
+        text=True,
+    )
+    if fetch.returncode != 0:
+        raise SystemExit(f"git fetch origin {base_ref} failed with exit {fetch.returncode}.")
+    diff = subprocess.run(
+        ["git", "diff", "--name-only", f"origin/{base_ref}...HEAD", "--", "skills/"],
+        cwd=root,
+        text=True,
+        check=True,
+        capture_output=True,
+    )
+    names: set[str] = set()
+    for line in diff.stdout.splitlines():
+        parts = line.split("/")
+        if len(parts) >= 2 and parts[0] == "skills":
+            names.add(parts[1])
+    scan: list[str] = []
+    removed: list[str] = []
+    for name in sorted(names):
+        if not SKILL_NAME.fullmatch(name):
+            continue
+        directory = root / "skills" / name
+        if has_skill_md(directory):
+            scan.append(name)
+        elif not directory.exists():
+            removed.append(name)
+    return scan, removed
+
+
+def selected_skills(root: Path, raw: str) -> list[str]:
+    names: list[str] = []
+    missing: list[str] = []
+    for part in raw.split(","):
+        name = part.strip()
+        if not name:
+            continue
+        if not SKILL_NAME.fullmatch(name) or not has_skill_md(root / "skills" / name):
+            missing.append(name)
+            continue
+        names.append(name)
+    if missing:
+        print("These skills do not exist or the name is not valid: " + ", ".join(missing))
+        raise SystemExit(2)
+    return names
+
+
+def llm_gate(event_name: str, llm_input: str) -> tuple[bool, str]:
+    """Return whether the LLM job may run, and the skip reason when it may not."""
+    model = os.environ.get("LLM_MODEL", "").strip()
+    secret = os.environ.get("OLLAMA_API_KEY", "")
+    opted_in = event_name == "pull_request" or (
+        event_name == "workflow_dispatch" and llm_input.strip().lower() in {"true", "1", "yes"}
+    )
+    if event_name == "schedule":
+        return False, "schedule is static only"
+    if not opted_in:
+        return False, "LLM runs on pull_request, or on workflow_dispatch when llm is true"
+    if not model:
+        return False, "SKILLSPECTOR_LLM_MODEL is empty"
+    if not secret:
+        return False, "OLLAMA_API_KEY secret is empty"
+    return True, ""
+
+
+def write_github_output(values: dict[str, str]) -> None:
+    destination = os.environ.get("GITHUB_OUTPUT")
+    if not destination:
+        for key, value in values.items():
+            print(f"{key}={value}")
+        return
+    secret = os.environ.get("OLLAMA_API_KEY", "")
+    path = Path(destination)
+    with path.open("a", encoding="utf-8") as handle:
+        for key, value in values.items():
+            if "\n" in value:
+                marker = "SKILLSPECTOR_OUTPUT_" + os.urandom(8).hex()
+                handle.write(f"{key}<<{marker}\n{value}\n{marker}\n")
+            else:
+                handle.write(f"{key}={value}\n")
+    written = path.read_text(encoding="utf-8")
+    if secret and secret in written:
+        raise SystemExit("Refusing to publish job output that contains the API key.")
+
+
+def plan(root: Path) -> int:
+    event_name = os.environ.get("EVENT_NAME", "")
+    llm_input = os.environ.get("INPUT_LLM", "")
+    if event_name == "pull_request":
+        mode = "changed"
+        scan, removed = changed_skills(root, os.environ.get("BASE_REF", ""))
+    elif event_name == "workflow_dispatch":
+        raw = os.environ.get("INPUT_SKILLS", "")
+        removed = []
+        if raw.strip():
+            mode = "selected"
+            scan = selected_skills(root, raw)
+        else:
+            mode = "full"
+            scan = catalog_skills(root)
+    elif event_name == "schedule":
+        mode = "full"
+        scan = catalog_skills(root)
+        removed = []
+    else:
+        print(f"Unsupported event {event_name}.")
+        return 2
+
+    enabled, reason = llm_gate(event_name, llm_input)
+    llm_rows: list[dict[str, str]] = []
+    skipped: list[str] = []
+    if enabled:
+        llm_rows, skipped = llm_shards_for(scan)
+    values = {
+        "shards": json.dumps(shard_names(scan)),
+        "llm_shards": json.dumps(llm_rows),
+        "count": str(len(scan)),
+        "has_skills": "true" if scan else "false",
+        "mode": mode,
+        "llm_enabled": "true" if enabled else "false",
+        "llm_skip_reason": reason,
+        "llm_skipped": json.dumps(skipped),
+        "removed": json.dumps(removed),
+    }
+    write_github_output(values)
+    print(
+        f"mode={mode} skills={len(scan)} removed={len(removed)} "
+        f"llm_enabled={values['llm_enabled']} shards={len(json.loads(values['shards']))}"
+    )
+    if reason:
+        print(f"llm_skip_reason={reason}")
+    return 0
+
+
+def read_json(path: Path) -> dict | None:
+    try:
+        value = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return None
+    return value if isinstance(value, dict) else None
+
+
+def write_static_status(skill: str, code: int, seconds: int, report: Path, dest: Path) -> None:
+    status = "error"
+    report_name: str | None = None
+    if code in {124, 137}:
+        status = "timed_out"
+    elif report.is_file() and read_json(report) is not None and code in {0, 1}:
+        status = "ok"
+        report_name = report.name
+    row = {
+        "skill": skill,
+        "stage": "static",
+        "status": status,
+        "seconds": seconds,
+        "exit_code": code,
+        "report": report_name,
+    }
+    dest.write_text(json.dumps(row, indent=2) + "\n", encoding="utf-8")
+
+
+def llm_failure_reason(report: dict, log_text: str) -> str | None:
+    """Return a short reason when the LLM report is not usable structured output."""
+    meta = report.get("metadata") if isinstance(report.get("metadata"), dict) else {}
+    comp = report.get("analysis_completeness") if isinstance(report.get("analysis_completeness"), dict) else {}
+    if meta.get("llm_requested") is not True:
+        return "metadata.llm_requested is not true"
+    attempted = meta.get("llm_calls_attempted")
+    succeeded = meta.get("llm_calls_succeeded")
+    if not isinstance(attempted, int) or isinstance(attempted, bool) or attempted < 1:
+        return "metadata.llm_calls_attempted is missing"
+    if not isinstance(succeeded, int) or isinstance(succeeded, bool) or succeeded < attempted:
+        return "metadata.llm_calls_succeeded is below metadata.llm_calls_attempted"
+    if meta.get("llm_degraded") is True:
+        return "metadata.llm_degraded is true"
+    if meta.get("llm_assessment_complete") is False:
+        return "metadata.llm_assessment_complete is false"
+    warnings = comp.get("warnings") if isinstance(comp.get("warnings"), list) else []
+    if any(isinstance(item, dict) and item.get("reason_code") == "llm_format_recovery_exhausted" for item in warnings):
+        return "analysis_completeness.warnings reason_code llm_format_recovery_exhausted"
+    statuses: dict[str, str] = {}
+    for item in comp.get("analyzer_statuses") or []:
+        if isinstance(item, dict) and isinstance(item.get("analyzer_id"), str):
+            statuses[item["analyzer_id"]] = str(item.get("status"))
+    for analyzer_id in LLM_ANALYZERS:
+        status = statuses.get(analyzer_id)
+        if status not in {"completed", "not_applicable"}:
+            return f"analysis_completeness.analyzer_statuses {analyzer_id} is {status}"
+    for needle in LOG_NEEDLES:
+        if needle in log_text:
+            return f"log contains {needle}"
+    return None
+
+
+def write_llm_status(
+    skill: str, code: int, seconds: int, report: Path, log_path: Path, dest: Path
+) -> None:
+    log_text = ""
+    if log_path.is_file():
+        log_text = log_path.read_text(encoding="utf-8", errors="replace")
+    status = "error"
+    reason = ""
+    report_name: str | None = None
+    parsed = read_json(report) if report.is_file() else None
+    if code in {124, 137}:
+        status = "timed_out"
+    elif parsed is not None:
+        report_name = report.name
+        failure = llm_failure_reason(parsed, log_text)
+        if failure:
+            status = "invalid_output"
+            reason = failure
+        elif code in {0, 1}:
+            status = "ok"
+        else:
+            status = "error"
+    row = {
+        "skill": skill,
+        "stage": "llm",
+        "status": status,
+        "seconds": seconds,
+        "exit_code": code,
+        "report": report_name,
+        "reason": reason,
+    }
+    dest.write_text(json.dumps(row, indent=2) + "\n", encoding="utf-8")
+
+
+def scrub_log(source: Path, dest: Path) -> None:
+    secret = os.environ.get("OLLAMA_API_KEY", "")
+    if source.is_file():
+        lines = source.read_text(encoding="utf-8", errors="replace").splitlines()
+    else:
+        lines = []
+    tail = lines[-40:]
+    text = "\n".join(tail)
+    if secret:
+        text = text.replace(secret, "[redacted]")
+    dest.write_text(text + ("\n" if text else ""), encoding="utf-8")
+    if secret and secret in dest.read_text(encoding="utf-8"):
+        raise SystemExit("Refusing to write a log tail that still contains the API key.")
+
+
+def load_status_dir(directory: Path) -> dict[str, dict]:
+    found: dict[str, dict] = {}
+    if not directory.is_dir():
+        return found
+    for path in sorted(directory.glob("*.status.json")):
+        row = read_json(path)
+        if not row:
+            continue
+        name = str(row.get("skill") or path.name.removesuffix(".status.json"))
+        found[name] = row
+    return found
+
+
+def report_for(directory: Path, row: dict) -> dict | None:
+    name = row.get("report")
+    if not isinstance(name, str) or not name:
+        return None
+    return read_json(directory / Path(name).name)
+
+
+def finding_count(report: dict | None) -> int | None:
+    if not report:
+        return None
+    issues = report.get("issues")
+    if isinstance(issues, list):
+        return len(issues)
+    return None
+
+
+def risk_text(report: dict | None) -> str:
+    if not report:
+        return "n/a"
+    assessment = report.get("risk_assessment") if isinstance(report.get("risk_assessment"), dict) else {}
+    score = assessment.get("score", report.get("risk_score", "n/a"))
+    severity = assessment.get("severity", report.get("risk_severity", "n/a"))
+    recommendation = assessment.get("recommendation", report.get("risk_recommendation", "n/a"))
+    return f"{score}/100, {severity}, {recommendation}"
+
+
+def static_cell(row: dict | None) -> str:
+    if row is None:
+        return "not run"
+    status = row.get("status")
+    seconds = row.get("seconds")
+    if status == "ok":
+        return "ok"
+    if status == "timed_out":
+        return f"timed out after {seconds}s"
+    if status == "error":
+        return f"error (exit {row.get('exit_code')})"
+    return str(status or "not run")
+
+
+def llm_cell(row: dict | None, report: dict | None, skip_reason: str) -> str:
+    if row is None:
+        reason = skip_reason or "result missing"
+        return f"not run ({reason})"
+    status = row.get("status")
+    if status == "ok":
+        count = finding_count(report)
+        return f"ok, {count if count is not None else 0} findings"
+    if status == "timed_out":
+        return f"timed out after {row.get('seconds')}s"
+    if status == "invalid_output":
+        reason = row.get("reason") or "structured output was not usable"
+        return f"invalid output ({reason})"
+    if status == "error":
+        return f"error (exit {row.get('exit_code')})"
+    return str(status or "not run")
+
+
+def parse_name_list(raw: str) -> list[str]:
+    raw = (raw or "").strip()
+    if not raw:
+        return []
+    try:
+        value = json.loads(raw)
+    except json.JSONDecodeError:
+        return []
+    if not isinstance(value, list):
+        return []
+    return [str(item) for item in value if isinstance(item, str)]
+
+
+def build_markdown(
+    static_dir: Path,
+    llm_dir: Path,
+) -> tuple[str, list[dict]]:
+    static_rows = load_status_dir(static_dir)
+    llm_rows = load_status_dir(llm_dir)
+    removed = parse_name_list(os.environ.get("REMOVED", ""))
+    skipped = parse_name_list(os.environ.get("LLM_SKIPPED", ""))
+    skip_reason = os.environ.get("LLM_SKIP_REASON", "").strip()
+    model = os.environ.get("LLM_MODEL", "").strip() or "not set"
+    names = sorted(set(static_rows) | set(llm_rows))
+    sarif_skills: list[dict] = []
+    lines = [
+        "<!-- skillspector-report -->",
+        "## SkillSpector report",
+        "",
+        "Pinned to SkillSpector v2.13.8. This check reports only. Findings, a timeout, or an LLM failure do not fail the check.",
+        "",
+        "A skill that timed out was not fully scanned. A timeout is not a pass.",
+        "",
+        f"Mode: {os.environ.get('MODE', 'unknown')}.",
+        f"LLM model variable: {model}.",
+        "",
+    ]
+    if not names and not removed:
+        lines.append("No skill directories to scan.")
+        lines.append("")
+    if removed:
+        lines.append("Removed, nothing to scan: " + ", ".join(f"`{name}`" for name in removed) + ".")
+        lines.append("")
+    if names:
+        lines.extend(
+            [
+                "| Skill | Static | Findings | Risk | LLM |",
+                "| --- | --- | --- | --- | --- |",
+            ]
+        )
+        for name in names:
+            static_row = static_rows.get(name)
+            llm_row = llm_rows.get(name)
+            static_report = report_for(static_dir, static_row) if static_row else None
+            llm_report = report_for(llm_dir, llm_row) if llm_row else None
+            if static_row and static_row.get("status") == "ok" and static_report:
+                count = finding_count(static_report)
+                risk = risk_text(static_report)
+                sarif_skills.extend(load_skills(static_report))
+            else:
+                count = "n/a"
+                risk = "n/a"
+            per_skill_reason = skip_reason
+            if name in skipped:
+                per_skill_reason = "over the 12 skill LLM cap"
+            elif llm_row is not None:
+                per_skill_reason = ""
+            lines.append(
+                "| "
+                + " | ".join(
+                    [
+                        f"`{name}`",
+                        static_cell(static_row),
+                        str(count if count is not None else "n/a"),
+                        risk,
+                        llm_cell(llm_row, llm_report, per_skill_reason),
+                    ]
+                )
+                + " |"
+            )
+        lines.append("")
+    if skipped:
+        lines.append("LLM cap skipped: " + ", ".join(f"`{name}`" for name in skipped) + ".")
+        lines.append("")
+    lines.append(
+        "Jobs: "
+        f"plan {os.environ.get('PLAN_RESULT', 'unknown')}, "
+        f"static {os.environ.get('STATIC_RESULT', 'unknown')}, "
+        f"llm {os.environ.get('LLM_RESULT', 'unknown')}."
+    )
+    lines.append("")
+    return "\n".join(lines) + "\n", sarif_skills
 
 
 def load_skills(report: dict) -> list[dict]:
     if report.get("multi_skill"):
-        return [s for s in (report.get("skills") or []) if isinstance(s, dict)]
-    # Single-skill report
+        return [skill for skill in (report.get("skills") or []) if isinstance(skill, dict)]
     return [
         {
             "name": (report.get("skill") or {}).get("name") or "skill",
             "path": (report.get("skill") or {}).get("source") or "",
-            "risk_score": (report.get("risk_assessment") or {}).get("score", report.get("risk_score", 0)),
-            "risk_severity": (report.get("risk_assessment") or {}).get("severity", report.get("risk_severity", "LOW")),
-            "risk_recommendation": (report.get("risk_assessment") or {}).get(
-                "recommendation", report.get("risk_recommendation")
-            ),
-            "finding_count": len(report.get("issues") or []),
-            "execution_successful": report.get("execution_successful", True),
             "issues": report.get("issues") or [],
-            "analysis_completeness": report.get("analysis_completeness") or {},
         }
     ]
 
 
 def issues_of(skill: dict) -> list[dict]:
-    return [i for i in (skill.get("issues") or []) if isinstance(i, dict)]
-
-
-def rec_of(skill: dict) -> str:
-    ra = skill.get("risk_assessment") or {}
-    return ra.get("recommendation") or skill.get("risk_recommendation") or ""
-
-
-def write_markdown(report: dict, skills: list[dict], dest: Path) -> None:
-    lines: list[str] = []
-    lines.append("## SkillSpector static scan")
-    lines.append("")
-    lines.append("Pinned to SkillSpector v2.13.8, `--no-llm`. This check is report-only and does not fail on findings.")
-    lines.append("")
-    if report.get("multi_skill"):
-        lines.append(
-            f"- Skills in report: {report.get('skills_scanned', len(skills))} scanned, "
-            f"{report.get('skills_omitted', 0)} omitted"
-        )
-        lines.append(
-            f"- Aggregate: max score {report.get('max_risk_score')}/100, "
-            f"{report.get('risk_severity')}, {report.get('risk_recommendation')}"
-        )
-        comp = report.get("analysis_completeness") or {}
-        if comp:
-            lines.append(f"- Completeness: {comp.get('status') or ('complete' if comp.get('is_complete') else 'partial')}")
-        lines.append("")
-    interesting = [
-        s
-        for s in skills
-        if s.get("error")
-        or issues_of(s)
-        or rec_of(s) in {"CAUTION", "DO_NOT_INSTALL"}
-        or int(s.get("risk_score") or 0) > 0
-    ]
-    interesting.sort(key=lambda s: int(s.get("risk_score") or 0), reverse=True)
-    counts = Counter(rec_of(s) or "UNSCORED" for s in skills if not s.get("omitted"))
-    if counts:
-        lines.append("Recommendations: " + ", ".join(f"{k} {v}" for k, v in counts.most_common()))
-        lines.append("")
-    if not interesting:
-        lines.append("No findings in the static report.")
-    else:
-        lines.append(f"Skills with a score, finding, or error: {len(interesting)}")
-        lines.append("")
-        for s in interesting[:40]:
-            name = s.get("name") or s.get("path") or "(unknown)"
-            if s.get("error"):
-                lines.append(f"- **{name}**: scan error")
-                continue
-            rec = rec_of(s) or "n/a"
-            lines.append(
-                f"- **{name}**: score {s.get('risk_score', 'n/a')}/100, "
-                f"{s.get('risk_severity') or 'n/a'}, {rec}, {s.get('finding_count', len(issues_of(s)))} findings"
-            )
-            for i in issues_of(s)[:6]:
-                loc = i.get("location") or {}
-                path = loc.get("file") or ""
-                line = loc.get("start_line") or ""
-                lines.append(
-                    f"  - [{i.get('severity')}] {i.get('id')} {i.get('pattern')}: "
-                    f"{i.get('finding')!r} @ {path}:{line}"
-                )
-            extra = len(issues_of(s)) - 6
-            if extra > 0:
-                lines.append(f"  - ... {extra} more")
-        if len(interesting) > 40:
-            lines.append(f"- ... {len(interesting) - 40} more skills")
-    dest.write_text("\n".join(lines) + "\n")
+    return [issue for issue in (skill.get("issues") or []) if isinstance(issue, dict)]
 
 
 def sarif_level(severity: str | None) -> str:
-    s = (severity or "").upper()
-    if s in {"CRITICAL", "HIGH"}:
+    label = (severity or "").upper()
+    if label in {"CRITICAL", "HIGH"}:
         return "error"
-    if s in {"MEDIUM"}:
+    if label == "MEDIUM":
         return "warning"
     return "note"
 
@@ -115,27 +501,26 @@ def sarif_level(severity: str | None) -> str:
 def write_sarif(skills: list[dict], dest: Path) -> None:
     rules: dict[str, dict] = {}
     results = []
-    for s in skills:
-        skill_path = s.get("path") or s.get("name") or "skills"
-        for i in issues_of(s):
-            rule_id = str(i.get("id") or "UNKNOWN")
+    for skill in skills:
+        skill_path = skill.get("path") or skill.get("name") or "skills"
+        for issue in issues_of(skill):
+            rule_id = str(issue.get("id") or "UNKNOWN")
             if rule_id not in rules:
                 rules[rule_id] = {
                     "id": rule_id,
-                    "name": i.get("pattern") or rule_id,
-                    "shortDescription": {"text": i.get("pattern") or rule_id},
-                    "help": {"text": i.get("explanation") or i.get("remediation") or rule_id},
+                    "name": issue.get("pattern") or rule_id,
+                    "shortDescription": {"text": issue.get("pattern") or rule_id},
+                    "help": {"text": issue.get("explanation") or issue.get("remediation") or rule_id},
                 }
-            loc = i.get("location") or {}
-            rel = loc.get("file") or "SKILL.md"
-            # Relative to repo root when we scanned ./skills
-            uri = rel if rel.startswith("skills/") else f"skills/{skill_path}/{rel}".replace("//", "/")
-            start = loc.get("start_line") or 1
-            message = i.get("explanation") or i.get("finding") or i.get("pattern") or rule_id
+            location = issue.get("location") or {}
+            rel = location.get("file") or "SKILL.md"
+            uri = rel if str(rel).startswith("skills/") else f"skills/{skill_path}/{rel}".replace("//", "/")
+            start = location.get("start_line") or 1
+            message = issue.get("explanation") or issue.get("finding") or issue.get("pattern") or rule_id
             results.append(
                 {
                     "ruleId": rule_id,
-                    "level": sarif_level(i.get("severity")),
+                    "level": sarif_level(issue.get("severity")),
                     "message": {"text": str(message)},
                     "locations": [
                         {
@@ -147,7 +532,7 @@ def write_sarif(skills: list[dict], dest: Path) -> None:
                     ],
                 }
             )
-    log = {
+    payload = {
         "version": "2.1.0",
         "$schema": SARIF_SCHEMA,
         "runs": [
@@ -164,42 +549,21 @@ def write_sarif(skills: list[dict], dest: Path) -> None:
             }
         ],
     }
-    dest.write_text(json.dumps(log, indent=2) + "\n")
+    dest.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
 
 
-
-
-def summarize_llm_report(path: Path) -> str:
-    try:
-        d = json.loads(path.read_text())
-    except Exception:
-        return "  (could not parse LLM report)\n"
-    ra = d.get("risk_assessment") or {}
-    lines = [
-        f"  score {ra.get('score', d.get('risk_score', 'n/a'))}/100, "
-        f"{ra.get('severity') or d.get('risk_severity') or 'n/a'}, "
-        f"{ra.get('recommendation') or d.get('risk_recommendation') or 'n/a'}",
-        f"  findings: {len(d.get('issues') or [])}",
-    ]
-    issues = d.get("issues") or []
-    for i in issues[:8]:
-        loc = i.get("location") or {}
-        path_s = loc.get("file") or ""
-        line = loc.get("start_line") or ""
-        lines.append(
-            f"  - [{i.get('severity')}] {i.get('id')} {i.get('pattern')}: "
-            f"{i.get('finding')!r} @ {path_s}:{line}"
-        )
-    if len(issues) > 8:
-        lines.append(f"  - ... {len(issues) - 8} more")
-    return "\n".join(lines) + "\n"
+def aggregate(static_dir: Path, llm_dir: Path, markdown_path: Path, sarif_path: Path) -> int:
+    body, skills = build_markdown(static_dir, llm_dir)
+    markdown_path.write_text(body, encoding="utf-8")
+    if skills:
+        write_sarif(skills, sarif_path)
+    elif sarif_path.exists():
+        sarif_path.unlink()
+    return 0
 
 
 def post_pr_comment(body_path: Path) -> None:
-    import os
-    import subprocess
-
-    body = body_path.read_text()
+    body = body_path.read_text(encoding="utf-8")
     repo = os.environ["GITHUB_REPOSITORY"]
     pr = os.environ["PR_NUMBER"]
     marker = "<!-- skillspector-report -->"
@@ -208,7 +572,7 @@ def post_pr_comment(body_path: Path) -> None:
         text=True,
     )
     comments = json.loads(raw) if raw.strip() else []
-    existing = next((c for c in comments if marker in (c.get("body") or "")), None)
+    existing = next((comment for comment in comments if marker in (comment.get("body") or "")), None)
     payload = json.dumps({"body": body})
     if existing:
         dest = f"repos/{repo}/issues/comments/{existing['id']}"
@@ -224,85 +588,36 @@ def post_pr_comment(body_path: Path) -> None:
     )
 
 
-def merge_static_reports(directory: Path) -> dict:
-    skills: list[dict] = []
-    max_score = 0
-    omitted = 0
-    for path in sorted(directory.glob("*.json")):
-        try:
-            d = json.loads(path.read_text())
-        except Exception:
-            omitted += 1
-            skills.append({"name": path.stem, "error": "unreadable report"})
-            continue
-        if d.get("multi_skill"):
-            skills.extend(load_skills(d))
-            max_score = max(max_score, int(d.get("max_risk_score") or 0))
-            continue
-        entry = {
-            "name": (d.get("skill") or {}).get("name") or path.stem,
-            "path": path.stem,
-            "risk_score": (d.get("risk_assessment") or {}).get("score", d.get("risk_score", 0)),
-            "risk_severity": (d.get("risk_assessment") or {}).get("severity", d.get("risk_severity", "LOW")),
-            "risk_recommendation": (d.get("risk_assessment") or {}).get(
-                "recommendation", d.get("risk_recommendation")
-            ),
-            "finding_count": len(d.get("issues") or []),
-            "execution_successful": d.get("execution_successful", True),
-            "issues": d.get("issues") or [],
-            "analysis_completeness": d.get("analysis_completeness") or {},
-            "risk_assessment": d.get("risk_assessment") or {},
-        }
-        skills.append(entry)
-        try:
-            max_score = max(max_score, int(entry["risk_score"] or 0))
-        except (TypeError, ValueError):
-            pass
-    def rec_from_score(score: int) -> tuple[str, str]:
-        if score >= 81:
-            return "CRITICAL", "DO_NOT_INSTALL"
-        if score >= 51:
-            return "HIGH", "DO_NOT_INSTALL"
-        if score >= 21:
-            return "MEDIUM", "CAUTION"
-        return "LOW", "SAFE"
-    sev, rec = rec_from_score(max_score)
-    report = {
-        "multi_skill": True,
-        "skill_count": len(skills),
-        "skills_scanned": sum(1 for s in skills if not s.get("error")),
-        "skills_omitted": omitted,
-        "max_risk_score": max_score,
-        "risk_severity": sev,
-        "risk_recommendation": rec,
-        "skills": skills,
-    }
-    return report
-
-def main() -> int:
-    if len(sys.argv) >= 2 and sys.argv[1] == "summarize-llm":
-        sys.stdout.write(summarize_llm_report(Path(sys.argv[2])))
+def main(argv: list[str]) -> int:
+    if len(argv) >= 2 and argv[1] == "plan":
+        return plan(Path.cwd())
+    if len(argv) >= 7 and argv[1] == "write-static-status":
+        write_static_status(argv[2], int(argv[3]), int(argv[4]), Path(argv[5]), Path(argv[6]))
         return 0
-    if len(sys.argv) >= 2 and sys.argv[1] == "post-comment":
-        post_pr_comment(Path(sys.argv[2]))
+    if len(argv) >= 8 and argv[1] == "write-llm-status":
+        write_llm_status(argv[2], int(argv[3]), int(argv[4]), Path(argv[5]), Path(argv[6]), Path(argv[7]))
         return 0
-    if len(sys.argv) >= 2 and sys.argv[1] == "merge-static":
-        report = merge_static_reports(Path(sys.argv[2]))
-        Path("skillspector-static.json").write_text(json.dumps(report, indent=2) + "\n")
-        skills = load_skills(report)
-        write_markdown(report, skills, Path("skillspector-comment.md"))
-        write_sarif(skills, Path("skillspector.sarif"))
+    if len(argv) >= 4 and argv[1] == "scrub-log":
+        scrub_log(Path(argv[2]), Path(argv[3]))
         return 0
-    if len(sys.argv) != 2:
-        print("usage: skillspector_report.py REPORT.json", file=sys.stderr)
-        return 2
-    src = Path(sys.argv[1])
-    report = json.loads(src.read_text())
-    skills = load_skills(report)
-    write_markdown(report, skills, Path("skillspector-comment.md"))
-    write_sarif(skills, Path("skillspector.sarif"))
-    return 0
+    if len(argv) >= 2 and argv[1] == "aggregate":
+        flags = dict(zip(argv[2::2], argv[3::2]))
+        return aggregate(
+            Path(flags["--static"]),
+            Path(flags["--llm"]),
+            Path(flags["--md"]),
+            Path(flags["--sarif"]),
+        )
+    if len(argv) >= 3 and argv[1] == "post-comment":
+        post_pr_comment(Path(argv[2]))
+        return 0
+    print(
+        "usage: skillspector_report.py plan | write-static-status | write-llm-status | "
+        "scrub-log | aggregate | post-comment",
+        file=sys.stderr,
+    )
+    return 2
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    raise SystemExit(main(sys.argv))
