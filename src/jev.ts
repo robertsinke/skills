@@ -31,6 +31,7 @@ export interface SuggestSkill {
   name: string;
   description: string;
   uri: string;
+  category?: string;
 }
 
 export interface SkillSuggestion {
@@ -44,6 +45,10 @@ export interface SuggestOptions {
   apiKey: string;
   fetcher?: typeof fetch;
   loadMarkdown: (name: string) => Promise<string | null>;
+  /** Experimental. Skills in these categories are marked as preferred in the gate only. The task still decides. */
+  preferredCategories?: readonly string[];
+  /** Reports names only, never task text. */
+  onTrace?: (trace: { shortlist: string[]; preferenceApplied: boolean }) => void;
 }
 
 /**
@@ -66,10 +71,17 @@ export async function suggestWithJev(
   const excluded = new Set(loaded);
   const byName = new Map<string, SuggestSkill>();
   const offered: Skill[] = [];
+  const gateOffered: Skill[] = [];
+  const preferred = new Set(options.preferredCategories ?? []);
+  let preferenceApplied = false;
   for (const skill of skills) {
     if (excluded.has(skill.name) || byName.has(skill.name)) continue;
     byName.set(skill.name, skill);
-    offered.push({ name: skill.name, description: skill.description.trim() });
+    const description = skill.description.trim();
+    offered.push({ name: skill.name, description });
+    const hint = skill.category !== undefined && preferred.has(skill.category);
+    if (hint) preferenceApplied = true;
+    gateOffered.push(hint ? { name: skill.name, description: `(preferred category: ${skill.category}) ${description}` } : { name: skill.name, description });
   }
   if (offered.length === 0) return [];
 
@@ -104,14 +116,16 @@ export async function suggestWithJev(
     return text;
   };
 
-  const wideText = await ask('gate', wideQuestions('typesafe', offered));
+  const wideText = await ask('gate', wideQuestions('typesafe', gateOffered));
   const wide = readWide(wideText);
   const barred = new Set<string>();
   let rerank: Rerank | null = null;
   let rerankAttempted = false;
   if (wide && passesGate(wide, JEV_DEFAULTS)) {
     const candidates = [];
-    for (const skill of shortlistOf(wide, offered, JEV_DEFAULTS.shortlist)) {
+    const shortlist = shortlistOf(wide, offered, JEV_DEFAULTS.shortlist);
+    options.onTrace?.({ shortlist: shortlist.map((skill) => skill.name), preferenceApplied });
+    for (const skill of shortlist) {
       const markdown = await options.loadMarkdown(skill.name).catch(() => null);
       if (!modelInvocable(markdown)) {
         barred.add(skill.name);
@@ -125,6 +139,7 @@ export async function suggestWithJev(
     }
   }
 
+  if (!rerankAttempted && !(wide && passesGate(wide, JEV_DEFAULTS))) options.onTrace?.({ shortlist: [], preferenceApplied });
   const decision = decide(wide, rerank, offered.filter((skill) => !barred.has(skill.name)), JEV_DEFAULTS, rerankAttempted);
   if (!decision.name) return [];
   const picked = byName.get(decision.name);

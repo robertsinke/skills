@@ -5,6 +5,7 @@ import { SKILL_FILE, SkillError } from './catalog.js';
 import type { CatalogSkillFiles } from './skillFiles.js';
 import type { Library } from './library.js';
 import { suggestWithJev } from './jev.js';
+import { resolveAgent, type AgentPrefs } from './agents.js';
 
 export const SKILLS_EXT = 'io.modelcontextprotocol/skills';
 export const COMPAT_TOOLS = ['list_skills', 'load_skill', 'read_skill_file'] as const;
@@ -27,6 +28,8 @@ export interface Deps {
   version: string;
   /** TypeSafe key for suggest_skills. Empty means the tool fails instead of ranking locally. */
   typesafeApiKey?: string;
+  /** Experimental. Present only when SKILLS_AGENT_PREFS=true. */
+  agentPrefs?: AgentPrefs;
   fetch?: typeof fetch;
 }
 
@@ -66,13 +69,23 @@ export function buildServer(deps: Deps, opts: { withCompat: boolean }): McpServe
   const { lib, files, catalog } = deps;
   const mcp = new McpServer({ name: SERVER_NAME, version: deps.version }, { instructions: INSTRUCTIONS });
 
+  const prefs = deps.agentPrefs;
+  const resultItem = z.object({ uri: z.string(), name: z.string(), score: z.number(), reason: z.string() });
+  const base = { task: z.string(), loaded: z.array(z.string()).default([]), k: z.number().int().default(3) };
   mcp.registerTool('suggest_skills', {
     title: 'Suggest Skills',
-    description: 'Choose at most one skill for a user request. A gate ranks the catalog, then a second call re-reads the shortlist against each skill. Already-loaded skills are excluded. An empty result means none applies. k is accepted for older clients and does not raise the limit above one.',
-    inputSchema: z.object({ task: z.string(), loaded: z.array(z.string()).default([]), k: z.number().int().default(3) }).strict(),
-    outputSchema: z.object({ result: z.array(z.object({ uri: z.string(), name: z.string(), score: z.number(), reason: z.string() })) }),
+    description: 'Choose at most one skill for a user request. A gate ranks the catalog, then a second call re-reads the shortlist against each skill. Already-loaded skills are excluded. An empty result means none applies. k is accepted for older clients and does not raise the limit above one.' +
+      (prefs ? ' Optional agent_id (a stable slug for the calling agent) nudges relevance toward that agent\'s usual categories; it never restricts or authorises a skill.' : ''),
+    inputSchema: z.object(prefs ? { ...base, agent_id: z.string().max(200).optional() } : base).strict(),
+    outputSchema: z.object(prefs
+      ? { result: z.array(resultItem), debug: z.object({ agent: z.string(), categories: z.array(z.string()), preferenceApplied: z.boolean(), shortlist: z.array(z.string()) }) }
+      : { result: z.array(resultItem) }),
     annotations: { readOnlyHint: true },
-  }, async ({ task, loaded, k }) => {
+  }, async (args) => {
+    const { task, loaded, k } = args;
+    const agentId = (args as { agent_id?: string }).agent_id;
+    const resolution = prefs ? resolveAgent(prefs, agentId) : undefined;
+    let trace = { shortlist: [] as string[], preferenceApplied: false };
     const result = await (async () => {
       if (k <= 0) return [];
       const apiKey = deps.typesafeApiKey?.trim() ?? '';
@@ -83,9 +96,13 @@ export function buildServer(deps: Deps, opts: { withCompat: boolean }): McpServe
         loadMarkdown: async (name) => {
           try { return await lib.loadSkill(name); } catch { return null; }
         },
+        ...(resolution ? { preferredCategories: resolution.categories, onTrace: (t: typeof trace) => { trace = t; } } : {}),
       });
     })().catch((exc: unknown) => { throw toolError('suggest_skills', exc); });
-    return { content: [{ type: 'text', text: JSON.stringify(result) }], structuredContent: { result } };
+    const structured = resolution
+      ? { result, debug: { agent: resolution.agent, categories: resolution.categories, preferenceApplied: trace.preferenceApplied, shortlist: trace.shortlist } }
+      : { result };
+    return { content: [{ type: 'text', text: JSON.stringify(result) }], structuredContent: structured };
   });
 
   if (opts.withCompat) {

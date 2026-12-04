@@ -1,0 +1,7 @@
+# Experimental (SKILLS_AGENT_PREFS=true). Maps a self-declared agent id to preferred skill categories.
+# A preference only nudges suggest_skills; it never restricts or authorises a skill.
+# Illustrative mappings, not fixed assignments. Categories must be in catalog.ts.yaml `categories`.
+version: 1
+agents:
+  pam: [design]
+  dwight: [communication, operations]

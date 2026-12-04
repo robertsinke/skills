@@ -17,6 +17,9 @@ export interface Config {
   githubToken?: string;
   githubRepo?: string;
   githubBase?: string;
+  /** Experimental agent category preferences for suggest_skills. Off unless SKILLS_AGENT_PREFS=true. */
+  agentPrefs?: boolean;
+  agentsFile?: string;
 }
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -43,6 +46,8 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     sessionTtlMs: posInt(env, 'SESSION_TTL_MS', 30 * 60_000),
     sessionSweepMs: posInt(env, 'SESSION_SWEEP_MS', 60_000),
     maxSessions: posInt(env, 'MAX_SESSIONS', 1000),
+    agentPrefs: env.SKILLS_AGENT_PREFS === 'true',
+    agentsFile: resolve(env.AGENTS_FILE?.trim() || join(ROOT, 'agents.ts.yaml')),
     ...(env.TYPESAFE_API_KEY?.trim() ? { typesafeApiKey: env.TYPESAFE_API_KEY.trim() } : {}),
     ...(env.SKILLS_GITHUB_TOKEN?.trim() ? { githubToken: env.SKILLS_GITHUB_TOKEN.trim() } : {}),
     ...(env.SKILLS_GITHUB_REPO?.trim() ? { githubRepo: env.SKILLS_GITHUB_REPO.trim() } : {}),

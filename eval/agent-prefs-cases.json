@@ -1,0 +1,17 @@
+{
+  "agents": ["pam", "dwight"],
+  "cases": [
+    {"id": "amb-1", "kind": "ambiguous", "task": "Make this feel more polished before we show it", "useful": []},
+    {"id": "amb-2", "kind": "ambiguous", "task": "Help me improve this page", "useful": []},
+    {"id": "amb-3", "kind": "ambiguous", "task": "Draft something for the team about the launch", "useful": []},
+    {"id": "amb-4", "kind": "ambiguous", "task": "Get this ready to go out", "useful": []},
+    {"id": "x-1", "kind": "explicit", "task": "Write a conventional commit message for my staged changes", "useful": []},
+    {"id": "x-2", "kind": "explicit", "task": "Review this pull request for bugs", "useful": []},
+    {"id": "x-3", "kind": "explicit", "task": "Create brand guidelines and a logo kit", "useful": []},
+    {"id": "x-4", "kind": "explicit", "task": "Brainstorm product requirements for a new feature", "useful": []},
+    {"id": "x-5", "kind": "explicit", "task": "Draw an architecture diagram of this repository", "useful": []},
+    {"id": "n-1", "kind": "none", "task": "What is the capital of France?", "useful": []},
+    {"id": "n-2", "kind": "none", "task": "Thanks, that is all", "useful": []}
+  ],
+  "note": "'useful' lists acceptable skill names per case. Fill them from the no-ID baseline run, reviewed by a person, before reading hit rates; empty means unlabelled."
+}

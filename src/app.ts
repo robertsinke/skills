@@ -9,6 +9,7 @@ import { CatalogSkillFiles } from './skillFiles.js';
 import { Library } from './library.js';
 import { createRouter, type Router } from './router.js';
 import type { Config } from './config.js';
+import { loadAgentPrefs } from './agents.js';
 import { handleApi, isApiPath } from './api.js';
 
 export interface App {
@@ -34,12 +35,14 @@ export async function startApp(cfg: Config, log: (msg: string) => void = () => {
   // and stays reachable through the compat tools and templates.
   const catalog = await SkillCatalog.load(files, { onWarning: (w) => warn(`${w.path}: ${w.message}`) });
 
+  const agentPrefs = cfg.agentPrefs ? await loadAgentPrefs(cfg.agentsFile ?? fileURLToPath(new URL('../agents.ts.yaml', import.meta.url)), library.catalog.categories) : undefined;
   const router = createRouter({
     deps: {
       lib: library,
       files,
       catalog,
       version: VERSION,
+      ...(agentPrefs ? { agentPrefs } : {}),
       ...(cfg.typesafeApiKey ? { typesafeApiKey: cfg.typesafeApiKey } : {}),
       ...(opts.typesafeFetch ? { fetch: opts.typesafeFetch } : {}),
     },
