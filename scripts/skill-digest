@@ -1,0 +1,4 @@
+#!/bin/sh
+# Digest of skill pins, open update PRs, and recent SkillSpector flags.
+# Works from any directory. Requires gh. Does not install packages.
+exec node "$(CDPATH= cd -- "$(dirname "$0")" && pwd)/skill-digest.mjs" "$@"

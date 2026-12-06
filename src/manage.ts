@@ -4,7 +4,7 @@ import { parseFrontmatter } from './frontmatter.js';
 import { TAG_RE, type PrContext, type PrResult } from './pr.js';
 import { HttpError } from './skillssh.js';
 
-interface Source { repo: string; path: string; ref: string; sha: string | null; importedAt: string }
+export interface Source { repo: string; path: string; ref: string; sha: string | null; importedAt: string }
 type Sources = Record<string, Source>;
 type TreeEntry = { path: string; mode: string; type: 'blob'; sha?: string | null; content?: string };
 const CATALOG_FILE = 'catalog.ts.yaml';
@@ -16,7 +16,10 @@ export function idFrom(body: unknown): string {
   if (typeof id !== 'string' || !folderId.test(id)) throw new HttpError(400, 'Invalid skill id.');
   return id;
 }
-const sorted = (sources: Sources): string => JSON.stringify(Object.fromEntries(Object.entries(sources).sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0)), null, 2) + '\n';
+export function formatSources(sources: Sources): string {
+  return JSON.stringify(Object.fromEntries(Object.entries(sources).sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0)), null, 2) + '\n';
+}
+const sorted = formatSources;
 const blob = (path: string, content: string): TreeEntry => ({ path, mode: '100644', type: 'blob', content });
 async function contents(gh: GitHub, repo: string, ref: string, path: string): Promise<string> {
   const data = await gh.api<{ content: string; encoding: string }>(`/repos/${repo}/contents/${path}?ref=${ref}`, path);
