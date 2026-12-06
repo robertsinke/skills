@@ -1,7 +1,7 @@
 import { describe, it, expect, afterEach } from 'vitest';
 import { createServer, type Server } from 'node:http';
 import { mkdtemp, writeFile } from 'node:fs/promises';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { startApp, type App } from '../src/app.js';
@@ -19,6 +19,8 @@ skills:
   company-ai-stack-teardown: {category: knowledge, tags: [research, ai, company, public-signals]}
 `;
 const realText = readFileSync(REAL_CATALOG, 'utf8');
+// Counts follow the real library, so adding skills never breaks these tests.
+const FOLDERS = readdirSync(REAL_SKILLS, { withFileTypes: true }).filter((d) => d.isDirectory()).length;
 const clobberedFile = async (): Promise<string> => {
   const f = join(await mkdtemp(join(tmpdir(), 'clobbered-')), 'catalog.ts.yaml');
   await writeFile(f, CLOBBERED);
@@ -55,7 +57,7 @@ describe('premerge catalog parity (reproduces #41)', () => {
 
   it('flags entries deleted while their folder stays, not a deliberate retirement', () => {
     const flagged = unexpectedDeletions(realText, CLOBBERED, () => true);
-    expect(flagged.length).toBe(124);
+    expect(flagged.length).toBe(FOLDERS - 1);
     expect(flagged[0]).toMatch(/was deleted but skills\/.+ still exists/);
     expect(unexpectedDeletions(realText, CLOBBERED, () => false)).toEqual([]);
     expect(unexpectedDeletions(realText, realText, () => true)).toEqual([]);
@@ -67,7 +69,7 @@ describe('startup rejects an incomplete catalog', () => {
     await expect(startApp(cfg({ skillsDir: REAL_SKILLS, catalogFile: await clobberedFile(), allowUncataloged: false }), () => {}))
       .rejects.toThrow(CatalogError);
     await expect(startApp(cfg({ skillsDir: REAL_SKILLS, catalogFile: await clobberedFile(), allowUncataloged: false }), () => {}))
-      .rejects.toThrow(/incomplete catalog: 12\d of 125 skill folders have no catalog\.ts\.yaml entry/);
+      .rejects.toThrow(new RegExp(`incomplete catalog: ${FOLDERS - 1} of ${FOLDERS} skill folders have no catalog\\.ts\\.yaml entry`));
   });
 
   it('starts on the real catalog with strict startup, serving every non-excluded entry', async () => {

@@ -126,6 +126,35 @@ describe('upload API', () => {
     expect(gh.writes.some(w => JSON.stringify(w.body).includes('skill-sources'))).toBe(false);
     expect(gh.writes.find(w => w.path.endsWith('/pulls'))!.body.body).toContain('scripts/go.sh');
   });
+  // Ported from #45: checks #46's suite did not cover.
+  it('rejects a tag that would break the catalog line, before any write', async () => {
+    const n = gh.writes.length;
+    const r = await post(app, '/api/upload/pr', req({ tags: ['a]\nb'] }));
+    expect(r.status).toBe(400);
+    expect(gh.writes).toHaveLength(n);
+  });
+  it('refuses an id that is already a catalog key on main, even when no library entry or folder shows it', async () => {
+    const n = gh.writes.length;
+    const r = await post(app, '/api/upload/pr', req({ id: 'zed' }));
+    expect(r.status).toBe(409);
+    expect(gh.writes).toHaveLength(n);
+  });
+  it('refuses a cross-site request and writes nothing', async () => {
+    const n = gh.writes.length;
+    const r = await raw(app, { method: 'POST', path: '/api/upload/pr', body: req(), headers: { ...mail, 'sec-fetch-site': 'cross-site' }, auth: false });
+    expect(r.status).toBe(403);
+    expect(gh.writes).toHaveLength(n);
+  });
+  it('opens the PR on a new branch and never writes to the base branch', async () => {
+    const g = fake(); const a = await startFixtureApp({ githubToken: 'test' }, { fetch: g.fetcher });
+    expect((await post(a, '/api/upload/pr', req())).status).toBe(200);
+    const ref = g.writes.find(w => w.path.endsWith('/git/refs'))!.body;
+    expect(ref.ref).toMatch(/^refs\/heads\/(?!main$).+/);
+    const tree = g.writes.find(w => w.path.endsWith('/git/trees'))!.body;
+    expect(tree.base_tree).toBe('e'.repeat(40));
+    expect(g.writes.every(w => !w.path.includes('/refs/heads/main'))).toBe(true);
+    await a.close();
+  });
   it('refuses a folder that already exists in the target repository', async () => {
     const g = fake({ collide: true }); const a = await startFixtureApp({ githubToken: 'test' }, { fetch: g.fetcher });
     const r = await post(a, '/api/upload/pr', req({ id: 'taken' }));
