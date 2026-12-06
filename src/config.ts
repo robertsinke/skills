@@ -4,6 +4,8 @@ import { fileURLToPath } from 'node:url';
 export interface Config {
   apiKey: string;
   enableHealthz: boolean;
+  /** Escape hatch: serve with skills/ folders the catalog does not list. Default false: startup fails. */
+  allowUncataloged: boolean;
   host: string;
   port: number;
   skillsDir: string;
@@ -36,6 +38,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
   return {
     apiKey,
     enableHealthz: env.ENABLE_HEALTHZ === 'true',
+    allowUncataloged: env.ALLOW_UNCATALOGED === 'true',
     host: env.HOST?.trim() || '0.0.0.0',
     port: env.PORT?.trim() === '0' ? 0 : posInt(env, 'PORT', 8000),
     skillsDir: resolve(env.SKILLS_DIR?.trim() || join(ROOT, 'skills')),

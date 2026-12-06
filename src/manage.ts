@@ -21,12 +21,12 @@ export function formatSources(sources: Sources): string {
 }
 const sorted = formatSources;
 const blob = (path: string, content: string): TreeEntry => ({ path, mode: '100644', type: 'blob', content });
-async function contents(gh: GitHub, repo: string, ref: string, path: string): Promise<string> {
+export async function contents(gh: GitHub, repo: string, ref: string, path: string): Promise<string> {
   const data = await gh.api<{ content: string; encoding: string }>(`/repos/${repo}/contents/${path}?ref=${ref}`, path);
   if (data.encoding !== 'base64') throw new HttpError(502, `Cannot read ${path}.`);
   return Buffer.from(data.content, 'base64').toString('utf8');
 }
-async function sourcesAt(ctx: PrContext, ref: string): Promise<Sources> {
+export async function sourcesAt(ctx: PrContext, ref: string): Promise<Sources> {
   try {
     const value: unknown = JSON.parse(await contents(ctx.gh, ctx.targetRepo, ref, 'skill-sources.json'));
     if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error();
@@ -37,7 +37,7 @@ async function sourcesAt(ctx: PrContext, ref: string): Promise<Sources> {
     return value as Sources;
   } catch (e) { if (e instanceof HttpError) throw e; throw new HttpError(502, 'Invalid skill-sources.json.'); }
 }
-async function baseState(ctx: PrContext): Promise<{ sha: string; tree: string }> {
+export async function baseState(ctx: PrContext): Promise<{ sha: string; tree: string }> {
   const r = await ctx.gh.api<{ object: { sha: string } }>(`/repos/${ctx.targetRepo}/git/ref/heads/${encodeURIComponent(ctx.base).replace(/%2F/g, '/')}`, 'Base branch');
   const c = await ctx.gh.api<{ tree: { sha: string } }>(`/repos/${ctx.targetRepo}/git/commits/${r.object.sha}`, 'Base commit');
   return { sha: r.object.sha, tree: c.tree.sha };
@@ -100,7 +100,7 @@ export async function checkUpdates(ctx: PrContext, id: string) {
   const result = await comparison(ctx, id, source, base.sha, toSha);
   return { id, fromSha: source.sha, toSha, upToDate: source.sha === toSha, files: result.files, localChanges: result.localChanges, ...(source.sha === null ? { unknownCommit: true, message: 'The imported commit is not recorded, so it cannot be compared with a known baseline.' } : {}) };
 }
-async function publish(ctx: PrContext, base: { sha: string; tree: string }, title: string, entries: TreeEntry[], body: string): Promise<PrResult> {
+export async function publish(ctx: PrContext, base: { sha: string; tree: string }, title: string, entries: TreeEntry[], body: string): Promise<PrResult> {
   const post = <T>(path: string, data: unknown): Promise<T> => ctx.gh.api<T>(`/repos/${ctx.targetRepo}${path}`, title, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) });
   const tree = await post<{ sha: string }>('/git/trees', { base_tree: base.tree, tree: entries });
   const commit = await post<{ sha: string }>('/git/commits', { message: title, tree: tree.sha, parents: [base.sha] });

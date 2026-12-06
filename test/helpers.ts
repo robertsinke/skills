@@ -13,7 +13,7 @@ export const REAL_SKILLS = process.env.SKILLS_DIR ?? `${REAL_REPO}/skills`;
 export const REAL_CATALOG = resolve('catalog.ts.yaml');
 
 export const cfg = (over: Partial<Config> = {}): Config => ({
-  apiKey: KEY, enableHealthz: false, host: '127.0.0.1', port: 0, skillsDir: FIXTURE_SKILLS, catalogFile: FIXTURE_CATALOG,
+  apiKey: KEY, enableHealthz: false, allowUncataloged: true, host: '127.0.0.1', port: 0, skillsDir: FIXTURE_SKILLS, catalogFile: FIXTURE_CATALOG,
   sessionTtlMs: 60_000, sessionSweepMs: 60_000, maxSessions: 100, ...over,
 });
 

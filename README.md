@@ -52,6 +52,19 @@ never runs skill scripts. Production runs `node dist/main.js`.
 
 Public URL: **<https://skills.inhouse.works/mcp>**
 
+### Upload a skill
+
+The **Add skills** page has an **Upload** tab (`#add`). It mirrors the local install of
+[Skills Manager](https://github.com/xingkongliang/skills-manager) (`src-tauri/src/core/installer.rs`):
+pick a `.zip` or `.skill` archive, or a skill folder. The server reads it, shows a preview (SKILL.md, files,
+scripts) and opens a pull request. Nothing is published until the PR is merged.
+
+- One skill per upload, with a `SKILL.md` (or `skill.md`, stored as `SKILL.md`) within 4 folder levels. Frontmatter needs `name` and `description`.
+- Limits: 200 files, 5 MiB per skill, 10 MiB request. Absolute and `..` paths, `.git`, `__MACOSX`, `.DS_Store`, `node_modules` and symlinks are dropped. Encrypted and zip64 archives are refused.
+- Add only. An existing id or an existing `skills/<id>/` folder is refused (409). The PR edits `catalog.ts.yaml` in place, and the server checks that every old entry is still there before opening it. `skill-sources.json` is untouched, so the skill is local-only.
+- Uploaded files are parsed and stored as bytes. They are never run. Scripts are listed in the PR for review.
+- API: `POST /api/upload/preview` and `POST /api/upload/pr` (JSON `{name, archive: base64}` or `{name, files: [{path, content: base64}]}`, plus `id`, `category`, `tags` on `/pr`). `/pr` needs the same Access identity or Bearer key as the other write endpoints.
+
 ### Browse and auth
 
 The read-only UI will be at <https://skills.inhouse.works/> behind Cloudflare Access. Its page and read-only APIs do not require the MCP API key. The Node server does not verify Access credentials, so keep it behind Access and restrict direct access to the origin.
@@ -117,8 +130,26 @@ skills:
 Excluded skills are not listed and do not resolve by any URI form, `load_skill`
 or `read_skill_file`. Nothing is excluded right now.
 
-The server exits at startup if `catalog.ts.yaml` is invalid. A folder without an
-entry is not served (`WARN` at startup); the test suite fails on it.
+The server exits at startup if `catalog.ts.yaml` is invalid, or if any
+`skills/` folder with a `SKILL.md` has no entry (`incomplete catalog`). A
+catalog cut down to a few lines therefore fails the deploy instead of serving a
+fraction of the library (PR #41). `ALLOW_UNCATALOGED=true` downgrades that to a
+`WARN`; do not set it in production.
+
+Safeguards, all on the real `catalog.ts.yaml` and `skills/`:
+
+| Where | Check |
+|---|---|
+| CI, every push and PR | `npm run check:catalog`: schema, every entry has its folder, every folder has an entry |
+| CI, pull requests | `npm run check:catalog -- --base origin/main`: fails on an entry deleted while `skills/<id>` still exists. Retire a skill by deleting folder and entry together |
+| `npm test` | `test/safeguards.test.ts` reproduces #41 (one-entry catalog) against parity, deletion and startup checks |
+| Startup | `incomplete catalog` refusal above |
+| After deploy | `postdeploy-smoke` workflow / `npm run smoke`: lists skills on the live `/mcp` and requires every non-excluded catalog entry. Login HTML, a wrong key, an empty list or a missing skill fails |
+
+`npm run smoke -- [url]` needs `MCP_API_KEY` (and `CF_ACCESS_CLIENT_ID` /
+`CF_ACCESS_CLIENT_SECRET` if the URL is behind Cloudflare Access). The workflow
+reads those as repo secrets and runs on a successful `deployment_status` or by
+hand. It does not weaken auth: the key is always sent.
 
 ### Skill ids and URIs
 
@@ -142,7 +173,8 @@ templates return the upstream file unchanged and accept both names.
 
 1. Put the folder in `skills/<id>/` with a `SKILL.md`.
 2. Add `<id>: {category: ..., tags: [...]}` to `catalog.ts.yaml`. If the frontmatter name is not a valid spec name, add `name:`. Do not edit upstream skill files.
-3. Run `npm test`.
+3. Add the line to the file; never regenerate or overwrite it. The diff should be about +1 line.
+4. Run `npm test` and `npm run check:catalog`.
 
 New skills need a catalog entry. CI fails until they have one. The daily update
 job does not add skills and does not edit `catalog.ts.yaml`.

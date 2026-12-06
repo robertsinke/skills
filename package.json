@@ -11,6 +11,8 @@
     "dev": "tsx src/main.ts",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
+    "check:catalog": "tsx scripts/check-catalog.ts",
+    "smoke": "tsx scripts/smoke.ts",
     "update-skills": "tsx scripts/update-skills.ts"
   },
   "dependencies": {
