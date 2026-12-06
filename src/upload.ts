@@ -1,5 +1,6 @@
 import { inflateRawSync } from 'node:zlib';
-import { hasCatalogKey, insertCatalogEntries } from './catalogEdit.js';
+import { createHash } from 'node:crypto';
+import { entryLine, hasCatalogKey, insertCatalogEntries } from './catalogEdit.js';
 import { ID_RE, MAX_FILES, MAX_SKILL_BYTES, isScript } from './github.js';
 import { parseFrontmatter } from './frontmatter.js';
 import { baseState, contents, publish, sourcesAt } from './manage.js';
@@ -16,6 +17,7 @@ import { HttpError } from './skillssh.js';
 export const MAX_UPLOAD_BODY = 10 * 1024 * 1024;
 const MAX_ARCHIVE_ENTRIES = 1000;
 const MAX_DEPTH = 4;
+const MAX_PATH = 300;
 const CATALOG_FILE = 'catalog.ts.yaml';
 
 export interface UploadFile { path: string; bytes: Buffer; executable: boolean }
@@ -25,13 +27,14 @@ export interface UploadedSkill {
 
 const object = (v: unknown): Record<string, unknown> => v !== null && typeof v === 'object' && !Array.isArray(v) ? v as Record<string, unknown> : {};
 const b64 = (v: unknown, what: string): Buffer => {
-  if (typeof v !== 'string' || v.length > MAX_UPLOAD_BODY || !/^[A-Za-z0-9+/]*={0,2}$/.test(v)) throw new HttpError(400, `${what} must be base64.`);
+  if (typeof v !== 'string' || v.length > MAX_UPLOAD_BODY || v.length % 4 !== 0 || !/^[A-Za-z0-9+/]*={0,2}$/.test(v)) throw new HttpError(400, `${what} must be base64.`);
   return Buffer.from(v, 'base64');
 };
 
 /** Normalises an archive or folder path. Returns null for entries to drop silently (unsafe, junk). */
 export function cleanPath(raw: string): string | null {
-  if (!raw || raw.includes('\0') || raw.includes('\\') || raw.startsWith('/') || /^[A-Za-z]:/.test(raw)) return null;
+  if (typeof raw !== 'string' || raw.length > MAX_PATH || /[\x00-\x1f\x7f]/.test(raw)) throw new HttpError(400, 'Every file needs a path of up to 300 characters without control characters.');
+  if (!raw || raw.includes('\\') || raw.startsWith('/') || /^[A-Za-z]:/.test(raw)) return null;
   const parts = raw.split('/').filter(p => p !== '' && p !== '.');
   if (parts.length === 0 || parts.some(p => p === '..')) return null;
   if (parts.some(p => p === '.git' || p === '__MACOSX' || p === '.DS_Store' || p === 'node_modules')) return null;
@@ -89,8 +92,8 @@ export function skillFromEntries(entries: { path: string; bytes: Buffer; executa
   const items = entries.flatMap(e => {
     const path = cleanPath(e.path);
     if (path === null) return [];
-    if (seen.has(path)) throw new HttpError(400, `${path} appears twice.`);
-    seen.add(path);
+    if (seen.has(path.toLowerCase())) throw new HttpError(400, `${path} appears twice (paths are compared without case).`);
+    seen.add(path.toLowerCase());
     return [{ path, bytes: e.bytes, executable: !!e.executable }];
   });
   const roots = new Set<string>();
@@ -130,8 +133,10 @@ export function parseUpload(body: unknown): UploadedSkill {
   }
   if (!Array.isArray(b.files) || b.files.length === 0) throw new HttpError(400, 'Upload an archive or a folder of files.');
   if (b.files.length > MAX_FILES * 3) throw new HttpError(400, 'Too many files.');
+  let declared = 0;
   const files = b.files.map((raw: unknown) => {
     const f = object(raw);
+    if (typeof f.content === 'string') { declared += Math.floor(f.content.length * 3 / 4); if (declared > MAX_SKILL_BYTES * 4) throw new HttpError(400, 'The upload is too large.'); }
     if (typeof f.path !== 'string') throw new HttpError(400, 'Every file needs a path.');
     return { path: f.path, bytes: b64(f.content, f.path) };
   });
@@ -146,7 +151,15 @@ export function previewUpload(body: unknown, existing: (id: string) => boolean):
 }
 
 const clean = (s: string): string => s.replace(/[\r\n`<>|\\]/g, ' ').trim().slice(0, 120);
-const keysOf = (text: string): string[] => text.split(/\r?\n/).flatMap(l => { const m = /^ {2}("?)([^\s":#][^":]*)\1:(\s|$)/.exec(l); return m ? [m[2]!] : []; });
+
+/** Throws unless `after` is `before` plus exactly the new entry line. Every other line must be byte-identical (guards against a #41 style overwrite). */
+export function assertCatalogOnlyGrew(before: string, after: string, added: readonly { id: string; category: string; tags: readonly string[] }[]): void {
+  const addedLines = new Set(added.map(e => entryLine(e, '').trimEnd()));
+  const kept = after.split(/\r?\n/).filter(l => !addedLines.has(l));
+  const was = before.split(/\r?\n/);
+  if (was.every(l => l.trim() === '') || kept.length !== was.length || kept.some((l, i) => l !== was[i])) throw new HttpError(409, 'Refusing to continue: the catalog edit would change more than the new entry.');
+  for (const e of added) if (!hasCatalogKey(after, e.id)) throw new HttpError(409, 'Refusing to continue: the new catalog entry is missing after the edit.');
+}
 
 /** Opens a PR that adds one uploaded skill. Adds only: the catalog is edited in place and every old key must survive. */
 export async function uploadPr(ctx: PrContext, body: unknown, categories: readonly string[], existing: (id: string) => boolean): Promise<PrResult> {
@@ -171,9 +184,10 @@ export async function uploadPr(ctx: PrContext, body: unknown, categories: readon
   await sourcesAt(ctx, base.sha); // refuse to proceed if skill-sources.json is not valid; uploads leave it untouched
 
   const next = insertCatalogEntries(catalog, [{ id, category, tags }]);
-  const before = keysOf(catalog), after = new Set(keysOf(next));
-  if (before.length === 0 || before.some(k => !after.has(k)) || after.size !== before.length + 1) throw new HttpError(500, 'Refusing to edit the catalog: the result would not keep every existing entry.');
+  assertCatalogOnlyGrew(catalog, next, [{ id, category, tags }]);
+  const kept = catalog.split(/\r?\n/).filter(l => /^ {2}("?)[^\s":#][^":]*\1:(\s|$)/.test(l)).length;
 
+  const digest = createHash('sha256').update(skill.files.map(f => `${f.path}\0${createHash('sha256').update(f.bytes).digest('hex')}`).join('\n')).digest('hex').slice(0, 16);
   const entries = [] as Parameters<typeof publish>[3];
   for (const f of skill.files) {
     const blob = await ctx.gh.api<{ sha: string }>(`/repos/${ctx.targetRepo}/git/blobs`, 'Upload', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ content: f.bytes.toString('base64'), encoding: 'base64' }) });
@@ -185,7 +199,7 @@ export async function uploadPr(ctx: PrContext, body: unknown, categories: readon
     `Adds \`${id}\` from an upload in the skills web UI. No upstream source is recorded, so the skill is local-only.`,
     `Requested by: ${ctx.requestedBy ? `\`${clean(ctx.requestedBy)}\`` : 'unknown (authenticated with the API key)'}`,
     '', `Name: ${clean(skill.name)}`, `Category: \`${category}\`, tags ${tags.length ? tags.map(t => `\`${t}\``).join(', ') : 'none'}`,
-    `Files: ${skill.files.length}, ${(skill.totalBytes / 1024).toFixed(1)} KiB. Catalog: one entry added to \`${CATALOG_FILE}\`, ${before.length} existing entries kept.`,
+    `Files: ${skill.files.length}, ${(skill.totalBytes / 1024).toFixed(1)} KiB, content digest \`${digest}\`. Catalog: one entry added to \`${CATALOG_FILE}\`, ${kept} existing entries kept.`,
     '', '### Review before merging',
     skill.scripts.length ? `These files look executable or are scripts. Read them before merging:\n${skill.scripts.slice(0, 40).map(f => `- \`skills/${id}/${f}\``).join('\n')}` : 'No scripts were detected.',
     '', 'Uploaded content was parsed, not run. Merging deploys to production.',

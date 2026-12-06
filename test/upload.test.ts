@@ -2,7 +2,7 @@ import { deflateRawSync } from 'node:zlib';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { App } from '../src/app.js';
 import { insertCatalogEntries } from '../src/catalogEdit.js';
-import { parseUpload, readZip } from '../src/upload.js';
+import { assertCatalogOnlyGrew, cleanPath, parseUpload, readZip } from '../src/upload.js';
 import { raw, startFixtureApp } from './helpers.js';
 
 const crc = (b: Buffer): number => { let c, x = ~0; for (const byte of b) { c = (x ^ byte) & 0xff; for (let k = 0; k < 8; k++) c = c & 1 ? (c >>> 1) ^ 0xedb88320 : c >>> 1; x = (x >>> 8) ^ c; } return ~x >>> 0; };
@@ -95,6 +95,40 @@ const mail = { 'cf-access-authenticated-user-email': 'test@example.com' };
 const post = (app: App, path: string, body: unknown, headers: Record<string, string> = mail) => raw(app, { method: 'POST', path, body, headers, auth: false });
 const req = (over: Record<string, unknown> = {}) => ({ ...archive([{ path: 'new-skill/SKILL.md', data: md() }, { path: 'new-skill/scripts/go.sh', data: '#!/bin/sh\n', mode: 0o100755 }]), category: 'engineering', tags: ['up'], ...over });
 
+describe('carried over from PR #45: stricter input and catalog guards', () => {
+  const ok = { 'a/SKILL.md': md() };
+  it('rejects control characters and over-long paths, drops junk', () => {
+    expect(() => cleanPath('a/b\x01c')).toThrow(/path/);
+    expect(() => cleanPath('a/' + 'x'.repeat(301))).toThrow(/300/);
+    expect(cleanPath('a/Thumbs.db')).toBe('a/Thumbs.db');
+    expect(cleanPath('a/.DS_Store')).toBeNull();
+    expect(cleanPath('a/../b')).toBeNull();
+  });
+  it('rejects paths that differ only by case and base64 with a bad length', () => {
+    expect(() => parseUpload(files({ ...ok, 'a/Notes.txt': 'x', 'a/notes.txt': 'y' }))).toThrow(/appears twice/);
+    expect(() => parseUpload({ name: 'f', files: [{ path: 'a/SKILL.md', content: 'QUJD=' }] })).toThrow(/base64/);
+    expect(() => parseUpload({ name: 'f', files: [{ path: 'a/SKILL.md', content: 'QUJ' }] })).toThrow(/base64/);
+  });
+  it('rejects a SKILL.md that is not UTF-8', () => {
+    expect(() => parseUpload({ name: 'f', files: [{ path: 'a/SKILL.md', content: Buffer.from([0xff, 0xfe, 0x2d]).toString('base64') }] })).toThrow(/UTF-8/);
+  });
+  it('rejects an oversized folder upload before decoding it', () => {
+    const big = Buffer.alloc(3 * 1024 * 1024, 65).toString('base64');
+    expect(() => parseUpload({ name: 'f', files: [{ path: 'a/SKILL.md', content: Buffer.from(md()).toString('base64') }, ...[1, 2, 3, 4, 5, 6, 7, 8].map(i => ({ path: `a/f${i}.txt`, content: big }))] })).toThrow(/too large/);
+  });
+  describe('catalog preservation guard', () => {
+    const before = 'version: 1\nskills:\n  a: {category: x, tags: []}\n  b: {category: x, tags: []}\n';
+    const added = [{ id: 'c', category: 'x', tags: [] as string[] }];
+    it('accepts a pure addition', () => { expect(() => assertCatalogOnlyGrew(before, before + '  c: {category: x, tags: []}\n', added)).not.toThrow(); });
+    it('rejects an overwrite like #41, a dropped entry, a changed comment and a missing new entry', () => {
+      expect(() => assertCatalogOnlyGrew(before, 'version: 1\nskills:\n  c: {category: x, tags: []}\n', added)).toThrow(/more than the new entry/);
+      expect(() => assertCatalogOnlyGrew(before, 'version: 1\nskills:\n  a: {category: x, tags: []}\n  c: {category: x, tags: []}\n', added)).toThrow();
+      expect(() => assertCatalogOnlyGrew(before, before.replace('version: 1', '# x') + '  c: {category: x, tags: []}\n', added)).toThrow();
+      expect(() => assertCatalogOnlyGrew(before, before, added)).toThrow(/missing|more than/);
+    });
+  });
+});
+
 describe('upload API', () => {
   let app: App, gh: ReturnType<typeof fake>, noToken: App;
   beforeAll(async () => { gh = fake(); app = await startFixtureApp({ githubToken: 'test' }, { fetch: gh.fetcher }); noToken = await startFixtureApp({}, { fetch: gh.fetcher }); });
@@ -125,6 +159,7 @@ describe('upload API', () => {
     for (const k of ['# keep me', 'alpha: {category: engineering, tags: [a]}', 'zed: {category: product, tags: []}']) expect(cat).toContain(k);
     expect(gh.writes.some(w => JSON.stringify(w.body).includes('skill-sources'))).toBe(false);
     expect(gh.writes.find(w => w.path.endsWith('/pulls'))!.body.body).toContain('scripts/go.sh');
+    expect(gh.writes.find(w => w.path.endsWith('/pulls'))!.body.body).toMatch(/content digest `[0-9a-f]{16}`/);
   });
   it('refuses a folder that already exists in the target repository', async () => {
     const g = fake({ collide: true }); const a = await startFixtureApp({ githubToken: 'test' }, { fetch: g.fetcher });
