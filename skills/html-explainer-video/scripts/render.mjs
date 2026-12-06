@@ -13,7 +13,7 @@
 //
 // A still is reached by stepping there, so anything that depends on the frame
 // before it would show. Uses Playwright's own Chromium, never your Chrome:
-// npm i playwright && npx playwright install chromium, in this folder or the one
+// npm i playwright@1.65.2 && npx playwright@1.65.2 install chromium, in this folder or the one
 // you run from. Films are H.264 yuv420p, BT.709 limited range, +faststart. Run
 // long renders niced, one at a time, in the background.
 import { spawn, execFileSync } from 'node:child_process';
@@ -42,7 +42,7 @@ async function chromium() {
   for (const n of ['playwright', 'playwright-core']) try { const m = await import(n); return m.chromium || m.default.chromium; } catch {}
   const req = createRequire(path.join(process.cwd(), 'x.js'));
   for (const n of ['playwright', 'playwright-core']) try { const m = await import(pathToFileURL(req.resolve(n)).href); return m.chromium || m.default.chromium; } catch {}
-  throw new Error('playwright not found: npm i playwright && npx playwright install chromium');
+  throw new Error('playwright not found: npm i playwright@1.65.2 && npx playwright@1.65.2 install chromium');
 }
 
 const page0 = positionals[0];
