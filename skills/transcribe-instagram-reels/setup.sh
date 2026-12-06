@@ -59,7 +59,7 @@ if [[ -x "$UVX" ]]; then
   UV_CACHE_DIR=/private/tmp/uv-cache \
   UV_TOOL_DIR=/private/tmp/uv-tools \
   UV_PYTHON_INSTALL_DIR=/private/tmp/uv-python \
-  "$UVX" --from mlx-whisper mlx_whisper \
+  "$UVX" --from mlx-whisper==0.4.3 mlx_whisper \
     /dev/null \
     --model mlx-community/whisper-large-v3-turbo \
     --output-dir /tmp/mlx-warmup \

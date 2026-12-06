@@ -280,7 +280,7 @@ If the source language is not confidently English, edit the `--language en` flag
 UV_CACHE_DIR=/private/tmp/uv-cache \
 UV_TOOL_DIR=/private/tmp/uv-tools \
 UV_PYTHON_INSTALL_DIR=/private/tmp/uv-python \
-uvx --from mlx-whisper mlx_whisper \
+uvx --from mlx-whisper==0.4.3 mlx_whisper \
   "$WORKDIR/media.mp4" \
   --model mlx-community/whisper-large-v3-turbo \
   --language en \
@@ -387,7 +387,7 @@ If important wording is still uncertain, use the timestamped JSON to identify th
 UV_CACHE_DIR=/private/tmp/uv-cache \
 UV_TOOL_DIR=/private/tmp/uv-tools \
 UV_PYTHON_INSTALL_DIR=/private/tmp/uv-python \
-uvx --from mlx-whisper mlx_whisper \
+uvx --from mlx-whisper==0.4.3 mlx_whisper \
   "$WORKDIR/media.mp4" \
   --model mlx-community/whisper-small.en-mlx \
   --language en \

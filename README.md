@@ -144,8 +144,8 @@ templates return the upstream file unchanged and accept both names.
 2. Add `<id>: {category: ..., tags: [...]}` to `catalog.ts.yaml`. If the frontmatter name is not a valid spec name, add `name:`. Do not edit upstream skill files.
 3. Run `npm test`.
 
-The daily update job can add new upstream folders. CI fails until they have a
-catalog entry.
+New skills need a catalog entry. CI fails until they have one. The daily update
+job does not add skills and does not edit `catalog.ts.yaml`.
 
 ### Managing skills from the UI
 
@@ -289,7 +289,7 @@ npm test
 ### Deploy
 
 Railway service `skills-mcp-ts` builds `Dockerfile` and redeploys on each push
-to `main` (including the daily skill update below). The image is Node 22 and
+to `main`. The daily update job opens pull requests and does not push to `main`. The image is Node 22 and
 starts `node dist/main.js`. It serves `catalog.ts.yaml`. `MCP_API_KEY` and
 `TYPESAFE_API_KEY` are Railway variables; Railway sets `PORT`. Public traffic
 reaches it only through `https://skills.inhouse.works` behind Cloudflare Access.
@@ -305,15 +305,39 @@ The UI at `/` does not require the MCP API key.
 - **Legacy file URIs:** for skills in the extension, `skill://<id>/<file>` now resolves to the extension's concrete resource (it wins over the legacy template). Content is the same, but a file whose mime type is not `text/*` (e.g. `.sh`, `.json`) comes back as a base64 `blob`, not `text`. `read_skill_file` still returns text.
 - **Resource templates:** refs may contain `/` (`category/name`), so the templates are `skill://{skill_id*}` and `skill://{skill_id*}/{relative_path*}`. Both resolve by the longest matching ref (served name, `category/name` or folder id).
 - **`list_skills`:** returns `files` (supporting file paths) plus an optional `metadata` key with extra frontmatter.
-- **`update_skills.sh`:** adds `--init` to the submodule update, and a failed update is a warning (exit 0), so the daily job does not fail on upstream problems.
 
 ### Automatic skill updates
 
-`update_skills.sh` pulls upstream skill changes and exits 0 when there is
-nothing to do:
+The daily job does not push to `main`. `.github/workflows/update-skills.yml` runs at 06:00 UTC and opens pull requests on branches named `skills-update/<unit>-<shortsha>`. A human merges them. There is no auto-merge. The script refuses to write the base branch.
 
-- `git submodule update --init --remote --merge` if `.gitmodules` exists.
-- `npx skills update --project --yes` inside `skills/` if `skills/skills-lock.json` (the [skills.sh](https://skills.sh) lockfile) exists.
+Packs stay on one commit. One pull request updates every member: `ce-*` and `lfg`, `kw_*`, `ponytail*`, and the Monologue toolkit skills (`clean-transcript`, `customer-call-to-product-work`, `monologue-notes`, `morning-note-to-work-session`, `topic-synthesis`, `voice-inbox`, `weekly-work-update`). Every other skill is its own pull request. The job opens a pull request only when a recorded pin is not the upstream commit and the upstream files changed. A skill with `sha: null` is unpinned. The job does not replace those files. If the local files already match upstream, the job only writes the pin. At most 5 new `skills-update/` pull requests are opened per 7 days. A unit that already has an open pull request is skipped (`skills-update/<unit>-` branch prefix, or a title `Update skill: <id>` / `Update skills: <unit>`).
 
-`.github/workflows/update-skills.yml` runs it daily at 06:00 UTC and on manual
-dispatch, then commits and pushes to `main` only if the working tree changed.
+Manual dispatch is a dry run by default. A scheduled run is not.
+
+```sh
+npm run update-skills -- --dry-run
+```
+
+`DRY_RUN=1` does the same thing.
+
+One-time token: store a fine-grained PAT as the Actions secret `SKILLS_UPDATE_TOKEN`. Give it Contents (read and write) and Pull requests (read and write) on `robertsinke/skills` only. The workflow uses that secret when it is set, and `github.token` otherwise. A pull request opened with `github.token` does not start other workflows, so CI and SkillSpector do not run on it until someone pushes a new commit or the PAT is in place. Do not commit the token.
+
+### Skill digest
+
+`scripts/skill-digest` prints stale pins, unpinned skills, open update pull requests, and recent SkillSpector `[HIGH]` / `[CRITICAL]` lines. It reads `skill-sources.json` from GitHub through `gh`, so it works from any directory. It does not need `npm install`.
+
+From the Mac:
+
+```sh
+~/.local/share/robert-skills/scripts/skill-digest
+```
+
+Or from a clone of this repo:
+
+```sh
+scripts/skill-digest
+scripts/skill-digest --repo robertsinke/skills
+scripts/skill-digest --json
+```
+
+`gh` must already be authenticated. The command exits 0 unless `gh` itself fails. On a GitHub rate limit it prints that and exits 0.
