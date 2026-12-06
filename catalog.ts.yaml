@@ -49,6 +49,7 @@ skills:
   check-pr: {category: shipping, tags: [pr, review, requires:gh]}
   cli-agents: {category: agents, tags: [cli, box, test]}
   clean-transcript: {category: knowledge, tags: [pack:monologue, transcripts]}
+  cloud-icons: {category: engineering, tags: []}
   code-to-design: {category: design, tags: [pack:paper, requires:paper]}
   complete-task: {category: operations, tags: [tasks, requires:roma, requires:executor, personal]}
   consulting-slides: {category: communication, tags: [slides, consulting]}
@@ -99,6 +100,7 @@ skills:
   no-ai-design-slop: {category: design, tags: [frontend]}
   number-details: {category: design, tags: [frontend]}
   okf-knowledge-base: {category: knowledge, tags: [pack:inkeep, okf]}
+  open-diagram: {category: engineering, tags: []}
   open-knowledge: {category: knowledge, tags: [pack:inkeep, okf]}
   personal-crm: {category: operations, tags: [pack:inkeep, crm, people]}
   ponytail: {category: modes, tags: [pack:ponytail, engineering]}

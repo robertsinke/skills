@@ -202,6 +202,13 @@
     "sha": "6a84f0b941514140a6bc59a8b307c5e677570017",
     "importedAt": "2026-11-15T15:54:28.056Z"
   },
+  "cloud-icons": {
+    "repo": "lukendeasy/open-diagram",
+    "path": "skills/cloud-icons",
+    "ref": "HEAD",
+    "sha": "3d281382eeae250069fdd19e6b72546cc2d95834",
+    "importedAt": "2026-12-06T23:41:00.691Z"
+  },
   "code-to-design": {
     "repo": "paper-design/agent-plugins",
     "path": "paper-desktop/skills/code-to-design",
@@ -411,6 +418,13 @@
     "ref": "main",
     "sha": "30eb01c901acdff9b117fa1fd65b31cf0d76f186",
     "importedAt": "2026-08-25T17:09:22.185Z"
+  },
+  "open-diagram": {
+    "repo": "lukendeasy/open-diagram",
+    "path": "skills/open-diagram",
+    "ref": "HEAD",
+    "sha": "3d281382eeae250069fdd19e6b72546cc2d95834",
+    "importedAt": "2026-12-06T23:41:00.694Z"
   },
   "open-knowledge": {
     "repo": "inkeep/open-knowledge-skills",
