@@ -117,8 +117,26 @@ skills:
 Excluded skills are not listed and do not resolve by any URI form, `load_skill`
 or `read_skill_file`. Nothing is excluded right now.
 
-The server exits at startup if `catalog.ts.yaml` is invalid. A folder without an
-entry is not served (`WARN` at startup); the test suite fails on it.
+The server exits at startup if `catalog.ts.yaml` is invalid, or if any
+`skills/` folder with a `SKILL.md` has no entry (`incomplete catalog`). A
+catalog cut down to a few lines therefore fails the deploy instead of serving a
+fraction of the library (PR #41). `ALLOW_UNCATALOGED=true` downgrades that to a
+`WARN`; do not set it in production.
+
+Safeguards, all on the real `catalog.ts.yaml` and `skills/`:
+
+| Where | Check |
+|---|---|
+| CI, every push and PR | `npm run check:catalog`: schema, every entry has its folder, every folder has an entry |
+| CI, pull requests | `npm run check:catalog -- --base origin/main`: fails on an entry deleted while `skills/<id>` still exists. Retire a skill by deleting folder and entry together |
+| `npm test` | `test/safeguards.test.ts` reproduces #41 (one-entry catalog) against parity, deletion and startup checks |
+| Startup | `incomplete catalog` refusal above |
+| After deploy | `postdeploy-smoke` workflow / `npm run smoke`: lists skills on the live `/mcp` and requires every non-excluded catalog entry. Login HTML, a wrong key, an empty list or a missing skill fails |
+
+`npm run smoke -- [url]` needs `MCP_API_KEY` (and `CF_ACCESS_CLIENT_ID` /
+`CF_ACCESS_CLIENT_SECRET` if the URL is behind Cloudflare Access). The workflow
+reads those as repo secrets and runs on a successful `deployment_status` or by
+hand. It does not weaken auth: the key is always sent.
 
 ### Skill ids and URIs
 
@@ -142,7 +160,8 @@ templates return the upstream file unchanged and accept both names.
 
 1. Put the folder in `skills/<id>/` with a `SKILL.md`.
 2. Add `<id>: {category: ..., tags: [...]}` to `catalog.ts.yaml`. If the frontmatter name is not a valid spec name, add `name:`. Do not edit upstream skill files.
-3. Run `npm test`.
+3. Add the line to the file; never regenerate or overwrite it. The diff should be about +1 line.
+4. Run `npm test` and `npm run check:catalog`.
 
 New skills need a catalog entry. CI fails until they have one. The daily update
 job does not add skills and does not edit `catalog.ts.yaml`.

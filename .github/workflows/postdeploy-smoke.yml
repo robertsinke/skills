@@ -1,0 +1,31 @@
+# After a deploy, ask the live server for its skills and require every skill in catalog.ts.yaml.
+# A merge is not health: this fails on login/error HTML, a wrong key, an empty list or a missing skill.
+# Needs the repo secret MCP_API_KEY. Optional: repo variable SMOKE_URL, secrets CF_ACCESS_CLIENT_ID and CF_ACCESS_CLIENT_SECRET.
+name: Postdeploy smoke
+
+on:
+  deployment_status:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    if: github.event_name == 'workflow_dispatch' || github.event.deployment_status.state == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.deployment.sha || github.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - run: npm ci
+      - run: npm run smoke -- "${{ vars.SMOKE_URL || 'https://skills.inhouse.works/mcp' }}"
+        env:
+          MCP_API_KEY: ${{ secrets.MCP_API_KEY }}
+          # Only if the URL is behind Cloudflare Access (a service token; the API key is still required).
+          CF_ACCESS_CLIENT_ID: ${{ secrets.CF_ACCESS_CLIENT_ID }}
+          CF_ACCESS_CLIENT_SECRET: ${{ secrets.CF_ACCESS_CLIENT_SECRET }}
