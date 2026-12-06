@@ -52,6 +52,19 @@ never runs skill scripts. Production runs `node dist/main.js`.
 
 Public URL: **<https://skills.inhouse.works/mcp>**
 
+### Upload a skill
+
+The **Add skills** page has an **Upload** tab (`#add`). It mirrors the local install of
+[Skills Manager](https://github.com/xingkongliang/skills-manager) (`src-tauri/src/core/installer.rs`):
+pick a `.zip` or `.skill` archive, or a skill folder. The server reads it, shows a preview (SKILL.md, files,
+scripts) and opens a pull request. Nothing is published until the PR is merged.
+
+- One skill per upload, with a `SKILL.md` (or `skill.md`, stored as `SKILL.md`) within 4 folder levels. Frontmatter needs `name` and `description`.
+- Limits: 200 files, 5 MiB per skill, 10 MiB request. Absolute and `..` paths, `.git`, `__MACOSX`, `.DS_Store`, `node_modules` and symlinks are dropped. Encrypted and zip64 archives are refused.
+- Add only. An existing id or an existing `skills/<id>/` folder is refused (409). The PR edits `catalog.ts.yaml` in place, and the server checks that every old entry is still there before opening it. `skill-sources.json` is untouched, so the skill is local-only.
+- Uploaded files are parsed and stored as bytes. They are never run. Scripts are listed in the PR for review.
+- API: `POST /api/upload/preview` and `POST /api/upload/pr` (JSON `{name, archive: base64}` or `{name, files: [{path, content: base64}]}`, plus `id`, `category`, `tags` on `/pr`). `/pr` needs the same Access identity or Bearer key as the other write endpoints.
+
 ### Browse and auth
 
 The read-only UI will be at <https://skills.inhouse.works/> behind Cloudflare Access. Its page and read-only APIs do not require the MCP API key. The Node server does not verify Access credentials, so keep it behind Access and restrict direct access to the origin.

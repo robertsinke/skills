@@ -5,7 +5,7 @@ const navAdd = document.querySelector('#nav-add');
 const make = (tag, text, className) => { const node = document.createElement(tag); if (text) node.textContent = text; if (className) node.className = className; return node; };
 const state = { status: null, categories: [], known: new Set(), tab: 'github', preview: null, rows: [], results: null, busy: false };
 let built = false;
-let githubInput, skillsshInput, githubPane, skillsshPane, resultBox, listBox, prBox, tabButtons;
+let githubInput, skillsshInput, githubPane, skillsshPane, uploadPane, uploadResult, resultBox, listBox, prBox, tabButtons;
 
 function route() {
   const add = location.hash === '#add';
@@ -30,12 +30,12 @@ function build() {
   head.append(title);
   const tabs = make('div', '', 'tabs'); tabs.setAttribute('role', 'tablist');
   tabButtons = {};
-  for (const [key, label] of [['github', 'From GitHub'], ['skillssh', 'skills.sh']]) {
+  for (const [key, label] of [['github', 'From GitHub'], ['skillssh', 'skills.sh'], ['upload', 'Upload']]) {
     const tab = make('button', label, 'tab'); tab.type = 'button'; tab.setAttribute('role', 'tab');
     tab.addEventListener('click', () => { state.tab = key; renderTabs(); });
     tabButtons[key] = tab; tabs.append(tab);
   }
-  githubPane = make('div'); skillsshPane = make('div');
+  githubPane = make('div'); skillsshPane = make('div'); uploadPane = buildUpload();
   const form = make('form', '', 'bar');
   const label = make('label', '', 'search'); label.append(make('span', 'GitHub repository or folder URL', 'sr-only'));
   githubInput = document.createElement('input'); githubInput.type = 'text'; githubInput.placeholder = 'owner/repo or https://github.com/owner/repo/tree/main/skills'; githubInput.autocomplete = 'off'; githubInput.spellcheck = false;
@@ -56,14 +56,14 @@ function build() {
   skillsshPane.append(sform, sresults);
   resultBox = make('div'); resultBox.setAttribute('aria-live', 'polite');
   const banner = make('div'); banner.id = 'write-note';
-  view.append(head, banner, tabs, githubPane, skillsshPane, resultBox);
+  view.append(head, banner, tabs, githubPane, skillsshPane, uploadPane, resultBox);
   renderTabs();
   loadContext();
 }
 
 function renderTabs() {
   for (const [key, tab] of Object.entries(tabButtons)) tab.setAttribute('aria-selected', String(state.tab === key));
-  githubPane.hidden = state.tab !== 'github'; skillsshPane.hidden = state.tab !== 'skillssh';
+  githubPane.hidden = state.tab !== 'github'; skillsshPane.hidden = state.tab !== 'skillssh'; uploadPane.hidden = state.tab !== 'upload';
 }
 
 async function loadContext() {
@@ -211,5 +211,62 @@ async function searchSkillsSh() {
     }
     table.append(tbody); wrap.append(table); box.replaceChildren(wrap);
   } catch (error) { box.replaceChildren(make('div', error.message, 'note warn')); }
+}
+
+// Upload: a .zip / .skill archive or a skill folder, as in Skills Manager's local install. One skill at a time.
+// The file is read in the browser and sent as base64 JSON. The server only parses it and opens a pull request.
+const toBase64 = buffer => { let out = ''; const bytes = new Uint8Array(buffer); for (let i = 0; i < bytes.length; i += 0x8000) out += String.fromCharCode(...bytes.subarray(i, i + 0x8000)); return btoa(out); };
+function buildUpload() {
+  const pane = make('div'); uploadResult = make('div'); uploadResult.setAttribute('aria-live', 'polite');
+  pane.append(make('p', 'Choose a .zip or .skill archive, or a skill folder. It must hold one skill with a SKILL.md that has a name and a description. Nothing in it is run. Nothing is published until the pull request is merged. New ids only: an upload never replaces an existing skill.', 'meta'));
+  const bar = make('div', '', 'actions');
+  const archiveInput = document.createElement('input'); archiveInput.type = 'file'; archiveInput.accept = '.zip,.skill'; archiveInput.setAttribute('aria-label', 'Skill archive (.zip or .skill)');
+  const folderInput = document.createElement('input'); folderInput.type = 'file'; folderInput.setAttribute('webkitdirectory', ''); folderInput.setAttribute('aria-label', 'Skill folder');
+  archiveInput.addEventListener('change', async () => { const file = archiveInput.files[0]; if (file) uploadPreview({ name: file.name, archive: toBase64(await file.arrayBuffer()) }); });
+  folderInput.addEventListener('change', async () => {
+    const list = [...folderInput.files]; if (!list.length) return;
+    const files = await Promise.all(list.map(async file => ({ path: file.webkitRelativePath || file.name, content: toBase64(await file.arrayBuffer()) })));
+    uploadPreview({ name: list[0].webkitRelativePath.split('/')[0] || 'folder', files });
+  });
+  const a = make('label', '', 'meta'); a.append(make('span', 'Archive '), archiveInput);
+  const f = make('label', '', 'meta'); f.append(make('span', 'Folder '), folderInput);
+  bar.append(a, f); pane.append(bar, uploadResult);
+  return pane;
+}
+async function uploadPreview(payload) {
+  if (state.busy) return; state.busy = true;
+  uploadResult.replaceChildren(make('p', 'Reading the upload...', 'sub'));
+  try {
+    const p = await api('/api/upload/preview', payload);
+    const row = { id: p.id, category: state.categories.includes('engineering') ? 'engineering' : state.categories[0] || '', tags: '' };
+    const box = make('div'); box.append(make('h2', p.name), make('p', p.description, 'sub'));
+    if (p.exists) box.append(make('div', `"${p.id}" is already in the library. Change the id: an upload never replaces a skill.`, 'note warn'));
+    if (p.scripts.length) box.append(make('div', `Contains scripts that run on the machine of whoever uses this skill. They were not run. Read them before merging: ${p.scripts.slice(0, 8).join(', ')}${p.scripts.length > 8 ? ', ...' : ''}`, 'note warn'));
+    const form = make('div', '', 'actions');
+    const id = document.createElement('input'); id.className = 'field'; id.value = row.id; id.setAttribute('aria-label', 'Skill id');
+    const cat = document.createElement('select'); cat.className = 'field'; cat.setAttribute('aria-label', 'Category');
+    for (const c of state.categories) { const option = make('option', c); option.value = c; cat.append(option); }
+    cat.value = row.category;
+    const tags = document.createElement('input'); tags.className = 'field'; tags.placeholder = 'comma, separated'; tags.setAttribute('aria-label', 'Tags');
+    const open = make('button', 'Open pull request', 'btn primary'); open.type = 'button';
+    const status = make('span', '', 'meta'); status.setAttribute('aria-live', 'polite');
+    const check = () => { const v = id.value.trim(); const bad = !/^[a-z0-9][a-z0-9-]{0,63}$/.test(v) ? 'Id: lowercase letters, digits and hyphens.' : state.known.has(v) ? `"${v}" is already in the library.` : ''; open.disabled = !state.status?.canWrite || !!bad; status.textContent = bad; };
+    id.addEventListener('input', check); check();
+    open.addEventListener('click', async () => {
+      open.disabled = true; status.textContent = 'Opening pull request...';
+      try {
+        const r = await api('/api/upload/pr', { ...payload, id: id.value.trim(), category: cat.value, tags: tags.value.split(',').map(t => t.trim()).filter(Boolean) });
+        const link = make('a', r.url, 'link'); link.href = r.url; link.target = '_blank'; link.rel = 'noreferrer noopener';
+        const done = make('div', '', 'note'); done.append(make('strong', 'Pull request opened: '), link, document.createTextNode('. Review and merge it on GitHub to publish the skill.'));
+        box.append(done); status.textContent = '';
+      } catch (error) { status.textContent = error.message; open.disabled = false; }
+    });
+    form.append(id, cat, tags, open, status); box.append(form);
+    box.append(make('h3', 'SKILL.md'), make('pre', p.skillMd + (p.skillMdTruncated ? '\n\n[truncated]' : '')));
+    box.append(make('h3', `Files (${p.files.length}, ${kb(p.totalBytes)})`));
+    const ul = make('ul'); for (const file of p.files.slice(0, 200)) ul.append(make('li', `${file.path}  ${kb(file.size)}${file.executable ? '  [script]' : ''}`)); box.append(ul);
+    uploadResult.replaceChildren(box);
+  } catch (error) { uploadResult.replaceChildren(make('div', error.message, 'note warn')); }
+  finally { state.busy = false; }
 }
 route();
