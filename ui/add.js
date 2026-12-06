@@ -5,7 +5,7 @@ const navAdd = document.querySelector('#nav-add');
 const make = (tag, text, className) => { const node = document.createElement(tag); if (text) node.textContent = text; if (className) node.className = className; return node; };
 const state = { status: null, categories: [], known: new Set(), tab: 'github', preview: null, rows: [], results: null, busy: false };
 let built = false;
-let githubInput, skillsshInput, githubPane, skillsshPane, resultBox, listBox, prBox, tabButtons;
+let githubInput, skillsshInput, githubPane, skillsshPane, uploadPane, resultBox, listBox, prBox, tabButtons;
 
 function route() {
   const add = location.hash === '#add';
@@ -26,11 +26,11 @@ const kb = bytes => bytes < 1024 ? `${bytes} B` : bytes < 1048576 ? `${(bytes / 
 function build() {
   built = true;
   const head = make('div', '', 'head');
-  const title = make('div'); title.append(make('h1', 'Add skills'), make('p', 'Find skills on GitHub or skills.sh, preview them, and open a pull request to add them to the library. Nothing is published until the pull request is merged.', 'sub'));
+  const title = make('div'); title.append(make('h1', 'Add skills'), make('p', 'Find skills on GitHub or skills.sh, or upload a skill folder, preview them, and open a pull request to add them to the library. Nothing is published until the pull request is merged.', 'sub'));
   head.append(title);
   const tabs = make('div', '', 'tabs'); tabs.setAttribute('role', 'tablist');
   tabButtons = {};
-  for (const [key, label] of [['github', 'From GitHub'], ['skillssh', 'skills.sh']]) {
+  for (const [key, label] of [['github', 'From GitHub'], ['skillssh', 'skills.sh'], ['upload', 'Upload']]) {
     const tab = make('button', label, 'tab'); tab.type = 'button'; tab.setAttribute('role', 'tab');
     tab.addEventListener('click', () => { state.tab = key; renderTabs(); });
     tabButtons[key] = tab; tabs.append(tab);
@@ -54,16 +54,17 @@ function build() {
   sform.addEventListener('submit', event => { event.preventDefault(); searchSkillsSh(); });
   const sresults = make('div'); sresults.id = 'ssh-results';
   skillsshPane.append(sform, sresults);
+  uploadPane = buildUploadPane();
   resultBox = make('div'); resultBox.setAttribute('aria-live', 'polite');
   const banner = make('div'); banner.id = 'write-note';
-  view.append(head, banner, tabs, githubPane, skillsshPane, resultBox);
+  view.append(head, banner, tabs, githubPane, skillsshPane, uploadPane, resultBox);
   renderTabs();
   loadContext();
 }
 
 function renderTabs() {
   for (const [key, tab] of Object.entries(tabButtons)) tab.setAttribute('aria-selected', String(state.tab === key));
-  githubPane.hidden = state.tab !== 'github'; skillsshPane.hidden = state.tab !== 'skillssh';
+  githubPane.hidden = state.tab !== 'github'; skillsshPane.hidden = state.tab !== 'skillssh'; uploadPane.hidden = state.tab !== 'upload';
 }
 
 async function loadContext() {
@@ -101,7 +102,8 @@ function renderPreview() {
   const canWrite = !!state.status?.canWrite;
   const box = make('div');
   box.append(make('h2', 'Select skills to add'));
-  box.append(make('p', `${preview.owner}/${preview.repo} at ${preview.ref === 'HEAD' ? 'default branch' : preview.ref} (${preview.sha.slice(0, 7)})${preview.subpath ? `, folder ${preview.subpath}` : ''}. ${preview.skills.length} ${preview.skills.length === 1 ? 'skill' : 'skills'} found.`, 'sub'));
+  if (preview.upload) box.append(make('p', `${state.upload.count} uploaded ${state.upload.count === 1 ? 'file' : 'files'}. ${preview.skills.length} ${preview.skills.length === 1 ? 'skill' : 'skills'} found. Nothing is stored until the pull request is merged.`, 'sub'));
+  else box.append(make('p', `${preview.owner}/${preview.repo} at ${preview.ref === 'HEAD' ? 'default branch' : preview.ref} (${preview.sha.slice(0, 7)})${preview.subpath ? `, folder ${preview.subpath}` : ''}. ${preview.skills.length} ${preview.skills.length === 1 ? 'skill' : 'skills'} found.`, 'sub'));
   if (preview.notice) box.append(make('div', preview.notice, 'note'));
   const tools = make('div', '', 'actions');
   const all = make('button', 'Select all', 'btn small'); all.type = 'button';
@@ -180,7 +182,8 @@ async function openPullRequest() {
   const { picked } = problems(); const { preview } = state;
   const button = document.querySelector('#open-pr'); button.disabled = true; prBox.textContent = 'Opening pull request...';
   try {
-    const result = await api('/api/github/pr', { owner: preview.owner, repo: preview.repo, sha: preview.sha, ref: preview.ref, skills: picked.map(row => ({ path: row.skill.path, id: row.id, category: row.category, tags: row.tags.split(',').map(tag => tag.trim()).filter(Boolean) })) });
+    const picks = row => ({ path: row.skill.path, id: row.id, category: row.category, tags: row.tags.split(',').map(tag => tag.trim()).filter(Boolean) });
+    const result = preview.upload ? await api('/api/github/upload/pr', { files: state.upload.files, skills: picked.map(picks) }) : await api('/api/github/pr', { owner: preview.owner, repo: preview.repo, sha: preview.sha, ref: preview.ref, skills: picked.map(row => ({ path: row.skill.path, id: row.id, category: row.category, tags: row.tags.split(',').map(tag => tag.trim()).filter(Boolean) })) });
     const link = make('a', result.url, 'link'); link.href = result.url; link.target = '_blank'; link.rel = 'noreferrer noopener';
     const done = make('div', '', 'note'); done.append(make('strong', 'Pull request opened: '), link, document.createTextNode('. Review and merge it on GitHub to publish the skills.'));
     state.listBox.append(done); prBox.textContent = '';
@@ -211,5 +214,48 @@ async function searchSkillsSh() {
     }
     table.append(tbody); wrap.append(table); box.replaceChildren(wrap);
   } catch (error) { box.replaceChildren(make('div', error.message, 'note warn')); }
+}
+
+// Upload: same rules as the Skills Manager local install. Pick the skill folder itself, a folder that holds
+// skills, or a single SKILL.md. Files are read in the browser and sent as data. The server never runs them.
+const UPLOAD_JUNK = /(^|\/)(\.DS_Store|Thumbs\.db|desktop\.ini|__MACOSX|\.git)(\/|$)/;
+function buildUploadPane() {
+  const pane = make('div');
+  const row = make('div', '', 'bar');
+  const folder = document.createElement('input'); folder.type = 'file'; folder.setAttribute('webkitdirectory', ''); folder.setAttribute('directory', ''); folder.multiple = true; folder.hidden = true;
+  const single = document.createElement('input'); single.type = 'file'; single.accept = '.md,text/markdown,text/plain'; single.hidden = true;
+  const pickFolder = make('button', 'Choose skill folder', 'btn primary'); pickFolder.type = 'button'; pickFolder.addEventListener('click', () => folder.click());
+  const pickFile = make('button', 'Choose SKILL.md', 'btn'); pickFile.type = 'button'; pickFile.addEventListener('click', () => single.click());
+  folder.addEventListener('change', () => { previewUpload([...folder.files].map(file => ({ file, path: file.webkitRelativePath || file.name }))); folder.value = ''; });
+  single.addEventListener('change', () => { previewUpload([...single.files].map(file => ({ file, path: 'SKILL.md' }))); single.value = ''; });
+  row.append(pickFolder, pickFile, folder, single);
+  pane.append(row, make('p', 'Choose the skill folder itself, or a folder that holds several skills. Each skill needs a SKILL.md. Limit: 200 files and 5 MiB per skill. Scripts are flagged for review and are never run here.', 'meta'));
+  pane.lastChild.style.marginTop = '8px';
+  return pane;
+}
+async function toBase64(file) {
+  const bytes = new Uint8Array(await file.arrayBuffer()); let binary = '';
+  for (let i = 0; i < bytes.length; i += 0x8000) binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  return btoa(binary);
+}
+async function previewUpload(picked) {
+  if (state.busy) return;
+  const kept = picked.filter(item => !UPLOAD_JUNK.test(item.path));
+  if (!kept.length) { resultBox.replaceChildren(make('div', 'No files were chosen.', 'note warn')); return; }
+  if (kept.length > 1000) { resultBox.replaceChildren(make('div', 'Too many files. Choose one skill folder (limit 1000 files).', 'note warn')); return; }
+  if (kept.reduce((n, item) => n + item.file.size, 0) > 6 * 1048576) { resultBox.replaceChildren(make('div', 'That upload is over 6 MiB. A skill can be at most 5 MiB.', 'note warn')); return; }
+  state.busy = true; state.preview = null; state.rows = [];
+  resultBox.replaceChildren(make('p', 'Reading files...', 'sub'));
+  try {
+    const files = []; for (const item of kept) files.push({ path: item.path, data: await toBase64(item.file) });
+    state.upload = { files, count: files.length };
+    state.preview = await api('/api/github/upload/preview', { files });
+    const cats = state.categories;
+    state.rows = state.preview.skills.map(skill => ({ skill, checked: false, id: skill.id, category: cats.includes('engineering') ? 'engineering' : cats[0] || '', tags: '', open: false }));
+    if (state.rows.length === 1 && !state.rows[0].skill.exists) state.rows[0].checked = true;
+    renderPreview();
+  } catch (error) {
+    resultBox.replaceChildren(make('div', error.message, 'note warn'));
+  } finally { state.busy = false; }
 }
 route();

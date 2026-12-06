@@ -5,6 +5,7 @@ import { GitHub, buildPreview } from './github.js';
 import type { Library } from './library.js';
 import { DEFAULT_BASE, DEFAULT_REPO, createPullRequest, validatePrRequest } from './pr.js';
 import { checkUpdates, editPr, getSource, idFrom, removePr, updatePr } from './manage.js';
+import { MAX_UPLOAD_BODY, createUploadPullRequest, previewUpload, validateUploadRequest } from './upload.js';
 import { HttpError, clampLimit, searchSkillsSh } from './skillssh.js';
 
 const MAX_BODY = 2 * 1024 * 1024;
@@ -12,12 +13,12 @@ const JSON_TYPE = 'application/json; charset=utf-8';
 
 export const isApiPath = (path: string): boolean => path.startsWith('/api/github/') || path.startsWith('/api/skillssh/') || /^\/api\/skills\/[a-z0-9_-]+\/source$/.test(path);
 
-async function readJson(req: IncomingMessage): Promise<unknown> {
+async function readJson(req: IncomingMessage, max = MAX_BODY): Promise<unknown> {
   const chunks: Buffer[] = [];
   let size = 0;
   for await (const chunk of req) {
     size += (chunk as Buffer).length;
-    if (size > MAX_BODY) throw new HttpError(413, 'Request body is too large.');
+    if (size > max) throw new HttpError(413, 'Request body is too large.');
     chunks.push(chunk as Buffer);
   }
   try { return JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}'); } catch { throw new HttpError(400, 'Request body must be JSON.'); }
@@ -77,12 +78,15 @@ export async function handleApi(req: IncomingMessage, res: ServerResponse, path:
       if (!existing(id)) throw new HttpError(404, 'Skill not found.');
       return send(200, await getSource(ctx, id));
     }
-    const writes = ['/api/github/pr', '/api/github/updates/pr', '/api/github/edit/pr', '/api/github/remove/pr'];
-    if (req.method === 'POST' && (path === '/api/github/preview' || path === '/api/github/updates/check' || writes.includes(path))) requireJson(req);
+    const writes = ['/api/github/pr', '/api/github/upload/pr', '/api/github/updates/pr', '/api/github/edit/pr', '/api/github/remove/pr'];
+    if (req.method === 'POST' && (path === '/api/github/preview' || path === '/api/github/upload/preview' || path === '/api/github/updates/check' || writes.includes(path))) requireJson(req);
     if (path === '/api/github/updates/check' && req.method === 'POST') {
       const id = idFrom(await readJson(req));
       if (!existing(id)) throw new HttpError(404, 'Skill not found.');
       return send(200, await checkUpdates(ctx, id));
+    }
+    if (path === '/api/github/upload/preview' && req.method === 'POST') {
+      return send(200, previewUpload(await readJson(req, MAX_UPLOAD_BODY), existing));
     }
     if (path === '/api/github/preview' && req.method === 'POST') {
       const body = (await readJson(req)) as { source?: unknown; skillId?: unknown };
@@ -93,6 +97,10 @@ export async function handleApi(req: IncomingMessage, res: ServerResponse, path:
       const email = header(req, 'cf-access-authenticated-user-email');
       if (!email && !isAuthorized(req.headers.authorization, cfg.apiKey)) return send(401, { error: 'unauthorized', message: 'Sign in through Cloudflare Access or send the Bearer key.' });
       if (!cfg.githubToken) return send(503, { error: 'no_token', message: 'Adding skills needs a GitHub token on the server (env var SKILLS_GITHUB_TOKEN).' });
+      if (path === '/api/github/upload/pr') {
+        const upload = validateUploadRequest(await readJson(req, MAX_UPLOAD_BODY), library.catalog.categories, new Set(library.catalog.entries.map((e) => e.folder)));
+        return send(200, await createUploadPullRequest({ gh, targetRepo, base: cfg.githubBase ?? DEFAULT_BASE, ...(email ? { requestedBy: email } : {}) }, upload));
+      }
       const body = await readJson(req);
       if (path !== '/api/github/pr') {
         const id = idFrom(body);
@@ -109,7 +117,7 @@ export async function handleApi(req: IncomingMessage, res: ServerResponse, path:
     }
     return send(404, { error: 'not_found', message: 'Not Found' });
   } catch (exc) {
-    if (exc instanceof HttpError) return send(exc.status, { error: 'request_failed', message: exc.message });
+    if (exc instanceof HttpError) return send(exc.status, { error: 'request_failed', message: exc.message, ...('code' in exc ? { code: (exc as { code: unknown }).code } : {}) });
     throw exc;
   }
 }

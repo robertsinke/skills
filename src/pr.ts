@@ -41,8 +41,15 @@ export function validatePrRequest(body: unknown, categories: readonly string[], 
   if (!/^[0-9a-f]{40}$/.test(sha)) throw new HttpError(400, 'sha must be a full 40 character commit sha.');
   if (!Array.isArray(b.skills) || b.skills.length === 0) throw new HttpError(400, 'Select at least one skill.');
   if (b.skills.length > MAX_SKILLS_PER_PR) throw new HttpError(400, `At most ${MAX_SKILLS_PER_PR} skills per pull request.`);
+  const skills = validatePicks(b.skills, categories, existingIds);
+  const ref = sref(b.ref);
+  return { owner, repo, sha, ref, skills };
+}
+
+/** Validate the per-skill picks (id, category, tags, path). Shared by the GitHub and upload flows. */
+export function validatePicks(list: unknown[], categories: readonly string[], existingIds: ReadonlySet<string>): PrRequest['skills'] {
   const seenIds = new Set<string>(), seenPaths = new Set<string>();
-  const skills = b.skills.map((raw: unknown) => {
+  return list.map((raw: unknown) => {
     const s = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>;
     const id = str(s.id), path = str(s.path), category = str(s.category);
     if (!ID_RE.test(id)) throw new HttpError(400, `Invalid id "${id.slice(0, 70)}": use lowercase letters, digits and hyphens (max 64), starting with a letter or digit.`);
@@ -59,8 +66,6 @@ export function validatePrRequest(body: unknown, categories: readonly string[], 
     for (const t of tags) if (!TAG_RE.test(t)) throw new HttpError(400, `Invalid tag "${t.slice(0, 40)}": use letters, digits and - _ . : +`);
     return { path, id, category, tags };
   });
-  const ref = sref(b.ref);
-  return { owner, repo, sha, ref, skills };
 }
 
 const b64 = (bytes: Uint8Array): string => Buffer.from(bytes).toString('base64');
@@ -158,7 +163,7 @@ export async function createPullRequest(ctx: PrContext, req: PrRequest): Promise
   return { url: pr.html_url, number: pr.number, branch, files: count };
 }
 
-async function mapLimit<T, R>(items: readonly T[], size: number, fn: (x: T) => Promise<R>): Promise<R[]> {
+export async function mapLimit<T, R>(items: readonly T[], size: number, fn: (x: T) => Promise<R>): Promise<R[]> {
   const out: R[] = new Array(items.length);
   let next = 0;
   await Promise.all(Array.from({ length: Math.min(size, items.length) }, async () => {
