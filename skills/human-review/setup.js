@@ -11,7 +11,7 @@ const here = path.dirname(fileURLToPath(import.meta.url));
  * `npm link` puts `human-review` on PATH; otherwise fall back to npx, which only
  * resolves once the package is published.
  *
- * The probe has to discount its own runner. `npx -y human-review setup --global`
+ * The probe has to discount its own runner. `npx -y human-review@0.8.2 setup --global`
  * puts this package on PATH for the length of that one command, and running
  * setup inside a project that depends on human-review puts that project's
  * `node_modules/.bin` there too. Either way a naive `which` succeeds and setup
@@ -23,7 +23,7 @@ export function invocation(run = spawnSync) {
   const probe = process.platform === "win32" ? "where" : "which";
   const found = run(probe, ["human-review"], { encoding: "utf8", windowsHide: true });
   const resolved = found.status === 0 ? found.stdout.trim().split(/\r?\n/)[0].trim() : "";
-  return resolved && !isTransientBin(resolved) ? "human-review" : "npx -y human-review";
+  return resolved && !isTransientBin(resolved) ? "human-review" : "npx -y human-review@0.8.2";
 }
 
 /**
@@ -56,16 +56,16 @@ export function shellQuote(arg) {
 /** The skill lives in its own markdown file so nothing needs escaping. */
 export const readSkill = () => fs.readFileSync(path.join(here, "SKILL.md"), "utf8");
 
-export const skillFor = (cmd) => readSkill().replaceAll("npx -y human-review", cmd);
+export const skillFor = (cmd) => readSkill().replaceAll("npx -y human-review@0.8.2", cmd);
 
 const CODEX_BLOCK = `
 ## Reviewing files and localhost pages with human-review
 
 After writing an HTML or Markdown file the user will read, open it for them with
-\`npx -y human-review <file.html>\`. For a locally running web page, open the real
-route with \`npx -y human-review http://localhost:3000/path\` instead of recreating
+\`npx -y human-review@0.8.2 <file.html>\`. For a locally running web page, open the real
+route with \`npx -y human-review@0.8.2 http://localhost:3000/path\` instead of recreating
 it as a static file. Then run
-\`npx -y human-review poll <target>\` in the foreground, inside your active
+\`npx -y human-review@0.8.2 poll <target>\` in the foreground, inside your active
 turn, and stay on it until it prints \`{"status":"feedback"}\` or
 \`{"status":"closed"}\`. Do not detach it or start it as a background
 session: nothing wakes you when a detached command finishes. While the review
@@ -81,7 +81,7 @@ which \`status\` and \`poll\` pick the batch up.
 \`{"status":"closed"}\` means the review is over (ended, tab closed, or none
 open); do not poll again, and if its \`unsent\` counts are not zero, tell the user
 in one line. \`{"status":"superseded"}\` means a newer poll of yours owns the
-wait; stop this one silently. \`npx -y human-review status <target>\` reports
+wait; stop this one silently. \`npx -y human-review@0.8.2 status <target>\` reports
 instantly whether feedback is already waiting, without blocking.
 
 The batch groups feedback by page under \`pages\`, so fix every page listed. Items
@@ -152,7 +152,7 @@ export function installSkills(cwd, { global: isGlobal = false, home = os.homedir
   if (!isGlobal) {
     const agents = path.join(cwd, "AGENTS.md");
     const existing = fs.existsSync(agents) ? fs.readFileSync(agents, "utf8") : "";
-    const { text, action } = mergeAgentsBlock(existing, CODEX_BLOCK.replaceAll("npx -y human-review", cmd));
+    const { text, action } = mergeAgentsBlock(existing, CODEX_BLOCK.replaceAll("npx -y human-review@0.8.2", cmd));
     if (action === "custom") done.push("AGENTS.md mentions human-review in its own words — left it alone");
     else if (action === "current") done.push("AGENTS.md already current   (Codex)");
     else {

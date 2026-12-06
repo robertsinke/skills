@@ -11,7 +11,7 @@ const ENTRY_KEYS = new Set(['category', 'tags', 'name', 'description', 'exclude'
 
 /** Bad skill id or file path. The message is safe to show to the client. */
 export class SkillError extends Error {}
-/** catalog.yaml is invalid. The server refuses to start. */
+/** The catalog file is invalid. The server refuses to start. */
 export class CatalogError extends Error {}
 
 export interface Entry {
@@ -77,7 +77,7 @@ const isFile = async (p: string): Promise<boolean> => {
   }
 };
 
-/** Read and validate catalog.yaml. Throws CatalogError on any problem. */
+/** Read and validate the catalog file. Throws CatalogError on any problem. */
 export async function loadCatalog(catalogFile: string, skillsDir: string): Promise<Catalog> {
   let data: unknown;
   try {
@@ -163,6 +163,6 @@ export async function loadCatalog(catalogFile: string, skillsDir: string): Promi
     if (prev !== undefined) errors.push(`served name ${pyRepr(e.name)} used by both ${prev} and ${e.folder}`);
     seen.set(e.name, e.folder);
   }
-  if (errors.length > 0) throw new CatalogError(`invalid catalog.yaml:\n- ${errors.join('\n- ')}`);
+  if (errors.length > 0) throw new CatalogError(`invalid catalog:\n- ${errors.join('\n- ')}`);
   return new Catalog(categories as string[], entries);
 }

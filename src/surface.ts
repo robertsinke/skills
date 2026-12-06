@@ -4,7 +4,7 @@ import type { SkillCatalog } from '@modelcontextprotocol/server/ext/skills';
 import { SKILL_FILE, SkillError } from './catalog.js';
 import type { CatalogSkillFiles } from './skillFiles.js';
 import type { Library } from './library.js';
-import { suggestSkills } from './rank.js';
+import { suggestWithJev } from './jev.js';
 
 export const SKILLS_EXT = 'io.modelcontextprotocol/skills';
 export const COMPAT_TOOLS = ['list_skills', 'load_skill', 'read_skill_file'] as const;
@@ -25,6 +25,9 @@ export interface Deps {
   files: CatalogSkillFiles;
   catalog: SkillCatalog;
   version: string;
+  /** TypeSafe key for suggest_skills. Empty means the tool fails instead of ranking locally. */
+  typesafeApiKey?: string;
+  fetch?: typeof fetch;
 }
 
 /** `{name*}` in the Python server matches across slashes. The SDK's own `{name*}` is one segment, so match by regex. */
@@ -65,12 +68,23 @@ export function buildServer(deps: Deps, opts: { withCompat: boolean }): McpServe
 
   mcp.registerTool('suggest_skills', {
     title: 'Suggest Skills',
-    description: 'Rank skills for a user request, excluding skills already loaded.',
+    description: 'Choose at most one skill for a user request. A gate ranks the catalog, then a second call re-reads the shortlist against each skill. Already-loaded skills are excluded. An empty result means none applies. k is accepted for older clients and does not raise the limit above one.',
     inputSchema: z.object({ task: z.string(), loaded: z.array(z.string()).default([]), k: z.number().int().default(3) }).strict(),
     outputSchema: z.object({ result: z.array(z.object({ uri: z.string(), name: z.string(), score: z.number(), reason: z.string() })) }),
     annotations: { readOnlyHint: true },
   }, async ({ task, loaded, k }) => {
-    const result = suggestSkills(task, await lib.listSkills(), loaded, k);
+    const result = await (async () => {
+      if (k <= 0) return [];
+      const apiKey = deps.typesafeApiKey?.trim() ?? '';
+      if (!apiKey) throw new Error('TYPESAFE_API_KEY is not set');
+      return suggestWithJev(task, await lib.listSkills(), loaded, {
+        apiKey,
+        ...(deps.fetch ? { fetcher: deps.fetch } : {}),
+        loadMarkdown: async (name) => {
+          try { return await lib.loadSkill(name); } catch { return null; }
+        },
+      });
+    })().catch((exc: unknown) => { throw toolError('suggest_skills', exc); });
     return { content: [{ type: 'text', text: JSON.stringify(result) }], structuredContent: { result } };
   });
 

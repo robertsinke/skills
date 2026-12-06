@@ -139,7 +139,7 @@ describe('library (Python parity of the core operations)', () => {
     expect(await l.readSkillUri('deep/nest/SKILL.md')).toContain('Nested folder id');
   });
 
-  it('reports folders that catalog.yaml does not mention', async () => {
+  it('reports folders that the catalog does not mention', async () => {
     expect(await (await lib()).uncataloged()).toEqual(['orphan']);
   });
 });

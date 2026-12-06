@@ -1,19 +1,21 @@
-FROM python:3.12-slim
-
-ENV PYTHONDONTWRITEBYTECODE=1 \
-    PYTHONUNBUFFERED=1
-
-# git + node/npm are for update_skills.sh tooling (submodules, `npx skills`).
-RUN apt-get update \
-    && apt-get install -y --no-install-recommends git nodejs npm \
-    && rm -rf /var/lib/apt/lists/*
-
+# Build context: this TypeScript source plus skills/ from a committed Git snapshot.
+FROM node:22-slim AS build
 WORKDIR /app
-COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
-COPY . .
+COPY package.json package-lock.json tsconfig.json tsconfig.build.json ./
+RUN npm ci
+COPY src ./src
+COPY ui ./ui
+RUN npm run build && npm prune --omit=dev
 
-# Railway sets $PORT; server.py binds 0.0.0.0:$PORT (default 8000).
-# MCP_API_KEY must be provided at runtime - never baked into the image.
+FROM node:22-slim
+ENV NODE_ENV=production
+WORKDIR /app
+COPY --from=build /app/node_modules ./node_modules
+COPY --from=build /app/dist ./dist
+COPY --from=build /app/build-ui ./ui
+COPY package.json catalog.ts.yaml ./
+COPY skills ./skills
+ENV CATALOG_FILE=/app/catalog.ts.yaml
+USER node
 EXPOSE 8000
-CMD ["python", "server.py"]
+CMD ["node", "dist/main.js"]

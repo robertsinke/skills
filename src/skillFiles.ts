@@ -13,7 +13,7 @@ const dec = new TextDecoder('utf-8', { ignoreBOM: true });
  * `<folder>/...` tree. Three adaptations can differ from disk:
  *   1. SKILL.md `name:` is rewritten in memory when the frontmatter name is not the served name (kw_plan -> kw-plan).
  *   2. Files matching the entry's `exclude_glob` (and ignored files) are not served.
- *   3. `macos-computer-use` nested frontmatter `metadata:` is flattened to string values.
+ *   3. Nested frontmatter `metadata:` is flattened to string values (the spec wants string -> string), for any skill.
  * The SDK computes digests and sizes from what `read` returns, so published digest == served bytes.
  */
 export class CatalogSkillFiles implements SkillFiles {
@@ -39,7 +39,7 @@ export class CatalogSkillFiles implements SkillFiles {
         const renames = parseFrontmatter(text).name !== entry.name;
         const adapt = (md: string): string => {
           const named = renames ? rewriteName(md, entry.name) : md;
-          return entry.name === 'macos-computer-use' ? (flattenMetadata(named) ?? named) : named;
+          return flattenMetadata(named) ?? named;
         };
         const adapted = adapt(raw); // validates only; throws when the skill cannot be adapted
         pending.push([entry, adapted === raw ? undefined : adapt]);

@@ -13,39 +13,46 @@
     "sha": "bf1ff076e25f8da4a339eb1c8cf03361fea5ea4c",
     "importedAt": "2026-11-24T12:52:54.401Z"
   },
+  "brandkit": {
+    "repo": "leonxlnx/imagegen-skills",
+    "path": "skills/brandkit",
+    "ref": "HEAD",
+    "sha": "beb16b0d0f4dae9a6f5cb04ea41e97b93a54ab8e",
+    "importedAt": "2026-12-03T13:33:45.445Z"
+  },
   "caveman": {
     "repo": "mattpocock/skills",
     "path": "skills/productivity/caveman",
     "ref": "main",
-    "sha": null,
+    "sha": "694fa30311e02c2639942308513555e61ee84a6f",
     "importedAt": "2026-08-05T12:54:41.694Z"
   },
   "ce-agent-native-architecture": {
     "repo": "EveryInc/compound-engineering-plugin",
     "path": "plugins/compound-engineering/skills/ce-agent-native-architecture",
     "ref": "main",
-    "sha": null,
+    "sha": "06e2eb00bc1b80e3f0ed54c030237e2b70af2c0b",
     "importedAt": "2026-08-05T12:54:41.710Z"
   },
   "ce-agent-native-audit": {
     "repo": "EveryInc/compound-engineering-plugin",
     "path": "plugins/compound-engineering/skills/ce-agent-native-audit",
     "ref": "main",
-    "sha": null,
+    "sha": "06e2eb00bc1b80e3f0ed54c030237e2b70af2c0b",
     "importedAt": "2026-08-05T12:54:41.711Z"
   },
   "ce-brainstorm": {
     "repo": "EveryInc/compound-engineering-plugin",
     "path": "plugins/compound-engineering/skills/ce-brainstorm",
     "ref": "main",
-    "sha": null,
+    "sha": "f61d1b33eaba7be6e75902e31e49e022abdca3a0",
     "importedAt": "2026-08-05T12:54:41.715Z"
   },
   "ce-clean-gone-branches": {
     "repo": "EveryInc/compound-engineering-plugin",
     "path": "plugins/compound-engineering/skills/ce-clean-gone-branches",
     "ref": "main",
-    "sha": null,
+    "sha": "06e2eb00bc1b80e3f0ed54c030237e2b70af2c0b",
     "importedAt": "2026-08-05T12:54:41.718Z"
   },
   "ce-code-review": {
@@ -59,70 +66,70 @@
     "repo": "EveryInc/compound-engineering-plugin",
     "path": "plugins/compound-engineering/skills/ce-commit",
     "ref": "main",
-    "sha": null,
+    "sha": "5297a9440fa009822ceef8052b9e644e782281e1",
     "importedAt": "2026-08-05T12:54:41.728Z"
   },
   "ce-commit-push-pr": {
     "repo": "EveryInc/compound-engineering-plugin",
     "path": "plugins/compound-engineering/skills/ce-commit-push-pr",
     "ref": "main",
-    "sha": null,
+    "sha": "0aa6b55a8026728de75aee0ff6ae5a0e006028c5",
     "importedAt": "2026-08-05T12:54:41.730Z"
   },
   "ce-compound": {
     "repo": "EveryInc/compound-engineering-plugin",
     "path": "plugins/compound-engineering/skills/ce-compound",
     "ref": "main",
-    "sha": null,
+    "sha": "796bea75b74f3b101b53f7cc1c108aece0979e6b",
     "importedAt": "2026-08-05T12:54:41.734Z"
   },
   "ce-compound-refresh": {
     "repo": "EveryInc/compound-engineering-plugin",
     "path": "plugins/compound-engineering/skills/ce-compound-refresh",
     "ref": "main",
-    "sha": null,
+    "sha": "3e77a7bd8450fef7270f8b46c0f1865fd7125741",
     "importedAt": "2026-08-05T12:54:41.739Z"
   },
   "ce-debug": {
     "repo": "EveryInc/compound-engineering-plugin",
     "path": "plugins/compound-engineering/skills/ce-debug",
     "ref": "main",
-    "sha": null,
+    "sha": "06e2eb00bc1b80e3f0ed54c030237e2b70af2c0b",
     "importedAt": "2026-08-05T12:54:41.743Z"
   },
   "ce-demo-reel": {
     "repo": "EveryInc/compound-engineering-plugin",
     "path": "plugins/compound-engineering/skills/ce-demo-reel",
     "ref": "main",
-    "sha": null,
+    "sha": "08bb5899036e9ca33585b38ce840e2b2bfaacac8",
     "importedAt": "2026-08-05T12:54:41.747Z"
   },
   "ce-doc-review": {
     "repo": "EveryInc/compound-engineering-plugin",
     "path": "plugins/compound-engineering/skills/ce-doc-review",
     "ref": "main",
-    "sha": null,
+    "sha": "c9053229f07968de33b9ea7fd77502a822305523",
     "importedAt": "2026-08-05T12:54:41.759Z"
   },
   "ce-frontend-design": {
     "repo": "EveryInc/compound-engineering-plugin",
     "path": "plugins/compound-engineering/skills/ce-frontend-design",
     "ref": "main",
-    "sha": null,
+    "sha": "06e2eb00bc1b80e3f0ed54c030237e2b70af2c0b",
     "importedAt": "2026-08-05T12:54:41.760Z"
   },
   "ce-ideate": {
     "repo": "EveryInc/compound-engineering-plugin",
     "path": "plugins/compound-engineering/skills/ce-ideate",
     "ref": "main",
-    "sha": null,
+    "sha": "f61d1b33eaba7be6e75902e31e49e022abdca3a0",
     "importedAt": "2026-08-05T12:54:41.768Z"
   },
   "ce-optimize": {
     "repo": "EveryInc/compound-engineering-plugin",
     "path": "plugins/compound-engineering/skills/ce-optimize",
     "ref": "main",
-    "sha": null,
+    "sha": "4cc6f7a6ea33612aaf2d19f6c3bd5ad80bbc2a5e",
     "importedAt": "2026-08-05T12:54:41.776Z"
   },
   "ce-plan": {
@@ -143,35 +150,35 @@
     "repo": "EveryInc/compound-engineering-plugin",
     "path": "plugins/compound-engineering/skills/ce-resolve-pr-feedback",
     "ref": "main",
-    "sha": null,
+    "sha": "422ffc77d1c8d269b9c7b400ad90d3929f1859f8",
     "importedAt": "2026-08-05T12:54:41.803Z"
   },
   "ce-sessions": {
     "repo": "EveryInc/compound-engineering-plugin",
     "path": "plugins/compound-engineering/skills/ce-sessions",
     "ref": "main",
-    "sha": null,
+    "sha": "2bab351c811eafc254da792375b87c9881030f9f",
     "importedAt": "2026-08-05T12:54:41.811Z"
   },
   "ce-simplify-code": {
     "repo": "EveryInc/compound-engineering-plugin",
     "path": "plugins/compound-engineering/skills/ce-simplify-code",
     "ref": "main",
-    "sha": null,
+    "sha": "26a802551e44d12b837ac5d3e33fc7ffacbbf354",
     "importedAt": "2026-08-05T12:54:41.814Z"
   },
   "ce-strategy": {
     "repo": "EveryInc/compound-engineering-plugin",
     "path": "plugins/compound-engineering/skills/ce-strategy",
     "ref": "main",
-    "sha": null,
+    "sha": "06e2eb00bc1b80e3f0ed54c030237e2b70af2c0b",
     "importedAt": "2026-08-05T12:54:41.817Z"
   },
   "ce-test-browser": {
     "repo": "EveryInc/compound-engineering-plugin",
     "path": "plugins/compound-engineering/skills/ce-test-browser",
     "ref": "main",
-    "sha": null,
+    "sha": "06e2eb00bc1b80e3f0ed54c030237e2b70af2c0b",
     "importedAt": "2026-08-05T12:54:41.819Z"
   },
   "ce-work": {
@@ -185,7 +192,7 @@
     "repo": "EveryInc/compound-engineering-plugin",
     "path": "plugins/compound-engineering/skills/ce-worktree",
     "ref": "main",
-    "sha": null,
+    "sha": "6d738573e8003cd3e93e3d4d9347c955feca8bd2",
     "importedAt": "2026-08-05T12:54:41.827Z"
   },
   "check-pr": {
@@ -227,7 +234,7 @@
     "repo": "mattpocock/skills",
     "path": "design-an-interface",
     "ref": "main",
-    "sha": null,
+    "sha": "e7f0b58a4b8ad0764d9478b069fe6e48b99c320f",
     "importedAt": "2026-08-05T12:54:41.834Z"
   },
   "design-to-code": {
@@ -241,14 +248,14 @@
     "repo": "mattpocock/skills",
     "path": "skills/engineering/diagnose",
     "ref": "main",
-    "sha": null,
+    "sha": "694fa30311e02c2639942308513555e61ee84a6f",
     "importedAt": "2026-08-05T12:54:41.835Z"
   },
   "domain-model": {
     "repo": "mattpocock/skills",
     "path": "domain-model",
     "ref": "main",
-    "sha": null,
+    "sha": "60aa99c0230fbac087514ba5fca2ae6e519965fe",
     "importedAt": "2026-08-05T12:54:41.840Z"
   },
   "familiar": {
@@ -276,21 +283,21 @@
     "repo": "mattpocock/skills",
     "path": "skills/productivity/grill-me",
     "ref": "main",
-    "sha": null,
+    "sha": "694fa30311e02c2639942308513555e61ee84a6f",
     "importedAt": "2026-08-05T12:54:41.846Z"
   },
   "grill-with-docs": {
     "repo": "mattpocock/skills",
     "path": "skills/engineering/grill-with-docs",
     "ref": "main",
-    "sha": null,
+    "sha": "bc32841b2e9782956c71430d0dfa8162d41c3e9e",
     "importedAt": "2026-08-05T12:54:41.848Z"
   },
   "handoff": {
     "repo": "mattpocock/skills",
     "path": "skills/productivity/handoff",
     "ref": "main",
-    "sha": null,
+    "sha": "67bce91c80cd1020a4f068ced32d0281656842ad",
     "importedAt": "2026-08-05T12:54:41.852Z"
   },
   "human-review": {
@@ -304,7 +311,7 @@
     "repo": "ayghri/i-have-adhd",
     "path": "skills/i-have-adhd",
     "ref": "main",
-    "sha": null,
+    "sha": "2efabcacc66200232d38a3ce3ccb5116d1c678bd",
     "importedAt": "2026-08-05T12:54:41.854Z"
   },
   "icm-architect": {
@@ -374,7 +381,7 @@
     "repo": "EveryInc/compound-engineering-plugin",
     "path": "plugins/compound-engineering/skills/lfg",
     "ref": "main",
-    "sha": null,
+    "sha": "4cc6f7a6ea33612aaf2d19f6c3bd5ad80bbc2a5e",
     "importedAt": "2026-08-05T12:54:41.861Z"
   },
   "manage-skills": {
@@ -388,7 +395,7 @@
     "repo": "anthropics/skills",
     "path": "skills/mcp-builder",
     "ref": "main",
-    "sha": null,
+    "sha": "2c7ec5e78b8e5d43ea02e90bb8826f6b9f147b0c",
     "importedAt": "2026-08-05T12:54:41.868Z"
   },
   "monologue-notes": {
@@ -472,7 +479,7 @@
     "repo": "mattpocock/skills",
     "path": "skills/engineering/prototype",
     "ref": "main",
-    "sha": null,
+    "sha": "694fa30311e02c2639942308513555e61ee84a6f",
     "importedAt": "2026-08-05T12:54:41.880Z"
   },
   "record-a-decision": {
@@ -514,7 +521,7 @@
     "repo": "mattpocock/skills",
     "path": "skills/engineering/tdd",
     "ref": "main",
-    "sha": null,
+    "sha": "694fa30311e02c2639942308513555e61ee84a6f",
     "importedAt": "2026-08-05T12:54:41.900Z"
   },
   "teach": {
@@ -528,14 +535,14 @@
     "repo": "mattpocock/skills",
     "path": "skills/engineering/to-issues",
     "ref": "main",
-    "sha": null,
+    "sha": "694fa30311e02c2639942308513555e61ee84a6f",
     "importedAt": "2026-08-05T12:54:41.901Z"
   },
   "to-prd": {
     "repo": "mattpocock/skills",
     "path": "skills/engineering/to-prd",
     "ref": "main",
-    "sha": null,
+    "sha": "e3b90b5238f38cdea5996e16861dcae28ef52eda",
     "importedAt": "2026-08-05T12:54:41.902Z"
   },
   "topic-synthesis": {
@@ -549,7 +556,7 @@
     "repo": "mattpocock/skills",
     "path": "skills/engineering/triage",
     "ref": "main",
-    "sha": null,
+    "sha": "694fa30311e02c2639942308513555e61ee84a6f",
     "importedAt": "2026-08-05T12:54:41.907Z"
   },
   "typesafe-ai": {
@@ -570,14 +577,14 @@
     "repo": "mattpocock/skills",
     "path": "ubiquitous-language",
     "ref": "main",
-    "sha": null,
+    "sha": "e7f0b58a4b8ad0764d9478b069fe6e48b99c320f",
     "importedAt": "2026-08-05T12:54:41.908Z"
   },
   "visual-design-foundations": {
     "repo": "wshobson/agents",
     "path": "plugins/ui-design/skills/visual-design-foundations",
     "ref": "main",
-    "sha": null,
+    "sha": "ade0c7a211d04fa1354d10359737cace5c6fc5b0",
     "importedAt": "2026-08-05T12:54:41.912Z"
   },
   "voice-inbox": {

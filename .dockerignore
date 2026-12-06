@@ -1,24 +1,8 @@
 .env
 **/.env
 **/.env.*
-.venv
-venv
-**/__pycache__
-**/*.pyc
 .git
 node_modules
 .DS_Store
-tests
-
-# TypeScript server files are built by Dockerfile.production only.
-/src/
 /test/
-/parity/
 /dist/
-/package.json
-/package-lock.json
-/tsconfig.json
-/tsconfig.build.json
-/catalog.ts.yaml
-/Dockerfile.production
-/Dockerfile.production.dockerignore

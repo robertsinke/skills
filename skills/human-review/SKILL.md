@@ -18,21 +18,21 @@ keeping its formatting syntax.
 2. Open it for the user:
 
    ```sh
-   npx -y human-review path/to/file.html
+   npx -y human-review@0.8.2 path/to/file.html
    ```
 
    For a page served by a local development server, open the real route instead
    of recreating it as a separate HTML file:
 
    ```sh
-   npx -y human-review http://localhost:3000/wiki
+   npx -y human-review@0.8.2 http://localhost:3000/wiki
    ```
 
 3. Wait for feedback. This command blocks until the user hits Send in the
    browser, then prints their batch and exits:
 
    ```sh
-   npx -y human-review poll path/to/file.html
+   npx -y human-review@0.8.2 poll path/to/file.html
    ```
 
    The command exits only when the user clicks Send or closes the review.
@@ -74,7 +74,7 @@ keeping its formatting syntax.
    the batch you just handled:
 
    ```sh
-   npx -y human-review poll path/to/file.html --ack
+   npx -y human-review@0.8.2 poll path/to/file.html --ack
    ```
 
 Repeat 3–4 until the user says they are done.
@@ -83,7 +83,7 @@ Not sure whether feedback is already waiting — say, at the start of a new turn
 with no poll running? This answers instantly without blocking:
 
 ```sh
-npx -y human-review status path/to/file.html
+npx -y human-review@0.8.2 status path/to/file.html
 ```
 
 It prints `{"status": "feedback-waiting"}` when a batch is ready for a poll,

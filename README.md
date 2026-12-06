@@ -42,12 +42,13 @@ reference, and two scripts for the mechanical half. Full detail in
 `skills/fix-your-skills/reference/method.md`.
 
 All other skills live in `skills/<id>/SKILL.md`; use the MCP server's
-`skills/list` or `list_skills` (or `catalog.yaml`) for the full list.
+`skills/list` or `list_skills` (or `catalog.ts.yaml`) for the full list.
 
 ## Central Skills MCP server
 
-`server.py` serves every skill in `skills/` to any MCP client over Streamable
-HTTP at `/mcp`. Read-only: it returns file text and never runs skill scripts.
+The TypeScript server in `src/` serves every skill in `skills/` to any MCP
+client over Streamable HTTP at `/mcp`. Read-only: it returns file text and
+never runs skill scripts. Production runs `node dist/main.js`.
 
 Public URL: **<https://skills.inhouse.works/mcp>**
 
@@ -91,10 +92,10 @@ curl -s -o /dev/null -w '%{http_code}\n' -X POST https://skills.inhouse.works/mc
   -d '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"curl","version":"0"}}}'
 ```
 
-### Catalog: `catalog.yaml`
+### Catalog: `catalog.ts.yaml`
 
-`catalog.yaml` is the only place that says how a skill is served. Keys are
-folder ids under `skills/`; every folder needs exactly one entry.
+`catalog.ts.yaml` is the catalog production serves. Keys are folder ids under
+`skills/`; every folder needs exactly one entry.
 
 ```yaml
 version: 1
@@ -114,11 +115,9 @@ skills:
 | `exclude` | `true` = not served at all; the folder stays in the repo. `exclude_reason` says why |
 
 Excluded skills are not listed and do not resolve by any URI form, `load_skill`
-or `read_skill_file`. Currently excluded: `search-skills` (local hook only),
-`grill-with-docs` (replaced by `domain-model`), and the personal set `today`,
-`tomorrow`, `complete-task`, `wait-what`, `i-have-adhd`.
+or `read_skill_file`. Nothing is excluded right now.
 
-The server exits at startup if `catalog.yaml` is invalid. A folder without an
+The server exits at startup if `catalog.ts.yaml` is invalid. A folder without an
 entry is not served (`WARN` at startup); the test suite fails on it.
 
 ### Skill ids and URIs
@@ -142,18 +141,18 @@ templates return the upstream file unchanged and accept both names.
 ### Add a skill
 
 1. Put the folder in `skills/<id>/` with a `SKILL.md`.
-2. Add `<id>: {category: ..., tags: [...]}` to `catalog.yaml`. If the frontmatter name is not a valid spec name, add `name:`. Do not edit upstream skill files.
-3. Run `python -m pytest`. CI runs the same on every push and PR.
+2. Add `<id>: {category: ..., tags: [...]}` to `catalog.ts.yaml`. If the frontmatter name is not a valid spec name, add `name:`. Do not edit upstream skill files.
+3. Run `npm test`.
 
-The daily update job can add new upstream folders. CI fails until they have a
-catalog entry.
+New skills need a catalog entry. CI fails until they have one. The daily update
+job does not add skills and does not edit `catalog.ts.yaml`.
 
 ### Managing skills from the UI
 
 The web UI has an **Add skills** view (sidebar). It never writes to `main` and never writes to the server disk: it opens a pull request on `robertsinke/skills` for review, and merging deploys as usual.
 
 1. **From GitHub:** paste `owner/repo`, a `github.com` URL, a `.git` URL, or a `/tree/<branch>/<folder>` URL and click "Fetch and preview". Every folder with a `SKILL.md` is listed with its description, `SKILL.md`, file list and a warning for scripts. **skills.sh:** search the market, then "Preview" a GitHub-hosted result to land in the same list (non-GitHub results only link to skills.sh).
-2. Select skills, edit the id, category and tags, and click "Open pull request". The server re-fetches the files at the previewed commit SHA (client content is never trusted), commits `skills/<id>/...` plus entries in `catalog.ts.yaml` and `catalog.yaml` to a new branch `add-skill/...`, and returns the PR link.
+2. Select skills, edit the id, category and tags, and click "Open pull request". The server re-fetches the files at the previewed commit SHA (client content is never trusted), commits `skills/<id>/...` plus an entry in `catalog.ts.yaml` to a new branch `add-skill/...`, and returns the PR link.
 
 Select a skill in the list to manage it. If a source is recorded, **Check for updates** compares the recorded upstream commit with its current ref and shows file diffs and local changes. **Open update PR** replaces the skill files at the selected commit and warns about local changes. **Edit** changes SKILL.md, category or tags. **Remove** requires typing the skill id. Each action opens a pull request; review it before merging.
 
@@ -173,8 +172,8 @@ Endpoints: `GET /api/skillssh/search`, `POST /api/github/preview`, `GET /api/git
 
 The server declares the `io.modelcontextprotocol/skills` extension
 ([SEP-2640](https://modelcontextprotocol.io/extensions/skills/overview)) and the
-`resources` capability, served by FastMCP's `SkillCatalogProvider`
-([docs](https://gofastmcp.com/docs/servers/skills)).
+`resources` capability, served by `SkillCatalog` from
+`@modelcontextprotocol/server`.
 
 | Request | Returns |
 |---|---|
@@ -196,9 +195,12 @@ async with Client(transport, extensions=[SkillsClientExtension()]) as c:
 ```
 
 Skills that fail the spec are left out of the extension with a startup
-`WARN` and stay available through method B. Today that is only `archify`
-(18 MiB; the spec limit is 16 MiB per skill), so `skills/list` shows 100 skills
-and `list_skills` shows 101.
+`WARN` and stay available through method B. Six skills are skipped for
+invalid frontmatter: `baoyu-article-illustrator`, `html-reel`,
+`illustration-flat`, `illustration-isometric-mono`, `i-have-adhd`, and
+`imessage`. `archify` stays in the extension because `exclude_glob` drops
+its five largest example files. `skills/list` shows 117 skills and
+`list_skills` shows 123.
 
 ### Access method B: compatibility tools and legacy resources
 
@@ -213,14 +215,14 @@ and `list_skills` shows 101.
 | `skill://{ref}` e.g. `skill://fix-your-skills` or `skill://agents/fix-your-skills` | `load_skill` |
 | `skill://{ref}/{relative_path}` e.g. `skill://fix-your-skills/reference/method.md` | `read_skill_file` |
 
-`description` comes from the `SKILL.md` YAML frontmatter (`yaml.safe_load`)
-unless `catalog.yaml` overrides it; other frontmatter keys are returned as
+`description` comes from the `SKILL.md` YAML frontmatter
+unless `catalog.ts.yaml` overrides it; other frontmatter keys are returned as
 `metadata`. A `description` override applies to `list_skills` only.
 
 Every path is checked with `Path.resolve()` + `is_relative_to()` before any
 read. A `skill_id` must be a served name from the catalog (excluded skills never
 resolve); a `relative_path` must resolve to a file inside that skill folder.
-Anything else (`../server.py`, `../../.env`, absolute paths) is an error.
+Anything else (`../package.json`, `../../.env`, absolute paths) is an error.
 
 ### Client config
 
@@ -276,48 +278,70 @@ Keep the values in environment variables, not in a committed file.
 ### Run locally
 
 ```sh
-python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
-MCP_API_KEY=$(openssl rand -hex 32) .venv/bin/python server.py   # 0.0.0.0:${PORT:-8000}/mcp
+npm ci
+MCP_API_KEY=$(openssl rand -hex 32) npm run dev   # 0.0.0.0:${PORT:-8000}/mcp
 ```
 
 The server exits at startup if `MCP_API_KEY` is missing or empty. Locally there
-is no Cloudflare layer: only the Bearer key. Every HTTP request needs
+is no Cloudflare layer: only the Bearer key. Every `/mcp` request needs
 `Authorization: Bearer $MCP_API_KEY`; otherwise the response is `401`.
-Tests (in process, no server needed; cover the catalog, URI forms,
-exclusions, digests/sizes, path traversal and the 401):
 
 ```sh
-.venv/bin/pip install -r requirements-dev.txt && .venv/bin/python -m pytest
+npm test
 ```
 
 ### Deploy
 
-Railway builds the `Dockerfile` and redeploys on each push to `main`
-(including the daily skill update below). `MCP_API_KEY` is a Railway variable;
-Railway sets `PORT`. Public traffic reaches it only through
-`https://skills.inhouse.works` behind Cloudflare Access.
+Railway service `skills-mcp-ts` builds `Dockerfile` and redeploys on each push
+to `main`. The daily update job opens pull requests and does not push to `main`. The image is Node 22 and
+starts `node dist/main.js`. It serves `catalog.ts.yaml`. `MCP_API_KEY` and
+`TYPESAFE_API_KEY` are Railway variables; Railway sets `PORT`. Public traffic
+reaches it only through `https://skills.inhouse.works` behind Cloudflare Access.
 
-Do not set a Railway healthcheck path: every route, including `/mcp`, returns
-`401` without a token.
+Do not set a Railway healthcheck path: `/mcp` returns `401` without a token.
+The UI at `/` does not require the MCP API key.
 
 ### Spec deviations
 
-- **Auth:** a Starlette ASGI middleware (`BearerAuthMiddleware`) passed through `mcp.run(transport="http", middleware=[...])`, not a FastMCP `TokenVerifier`. It guards every HTTP route, compares with `hmac.compare_digest`, and returns `401` with `WWW-Authenticate: Bearer`.
-- **Catalog:** `catalog.yaml` renames upstream skills at serve time (`name:`) instead of editing them (see Catalog).
-- **Skills provider:** `SkillCatalogProvider` fed by `load_spec_skills()` in `server.py` at `<category>/<name>` paths, not `SkillsDirectoryProvider`. The directory provider refuses to start when any folder fails the spec; this loader skips such a folder with a `WARN` and keeps it in method B.
+- **Auth:** `src/auth.ts` checks `Authorization: Bearer <key>` on `/mcp` with a constant-time compare and returns `401` with `WWW-Authenticate: Bearer`. The browse UI and its read APIs do not require that key.
+- **Catalog:** `catalog.ts.yaml` renames upstream skills at serve time (`name:`) instead of editing them (see Catalog).
+- **Skills provider:** `SkillCatalog` from `@modelcontextprotocol/server` loads skills at `<category>/<name>` paths. A folder that fails the spec is left out of the extension with a startup `WARN` and stays available through method B.
 - **Legacy file URIs:** for skills in the extension, `skill://<id>/<file>` now resolves to the extension's concrete resource (it wins over the legacy template). Content is the same, but a file whose mime type is not `text/*` (e.g. `.sh`, `.json`) comes back as a base64 `blob`, not `text`. `read_skill_file` still returns text.
 - **Resource templates:** refs may contain `/` (`category/name`), so the templates are `skill://{skill_id*}` and `skill://{skill_id*}/{relative_path*}`. Both resolve by the longest matching ref (served name, `category/name` or folder id).
 - **`list_skills`:** returns `files` (supporting file paths) plus an optional `metadata` key with extra frontmatter.
-- **`update_skills.sh`:** adds `--init` to the submodule update, and a failed update is a warning (exit 0), so the daily job does not fail on upstream problems.
-- **FastMCP version:** `requirements.txt` pins `fastmcp>=4.2` (tested on 4.2.6), needed for the Skills extension, `run(middleware=...)` and `{x*}` templates.
 
 ### Automatic skill updates
 
-`update_skills.sh` pulls upstream skill changes and exits 0 when there is
-nothing to do:
+The daily job does not push to `main`. `.github/workflows/update-skills.yml` runs at 06:00 UTC and opens pull requests on branches named `skills-update/<unit>-<shortsha>`. A human merges them. There is no auto-merge. The script refuses to write the base branch.
 
-- `git submodule update --init --remote --merge` if `.gitmodules` exists.
-- `npx skills update --project --yes` inside `skills/` if `skills/skills-lock.json` (the [skills.sh](https://skills.sh) lockfile) exists.
+Packs stay on one commit. One pull request updates every member: `ce-*` and `lfg`, `kw_*`, `ponytail*`, and the Monologue toolkit skills (`clean-transcript`, `customer-call-to-product-work`, `monologue-notes`, `morning-note-to-work-session`, `topic-synthesis`, `voice-inbox`, `weekly-work-update`). Every other skill is its own pull request. The job opens a pull request only when a recorded pin is not the upstream commit and the upstream files changed. A skill with `sha: null` is unpinned. The job does not replace those files. If the local files already match upstream, the job only writes the pin. At most 5 new `skills-update/` pull requests are opened per 7 days. A unit that already has an open pull request is skipped (`skills-update/<unit>-` branch prefix, or a title `Update skill: <id>` / `Update skills: <unit>`).
 
-`.github/workflows/update-skills.yml` runs it daily at 06:00 UTC and on manual
-dispatch, then commits and pushes to `main` only if the working tree changed.
+Manual dispatch is a dry run by default. A scheduled run is not.
+
+```sh
+npm run update-skills -- --dry-run
+```
+
+`DRY_RUN=1` does the same thing.
+
+One-time token: store a fine-grained PAT as the Actions secret `SKILLS_UPDATE_TOKEN`. Give it Contents (read and write) and Pull requests (read and write) on `robertsinke/skills` only. The workflow uses that secret when it is set, and `github.token` otherwise. A pull request opened with `github.token` does not start other workflows, so CI and SkillSpector do not run on it until someone pushes a new commit or the PAT is in place. Do not commit the token.
+
+### Skill digest
+
+`scripts/skill-digest` prints stale pins, unpinned skills, open update pull requests, and recent SkillSpector `[HIGH]` / `[CRITICAL]` lines. It reads `skill-sources.json` from GitHub through `gh`, so it works from any directory. It does not need `npm install`.
+
+From the Mac:
+
+```sh
+~/.local/share/robert-skills/scripts/skill-digest
+```
+
+Or from a clone of this repo:
+
+```sh
+scripts/skill-digest
+scripts/skill-digest --repo robertsinke/skills
+scripts/skill-digest --json
+```
+
+`gh` must already be authenticated. The command exits 0 unless `gh` itself fails. On a GitHub rate limit it prints that and exits 0.

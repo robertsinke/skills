@@ -15,7 +15,7 @@ This rung does **not** start a collaboration server, so it does not give you liv
 Install the OK CLI and start a local server:
 
 ```bash
-npm install -g @inkeep/open-knowledge   # or run it ad hoc with: npx @inkeep/open-knowledge
+npm install -g @inkeep/open-knowledge@0.89.21   # or run it ad hoc with: npx @inkeep/open-knowledge@0.89.21
 ok start
 ```
 
