@@ -44,16 +44,16 @@ PR #42 (`46d9b7e`, merged as `bbb79ab`):
 The entry list was restored byte-for-byte from the pre-incident commit, so the server sees the same catalog as before plus one valid line. Merge is not health: recovery was confirmed on the live service, not inferred from the merge or from CI.
 
 ## Prevention
-Status key: **Implemented** = exists in the repo today. **Proposed** = not built; nothing below the table is enforced yet.
+Status key: **Implemented** = exists in the repo. **Proposed** = not built. Regressions for this incident are in `test/safeguards.test.ts`.
 
 | Safeguard | Status |
 |---|---|
 | `npm test` in CI (173 tests) | Implemented |
-| Startup warning for a `skills/` folder with no catalog entry (`src/app.ts`, "not served") | Implemented (warns only; it does not fail startup) |
+| Startup warning for a `skills/` folder with no catalog entry | Superseded: now a startup failure (see next rows) |
 | Repair PR checked as additive-only (+144/-0) | Done by hand for #42, not automated |
-| Pre-merge catalog validation in CI | Proposed |
-| Startup validation that fails fast on a catalog far smaller than `skills/` | Proposed |
-| Post-deploy smoke check | Proposed |
+| Pre-merge catalog validation in CI (`npm run check:catalog`, parity plus unexpected deletions vs base) | Implemented |
+| Startup refuses an incomplete catalog (`incomplete catalog`; override `ALLOW_UNCATALOGED=true`) | Implemented |
+| Post-deploy smoke (`postdeploy-smoke` workflow, `npm run smoke`): needs repo secret `MCP_API_KEY`; not yet confirmed to fire on Railway deploys | Implemented, unverified live |
 
 Proposed practices:
 - **Preserve full files.** When a skill-add PR touches `catalog.ts.yaml`, edit by appending a line; never regenerate or overwrite the file. Review the diff stat: a skill add should be roughly +1 line, never -144.

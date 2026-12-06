@@ -12,9 +12,16 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
           cache: npm
       - run: npm ci
       - run: npm test
+      # Real catalog.ts.yaml vs schema and skills/ folders (PR #41 shipped a one-entry catalog).
+      - run: npm run check:catalog
+      # On a PR, also flag entries deleted while their skills/ folder remains.
+      - if: github.event_name == 'pull_request'
+        run: npm run check:catalog -- --base "origin/${{ github.base_ref }}"

@@ -1,7 +1,7 @@
 import { createServer, type Server as HttpServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
-import { SkillError } from './catalog.js';
+import { CatalogError, SkillError } from './catalog.js';
 import { toNodeHandler } from '@modelcontextprotocol/node';
 import { SkillCatalog } from '@modelcontextprotocol/server/ext/skills';
 import { UNAUTHORIZED_BODY, UNAUTHORIZED_HEADERS, isAuthorized } from './auth.js';
@@ -25,7 +25,13 @@ export const VERSION = '0.1.0';
 
 export async function startApp(cfg: Config, log: (msg: string) => void = () => {}, opts: { now?: () => number; fetch?: typeof fetch; typesafeFetch?: typeof fetch } = {}): Promise<App> {
   const library = await Library.load(cfg.skillsDir, cfg.catalogFile);
-  for (const folder of await library.uncataloged()) log(`WARN: skills/${folder} has no catalog.ts.yaml entry: not served`);
+  const uncataloged = await library.uncataloged();
+  if (uncataloged.length > 0 && !cfg.allowUncataloged) {
+    // A catalog that lost entries (PR #41 left one of 125) must fail the deploy, not serve a fraction of the library.
+    const shown = uncataloged.slice(0, 10).map((f) => `skills/${f}`).join(', ');
+    throw new CatalogError(`incomplete catalog: ${uncataloged.length} of ${uncataloged.length + library.catalog.entries.length} skill folders have no catalog.ts.yaml entry (${shown}${uncataloged.length > 10 ? ', ...' : ''}). Refusing to start; set ALLOW_UNCATALOGED=true to override.`);
+  }
+  for (const folder of uncataloged) log(`WARN: skills/${folder} has no catalog.ts.yaml entry: not served`);
 
   const warnings: string[] = [];
   const warn = (msg: string): void => { warnings.push(msg); log(`WARN: ${msg}`); };
