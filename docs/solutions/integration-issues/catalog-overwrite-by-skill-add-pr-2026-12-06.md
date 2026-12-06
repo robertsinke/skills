@@ -18,7 +18,7 @@ tags: [catalog, skills-mcp, railway, deploy, pr-41, pr-42, smoke-check]
 # Skill-add PR #41 overwrote catalog.ts.yaml and stopped the skills MCP server from starting
 
 ## Problem
-PR #41 (`company-ai-stack-teardown`) merged with a rewritten `catalog.ts.yaml` that held only the new entry, not the full 144-entry catalog. The Railway service `skills-mcp-ts` loads that file at startup (`CATALOG_FILE=/app/catalog.ts.yaml`), so the server could not start on the merged `main`. PR #42 repaired it and Robert confirmed live recovery.
+PR #41 (`company-ai-stack-teardown`) merged with a rewritten `catalog.ts.yaml` that held only the new entry instead of the full 145-line catalog. The Railway service `skills-mcp-ts` loads that file at startup (`CATALOG_FILE=/app/catalog.ts.yaml`), so the server could not start on the merged `main`. PR #42 repaired it and Robert confirmed live recovery.
 
 ## Symptoms
 - Commit `99e72ef` shows `catalog.ts.yaml | 145 +-----` (1 insertion, 144 deletions); the skill itself arrived in a separate commit (`5d55fd3`, `skills/company-ai-stack-teardown/SKILL.md`, 46 lines).
