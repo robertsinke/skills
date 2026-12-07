@@ -1,5 +1,6 @@
 import { createServer, type Server as HttpServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { CatalogError, SkillError } from './catalog.js';
 import { toNodeHandler } from '@modelcontextprotocol/node';
@@ -73,7 +74,7 @@ export async function startApp(cfg: Config, log: (msg: string) => void = () => {
     }
     if (path !== '/mcp' && path !== '/healthz') {
       void serveUi(req.method, path, library).then(({ status, type, body }) => {
-        res.writeHead(status, { 'content-type': type, 'x-content-type-options': 'nosniff' }).end(body);
+        res.writeHead(status, { 'content-type': type, 'x-content-type-options': 'nosniff', 'cache-control': 'no-store, no-cache, must-revalidate', 'cdn-cache-control': 'no-store' }).end(body);
       }).catch((exc: unknown) => {
         log(`ERROR: ${String(exc)}`);
         res.writeHead(500, { 'content-type': 'text/plain; charset=utf-8' }).end('Internal Server Error');
@@ -124,7 +125,14 @@ async function serveUi(method: string | undefined, path: string, library: Librar
   if (method !== 'GET') return notFound;
   const asset = Object.hasOwn(assets, path) ? assets[path] : undefined;
   if (asset) {
-    const body = await readFile(fileURLToPath(new URL(`../ui/${asset.file}`, import.meta.url)), 'utf8');
+    let body = await readFile(fileURLToPath(new URL(`../ui/${asset.file}`, import.meta.url)), 'utf8');
+    if (asset.file === 'index.html') {
+      // Version the script/style URLs by content hash so a cached old add.js/app.js can never be paired with new HTML.
+      for (const name of ['app.js', 'add.js', 'app.css']) {
+        const content = await readFile(fileURLToPath(new URL(`../ui/${name}`, import.meta.url)));
+        body = body.replace(`"/${name}"`, `"/${name}?v=${createHash('sha256').update(content).digest('hex').slice(0, 12)}"`);
+      }
+    }
     return { status: 200, type: asset.type, body };
   }
   if (path === '/api/skills') return { status: 200, type: 'application/json; charset=utf-8', body: JSON.stringify(await library.listSkills()) };

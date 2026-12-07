@@ -12,6 +12,18 @@ describe('read-only UI', () => {
       expect((await raw(app, { method: 'GET', path, auth: false })).status, path).toBe(200);
     }
   });
+  it('never lets a cache keep an old UI: no-store headers and hashed asset URLs that carry the Upload tab', async () => {
+    const page = await raw(app, { method: 'GET', path: '/', auth: false });
+    expect(page.headers.get('cache-control')).toContain('no-store');
+    expect(page.text).toMatch(/src="\/add\.js\?v=[0-9a-f]{12}"/);
+    expect(page.text).toMatch(/href="\/app\.css\?v=[0-9a-f]{12}"/);
+    const add = await raw(app, { method: 'GET', path: '/add.js?v=abc', auth: false });
+    expect(add.status).toBe(200);
+    expect(add.headers.get('cache-control')).toContain('no-store');
+    expect(add.text).toContain("['upload', 'Upload']");
+    expect(add.text.indexOf("['github'")).toBeLessThan(add.text.indexOf("['skillssh'"));
+    expect(add.text.indexOf("['skillssh'")).toBeLessThan(add.text.indexOf("['upload'"));
+  });
   it('lists only served skills with their metadata', async () => {
     const result = await raw(app, { method: 'GET', path: '/api/skills', auth: false });
     expect(result.status).toBe(200);
