@@ -59,6 +59,7 @@ skills:
   design-taste-frontend: {category: design, tags: [frontend]}
   design-to-code: {category: design, tags: [pack:paper, engineering, requires:paper]}
   diagnose: {category: engineering, tags: [debugging]}
+  distractless: {category: operations, tags: []}
   domain-model: {category: product, tags: [domain-language, user-invoked]}
   editorial-tech: {category: design, tags: [frontend]}
   executor-mcp-gateway: {category: agents, tags: [tools, requires:executor]}
