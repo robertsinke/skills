@@ -279,6 +279,13 @@
     "sha": "30eb01c901acdff9b117fa1fd65b31cf0d76f186",
     "importedAt": "2026-08-27T02:55:54.032Z"
   },
+  "frontend-design": {
+    "repo": "poteto/noodle",
+    "path": ".agents/skills/frontend-design",
+    "ref": "HEAD",
+    "sha": "82d2921c52370f23f29086de81ccfb600939c037",
+    "importedAt": "2026-12-08T22:57:54.189Z"
+  },
   "grill-me": {
     "repo": "mattpocock/skills",
     "path": "skills/productivity/grill-me",
