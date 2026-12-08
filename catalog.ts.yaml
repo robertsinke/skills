@@ -68,6 +68,7 @@ skills:
   fix-your-skills: {category: agents, tags: [skills]}
   floorplan: {category: engineering, tags: [diagrams, architecture]}
   frame-a-proposal: {category: product, tags: [pack:inkeep, docs]}
+  frontend-design: {category: engineering, tags: []}
   grill-me: {category: product, tags: [thinking]}
   grill-with-docs: {category: product, tags: [domain-language]}
   handoff: {category: agents, tags: [sessions]}
