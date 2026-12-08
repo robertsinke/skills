@@ -141,6 +141,7 @@ skills:
   webmcp: {category: agents, tags: [tools, browser]}
   weekly-work-update: {category: operations, tags: [pack:monologue, status]}
   wizard: {category: engineering, tags: [infra]}
+  workflow-mapping: {category: operations, tags: [workflows, consulting, ai]}
   write-a-skill: {category: agents, tags: [skills]}
   write-a-spec: {category: product, tags: [pack:inkeep, docs]}
   writing-for-agents: {category: agents, tags: [skills, writing]}
