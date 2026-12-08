@@ -39,6 +39,8 @@ The official MCP Python SDK provides FastMCP, a high-level framework for buildin
 - Pydantic model integration for input validation
 - Decorator-based tool registration with `@mcp.tool`
 
+These examples match `mcp==1.30.0`, the version pinned in `skills/mcp-builder/scripts/requirements.txt`.
+
 **For complete SDK documentation, use WebFetch to load:**
 `https://raw.githubusercontent.com/modelcontextprotocol/python-sdk/main/README.md`
 
@@ -70,6 +72,7 @@ Use snake_case for tool names (e.g., "search_users", "create_project", "get_chan
 Tools are defined using the `@mcp.tool` decorator with Pydantic models for input validation:
 
 ```python
+from typing import Optional, List
 from pydantic import BaseModel, Field, ConfigDict
 from mcp.server.fastmcp import FastMCP
 
@@ -87,7 +90,7 @@ class ServiceToolInput(BaseModel):
 
     param1: str = Field(..., description="First parameter description (e.g., 'user123', 'project-abc')", min_length=1, max_length=100)
     param2: Optional[int] = Field(default=None, description="Optional integer parameter with constraints", ge=0, le=1000)
-    tags: Optional[List[str]] = Field(default_factory=list, description="List of tags to apply", max_items=10)
+    tags: Optional[List[str]] = Field(default_factory=list, description="List of tags to apply", max_length=10)
 
 @mcp.tool(
     name="service_tool_name",
@@ -480,6 +483,7 @@ if __name__ == "__main__":
 FastMCP can automatically inject a `Context` parameter into tools for advanced capabilities like logging, progress reporting, resource reading, and user interaction:
 
 ```python
+from pydantic import BaseModel
 from mcp.server.fastmcp import FastMCP, Context
 
 mcp = FastMCP("example_mcp")
@@ -488,41 +492,58 @@ mcp = FastMCP("example_mcp")
 async def advanced_search(query: str, ctx: Context) -> str:
     '''Advanced tool with context access for logging and progress.'''
 
-    # Report progress for long operations
-    await ctx.report_progress(0.25, "Starting search...")
+    # progress is the current value. total and message are optional.
+    await ctx.report_progress(25, total=100, message="Starting search...")
 
-    # Log information for debugging
-    await ctx.log_info("Processing query", {"query": query, "timestamp": datetime.now()})
+    # Log a string. There is no data-dict argument.
+    await ctx.info(f"Processing query: {query}")
 
     # Perform search
     results = await search_api(query)
-    await ctx.report_progress(0.75, "Formatting results...")
+    await ctx.report_progress(75, total=100, message="Formatting results...")
 
     # Access server configuration
     server_name = ctx.fastmcp.name
 
     return format_results(results)
 
+class ResourceChoice(BaseModel):
+    '''Form fields sent to the client. Use only primitive field types.'''
+    label: str
+
 @mcp.tool()
 async def interactive_tool(resource_id: str, ctx: Context) -> str:
     '''Tool that can request additional input from users.'''
 
-    # Request sensitive information when needed
-    api_key = await ctx.elicit(
-        prompt="Please provide your API key:",
-        input_type="password"
+    result = await ctx.elicit(
+        message=f"Confirm a label for {resource_id}",
+        schema=ResourceChoice,
     )
+    if result.action != "accept":
+        return "Error: input was not accepted."
+    return await api_call(resource_id, result.data.label)
 
-    # Use the provided key
-    return await api_call(resource_id, api_key)
+@mcp.tool()
+async def connect_account(ctx: Context) -> str:
+    '''Ask the user to open a URL. Use this for API keys and other secrets.'''
+
+    result = await ctx.elicit_url(
+        message="Open this page to provide your API key",
+        url="https://example.com/connect",
+        elicitation_id="api-key",
+    )
+    if result.action != "accept":
+        return "Error: URL prompt was not accepted."
+    return "User accepted the URL prompt. Finish the exchange outside the tool."
 ```
 
 **Context capabilities:**
-- `ctx.report_progress(progress, message)` - Report progress for long operations
-- `ctx.log_info(message, data)` / `ctx.log_error()` / `ctx.log_debug()` - Logging
-- `ctx.elicit(prompt, input_type)` - Request input from users
+- `await ctx.report_progress(progress, total=None, message=None)` - Report progress. `total` is a number, not a message string.
+- `await ctx.info(message)` / `await ctx.error(message)` / `await ctx.debug(message)` / `await ctx.warning(message)` - Logging. `Context.log` accepts only an optional `logger_name` keyword. It does not take a data dict. `log_info`, `log_error`, and `log_debug` do not exist.
+- `await ctx.elicit(message, schema)` - Request form input. `schema` is a Pydantic model class with primitive fields. The result has `action`. `data` is set only when `action` is `"accept"`.
+- `await ctx.elicit_url(message, url, elicitation_id)` - Send the user to a URL for secrets. Do not collect passwords with `elicit`.
 - `ctx.fastmcp.name` - Access server configuration
-- `ctx.read_resource(uri)` - Read MCP resources
+- `await ctx.read_resource(uri)` - Read MCP resources
 
 ### Resource Registration
 
@@ -592,26 +613,30 @@ Initialize resources that persist across requests:
 
 ```python
 from contextlib import asynccontextmanager
+from mcp.server.fastmcp import FastMCP, Context
 
 @asynccontextmanager
-async def app_lifespan():
-    '''Manage resources that live for the server's lifetime.'''
+async def app_lifespan(server: FastMCP):
+    '''Manage resources that live for the server's lifetime.
+
+    FastMCP calls this with the server instance. A lifespan with no parameter raises TypeError.
+    '''
     # Initialize connections, load config, etc.
     db = await connect_to_database()
     config = load_configuration()
 
-    # Make available to all tools
-    yield {"db": db, "config": config}
-
-    # Cleanup on shutdown
-    await db.close()
+    try:
+        # The yielded value is ctx.request_context.lifespan_context
+        yield {"db": db, "config": config}
+    finally:
+        await db.close()
 
 mcp = FastMCP("example_mcp", lifespan=app_lifespan)
 
 @mcp.tool()
 async def query_data(query: str, ctx: Context) -> str:
     '''Access lifespan resources through context.'''
-    db = ctx.request_context.lifespan_state["db"]
+    db = ctx.request_context.lifespan_context["db"]
     results = await db.query(query)
     return format_results(results)
 ```
@@ -621,13 +646,19 @@ async def query_data(query: str, ctx: Context) -> str:
 FastMCP supports two main transport mechanisms:
 
 ```python
+from mcp.server.fastmcp import FastMCP
+
 # stdio transport (for local tools) - default
+mcp = FastMCP("example_mcp")
 if __name__ == "__main__":
     mcp.run()
 
-# Streamable HTTP transport (for remote servers)
+# Streamable HTTP transport (for remote servers).
+# Set port on FastMCP. run() accepts transport and mount_path only.
+# The transport value is "streamable-http".
+mcp = FastMCP("example_mcp", host="127.0.0.1", port=8000)
 if __name__ == "__main__":
-    mcp.run(transport="streamable_http", port=8000)
+    mcp.run(transport="streamable-http")
 ```
 
 **Transport selection:**
