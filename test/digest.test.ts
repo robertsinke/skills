@@ -33,8 +33,10 @@ describe('skill digest', () => {
       now,
     });
     expect(report.stale.map(row => row.label)).toEqual(['pack kw']);
-    expect(report.stale[0].pin).toBe('aaaaaaa');
-    expect(report.stale[0].upstream).toBe('bbbbbbb');
+    const stale = report.stale[0];
+    if (!stale) throw new Error('expected one stale row');
+    expect(stale.pin).toBe('aaaaaaa');
+    expect(stale.upstream).toBe('bbbbbbb');
     expect(report.unpinned.map(row => row.id)).toEqual(['caveman']);
     expect(report.openPrs.map(row => row.number)).toEqual([4]);
     expect(report.flags.some(line => line.includes('[HIGH]'))).toBe(true);
