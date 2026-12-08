@@ -149,7 +149,7 @@ Remember last session's picks in the ledger and offer them first next time, in o
 
 - Never block: Finder, the app they are chatting in, Terminal, System Settings, system and background utilities (menu bar apps, password managers, VPN, audio drivers, Dock, SystemUIServer), the browser itself (block sites, not the browser), any app or site needed for a meeting before the block ends. If they pick one of these, say so in one line and leave it off.
 - Close apps gently with a normal quit so they can save. Never force-quit (`kill -9`, `killall -9`) and never discard unsaved work. If an app shows a save prompt, leave it and tell them.
-- Closing a blocked site's tab can lose unsent form text in that tab. Mention this once when sites are picked.
+- Closing a blocked site's tab can lose unsent form text in that tab. Before starting focus mode, say this once, and tell them that Cmd+Shift+T reopens a closed tab.
 
 ### 4c. Start the blocker
 
@@ -187,7 +187,7 @@ When they pick it in the setup message. Default: 25 minutes of focus, then a 5-m
 
 - **Blocking:** block only during focus rounds, so the apps and sites open during breaks. On the Mac, copy the bundled `focus-pomodoro.sh` to `~/.focus-pomodoro.sh`, `chmod +x` it, and start it detached instead of the plain blocker. It runs every round and break on its own, with a Mac notification at each change, so the rounds keep going even if the chat is quiet.
 - Start it with, for example: `nohup ~/.focus-pomodoro.sh 4 25 5 --apps "Slack" --sites "x.com" >/dev/null 2>&1 &`
-- To end the session early, `touch ~/.focus-block.stop`. During a round, that ends the round and the whole session. During a break, also stop the process id in `~/.focus-pomodoro.pid` (a normal kill is fine; it is only a timer, not an app). No new setup message between rounds of the same session.
+- To end the session early, `touch ~/.focus-block.stop`. That ends the whole session within a few seconds, whether it is in a round or in a break. No manual kill is needed. No new setup message between rounds of the same session.
 - **Each round:** at the start, say the session's steps in one line per round if you can ("Round 1: outline. Round 2: first section."). When they message between rounds, give a one-line check-in (done, partway, stuck) and nudge them to step away during breaks.
 - **Breaks:** say when the break ends. If they ask to keep going through a break, allow it once, and suggest the long break after round 4.
 - **Calendar blocks:** a Pomodoro of 4 rounds fits a 2-hour block. Size planned blocks to match the rounds they picked.

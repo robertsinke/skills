@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { spawnSync } from 'node:child_process';
-import { mkdtempSync, readFileSync } from 'node:fs';
+import { spawn, spawnSync } from 'node:child_process';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -60,4 +60,58 @@ describe('distractless AppleScript inputs', () => {
     expect(out).toContain(`[${evil}]`);
     expect(out).not.toMatch(/\[[^\]]*-e[^\]]*do shell script/);
   });
+});
+
+const POMO = 'skills/distractless/focus-pomodoro.sh';
+
+// Fake HOME with stub ~/.focus-block.sh (records calls, exits at once) and a stub osascript on PATH.
+function fakeHome(): { home: string; env: NodeJS.ProcessEnv } {
+  const home = mkdtempSync(join(tmpdir(), 'dl-home-'));
+  const bin = join(home, 'bin');
+  mkdirSync(bin);
+  writeFileSync(join(home, '.focus-block.sh'), '#!/bin/bash\necho "blocker $*" >> "$HOME/calls"\n', { mode: 0o755 });
+  writeFileSync(join(bin, 'osascript'), '#!/bin/bash\necho "notify $*" >> "$HOME/notes"\n', { mode: 0o755 });
+  return { home, env: { ...process.env, HOME: home, PATH: `${bin}:${process.env.PATH}` } };
+}
+const lines = (p: string): string[] => (existsSync(p) ? readFileSync(p, 'utf8').split('\n').filter(Boolean) : []);
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+describe('distractless argument validation', () => {
+  it.each([[[]], [['abc']], [['--apps', 'Slack']]])('focus-block.sh rejects %j with usage and exit 2', (args) => {
+    const { home, env } = fakeHome();
+    const r = spawnSync('bash', [SCRIPT, ...args], { env, encoding: 'utf8' });
+    expect(r.status).toBe(2);
+    expect(r.stderr).toMatch(/^usage: ~\/\.focus-block\.sh <end-epoch-seconds>/);
+    expect(existsSync(join(home, '.focus-block.pid'))).toBe(false);
+  });
+  it.each([[[]], [['abc', '1', '1']], [['1', 'x', '1']], [['1', '1', 'y']], [['0', '1', '1']], [['2', '1']]])(
+    'focus-pomodoro.sh rejects %j with usage and exit 2',
+    (args) => {
+      const { home, env } = fakeHome();
+      const r = spawnSync('bash', [POMO, ...args], { env, encoding: 'utf8' });
+      expect(r.status).toBe(2);
+      expect(r.stderr).toMatch(/^usage: ~\/\.focus-pomodoro\.sh <rounds> <focus-min> <break-min>/);
+      expect(existsSync(join(home, '.focus-pomodoro.pid'))).toBe(false);
+      expect(lines(join(home, 'notes'))).toEqual([]);
+    },
+  );
+});
+
+describe('distractless pomodoro break stop', () => {
+  it('ends the session within a few seconds when stopped during a break', async () => {
+    const { home, env } = fakeHome();
+    // focus 0 min so each round's blocker returns at once; break 10 min
+    const child = spawn('bash', [POMO, '3', '0', '10', '--apps', 'Slack'], { env });
+    const exited = new Promise<number | null>((r) => child.on('exit', (code) => r(code)));
+    // wait until the break notification shows the break has started
+    for (let i = 0; i < 50 && !lines(join(home, 'notes')).some((l) => l.includes('Break:')); i++) await sleep(100);
+    expect(lines(join(home, 'notes')).some((l) => l.includes('Break:'))).toBe(true);
+    const t0 = Date.now();
+    writeFileSync(join(home, '.focus-block.stop'), '');
+    const code = await Promise.race([exited, sleep(8000).then(() => 'timeout' as const)]);
+    expect(code).toBe(0);
+    expect(Date.now() - t0).toBeLessThan(6000);
+    expect(lines(join(home, 'calls')).length).toBe(1); // no further round started
+    expect(existsSync(join(home, '.focus-pomodoro.pid'))).toBe(false);
+  }, 15000);
 });

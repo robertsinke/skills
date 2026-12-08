@@ -48,6 +48,8 @@ tab_urls() {
 }
 close_tab() { osascript -e 'on run argv' -e 'tell application (item 1 of argv) to close tab (item 3 of argv as integer) of window (item 2 of argv as integer)' -e 'end run' "$1" "$2" "$3" >/dev/null 2>&1; }
 [ -n "$FOCUS_LIB_ONLY" ] && return 0 2>/dev/null
+usage() { echo "usage: ~/.focus-block.sh <end-epoch-seconds> --apps ... --sites ..." >&2; exit 2; }
+case "${1-}" in ''|*[!0-9]*) usage;; esac
 END="$1"; shift
 APPS=(); SITES=(); MODE=""
 for A in "$@"; do
