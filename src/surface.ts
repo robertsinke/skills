@@ -3,22 +3,38 @@ import { McpServer, ResourceTemplate, type ClientCapabilities } from '@modelcont
 import type { SkillCatalog } from '@modelcontextprotocol/server/ext/skills';
 import { SKILL_FILE, SkillError } from './catalog.js';
 import type { CatalogSkillFiles } from './skillFiles.js';
-import type { Library } from './library.js';
+import { GitHub } from './github.js';
 import { suggestWithJev } from './jev.js';
+import type { Library } from './library.js';
+import { removePr, updateSkillPr } from './manage.js';
+import type { PrContext, PrResult } from './pr.js';
+import { cleanPath, uploadPr } from './upload.js';
 
 export const SKILLS_EXT = 'io.modelcontextprotocol/skills';
 export const COMPAT_TOOLS = ['list_skills', 'load_skill', 'read_skill_file'] as const;
+export const WRITE_TOOLS = ['create_skill', 'update_skill', 'delete_skill'] as const;
 export const SERVER_NAME = 'central-skills';
 
 export const INSTRUCTIONS =
-  'Read-only library of agent skills, grouped by category. Call suggest_skills first with the user request, ' +
+  'Library of agent skills, grouped by category. Call suggest_skills first with the user request, ' +
   'then load only the returned skills using load_skill or skills/get or resources/read as appropriate. ' +
-  'Use list_skills as a fallback when available. Use read_skill_file or resources/read for supporting files.';
+  'Use list_skills as a fallback when available. Use read_skill_file or resources/read for supporting files. ' +
+  'list_skills, load_skill and read_skill_file are the read operations. ' +
+  'create_skill, update_skill and delete_skill open a review pull request and do not write to main or to the server disk.';
 
 export const hasSkillsExt = (caps: ClientCapabilities | Record<string, unknown> | undefined): boolean => {
   const ext = (caps as { extensions?: Record<string, unknown> } | undefined)?.extensions;
   return typeof ext === 'object' && ext !== null && SKILLS_EXT in ext;
 };
+
+export interface WriteDeps {
+  token?: string;
+  repo: string;
+  base: string;
+  categories: readonly string[];
+  existingIds: ReadonlySet<string>;
+  fetch?: typeof fetch;
+}
 
 export interface Deps {
   lib: Library;
@@ -28,6 +44,8 @@ export interface Deps {
   /** TypeSafe key for suggest_skills. Empty means the tool fails instead of ranking locally. */
   typesafeApiKey?: string;
   fetch?: typeof fetch;
+  /** Pull-request writes. The token is the same SKILLS_GITHUB_TOKEN the UI uses. Absent token: tools refuse. */
+  writes?: WriteDeps;
 }
 
 /** `{name*}` in the Python server matches across slashes. The SDK's own `{name*}` is one segment, so match by regex. */
@@ -88,13 +106,111 @@ export function buildServer(deps: Deps, opts: { withCompat: boolean }): McpServe
     return { content: [{ type: 'text', text: JSON.stringify(result) }], structuredContent: { result } };
   });
 
+  const prResult = z.object({
+    url: z.string(), number: z.number(), branch: z.string(), files: z.number(),
+    message: z.string(),
+  });
+  const fileInput = z.object({ path: z.string(), content: z.string(), executable: z.boolean().optional() }).strict();
+  const opened = async (tool: string, fn: () => Promise<PrResult>) => {
+    try {
+      const result = await fn();
+      const payload = { ...result, message: 'Opened a review pull request. Nothing was written to main.' };
+      return { content: [{ type: 'text' as const, text: JSON.stringify(payload) }], structuredContent: { result: payload } };
+    } catch (exc) {
+      throw toolError(tool, exc);
+    }
+  };
+  const prContext = (): PrContext => {
+    const writes = deps.writes;
+    if (!writes?.token) throw new Error('SKILLS_GITHUB_TOKEN is not set. This tool opens a pull request and does not write to main.');
+    return {
+      gh: new GitHub(writes.fetch ?? fetch, writes.token),
+      targetRepo: writes.repo,
+      base: writes.base,
+      requestedBy: 'MCP client',
+    };
+  };
+  const folderId = (skillId: string): string => {
+    try { return deps.lib.catalog.resolve(skillId).folder; }
+    catch (exc) { throw exc instanceof SkillError ? exc : new SkillError(`Unknown skill_id '${skillId}'`); }
+  };
+
+  mcp.registerTool('create_skill', {
+    title: 'Create Skill',
+    description: 'Create a skill by opening a review pull request. Accepts SKILL.md text, optional extra text files, and an optional id, category and tags. Nothing is written to main or to the server disk. The result is the pull request URL. Read skills with list_skills, load_skill and read_skill_file.',
+    inputSchema: z.object({
+      skill_md: z.string(),
+      files: z.array(fileInput).optional(),
+      id: z.string().optional(),
+      category: z.string(),
+      tags: z.array(z.string()).optional(),
+    }).strict(),
+    outputSchema: z.object({ result: prResult }),
+    annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: true },
+  }, async ({ skill_md, files, id, category, tags }) => opened('create_skill', () => {
+    const writes = deps.writes;
+    if (!writes) throw new Error('Skill writes are not configured.');
+    for (const file of files ?? []) {
+      const clean = cleanPath(file.path);
+      if (clean === null || clean !== file.path || clean === 'SKILL.md' || clean.toLowerCase() === 'skill.md') throw new Error(`Invalid file path '${file.path}'.`);
+    }
+    const body = {
+      name: 'SKILL.md',
+      files: [
+        { path: 'SKILL.md', content: Buffer.from(skill_md, 'utf8').toString('base64') },
+        ...(files ?? []).map((file) => ({ path: file.path, content: Buffer.from(file.content, 'utf8').toString('base64') })),
+      ],
+      ...(id ? { id } : {}),
+      category,
+      ...(tags ? { tags } : {}),
+    };
+    return uploadPr(prContext(), body, writes.categories, (folder) => writes.existingIds.has(folder));
+  }));
+
+  mcp.registerTool('update_skill', {
+    title: 'Update Skill',
+    description: 'Change a skill by opening a review pull request. Replaces SKILL.md when skill_md is set, writes or replaces extra text files, removes named files, and can change category and tags. Nothing is written to main or to the server disk. The result is the pull request URL. Read the current text with load_skill and read_skill_file.',
+    inputSchema: z.object({
+      skill_id: z.string(),
+      skill_md: z.string().optional(),
+      files: z.array(fileInput).optional(),
+      remove_files: z.array(z.string()).optional(),
+      category: z.string().optional(),
+      tags: z.array(z.string()).optional(),
+    }).strict(),
+    outputSchema: z.object({ result: prResult }),
+    annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: true },
+  }, async ({ skill_id, skill_md, files, remove_files, category, tags }) => opened('update_skill', () => {
+    const writes = deps.writes;
+    if (!writes) throw new Error('Skill writes are not configured.');
+    return updateSkillPr(prContext(), folderId(skill_id), {
+      ...(skill_md !== undefined ? { skillMd: skill_md } : {}),
+      ...(files !== undefined ? { files } : {}),
+      ...(remove_files !== undefined ? { removeFiles: remove_files } : {}),
+      ...(category !== undefined ? { category } : {}),
+      ...(tags !== undefined ? { tags } : {}),
+    }, writes.categories);
+  }));
+
+  mcp.registerTool('delete_skill', {
+    title: 'Delete Skill',
+    description: 'Remove a skill by opening a review pull request. Deletes the skill folder, its catalog entry and its skill-sources.json entry, the same change as Remove in the web UI. confirm must be the skill folder id. Nothing is written to main or to the server disk. The result is the pull request URL.',
+    inputSchema: z.object({ skill_id: z.string(), confirm: z.string() }).strict(),
+    outputSchema: z.object({ result: prResult }),
+    annotations: { readOnlyHint: false, destructiveHint: true, openWorldHint: true },
+  }, async ({ skill_id, confirm }) => opened('delete_skill', () => {
+    const id = folderId(skill_id);
+    if (confirm !== id && confirm !== skill_id) throw new Error('confirm must match the skill id.');
+    return removePr(prContext(), id, { id, confirm: id });
+  }));
+
   if (opts.withCompat) {
     const readOnly = { readOnlyHint: true };
     const wrapped = <T>(tool: string, fn: () => Promise<T>) => fn().catch((exc: unknown) => { throw toolError(tool, exc); });
 
     mcp.registerTool('list_skills', {
       title: 'List Skills',
-      description: 'List served skills: id (served name), category, tags, uri, description, and supporting file paths (relative to the skill folder).',
+      description: 'Read. List served skills: id (served name), category, tags, uri, description, and supporting file paths (relative to the skill folder). This does not change the library. create_skill, update_skill and delete_skill open a review pull request.',
       inputSchema: z.object({}).strict(),
       outputSchema: z.object({ result: z.array(z.record(z.string(), z.unknown())) }),
       annotations: readOnly,
@@ -105,7 +221,7 @@ export function buildServer(deps: Deps, opts: { withCompat: boolean }): McpServe
 
     mcp.registerTool('load_skill', {
       title: 'Load Skill',
-      description: "Return the full SKILL.md of a skill. skill_id is a served name, e.g. 'ce-debug' (old folder ids like 'kw_plan' also work).",
+      description: "Read. Return the full SKILL.md of a skill. skill_id is a served name, e.g. 'ce-debug' (old folder ids like 'kw_plan' also work). This does not change the library.",
       inputSchema: z.object({ skill_id: z.string() }).strict(),
       outputSchema: z.object({ result: z.string() }),
       annotations: readOnly,
@@ -116,7 +232,7 @@ export function buildServer(deps: Deps, opts: { withCompat: boolean }): McpServe
 
     mcp.registerTool('read_skill_file', {
       title: 'Read Skill File',
-      description: "Return the text of a supporting file inside a skill folder, e.g. ('fix-your-skills', 'reference/method.md').",
+      description: "Read. Return the text of a supporting file inside a skill folder, e.g. ('fix-your-skills', 'reference/method.md'). This does not change the library.",
       inputSchema: z.object({ skill_id: z.string(), relative_path: z.string() }).strict(),
       outputSchema: z.object({ result: z.string() }),
       annotations: readOnly,

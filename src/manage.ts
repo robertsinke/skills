@@ -132,25 +132,117 @@ export async function updatePr(ctx: PrContext, id: string, body: unknown): Promi
   const flagged = [...compared.after].filter(([p, f]) => isScript(p, f.mode)).map(([p]) => p);
   return publish(ctx, base, `Update skill: ${id}`, entries, [`Source: https://github.com/${source.repo}/tree/${toSha}/${source.path}`, `From: ${source.sha ?? 'Unknown imported commit'}`, `To: ${toSha}`, '', 'Changed files:', ...compared.files.filter(f => f.status !== 'unchanged').map(f => `- ${f.status}: ${f.path}`), '', 'Scripts to review:', ...(flagged.length ? flagged.map(p => `- ${p}`) : ['- None']), '', 'Local changes that will be overwritten:', ...(compared.localChanges.length ? compared.localChanges.map(p => `- ${p}`) : ['- None'])].join('\n'));
 }
+const via = (ctx: PrContext): string => ctx.requestedBy === 'MCP client' ? 'MCP' : 'the skills web UI';
+
+function requireSkillMd(md: unknown): string {
+  if (typeof md !== 'string' || Buffer.byteLength(md) > 256 * 1024) throw new HttpError(400, 'SKILL.md must be text under 256 KiB.');
+  const fm = parseFrontmatter(md);
+  if (typeof fm.name !== 'string' || !fm.name.trim() || typeof fm.description !== 'string' || !fm.description.trim()) throw new HttpError(400, 'SKILL.md needs frontmatter with name and description.');
+  return md;
+}
+
+function requireCategory(category: unknown, categories: readonly string[]): string {
+  if (typeof category !== 'string' || !categories.includes(category)) throw new HttpError(400, 'Unknown category.');
+  return category;
+}
+
+function requireTags(tags: unknown): string[] {
+  if (!Array.isArray(tags) || tags.length > 12 || tags.some(t => typeof t !== 'string' || !TAG_RE.test(t))) throw new HttpError(400, 'Invalid tags.');
+  return tags as string[];
+}
+
+/** A path inside one skill folder. Rejects anything that could leave that folder. */
+function safeSkillPath(raw: string): string {
+  if (!raw || raw !== raw.trim() || raw.includes('\0') || raw.includes('\\') || raw.startsWith('/') || /^[A-Za-z]:/.test(raw)) throw new HttpError(400, 'Invalid file path.');
+  const parts = raw.split('/');
+  if (parts.some(p => p === '' || p === '.' || p === '..' || p === '.git' || p === '__MACOSX' || p === '.DS_Store' || p === 'node_modules')) throw new HttpError(400, 'Invalid file path.');
+  return raw;
+}
+
 export async function editPr(ctx: PrContext, id: string, body: unknown, categories: readonly string[]): Promise<PrResult> {
   const b = object(body), md = b.skillMd, category = b.category, tags = b.tags;
   if (md === undefined && category === undefined && tags === undefined) throw new HttpError(400, 'Supply a change.');
-  if (md !== undefined) {
-    if (typeof md !== 'string' || Buffer.byteLength(md) > 256 * 1024) throw new HttpError(400, 'SKILL.md must be text under 256 KiB.');
-    const fm = parseFrontmatter(md);
-    if (typeof fm.name !== 'string' || !fm.name.trim() || typeof fm.description !== 'string' || !fm.description.trim()) throw new HttpError(400, 'SKILL.md needs frontmatter with name and description.');
+  const skillMd = md === undefined ? undefined : requireSkillMd(md);
+  const nextCategory = category === undefined ? undefined : requireCategory(category, categories);
+  const nextTags = tags === undefined ? undefined : requireTags(tags);
+  const base = await baseState(ctx), entries: TreeEntry[] = [];
+  const text = await contents(ctx.gh, ctx.targetRepo, base.sha, CATALOG_FILE);
+  if (!hasCatalogKey(text, id)) throw new HttpError(404, `Skill is absent from ${CATALOG_FILE}.`);
+  if (nextCategory !== undefined || nextTags !== undefined) {
+    try { entries.push(blob(CATALOG_FILE, editCatalogEntry(text, id, nextCategory, nextTags))); }
+    catch { throw new HttpError(400, `Cannot safely edit this entry in ${CATALOG_FILE}. Edit SKILL.md separately.`); }
   }
-  if (category !== undefined && (typeof category !== 'string' || !categories.includes(category))) throw new HttpError(400, 'Unknown category.');
-  if (tags !== undefined && (!Array.isArray(tags) || tags.length > 12 || tags.some(t => typeof t !== 'string' || !TAG_RE.test(t)))) throw new HttpError(400, 'Invalid tags.');
+  if (typeof skillMd === 'string') entries.push(blob(`skills/${id}/SKILL.md`, skillMd));
+  return publish(ctx, base, `Edit skill: ${id}`, entries, `Edits ${id} via ${via(ctx)}.`);
+}
+
+/**
+ * Same review pull request as Edit, plus replacement or removal of supporting files.
+ * File paths stay inside `skills/<id>/`. Nothing is written to the base branch.
+ */
+export async function updateSkillPr(ctx: PrContext, id: string, body: unknown, categories: readonly string[]): Promise<PrResult> {
+  const b = object(body);
+  if (b.files === undefined && b.removeFiles === undefined) return editPr(ctx, id, body, categories);
+  const skillMd = b.skillMd === undefined ? undefined : requireSkillMd(b.skillMd);
+  const category = b.category === undefined ? undefined : requireCategory(b.category, categories);
+  const tags = b.tags === undefined ? undefined : requireTags(b.tags);
+  if (b.files !== undefined && !Array.isArray(b.files)) throw new HttpError(400, 'files must be a list.');
+  if (b.removeFiles !== undefined && !Array.isArray(b.removeFiles)) throw new HttpError(400, 'removeFiles must be a list.');
+  const incoming = (b.files ?? []) as unknown[];
+  const removing = (b.removeFiles ?? []) as unknown[];
+  if (incoming.length + removing.length > MAX_FILES) throw new HttpError(400, `Too many files (limit ${MAX_FILES}).`);
+  let md = skillMd;
+  const writes: { path: string; content: string; executable: boolean }[] = [];
+  const seen = new Set<string>();
+  for (const raw of incoming) {
+    const f = object(raw);
+    if (typeof f.path !== 'string' || typeof f.content !== 'string') throw new HttpError(400, 'Every file needs a path and text content.');
+    const path = f.path === 'skill.md' ? 'SKILL.md' : safeSkillPath(f.path);
+    if (seen.has(path)) throw new HttpError(400, `${path} appears twice.`);
+    seen.add(path);
+    if (Buffer.byteLength(f.content) > MAX_SKILL_BYTES) throw new HttpError(400, `${path} is too large.`);
+    if (path === 'SKILL.md') {
+      if (md !== undefined && md !== f.content) throw new HttpError(400, 'SKILL.md was given twice.');
+      md = requireSkillMd(f.content);
+    } else writes.push({ path, content: f.content, executable: f.executable === true });
+  }
+  const removePaths: string[] = [];
+  for (const raw of removing) {
+    if (typeof raw !== 'string') throw new HttpError(400, 'Invalid file path.');
+    const path = safeSkillPath(raw);
+    if (path === 'SKILL.md') throw new HttpError(400, 'Refusing to delete SKILL.md.');
+    if (seen.has(path)) throw new HttpError(400, `${path} is both written and removed.`);
+    removePaths.push(path);
+  }
+  if (md === undefined && category === undefined && tags === undefined && writes.length === 0 && removePaths.length === 0) throw new HttpError(400, 'Supply a change.');
   const base = await baseState(ctx), entries: TreeEntry[] = [];
   const text = await contents(ctx.gh, ctx.targetRepo, base.sha, CATALOG_FILE);
   if (!hasCatalogKey(text, id)) throw new HttpError(404, `Skill is absent from ${CATALOG_FILE}.`);
   if (category !== undefined || tags !== undefined) {
-    try { entries.push(blob(CATALOG_FILE, editCatalogEntry(text, id, category as string | undefined, tags as string[] | undefined))); }
+    try { entries.push(blob(CATALOG_FILE, editCatalogEntry(text, id, category, tags))); }
     catch { throw new HttpError(400, `Cannot safely edit this entry in ${CATALOG_FILE}. Edit SKILL.md separately.`); }
   }
+  const local = await targetFiles(ctx, base.sha, id);
+  for (const path of removePaths) if (!local.has(path)) throw new HttpError(400, `${path} is not in this skill.`);
+  const sizes = new Map<string, number>();
+  for (const [path, file] of local) sizes.set(path, file.size ?? 0);
+  for (const path of removePaths) sizes.delete(path);
+  if (typeof md === 'string') sizes.set('SKILL.md', Buffer.byteLength(md));
+  for (const file of writes) sizes.set(file.path, Buffer.byteLength(file.content));
+  if (!sizes.has('SKILL.md')) throw new HttpError(400, 'A skill needs SKILL.md.');
+  if (sizes.size > MAX_FILES) throw new HttpError(400, `The skill has ${sizes.size} files (limit ${MAX_FILES}).`);
+  const total = [...sizes.values()].reduce((n, size) => n + size, 0);
+  if (total > MAX_SKILL_BYTES) throw new HttpError(400, `The skill is ${(total / 1048576).toFixed(1)} MiB (limit ${MAX_SKILL_BYTES / 1048576} MiB).`);
   if (typeof md === 'string') entries.push(blob(`skills/${id}/SKILL.md`, md));
-  return publish(ctx, base, `Edit skill: ${id}`, entries, `Edits ${id} via the skills web UI.`);
+  for (const file of writes) entries.push({ path: `skills/${id}/${file.path}`, mode: file.executable ? '100755' : '100644', type: 'blob', content: file.content });
+  for (const path of removePaths) entries.push({ path: `skills/${id}/${path}`, mode: '100644', type: 'blob', sha: null });
+  const changed = [
+    ...(typeof md === 'string' ? ['SKILL.md'] : []),
+    ...writes.map(file => file.path),
+    ...removePaths.map(path => `removed ${path}`),
+    ...(category !== undefined || tags !== undefined ? ['catalog entry'] : []),
+  ];
+  return publish(ctx, base, `Edit skill: ${id}`, entries, `Edits ${id} via ${via(ctx)}.\n\nChanged:\n${changed.map(line => `- ${line}`).join('\n')}`);
 }
 export async function removePr(ctx: PrContext, id: string, body: unknown): Promise<PrResult> {
   if (object(body).confirm !== id) throw new HttpError(400, 'Confirmation must match the skill id.');
@@ -160,5 +252,5 @@ export async function removePr(ctx: PrContext, id: string, body: unknown): Promi
   entries.push(blob(CATALOG_FILE, removeCatalogEntry(text, id)));
   for (const path of (await targetFiles(ctx, base.sha, id)).keys()) entries.push({ path: `skills/${id}/${path}`, mode: '100644', type: 'blob', sha: null });
   const sources = await sourcesAt(ctx, base.sha); delete sources[id]; entries.push(blob('skill-sources.json', sorted(sources)));
-  return publish(ctx, base, `Remove skill: ${id}`, entries, `Removes ${id} and its catalog entry via the skills web UI.`);
+  return publish(ctx, base, `Remove skill: ${id}`, entries, `Removes ${id} and its catalog entry via ${via(ctx)}.`);
 }
