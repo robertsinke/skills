@@ -99,7 +99,7 @@ skills:
   kw_work: {category: knowledge, tags: [pack:kw], name: kw-work}
   lfg: {category: engineering, tags: [pack:ce, pipeline]}
   macos-computer-use: {category: agents, tags: [tools, requires:macos, requires:local]}
-  manage-skills: {category: agents, tags: [skills, requires:local]}
+  manage-skills: {category: agents, tags: [skills]}
   mcp-builder: {category: engineering, tags: [agents, mcp]}
   mece: {category: knowledge, tags: [thinking, consulting]}
   monologue-notes: {category: knowledge, tags: [pack:monologue, requires:monologue]}
