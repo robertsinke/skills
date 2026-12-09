@@ -71,6 +71,7 @@ skills:
   frontend-design: {category: engineering, tags: []}
   grill-me: {category: product, tags: [thinking]}
   grill-with-docs: {category: product, tags: [domain-language]}
+  guardrails: {category: communication, tags: []}
   handoff: {category: agents, tags: [sessions]}
   hooks-use: {category: agents, tags: [harness]}
   html-explainer-video: {category: design, tags: [video]}
