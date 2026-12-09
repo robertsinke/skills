@@ -33,7 +33,7 @@ jobs:
 
       - run: npm ci
 
-      - name: Open update pull requests
+      - name: Record the scan, then open update pull requests
         env:
           # A fine-grained PAT in SKILLS_UPDATE_TOKEN lets CI and SkillSpector
           # run on the new pull requests. github.token does not.

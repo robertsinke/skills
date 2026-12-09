@@ -2,8 +2,9 @@ const list = document.querySelector('#list');
 const columns = document.querySelector('#columns');
 const preview = document.querySelector('#preview');
 const search = document.querySelector('#skill-search');
-const fields = [['name', 'Name'], ['description', 'Description'], ['category', 'Category'], ['tags', 'Tags']];
+const fields = [['name', 'Name'], ['description', 'Description'], ['category', 'Category'], ['tags', 'Tags'], ['scan', 'Scan']];
 let skills = [];
+let scanState = { skills: {}, scannedAt: null, message: null, prError: null };
 let selected = '';
 let sortKey = 'name';
 let descending = false;
@@ -21,14 +22,17 @@ function renderList() {
     th.append(button); columns.append(th);
   }
   const query = search.value.trim().toLowerCase();
-  const visible = skills.filter(skill => [skill.name, skill.description, skill.category, ...skill.tags].join(' ').toLowerCase().includes(query));
-  visible.sort((a, b) => String(a[sortKey]).localeCompare(String(b[sortKey]), undefined, { sensitivity: 'base' }) * (descending ? -1 : 1) || a.name.localeCompare(b.name));
+  const visible = skills.filter(skill => [skill.name, skill.description, skill.category, ...skill.tags, scanText(scanState.skills[skill.id])].join(' ').toLowerCase().includes(query));
+  const value = skill => sortKey === 'scan' ? scanText(scanState.skills[skill.id]) : String(skill[sortKey]);
+  visible.sort((a, b) => value(a).localeCompare(value(b), undefined, { sensitivity: 'base' }) * (descending ? -1 : 1) || a.name.localeCompare(b.name));
   list.replaceChildren();
-  if (!visible.length) { const row = document.createElement('tr'); const cell = element('td', 'No skill matches.'); cell.colSpan = 4; row.append(cell); list.append(row); }
+  if (!visible.length) { const row = document.createElement('tr'); const cell = element('td', 'No skill matches.'); cell.colSpan = 5; row.append(cell); list.append(row); }
   for (const skill of visible) {
     const row = element('tr', '', 'skill'); row.tabIndex = 0; row.setAttribute('aria-selected', String(selected === skill.id));
     const description = element('td', '', 'desc'); const span = element('span', skill.description); span.title = skill.description; description.append(span);
-    row.append(element('td', skill.name, 'name clip'), description, element('td', skill.category, 'clip'), element('td', skill.tags.join(', '), 'clip'));
+    const scan = scanState.skills[skill.id];
+    const scanCell = element('td', scanText(scan), scan?.updateStatus === 'update_available' ? 'needs' : 'clip');
+    row.append(element('td', skill.name, 'name clip'), description, element('td', skill.category, 'clip'), element('td', skill.tags.join(', '), 'clip'), scanCell);
     row.addEventListener('click', () => openSkill(skill));
     row.addEventListener('keydown', event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openSkill(skill); } });
     list.append(row);
@@ -48,9 +52,35 @@ async function openSkill(skill) {
     preview.scrollIntoView({ behavior: 'smooth', block: 'start' });
   } catch { if (current === request) preview.replaceChildren(element('p', 'Could not load this skill. Try again.', 'sub')); }
 }
+function scanText(scan) {
+  if (!scan) return 'No scan';
+  const label = scan.localOnly || scan.updateStatus === 'local_only' ? 'Local only'
+    : scan.updateStatus === 'update_available' ? 'Needs update'
+    : scan.updateStatus === 'source_gone' ? 'Source gone'
+    : scan.updateStatus === 'error' ? 'Scan error'
+    : scan.updateStatus === 'not_scanned' ? 'No successful scan'
+    : 'Up to date';
+  const when = scan.lastCheckedAt ? ` · ${scan.lastCheckedAt.replace('T', ' ').slice(0, 16)} UTC` : '';
+  return label + when;
+}
+function renderScanNote() {
+  let note = document.querySelector('#scan-note');
+  if (!note) { note = element('p', '', 'note'); note.id = 'scan-note'; document.querySelector('#subtitle').after(note); }
+  note.hidden = !scanState.message;
+  note.textContent = scanState.message || '';
+}
 search.addEventListener('input', renderList);
 document.addEventListener('keydown', event => { if (event.key !== '/' || event.metaKey || event.ctrlKey || event.altKey || ['INPUT', 'TEXTAREA'].includes(document.activeElement?.tagName) || document.activeElement?.isContentEditable) return; event.preventDefault(); search.focus(); });
-fetch('/api/skills').then(response => { if (!response.ok) throw new Error(); return response.json(); }).then(data => { skills = data; document.querySelector('#subtitle').textContent = `You have ${skills.length} ${skills.length === 1 ? 'skill' : 'skills'}.`; renderList(); }).catch(() => { document.querySelector('#subtitle').textContent = 'Could not load skills. Reload the page to try again.'; list.replaceChildren(); });
+Promise.all([
+  fetch('/api/skills').then(response => { if (!response.ok) throw new Error(); return response.json(); }),
+  fetch('/api/scans').then(response => response.ok ? response.json() : null).catch(() => null),
+]).then(([data, scans]) => {
+  skills = data;
+  if (scans) scanState = scans;
+  document.querySelector('#subtitle').textContent = `You have ${skills.length} ${skills.length === 1 ? 'skill' : 'skills'}.`;
+  renderScanNote();
+  renderList();
+}).catch(() => { document.querySelector('#subtitle').textContent = 'Could not load skills. Reload the page to try again.'; list.replaceChildren(); });
 
 async function managementApi(path, body) {
   const response = await fetch(path, body === undefined ? undefined : { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
@@ -75,6 +105,11 @@ async function manageSkill(skill, current) {
   try {
     const source = await managementApi(`/api/skills/${encodeURIComponent(id)}/source`);
     if (current !== request) return;
+    const recorded = scanState.skills[skill.id];
+    if (recorded && !recorded.localOnly) {
+      const detail = recorded.lastCheckError || recorded.detail;
+      actions.append(element('span', detail ? `${scanText(recorded)} — ${detail}` : scanText(recorded), 'meta'));
+    }
     if (source.localOnly) actions.append(element('span', 'Local only, no upstream source recorded', 'meta'));
     else {
       const check = element('button', 'Check for updates', 'btn'); check.type = 'button';

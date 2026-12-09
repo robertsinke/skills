@@ -22,6 +22,7 @@ import {
   type PullRef,
   type TreeWrite,
 } from '../src/updates.js';
+import { SCAN_BRANCH, publishScan, recordsFromRun, type ScanDocument } from '../src/scanStatus.js';
 
 const dry = process.argv.includes('--dry-run') || ['1', 'true', 'yes'].includes(process.env.DRY_RUN ?? '');
 const targetRepo = process.env.SKILLS_GITHUB_REPO || 'robertsinke/skills';
@@ -214,29 +215,58 @@ async function main(): Promise<void> {
   }
   const schedule = scheduleUnits(classified, pulls, now);
   console.log(formatPlan(schedule));
+  const scannedAt = new Date(now).toISOString();
+  const doc: ScanDocument = {
+    version: 1,
+    scannedAt,
+    tokenSource: auth.source,
+    prError: null,
+    skills: recordsFromRun(Object.keys(sources), classified, scannedAt),
+  };
   if (dry) {
-    console.log('Dry run: created nothing.');
+    const needs = Object.values(doc.skills).filter(skill => skill.updateStatus === 'update_available').length;
+    console.log(`Dry run: created nothing. Would record ${Object.keys(doc.skills).length} sourced skills (${needs} need an update) on ${SCAN_BRANCH}.`);
     return;
   }
-  if (base !== 'main' && base !== process.env.SKILLS_GITHUB_BASE) throw new Error(`Refusing to write the base branch (${base}).`);
-  const ref = await gh.api<{ object: { sha: string } }>(`/repos/${targetRepo}/git/ref/heads/${encodeURIComponent(base).replace(/%2F/g, '/')}`, 'Base branch');
-  const commit = await gh.api<{ tree: { sha: string } }>(`/repos/${targetRepo}/git/commits/${ref.object.sha}`, 'Base commit');
-  for (const unit of schedule.open) {
-    const branch = updateBranch(unit.slug, unit.upstreamSha);
-    assertUpdateBranch(branch, base);
-    const entries = await fileWrites(gh, unit, sources);
-    const result = await publishUpdate({
-      gh,
-      targetRepo,
-      base,
-      baseSha: ref.object.sha,
-      baseTree: commit.tree.sha,
-      branch,
-      title: updateTitle(unit),
-      body: updatePrBody(unit, sources),
-      entries,
-    });
-    console.log(`Opened ${result.url}`);
+  let prError: string | null = null;
+  try {
+    if (base !== 'main' && base !== process.env.SKILLS_GITHUB_BASE) throw new Error(`Refusing to write the base branch (${base}).`);
+    const ref = await gh.api<{ object: { sha: string } }>(`/repos/${targetRepo}/git/ref/heads/${encodeURIComponent(base).replace(/%2F/g, '/')}`, 'Base branch');
+    const commit = await gh.api<{ tree: { sha: string } }>(`/repos/${targetRepo}/git/commits/${ref.object.sha}`, 'Base commit');
+    for (const unit of schedule.open) {
+      const branch = updateBranch(unit.slug, unit.upstreamSha);
+      assertUpdateBranch(branch, base);
+      const entries = await fileWrites(gh, unit, sources);
+      const result = await publishUpdate({
+        gh,
+        targetRepo,
+        base,
+        baseSha: ref.object.sha,
+        baseTree: commit.tree.sha,
+        branch,
+        title: updateTitle(unit),
+        body: updatePrBody(unit, sources),
+        entries,
+      });
+      console.log(`Opened ${result.url}`);
+    }
+  } catch (error) {
+    prError = error instanceof Error ? error.message : String(error);
+  }
+  doc.prError = prError;
+  try {
+    await publishScan(gh, targetRepo, doc);
+    console.log(`Recorded scan on ${SCAN_BRANCH} at ${scannedAt}.`);
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    console.error(`Could not record the scan on branch ${SCAN_BRANCH}: ${message}`);
+    console.error('The previous scan, if any, is unchanged. Set the Actions secret SKILLS_UPDATE_TOKEN with contents write on this repository. A failed run must not pretend a new scan was saved. The default GITHUB_TOKEN cannot open pull requests here.');
+    process.exit(1);
+  }
+  if (prError) {
+    console.error(prError);
+    console.error('Upstream status was saved on skills-scan. Opening update pull requests failed. Set SKILLS_UPDATE_TOKEN; the default GITHUB_TOKEN cannot open pull requests in this repository.');
+    process.exit(1);
   }
 }
 
