@@ -6,6 +6,13 @@
     "sha": "bf1ff076e25f8da4a339eb1c8cf03361fea5ea4c",
     "importedAt": "2026-11-24T12:52:54.401Z"
   },
+  "be-delusional": {
+    "repo": "dannymac180/skills",
+    "path": "be-delusional",
+    "ref": "HEAD",
+    "sha": "4f66c0a2bc72346b892dad464bfa994413d683e3",
+    "importedAt": "2026-12-08T23:03:23.718Z"
+  },
   "brandkit": {
     "repo": "leonxlnx/imagegen-skills",
     "path": "skills/brandkit",
