@@ -95,6 +95,33 @@ const mail = { 'cf-access-authenticated-user-email': 'test@example.com' };
 const post = (app: App, path: string, body: unknown, headers: Record<string, string> = mail) => raw(app, { method: 'POST', path, body, headers, auth: false });
 const req = (over: Record<string, unknown> = {}) => ({ ...archive([{ path: 'new-skill/SKILL.md', data: md() }, { path: 'new-skill/scripts/go.sh', data: '#!/bin/sh\n', mode: 0o100755 }]), category: 'engineering', tags: ['up'], ...over });
 
+describe('single .md upload', () => {
+  const b64 = (s: string): string => Buffer.from(s).toString('base64');
+  it('stores a bare foo.md as SKILL.md, via files and via archive, with the id from the frontmatter name', () => {
+    for (const body of [{ name: 'foo.md', files: [{ path: 'foo.md', content: b64(md('Cool Thing')) }] }, { name: 'foo.md', archive: b64(md('Cool Thing')) }]) {
+      const s = parseUpload(body);
+      expect(s.files.map(f => f.path)).toEqual(['SKILL.md']);
+      expect(s.id).toBe('cool-thing');
+      expect(s.description).toBe('Does a demo thing.');
+    }
+  });
+  it('strips folders around a lone .md and falls back to the file name for the id', () => {
+    const s = parseUpload({ name: 'somefolder', files: [{ path: 'somefolder/sub/My_Notes.MD', content: b64('---\nname: "!!!"\ndescription: d\n---\n') }] });
+    expect(s.files.map(f => f.path)).toEqual(['SKILL.md']);
+    expect(s.id).toBe('my-notes');
+    expect(() => parseUpload({ name: 'x.md', archive: b64('# no frontmatter') })).toThrow(/frontmatter/);
+  });
+  it('rejects a bare .md without frontmatter', () => {
+    expect(() => parseUpload({ name: 'foo.md', files: [{ path: 'foo.md', content: b64('# nothing') }] })).toThrow(/frontmatter/);
+  });
+  it('still rejects a .md plus other loose files without SKILL.md', () => {
+    expect(() => parseUpload(files({ 'foo.md': md(), 'notes.txt': 'x' }))).toThrow(/No SKILL.md/);
+  });
+  it('keeps a bare SKILL.md working', () => {
+    expect(parseUpload(files({ 'SKILL.md': md('Bare One') })).id).toBe('bare-one');
+  });
+});
+
 describe('upload API', () => {
   let app: App, gh: ReturnType<typeof fake>, noToken: App;
   beforeAll(async () => { gh = fake(); app = await startFixtureApp({ githubToken: 'test' }, { fetch: gh.fetcher }); noToken = await startFixtureApp({}, { fetch: gh.fetcher }); });

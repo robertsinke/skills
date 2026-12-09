@@ -213,24 +213,81 @@ async function searchSkillsSh() {
   } catch (error) { box.replaceChildren(make('div', error.message, 'note warn')); }
 }
 
-// Upload: a .zip / .skill archive or a skill folder, as in Skills Manager's local install. One skill at a time.
+// Upload: a .zip / .skill archive, a skill folder or a single .md file, as in Skills Manager's local install. One skill at a time.
 // The file is read in the browser and sent as base64 JSON. The server only parses it and opens a pull request.
 const toBase64 = buffer => { let out = ''; const bytes = new Uint8Array(buffer); for (let i = 0; i < bytes.length; i += 0x8000) out += String.fromCharCode(...bytes.subarray(i, i + 0x8000)); return btoa(out); };
+const isArchiveName = name => /\.(zip|skill)$/i.test(name);
+const readEntryFile = entry => new Promise((resolve, reject) => entry.file(resolve, reject));
+// readEntries returns at most ~100 entries per call: call it until it returns an empty batch.
+async function readDirEntries(dir) {
+  const reader = dir.createReader(); const all = [];
+  for (;;) { const batch = await new Promise((resolve, reject) => reader.readEntries(resolve, reject)); if (!batch.length) return all; all.push(...batch); }
+}
+async function walkEntry(entry, prefix, out) {
+  if (entry.isFile) { out.push({ path: prefix + entry.name, file: await readEntryFile(entry) }); return; }
+  if (entry.isDirectory) for (const child of await readDirEntries(entry)) await walkEntry(child, `${prefix}${entry.name}/`, out);
+}
+// Turns picked or dropped items ([{path, file}]) into the upload payload and previews it.
+async function sendUpload(items, name) {
+  if (!items.length) return;
+  if (items.length === 1 && isArchiveName(items[0].file.name) && items[0].path === items[0].file.name) {
+    const file = items[0].file; return uploadPreview({ name: file.name, archive: toBase64(await file.arrayBuffer()) });
+  }
+  const files = await Promise.all(items.map(async it => ({ path: it.path, content: toBase64(await it.file.arrayBuffer()) })));
+  uploadPreview({ name: name || items[0].path.split('/')[0] || 'upload', files });
+}
 function buildUpload() {
   const pane = make('div'); uploadResult = make('div'); uploadResult.setAttribute('aria-live', 'polite');
-  pane.append(make('p', 'Choose a .zip or .skill archive, or a skill folder. It must hold one skill with a SKILL.md that has a name and a description. Nothing in it is run. Nothing is published until the pull request is merged. New ids only: an upload never replaces an existing skill.', 'meta'));
-  const bar = make('div', '', 'actions');
-  const archiveInput = document.createElement('input'); archiveInput.type = 'file'; archiveInput.accept = '.zip,.skill'; archiveInput.setAttribute('aria-label', 'Skill archive (.zip or .skill)');
-  const folderInput = document.createElement('input'); folderInput.type = 'file'; folderInput.setAttribute('webkitdirectory', ''); folderInput.setAttribute('aria-label', 'Skill folder');
-  archiveInput.addEventListener('change', async () => { const file = archiveInput.files[0]; if (file) uploadPreview({ name: file.name, archive: toBase64(await file.arrayBuffer()) }); });
-  folderInput.addEventListener('change', async () => {
-    const list = [...folderInput.files]; if (!list.length) return;
-    const files = await Promise.all(list.map(async file => ({ path: file.webkitRelativePath || file.name, content: toBase64(await file.arrayBuffer()) })));
-    uploadPreview({ name: list[0].webkitRelativePath.split('/')[0] || 'folder', files });
+  pane.append(make('p', 'Drop or choose a .zip or .skill archive, a skill folder, or a single .md file (with a frontmatter name and description). It must hold one skill with a SKILL.md that has a name and a description. Nothing in it is run. Nothing is published until the pull request is merged. New ids only: an upload never replaces an existing skill.', 'meta'));
+  const fileInput = document.createElement('input'); fileInput.type = 'file'; fileInput.accept = '.zip,.skill,.md,text/markdown'; fileInput.hidden = true; fileInput.setAttribute('aria-label', 'Skill file (.zip, .skill or .md)');
+  const folderInput = document.createElement('input'); folderInput.type = 'file'; folderInput.setAttribute('webkitdirectory', ''); folderInput.hidden = true; folderInput.setAttribute('aria-label', 'Skill folder');
+  fileInput.addEventListener('change', async () => {
+    const list = [...fileInput.files]; fileInput.value = '';
+    await sendUpload(list.map(file => ({ path: file.name, file })), list[0]?.name);
   });
-  const a = make('label', '', 'meta'); a.append(make('span', 'Archive '), archiveInput);
-  const f = make('label', '', 'meta'); f.append(make('span', 'Folder '), folderInput);
-  bar.append(a, f); pane.append(bar, uploadResult);
+  folderInput.addEventListener('change', async () => {
+    const list = [...folderInput.files]; folderInput.value = '';
+    await sendUpload(list.map(file => ({ path: file.webkitRelativePath || file.name, file })), list[0]?.webkitRelativePath.split('/')[0]);
+  });
+  const wrap = make('div', '', 'dropwrap');
+  const zone = make('button', '', 'dropzone'); zone.type = 'button';
+  zone.setAttribute('aria-haspopup', 'menu'); zone.setAttribute('aria-expanded', 'false');
+  zone.append(make('strong', 'Drop a skill here, or click to choose'), make('span', '.zip, .skill, .md or a folder', 'meta'));
+  const menu = make('div', '', 'dropmenu'); menu.setAttribute('role', 'menu'); menu.hidden = true;
+  const items = [];
+  for (const [label, input] of [['File', fileInput], ['Folder', folderInput]]) {
+    const item = make('button', label, 'dropitem'); item.type = 'button'; item.setAttribute('role', 'menuitem'); item.tabIndex = -1;
+    item.addEventListener('click', () => { close(); input.click(); });
+    items.push(item); menu.append(item);
+  }
+  const close = (refocus = false) => { menu.hidden = true; zone.setAttribute('aria-expanded', 'false'); document.removeEventListener('click', outside, true); document.removeEventListener('keydown', onKey, true); if (refocus) zone.focus(); };
+  const outside = event => { if (!wrap.contains(event.target)) close(); };
+  const onKey = event => {
+    if (event.key === 'Escape') { event.preventDefault(); close(true); return; }
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') { event.preventDefault(); const at = items.indexOf(document.activeElement); items[(at + (event.key === 'ArrowDown' ? 1 : items.length - 1)) % items.length].focus(); }
+  };
+  const open = () => { menu.hidden = false; zone.setAttribute('aria-expanded', 'true'); document.addEventListener('click', outside, true); document.addEventListener('keydown', onKey, true); items[0].focus(); };
+  zone.addEventListener('click', () => menu.hidden ? open() : close());
+  zone.addEventListener('dragover', event => { event.preventDefault(); zone.classList.add('over'); });
+  zone.addEventListener('dragleave', () => zone.classList.remove('over'));
+  zone.addEventListener('drop', async event => {
+    event.preventDefault(); zone.classList.remove('over'); close();
+    const dropped = [...event.dataTransfer.items].filter(i => i.kind === 'file');
+    const entries = dropped.map(i => i.webkitGetAsEntry?.()); // must be read synchronously, before any await
+    const plain = [...event.dataTransfer.files];
+    try {
+      const out = [];
+      if (entries.length && entries.every(Boolean)) for (const entry of entries) await walkEntry(entry, '', out);
+      else for (const file of plain) out.push({ path: file.name, file });
+      const folders = entries.filter(e => e?.isDirectory);
+      await sendUpload(out, folders.length === 1 && entries.length === 1 ? folders[0].name : out[0]?.file.name);
+    } catch (error) { uploadResult.replaceChildren(make('div', error.message || 'Could not read the dropped items.', 'note warn')); }
+  });
+  wrap.append(zone, menu, fileInput, folderInput);
+  // Dropping outside the zone must not make the browser open the file and leave the page.
+  const stray = event => { if (!zone.contains(event.target) && document.contains(pane)) event.preventDefault(); };
+  window.addEventListener('dragover', stray); window.addEventListener('drop', stray);
+  pane.append(wrap, uploadResult);
   return pane;
 }
 async function uploadPreview(payload) {
