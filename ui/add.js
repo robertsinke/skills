@@ -238,7 +238,7 @@ async function sendUpload(items, name) {
 }
 function buildUpload() {
   const pane = make('div'); uploadResult = make('div'); uploadResult.setAttribute('aria-live', 'polite');
-  pane.append(make('p', 'Drop or choose a .zip or .skill archive, a skill folder, or a single .md file (with a frontmatter name and description). It must hold one skill with a SKILL.md that has a name and a description. Nothing in it is run. Nothing is published until the pull request is merged. New ids only: an upload never replaces an existing skill.', 'meta'));
+  pane.append(make('p', 'Drop or choose a .zip or .skill archive, a skill folder, or a single .md file. It must be one skill: a SKILL.md (or a single .md file) with frontmatter that has a name and a description. Nothing in it is run. Nothing is published until the pull request is merged. New ids only: an upload never replaces an existing skill.', 'meta'));
   const fileInput = document.createElement('input'); fileInput.type = 'file'; fileInput.accept = '.zip,.skill,.md,text/markdown'; fileInput.hidden = true; fileInput.setAttribute('aria-label', 'Skill file (.zip, .skill or .md)');
   const folderInput = document.createElement('input'); folderInput.type = 'file'; folderInput.setAttribute('webkitdirectory', ''); folderInput.hidden = true; folderInput.setAttribute('aria-label', 'Skill folder');
   fileInput.addEventListener('change', async () => {
@@ -285,7 +285,7 @@ function buildUpload() {
   });
   wrap.append(zone, menu, fileInput, folderInput);
   // Dropping outside the zone must not make the browser open the file and leave the page.
-  const stray = event => { if (!zone.contains(event.target) && document.contains(pane)) event.preventDefault(); };
+  const stray = event => { if (!zone.contains(event.target) && pane.contains(event.target) && !pane.hidden && !view.hidden) event.preventDefault(); };
   window.addEventListener('dragover', stray); window.addEventListener('drop', stray);
   pane.append(wrap, uploadResult);
   return pane;

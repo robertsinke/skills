@@ -105,8 +105,11 @@ describe('single .md upload', () => {
       expect(s.description).toBe('Does a demo thing.');
     }
   });
-  it('strips folders around a lone .md and falls back to the file name for the id', () => {
-    const s = parseUpload({ name: 'somefolder', files: [{ path: 'somefolder/sub/My_Notes.MD', content: b64('---\nname: "!!!"\ndescription: d\n---\n') }] });
+  it('rejects a folder upload holding only a non-SKILL .md', () => {
+    expect(() => parseUpload({ name: 'myfolder', files: [{ path: 'myfolder/readme.md', content: b64(md()) }] })).toThrow(/No SKILL.md found/);
+  });
+  it('falls back to the file name for the id of a bare .md', () => {
+    const s = parseUpload({ name: 'My_Notes.MD', files: [{ path: 'My_Notes.MD', content: b64('---\nname: "!!!"\ndescription: d\n---\n') }] });
     expect(s.files.map(f => f.path)).toEqual(['SKILL.md']);
     expect(s.id).toBe('my-notes');
     expect(() => parseUpload({ name: 'x.md', archive: b64('# no frontmatter') })).toThrow(/frontmatter/);

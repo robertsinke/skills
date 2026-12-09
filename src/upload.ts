@@ -99,11 +99,11 @@ export function skillFromEntries(entries: { path: string; bytes: Buffer; executa
     const last = parts[parts.length - 1]!;
     if ((last === 'SKILL.md' || last === 'skill.md') && parts.length - 1 <= MAX_DEPTH) roots.add(parts.slice(0, -1).join('/'));
   }
-  // A lone .md file (no SKILL.md anywhere) is the skill itself: stored at the root as SKILL.md.
+  // A lone .md file (no SKILL.md anywhere) at the root of the upload (not inside a folder) is the skill itself: stored at the root as SKILL.md.
   let loneMdBase = '';
-  if (loneMd && roots.size === 0 && items.length === 1 && /\.md$/i.test(items[0]!.path)) {
+  if (loneMd && roots.size === 0 && items.length === 1 && !items[0]!.path.includes('/') && /\.md$/i.test(items[0]!.path)) {
     const only = items[0]!;
-    loneMdBase = only.path.split('/').pop()!.replace(/\.md$/i, '');
+    loneMdBase = only.path.replace(/\.md$/i, '');
     items = [{ path: 'SKILL.md', bytes: only.bytes, executable: false }];
     roots.add('');
   }
