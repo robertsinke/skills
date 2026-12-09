@@ -66,6 +66,7 @@ skills:
   executive-feedback: {category: communication, tags: []}
   executor-mcp-gateway: {category: agents, tags: [tools, requires:executor]}
   familiar: {category: operations, tags: [memory, requires:local]}
+  find-the-real-need: {category: operations, tags: [discovery, stakeholders, analysis]}
   fix-your-harness: {category: agents, tags: [skills, harness]}
   fix-your-skills: {category: agents, tags: [skills]}
   floorplan: {category: engineering, tags: [diagrams, architecture]}
