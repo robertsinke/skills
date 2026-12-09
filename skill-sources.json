@@ -342,6 +342,13 @@
     "sha": "fe3b143d813e0d9f0b22531e4e4c5f239745d643",
     "importedAt": "2026-08-26T16:13:43.287Z"
   },
+  "interaction-design": {
+    "repo": "poteto/noodle",
+    "path": ".agents/skills/interaction-design",
+    "ref": "HEAD",
+    "sha": "82d2921c52370f23f29086de81ccfb600939c037",
+    "importedAt": "2026-12-08T22:59:49.071Z"
+  },
   "knowledge-base": {
     "repo": "inkeep/open-knowledge-skills",
     "path": "skills/starter-packs/knowledge-base/knowledge-base",
