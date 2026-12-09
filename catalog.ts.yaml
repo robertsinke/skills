@@ -18,6 +18,7 @@ categories:
   - agents
   - modes
 skills:
+  artifact-revision-histories: {category: operations, tags: [discovery, stakeholders, analysis]}
   baoyu-article-illustrator: {category: design, tags: [images, writing]}
   be-delusional: {category: engineering, tags: []}
   beautiful-shadows: {category: design, tags: [frontend]}
