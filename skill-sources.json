@@ -608,6 +608,13 @@
     "sha": "e7f0b58a4b8ad0764d9478b069fe6e48b99c320f",
     "importedAt": "2026-08-05T12:54:41.908Z"
   },
+  "unslop": {
+    "repo": "poteto/noodle",
+    "path": ".agents/skills/unslop",
+    "ref": "HEAD",
+    "sha": "82d2921c52370f23f29086de81ccfb600939c037",
+    "importedAt": "2026-12-08T22:58:49.712Z"
+  },
   "visual-design-foundations": {
     "repo": "wshobson/agents",
     "path": "plugins/ui-design/skills/visual-design-foundations",

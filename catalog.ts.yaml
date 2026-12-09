@@ -140,6 +140,7 @@ skills:
   typesafe-ai: {category: engineering, tags: [ai, sdk]}
   ub-mode: {category: modes, tags: [engineering]}
   ubiquitous-language: {category: product, tags: [domain-language, user-invoked]}
+  unslop: {category: engineering, tags: []}
   visual-design-foundations: {category: design, tags: []}
   voice-inbox: {category: operations, tags: [pack:monologue]}
   wait-what: {category: modes, tags: [user-invoked]}
