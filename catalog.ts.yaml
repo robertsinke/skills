@@ -127,6 +127,7 @@ skills:
   skill-usage-feedback: {category: agents, tags: [skills, requires:local]}
   tdd: {category: engineering, tags: [testing]}
   teach: {category: knowledge, tags: [learning, user-invoked]}
+  teach-me-anything: {category: knowledge, tags: []}
   to-issues: {category: product, tags: [issues]}
   to-prd: {category: product, tags: [issues]}
   today: {category: operations, tags: [daily, personal]}
