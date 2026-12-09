@@ -47,8 +47,11 @@ All other skills live in `skills/<id>/SKILL.md`; use the MCP server's
 ## Central Skills MCP server
 
 The TypeScript server in `src/` serves every skill in `skills/` to any MCP
-client over Streamable HTTP at `/mcp`. Read-only: it returns file text and
-never runs skill scripts. Production runs `node dist/main.js`.
+client over Streamable HTTP at `/mcp`. It returns file text and never runs
+skill scripts. `list_skills`, `load_skill` and `read_skill_file` are the read
+operations. `create_skill`, `update_skill` and `delete_skill` open a review
+pull request; they do not write to `main` or to the server disk. Production
+runs `node dist/main.js`.
 
 Public URL: **<https://skills.inhouse.works/mcp>**
 
@@ -234,9 +237,12 @@ Skills that fail the spec are left out of the extension with a startup
 
 | Tool | Returns |
 |---|---|
-| `list_skills()` | `[{id, name, category, tags, uri, description, files, metadata?}]` - `files` are relative to the skill folder |
-| `load_skill(skill_id)` | full `SKILL.md` |
-| `read_skill_file(skill_id, relative_path)` | text of one file in the skill folder |
+| `list_skills()` | Read. `[{id, name, category, tags, uri, description, files, metadata?}]` - `files` are relative to the skill folder |
+| `load_skill(skill_id)` | Read. full `SKILL.md` |
+| `read_skill_file(skill_id, relative_path)` | Read. text of one file in the skill folder |
+| `create_skill(skill_md, category, files?, id?, tags?)` | Opens a review pull request that adds the skill. Returns the pull request URL |
+| `update_skill(skill_id, skill_md?, files?, remove_files?, category?, tags?)` | Opens a review pull request that replaces SKILL.md, writes or removes files, and can change category and tags. Returns the pull request URL |
+| `delete_skill(skill_id, confirm)` | Opens a review pull request that removes the skill folder, its catalog entry and its `skill-sources.json` entry. `confirm` must match the skill id. Returns the pull request URL |
 
 | Resource template | Mirrors |
 |---|---|

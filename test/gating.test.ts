@@ -5,7 +5,7 @@ import { SkillsClient } from '@modelcontextprotocol/client/ext/skills';
 import { CLIENT_CAPABILITIES_META_KEY } from '@modelcontextprotocol/client';
 import type { App } from '../src/app.js';
 import { GUARD_MESSAGE, legacyExtClient, modernExtClient } from '../src/router.js';
-import { COMPAT_TOOLS, INSTRUCTIONS, SKILLS_EXT } from '../src/surface.js';
+import { COMPAT_TOOLS, INSTRUCTIONS, SKILLS_EXT, WRITE_TOOLS } from '../src/surface.js';
 import { ERAS, FIXTURE_SKILLS, KEY, connect, extCaps, initializeBody, legacyInit, raw, rpc, startFixtureApp } from './helpers.js';
 
 let app: App;
@@ -19,7 +19,7 @@ for (const era of ERAS) {
   describe(`era ${era}`, () => {
     it('extension client: compat tools and legacy templates hidden, skills/list works, digests verify', async () => {
       const c = await connect(app, { ext: true, era });
-      expect(await names(c)).toEqual(['suggest_skills']);
+      expect(await names(c)).toEqual(['suggest_skills', ...WRITE_TOOLS]);
       const tpl = (await c.listResourceTemplates()).resourceTemplates;
       expect(tpl.map((t) => t.name)).toEqual([SKILLS_EXT]);
       const sc = new SkillsClient(c);
@@ -54,7 +54,7 @@ for (const era of ERAS) {
 
     it('plain client: compat tools and legacy templates present, outputs match the Python shape', async () => {
       const c = await connect(app, { ext: false, era });
-      expect((await names(c)).sort()).toEqual(['list_skills', 'load_skill', 'read_skill_file', 'suggest_skills']);
+      expect((await names(c)).sort()).toEqual([...COMPAT_TOOLS, 'suggest_skills', ...WRITE_TOOLS].sort());
       const tpl = (await c.listResourceTemplates()).resourceTemplates;
       expect(tpl.map((t) => [t.name, t.uriTemplate])).toEqual([
         ['skill_resource', 'skill://{skill_id*}'],
@@ -120,7 +120,7 @@ for (const era of ERAS) {
 }
 
 describe('clients whose capabilities are unknown get the full compat set', () => {
-  const full = ['list_skills', 'load_skill', 'read_skill_file', 'suggest_skills'];
+  const full = [...COMPAT_TOOLS, 'suggest_skills', ...WRITE_TOOLS].sort();
 
   const tamper = (edit: (meta: Record<string, unknown>) => void): typeof fetch => async (input, init) => {
     const msg = typeof init?.body === 'string' ? JSON.parse(init.body) : undefined;
@@ -173,7 +173,7 @@ describe('clients whose capabilities are unknown get the full compat set', () =>
   it('legacy: a client that declares the extension at initialize is known even without notifications/initialized', async () => {
     const sid = await legacyInit(app, extCaps);
     const r = await raw(app, { body: rpc(2, 'tools/list'), headers: { 'mcp-session-id': sid } });
-    expect(r.body.result.tools.map((t: { name: string }) => t.name)).toEqual(['suggest_skills']);
+    expect(r.body.result.tools.map((t: { name: string }) => t.name)).toEqual(['suggest_skills', ...WRITE_TOOLS]);
   });
 
   it('legacy: initialize with unparseable capabilities counts as unknown', async () => {
@@ -182,7 +182,7 @@ describe('clients whose capabilities are unknown get the full compat set', () =>
     if (r.status === 200) {
       const sid = r.headers.get('mcp-session-id') as string;
       const l = await raw(app, { body: rpc(2, 'tools/list'), headers: { 'mcp-session-id': sid } });
-      expect((l.body.result.tools as { name: string }[]).length).toBe(4);
+      expect((l.body.result.tools as { name: string }[]).length).toBe(full.length);
     } else expect(r.status).toBeLessThan(500);
   });
 });
