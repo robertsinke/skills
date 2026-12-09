@@ -21,6 +21,12 @@ describe('read-only UI', () => {
     expect(add.status).toBe(200);
     expect(add.headers.get('cache-control')).toContain('no-store');
     expect(add.text).toContain("['upload', 'Upload']");
+    const pageJs = await raw(app, { method: 'GET', path: '/app.js', auth: false });
+    expect(pageJs.text).toContain('Needs update');
+    expect(pageJs.text).toContain('Local only');
+    expect(pageJs.text).toContain('No successful scan');
+    expect(pageJs.text).toContain('Source gone');
+    expect(pageJs.text).toContain('Check for updates');
     expect(add.text.indexOf("['github'")).toBeLessThan(add.text.indexOf("['skillssh'"));
     expect(add.text.indexOf("['skillssh'")).toBeLessThan(add.text.indexOf("['upload'"));
   });

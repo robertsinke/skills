@@ -1,4 +1,6 @@
+import { readFileSync } from 'node:fs';
 import type { IncomingMessage, ServerResponse } from 'node:http';
+import { dirname, join } from 'node:path';
 import { isAuthorized } from './auth.js';
 import type { Config } from './config.js';
 import { GitHub, buildPreview } from './github.js';
@@ -6,12 +8,22 @@ import type { Library } from './library.js';
 import { DEFAULT_BASE, DEFAULT_REPO, createPullRequest, validatePrRequest } from './pr.js';
 import { checkUpdates, editPr, getSource, idFrom, removePr, updatePr } from './manage.js';
 import { MAX_UPLOAD_BODY, previewUpload, uploadPr } from './upload.js';
+import { scanForUi } from './scanStatus.js';
 import { HttpError, clampLimit, searchSkillsSh } from './skillssh.js';
 
 const MAX_BODY = 2 * 1024 * 1024;
 const JSON_TYPE = 'application/json; charset=utf-8';
 
-export const isApiPath = (path: string): boolean => path.startsWith('/api/github/') || path.startsWith('/api/skillssh/') || path.startsWith('/api/upload/') || /^\/api\/skills\/[a-z0-9_-]+\/source$/.test(path);
+export const isApiPath = (path: string): boolean => path === '/api/scans' || path.startsWith('/api/github/') || path.startsWith('/api/skillssh/') || path.startsWith('/api/upload/') || /^\/api\/skills\/[a-z0-9_-]+\/source$/.test(path);
+
+function diskSources(catalogFile: string): Record<string, unknown> {
+  try {
+    const value: unknown = JSON.parse(readFileSync(join(dirname(catalogFile), 'skill-sources.json'), 'utf8'));
+    return value !== null && typeof value === 'object' && !Array.isArray(value) ? value as Record<string, unknown> : {};
+  } catch {
+    return {};
+  }
+}
 
 async function readJson(req: IncomingMessage, max = MAX_BODY): Promise<unknown> {
   const chunks: Buffer[] = [];
@@ -64,6 +76,10 @@ export async function handleApi(req: IncomingMessage, res: ServerResponse, path:
     if (path === '/api/skillssh/search' && req.method === 'GET') {
       const results = await searchSkillsSh(url.searchParams.get('q') ?? '', clampLimit(url.searchParams.get('limit')), doFetch);
       return send(200, { query: url.searchParams.get('q') ?? '', count: results.length, skills: results });
+    }
+    if (path === '/api/scans' && req.method === 'GET') {
+      const skills = library.catalog.served.map(entry => ({ name: entry.name, folder: entry.folder }));
+      return send(200, await scanForUi(gh, targetRepo, skills, diskSources(cfg.catalogFile)));
     }
     if (path === '/api/github/status' && req.method === 'GET') {
       const info = { repo: targetRepo, categories: library.catalog.categories, existingIds: library.catalog.entries.map((e) => e.folder).sort() };

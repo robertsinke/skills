@@ -93,6 +93,7 @@
 .sheet.add tr.off td { color: var(--muted); }
 .actions { display: flex; align-items: center; gap: 8px; margin-top: 18px; flex-wrap: wrap; }
 .meta { color: var(--secondary); font: 400 13px/20px var(--font); }
+.needs { font-weight: 600; color: var(--ink); }
 #preview form label { display: block; margin: 12px 0; }
 #preview form .field { display: block; margin-top: 5px; }
 #preview .edit-md { min-height: 260px; height: auto; resize: vertical; font: 13px/1.5 ui-monospace, monospace; }
