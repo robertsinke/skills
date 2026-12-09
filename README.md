@@ -56,14 +56,14 @@ Public URL: **<https://skills.inhouse.works/mcp>**
 
 The **Add skills** page has an **Upload** tab (`#add`). It mirrors the local install of
 [Skills Manager](https://github.com/xingkongliang/skills-manager) (`src-tauri/src/core/installer.rs`):
-pick a `.zip` or `.skill` archive, or a skill folder. The server reads it, shows a preview (SKILL.md, files,
+use the single upload control: drag and drop onto it, or click it and choose **File** or **Folder** from the menu. It takes a `.zip` or `.skill` archive, a skill folder, or a single `.md` file (frontmatter with `name` and `description`; it is stored as `SKILL.md`, with the id taken from the name). The server reads it, shows a preview (SKILL.md, files,
 scripts) and opens a pull request. Nothing is published until the PR is merged.
 
 - One skill per upload, with a `SKILL.md` (or `skill.md`, stored as `SKILL.md`) within 4 folder levels. Frontmatter needs `name` and `description`.
 - Limits: 200 files, 5 MiB per skill, 10 MiB request. Absolute and `..` paths, `.git`, `__MACOSX`, `.DS_Store`, `node_modules` and symlinks are dropped. Encrypted and zip64 archives are refused.
 - Add only. An existing id or an existing `skills/<id>/` folder is refused (409). The PR edits `catalog.ts.yaml` in place, and the server checks that every old entry is still there before opening it. `skill-sources.json` is untouched, so the skill is local-only.
 - Uploaded files are parsed and stored as bytes. They are never run. Scripts are listed in the PR for review.
-- API: `POST /api/upload/preview` and `POST /api/upload/pr` (JSON `{name, archive: base64}` or `{name, files: [{path, content: base64}]}`, plus `id`, `category`, `tags` on `/pr`). `/pr` needs the same Access identity or Bearer key as the other write endpoints.
+- API: `POST /api/upload/preview` and `POST /api/upload/pr` (JSON `{name, archive: base64}` (also accepted for a `.md` name), or `{name, files: [{path, content: base64}]}`, plus `id`, `category`, `tags` on `/pr`). `/pr` needs the same Access identity or Bearer key as the other write endpoints.
 
 ### Browse and auth
 
