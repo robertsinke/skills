@@ -19,6 +19,7 @@ categories:
   - modes
 skills:
   baoyu-article-illustrator: {category: design, tags: [images, writing]}
+  be-delusional: {category: engineering, tags: []}
   beautiful-shadows: {category: design, tags: [frontend]}
   brandkit: {category: design, tags: []}
   caveman: {category: modes, tags: []}
@@ -62,14 +63,17 @@ skills:
   distractless: {category: operations, tags: []}
   domain-model: {category: product, tags: [domain-language, user-invoked]}
   editorial-tech: {category: design, tags: [frontend]}
+  executive-feedback: {category: communication, tags: []}
   executor-mcp-gateway: {category: agents, tags: [tools, requires:executor]}
   familiar: {category: operations, tags: [memory, requires:local]}
   fix-your-harness: {category: agents, tags: [skills, harness]}
   fix-your-skills: {category: agents, tags: [skills]}
   floorplan: {category: engineering, tags: [diagrams, architecture]}
   frame-a-proposal: {category: product, tags: [pack:inkeep, docs]}
+  frontend-design: {category: engineering, tags: []}
   grill-me: {category: product, tags: [thinking]}
   grill-with-docs: {category: product, tags: [domain-language]}
+  guardrails: {category: communication, tags: []}
   handoff: {category: agents, tags: [sessions]}
   hooks-use: {category: agents, tags: [harness]}
   html-explainer-video: {category: design, tags: [video]}
@@ -84,6 +88,7 @@ skills:
   imessage: {category: operations, tags: [messaging, requires:macos, requires:local, personal]}
   inhouse-brand-guidelines: {category: design, tags: [brand]}
   improve-codebase-architecture: {category: engineering, tags: [architecture, user-invoked]}
+  interaction-design: {category: engineering, tags: []}
   knowledge-base: {category: knowledge, tags: [pack:inkeep]}
   kw_brainstorm: {category: knowledge, tags: [pack:kw], name: kw-brainstorm}
   kw_compound: {category: knowledge, tags: [pack:kw, learnings], name: kw-compound}
@@ -124,6 +129,7 @@ skills:
   skill-usage-feedback: {category: agents, tags: [skills, requires:local]}
   tdd: {category: engineering, tags: [testing]}
   teach: {category: knowledge, tags: [learning, user-invoked]}
+  teach-me-anything: {category: knowledge, tags: []}
   to-issues: {category: product, tags: [issues]}
   to-prd: {category: product, tags: [issues]}
   today: {category: operations, tags: [daily, personal]}
