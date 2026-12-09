@@ -8,7 +8,7 @@ import { HttpError } from './skillssh.js';
 
 /**
  * Skill upload, modelled on Skills Manager's local install (xingkongliang/skills-manager,
- * src-tauri/src/core/installer.rs PreparedSource): a skill folder, or a .zip / .skill archive.
+ * src-tauri/src/core/installer.rs PreparedSource): a skill folder, a .zip / .skill archive, or a single .md file.
  * An archive may hold exactly one skill (SKILL.md or skill.md within 4 directory levels).
  * Zip-slip entries are dropped, symlinks, .git and .DS_Store are skipped.
  * Uploaded content is only ever parsed and stored as text or bytes. Nothing in it is executed.
@@ -83,10 +83,10 @@ export function readZip(buf: Buffer): ZipEntry[] {
 
 const slug = (s: string): string => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 64).replace(/-+$/, '');
 
-/** Collects the files of one skill from raw entries; finds the single folder holding SKILL.md or skill.md. */
-export function skillFromEntries(entries: { path: string; bytes: Buffer; executable?: boolean }[], fallbackName: string): UploadedSkill {
+/** Collects the files of one skill from raw entries (`loneMd`: a lone .md among loose files, not from a zip, is the skill); finds the single folder holding SKILL.md or skill.md. */
+export function skillFromEntries(entries: { path: string; bytes: Buffer; executable?: boolean }[], fallbackName: string, loneMd = false): UploadedSkill {
   const seen = new Set<string>();
-  const items = entries.flatMap(e => {
+  let items = entries.flatMap(e => {
     const path = cleanPath(e.path);
     if (path === null) return [];
     if (seen.has(path)) throw new HttpError(400, `${path} appears twice.`);
@@ -98,6 +98,14 @@ export function skillFromEntries(entries: { path: string; bytes: Buffer; executa
     const parts = it.path.split('/');
     const last = parts[parts.length - 1]!;
     if ((last === 'SKILL.md' || last === 'skill.md') && parts.length - 1 <= MAX_DEPTH) roots.add(parts.slice(0, -1).join('/'));
+  }
+  // A lone .md file (no SKILL.md anywhere) at the root of the upload (not inside a folder) is the skill itself: stored at the root as SKILL.md.
+  let loneMdBase = '';
+  if (loneMd && roots.size === 0 && items.length === 1 && !items[0]!.path.includes('/') && /\.md$/i.test(items[0]!.path)) {
+    const only = items[0]!;
+    loneMdBase = only.path.replace(/\.md$/i, '');
+    items = [{ path: 'SKILL.md', bytes: only.bytes, executable: false }];
+    roots.add('');
   }
   if (roots.size === 0) throw new HttpError(400, 'No SKILL.md found in the upload.');
   if (roots.size > 1) throw new HttpError(400, 'Multiple skill folders found. Upload one skill at a time.');
@@ -116,7 +124,7 @@ export function skillFromEntries(entries: { path: string; bytes: Buffer; executa
   if (typeof fm.name !== 'string' || !fm.name.trim() || typeof fm.description !== 'string' || !fm.description.trim()) throw new HttpError(400, 'SKILL.md needs frontmatter with name and description.');
   if (md.path === 'skill.md') md.path = 'SKILL.md'; // the library stores SKILL.md
   const base = root.split('/').pop() ?? '';
-  const id = slug(base) || slug(fm.name) || slug(fallbackName) || 'skill';
+  const id = loneMdBase ? slug(fm.name) || slug(loneMdBase) || 'skill' : slug(base) || slug(fm.name) || slug(fallbackName) || 'skill';
   return { id, name: fm.name.trim(), description: fm.description.trim(), skillMd, files, totalBytes, scripts: files.filter(f => isScript(f.path, f.executable ? '100755' : '100644')).map(f => f.path) };
 }
 
@@ -125,17 +133,18 @@ export function parseUpload(body: unknown): UploadedSkill {
   const b = object(body);
   const name = typeof b.name === 'string' ? b.name.slice(0, 200) : '';
   if (b.archive !== undefined) {
+    if (/\.md$/i.test(name)) return skillFromEntries([{ path: name.split(/[\\/]/).pop()!, bytes: b64(b.archive, 'archive') }], name, true); // a single markdown file, not a zip
     if (!/\.(zip|skill)$/i.test(name)) throw new HttpError(400, 'Archives must be .zip or .skill files.');
     return skillFromEntries(readZip(b64(b.archive, 'archive')).map(e => ({ path: e.path, bytes: e.bytes, executable: (e.mode & 0o111) !== 0 })), name.replace(/\.(zip|skill)$/i, ''));
   }
-  if (!Array.isArray(b.files) || b.files.length === 0) throw new HttpError(400, 'Upload an archive or a folder of files.');
+  if (!Array.isArray(b.files) || b.files.length === 0) throw new HttpError(400, 'Upload an archive, a .md file or a folder of files.');
   if (b.files.length > MAX_FILES * 3) throw new HttpError(400, 'Too many files.');
   const files = b.files.map((raw: unknown) => {
     const f = object(raw);
     if (typeof f.path !== 'string') throw new HttpError(400, 'Every file needs a path.');
     return { path: f.path, bytes: b64(f.content, f.path) };
   });
-  return skillFromEntries(files, name);
+  return skillFromEntries(files, name, true);
 }
 
 export interface UploadPreview { id: string; name: string; description: string; skillMd: string; skillMdTruncated: boolean; files: { path: string; size: number; executable: boolean }[]; totalBytes: number; scripts: string[]; exists: boolean }
