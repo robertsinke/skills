@@ -62,6 +62,7 @@ skills:
   distractless: {category: operations, tags: []}
   domain-model: {category: product, tags: [domain-language, user-invoked]}
   editorial-tech: {category: design, tags: [frontend]}
+  executive-feedback: {category: communication, tags: []}
   executor-mcp-gateway: {category: agents, tags: [tools, requires:executor]}
   familiar: {category: operations, tags: [memory, requires:local]}
   fix-your-harness: {category: agents, tags: [skills, harness]}
