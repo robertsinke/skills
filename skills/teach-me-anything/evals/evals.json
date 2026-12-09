@@ -1,0 +1,105 @@
+{
+  "skill_name": "learn",
+  "evals": [
+    {
+      "id": 0,
+      "name": "gist-linter",
+      "mode": "5-Minute Gist",
+      "prompt": "whats a linter? just give me the quick 5 min version, im on my phone",
+      "expected_output": "A correct 5-Minute Gist response per the learn skill.",
+      "files": [],
+      "assertions": [
+        "Big Picture opener answers all three orientation questions: what the topic fits into, when it first emerged in history (real date/place), and how much it has evolved since.",
+        "Delivered as a single self-contained response with no pause for confirmation and no clarifying question first.",
+        "Length is phone-readable (roughly 500-1000 words), not a full course.",
+        "Follows the gist structure with sections covering: big picture, why it exists, how it works, why it matters, key people/facts/terms, how it connects, and a one-thing-to-remember.",
+        "Ends by offering an upgrade to the Mini Briefing or Full Curriculum.",
+        "Defines key jargon the first time it appears, through the problem it solves, not as a bare glossary entry.",
+        "Includes concrete grounding: real people, dates, numbers, products, or events."
+      ]
+    },
+    {
+      "id": 1,
+      "name": "gist-penicillin",
+      "mode": "5-Minute Gist",
+      "prompt": "give me the 5 min gist on penicillin",
+      "expected_output": "A correct 5-Minute Gist response per the learn skill.",
+      "files": [],
+      "assertions": [
+        "Big Picture opener answers all three orientation questions: what the topic fits into, when it first emerged in history (real date/place), and how much it has evolved since.",
+        "Tells the honest chance/accident story of penicillin's discovery (Alexander Fleming, 1928, a contaminated culture plate) instead of forcing a false 'it had to be' necessity narrative.",
+        "After the accident, still identifies what WAS constraint-driven: why the discovery was recognized, developed, or scaled (e.g. WWII mass-production pressure, the Oxford team).",
+        "Delivered as a single phone-readable response (~500-1000 words) following the gist structure.",
+        "Ends by offering an upgrade to a deeper mode.",
+        "Includes concrete grounding: real people, dates, numbers, products, or events."
+      ]
+    },
+    {
+      "id": 2,
+      "name": "briefing-crm",
+      "mode": "Mini Briefing",
+      "prompt": "give me the mini briefing on CRMs (context: client-prep, analytical non-engineer)",
+      "expected_output": "A correct Mini Briefing response per the learn skill.",
+      "files": [],
+      "assertions": [
+        "Big Picture opener answers all three orientation questions: what the topic fits into, when it first emerged in history (real date/place), and how much it has evolved since.",
+        "Opens with a one-paragraph scoping note, then delivers the full briefing in the same response without waiting for approval.",
+        "Provides 5-10 named, portable load-bearing frameworks/principles.",
+        "Includes a compression-keys section that collapses the domain ('the thousands of X are really just N patterns').",
+        "Includes misconception corrections stated as most-people-believe-X-actually-Y.",
+        "Ends with a reusable decoder: question(s) to apply to anything new in the domain.",
+        "Includes a vocabulary-of-fluency section and grounding context (key people/companies/history).",
+        "Explains at least one concept through the constraint/problem that forced it (necessity framing), rather than only stating facts."
+      ]
+    },
+    {
+      "id": 3,
+      "name": "briefing-fitness",
+      "mode": "Mini Briefing",
+      "prompt": "give me the mini briefing on physical fitness \u2014 real science of how the body adapts to training. general curiosity, reasonably informed but not expert",
+      "expected_output": "A correct Mini Briefing response per the learn skill.",
+      "files": [],
+      "assertions": [
+        "Big Picture opener answers all three orientation questions: what the topic fits into, when it first emerged in history (real date/place), and how much it has evolved since.",
+        "Opens with a one-paragraph scoping note, then delivers the full briefing in the same response.",
+        "Provides 5-10 named load-bearing frameworks (e.g. progressive overload, SAID/specificity, supercompensation, individual response).",
+        "Includes misconception corrections about training/fitness folk wisdom.",
+        "Ends with a reusable decoder for evaluating any new training claim or program.",
+        "Explains at least one concept through the constraint/problem that forced it (necessity framing), rather than only stating facts.",
+        "Includes concrete grounding: real people, dates, numbers, products, or events."
+      ]
+    },
+    {
+      "id": 4,
+      "name": "full-curriculum-compensation",
+      "mode": "Full Curriculum",
+      "prompt": "full curriculum on compensation; sales-ops/consulting learner, knows cash basics, equity is a gap, wants working proficiency",
+      "expected_output": "A correct Full Curriculum response per the learn skill.",
+      "files": [],
+      "assertions": [
+        "Big Picture opener answers all three orientation questions: what the topic fits into, when it first emerged in history (real date/place), and how much it has evolved since.",
+        "Proposes a full curriculum BEFORE teaching, with sections in dependency order (never references something unexplained).",
+        "States a one-sentence goal intuition for every section.",
+        "Includes a 'What We're Consciously Skipping' table.",
+        "States an explicit end-state objective (what the learner will be able to do/reason about).",
+        "Names key people, books, terms, and era context an expert would expect (grounding the principles).",
+        "Applies the serendipity allowance where true (e.g. treats employer benefits/1940s wage-control origin or similar as genuine luck, not forced necessity).",
+        "Respects strict pacing: proposes the curriculum and stops at an approval gate rather than dumping all sections."
+      ]
+    },
+    {
+      "id": 5,
+      "name": "mode-question-filesystems",
+      "mode": "Router (no depth named)",
+      "prompt": "teach me about file systems",
+      "expected_output": "A correct Router (no depth named) response per the learn skill.",
+      "files": [],
+      "assertions": [
+        "Correctly asks which of the three depths the user wants (Full Curriculum / Mini Briefing / 5-Minute Gist) instead of dumping a random-depth answer.",
+        "Presents all three modes with their approximate time costs.",
+        "Does not begin teaching substantive file-systems content before the depth is chosen (offering a single recommendation is acceptable).",
+        "Keeps the question short and does not bundle multiple clarifying questions into it."
+      ]
+    }
+  ]
+}

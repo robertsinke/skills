@@ -370,6 +370,24 @@ def static_cell(row: dict | None) -> str:
     return str(status or "not run")
 
 
+def llm_problem_lines(llm_rows: dict[str, dict]) -> list[str]:
+    """One line per LLM row that did not finish cleanly. An ok row is omitted."""
+    problems: list[str] = []
+    for name in sorted(llm_rows):
+        row = llm_rows[name]
+        if row.get("status") not in {"invalid_output", "timed_out", "error"}:
+            continue
+        detail = llm_cell(row, None, "").replace("\n", " ")
+        problems.append(f"`{name}` {detail}")
+    return problems
+
+
+def emit_llm_warnings(llm_rows: dict[str, dict]) -> None:
+    """Annotate the report job. The check stays green; the warning is the visible failure."""
+    for problem in llm_problem_lines(llm_rows):
+        print(f"::warning title=SkillSpector LLM::{problem}")
+
+
 def llm_cell(row: dict | None, report: dict | None, skip_reason: str) -> str:
     if row is None:
         reason = skip_reason or "result missing"
@@ -431,8 +449,15 @@ def build_markdown(
         "",
         f"Mode: {os.environ.get('MODE', 'unknown')}.",
         f"LLM model variable: {model}.",
-        "",
     ]
+    method = os.environ.get("LLM_STRUCTURED_OUTPUT_METHOD", "").strip()
+    if method:
+        lines.append(f"LLM structured output method: {method}.")
+    lines.append("")
+    problems = llm_problem_lines(llm_rows)
+    if problems:
+        lines.append("LLM did not finish cleanly: " + "; ".join(problems) + ".")
+        lines.append("")
     if not names and not removed:
         lines.append("No skill directories to scan.")
         lines.append("")
@@ -570,6 +595,7 @@ def write_sarif(skills: list[dict], dest: Path) -> None:
 
 
 def aggregate(static_dir: Path, llm_dir: Path, markdown_path: Path, sarif_path: Path) -> int:
+    emit_llm_warnings(load_status_dir(llm_dir))
     body, skills = build_markdown(static_dir, llm_dir)
     markdown_path.write_text(body, encoding="utf-8")
     if skills:
