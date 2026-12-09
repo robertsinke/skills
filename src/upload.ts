@@ -191,7 +191,7 @@ export async function uploadPr(ctx: PrContext, body: unknown, categories: readon
   entries.push({ path: CATALOG_FILE, mode: '100644', type: 'blob', content: next });
   const title = `Add skill: ${id}`;
   return publish(ctx, base, title, entries, [
-    `Adds \`${id}\` from an upload in the skills web UI. No upstream source is recorded, so the skill is local-only.`,
+    `Adds \`${id}\` from an upload via ${ctx.requestedBy === 'MCP client' ? 'MCP' : 'the skills web UI'}. No upstream source is recorded, so the skill is local-only.`,
     `Requested by: ${ctx.requestedBy ? `\`${clean(ctx.requestedBy)}\`` : 'unknown (authenticated with the API key)'}`,
     '', `Name: ${clean(skill.name)}`, `Category: \`${category}\`, tags ${tags.length ? tags.map(t => `\`${t}\``).join(', ') : 'none'}`,
     `Files: ${skill.files.length}, ${(skill.totalBytes / 1024).toFixed(1)} KiB. Catalog: one entry added to \`${CATALOG_FILE}\`, ${before.length} existing entries kept.`,

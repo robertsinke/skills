@@ -11,6 +11,7 @@ import { Library } from './library.js';
 import { createRouter, type Router } from './router.js';
 import type { Config } from './config.js';
 import { handleApi, isApiPath } from './api.js';
+import { DEFAULT_BASE, DEFAULT_REPO } from './pr.js';
 
 export interface App {
   url: string;
@@ -49,6 +50,14 @@ export async function startApp(cfg: Config, log: (msg: string) => void = () => {
       version: VERSION,
       ...(cfg.typesafeApiKey ? { typesafeApiKey: cfg.typesafeApiKey } : {}),
       ...(opts.typesafeFetch ? { fetch: opts.typesafeFetch } : {}),
+      writes: {
+        repo: cfg.githubRepo ?? DEFAULT_REPO,
+        base: cfg.githubBase ?? DEFAULT_BASE,
+        categories: library.catalog.categories,
+        existingIds: new Set(library.catalog.entries.map((entry) => entry.folder)),
+        ...(cfg.githubToken ? { token: cfg.githubToken } : {}),
+        ...(opts.fetch ? { fetch: opts.fetch } : {}),
+      },
     },
     sessionTtlMs: cfg.sessionTtlMs,
     sessionSweepMs: cfg.sessionSweepMs,
