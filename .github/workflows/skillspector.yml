@@ -176,6 +176,11 @@ jobs:
           SKILLSPECTOR_COMPAT_API_KEY: ${{ secrets.OLLAMA_API_KEY }}
           OLLAMA_API_KEY: ${{ secrets.OLLAMA_API_KEY }}
           SKILLSPECTOR_MODEL: ${{ vars.SKILLSPECTOR_LLM_MODEL }}
+          # glm-5.2:cloud is not in the openai_compatible registry, so an unset
+          # method is ChatOpenAI's json_schema response format. That endpoint
+          # returns fenced text, format recovery exhausts, and the report is
+          # degraded. function_calling is the method that completes there.
+          SKILLSPECTOR_STRUCTURED_OUTPUT_METHOD: function_calling
         run: |
           set +e
           mkdir -p out
@@ -259,6 +264,7 @@ jobs:
           LLM_SKIP_REASON: ${{ needs.plan.outputs.llm_skip_reason }}
           LLM_ENABLED: ${{ needs.plan.outputs.llm_enabled }}
           LLM_MODEL: ${{ vars.SKILLSPECTOR_LLM_MODEL }}
+          LLM_STRUCTURED_OUTPUT_METHOD: function_calling
           MODE: ${{ needs.plan.outputs.mode }}
           STATIC_RESULT: ${{ needs.static.result }}
           LLM_RESULT: ${{ needs.llm.result }}
