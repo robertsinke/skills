@@ -88,6 +88,7 @@ skills:
   imessage: {category: operations, tags: [messaging, requires:macos, requires:local, personal]}
   inhouse-brand-guidelines: {category: design, tags: [brand]}
   improve-codebase-architecture: {category: engineering, tags: [architecture, user-invoked]}
+  interaction-design: {category: engineering, tags: []}
   knowledge-base: {category: knowledge, tags: [pack:inkeep]}
   kw_brainstorm: {category: knowledge, tags: [pack:kw], name: kw-brainstorm}
   kw_compound: {category: knowledge, tags: [pack:kw, learnings], name: kw-compound}
@@ -139,6 +140,7 @@ skills:
   typesafe-ai: {category: engineering, tags: [ai, sdk]}
   ub-mode: {category: modes, tags: [engineering]}
   ubiquitous-language: {category: product, tags: [domain-language, user-invoked]}
+  unslop: {category: engineering, tags: []}
   visual-design-foundations: {category: design, tags: []}
   voice-inbox: {category: operations, tags: [pack:monologue]}
   wait-what: {category: modes, tags: [user-invoked]}
