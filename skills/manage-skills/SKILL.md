@@ -23,5 +23,3 @@ Omit `disable-model-invocation` to leave model invocation on, which is how this 
 ## Change the library
 
 `create_skill`, `update_skill`, and `delete_skill` open a review pull request. They do not write `main` or the server disk. Read the current text with `load_skill` and `read_skill_file` before an update. `delete_skill` requires `confirm` equal to the skill id. Merging the pull request is what publishes the skill.
-
-The catalog entry for this skill no longer carries `requires:local`. Its old source record may still point at `xingkongliang/skills-manager`. Do not open an upstream update from that record; it would restore the CLI text.

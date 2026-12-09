@@ -405,13 +405,6 @@
     "sha": "4cc6f7a6ea33612aaf2d19f6c3bd5ad80bbc2a5e",
     "importedAt": "2026-08-05T12:54:41.861Z"
   },
-  "manage-skills": {
-    "repo": "xingkongliang/skills-manager",
-    "path": "skills/manage-skills",
-    "ref": "main",
-    "sha": "8bce085df8c209923a1dd79dc5777d5ca8a1cf5d",
-    "importedAt": "2026-08-05T13:06:33.433Z"
-  },
   "mcp-builder": {
     "repo": "anthropics/skills",
     "path": "skills/mcp-builder",
