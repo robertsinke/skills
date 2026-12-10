@@ -128,6 +128,7 @@ skills:
   setup-home-repo: {category: agents, tags: [harness]}
   setup-ts-deep-modules: {category: engineering, tags: [typescript, architecture, user-invoked]}
   skill-usage-feedback: {category: agents, tags: [skills, requires:local]}
+  socratic-tutor: {category: knowledge, tags: []}
   tdd: {category: engineering, tags: [testing]}
   teach: {category: knowledge, tags: [learning, user-invoked]}
   teach-me-anything: {category: knowledge, tags: []}
