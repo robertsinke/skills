@@ -10,6 +10,7 @@ import { CatalogSkillFiles } from './skillFiles.js';
 import { Library } from './library.js';
 import { createRouter, type Router } from './router.js';
 import type { Config } from './config.js';
+import { createStalenessReader } from './staleness.js';
 import { handleApi, isApiPath } from './api.js';
 import { DEFAULT_BASE, DEFAULT_REPO } from './pr.js';
 
@@ -66,6 +67,7 @@ export async function startApp(cfg: Config, log: (msg: string) => void = () => {
   });
   const handle = toNodeHandler({ fetch: (req: Request) => router.fetch(req) });
 
+  const readStaleness = createStalenessReader(opts.fetch ?? fetch, cfg.githubRepo ?? DEFAULT_REPO, cfg.githubToken);
   const http: HttpServer = createServer((req, res) => {
     const path = (req.url ?? '/').split('?')[0] ?? '/';
     // Explicit opt-in for platform liveness. Default routing has no open route.
@@ -74,7 +76,7 @@ export async function startApp(cfg: Config, log: (msg: string) => void = () => {
       return;
     }
     if (isApiPath(path)) {
-      handleApi(req, res, path, cfg, library, opts.fetch ?? fetch).catch((exc: unknown) => {
+      handleApi(req, res, path, cfg, library, opts.fetch ?? fetch, readStaleness).catch((exc: unknown) => {
         log(`ERROR: ${String(exc)}`);
         if (!res.headersSent) res.writeHead(500, { 'content-type': 'text/plain; charset=utf-8' });
         res.end('Internal Server Error');

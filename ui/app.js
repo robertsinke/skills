@@ -4,6 +4,8 @@ const preview = document.querySelector('#preview');
 const search = document.querySelector('#skill-search');
 const fields = [['name', 'Name'], ['description', 'Description'], ['category', 'Category'], ['tags', 'Tags'], ['scan', 'Scan']];
 let skills = [];
+let staleness = { skills: {} };
+const staleOnly = document.querySelector('#stale-only');
 let scanState = { skills: {}, scannedAt: null, message: null, prError: null };
 let selected = '';
 let sortKey = 'name';
@@ -22,7 +24,7 @@ function renderList() {
     th.append(button); columns.append(th);
   }
   const query = search.value.trim().toLowerCase();
-  const visible = skills.filter(skill => [skill.name, skill.description, skill.category, ...skill.tags, scanText(scanState.skills[skill.id])].join(' ').toLowerCase().includes(query));
+  const visible = skills.filter(skill => (!staleOnly.checked || staleness.skills[skill.id]?.stale) && [skill.name, skill.description, skill.category, ...skill.tags, scanText(scanState.skills[skill.id])].join(' ').toLowerCase().includes(query));
   const value = skill => sortKey === 'scan' ? scanText(scanState.skills[skill.id]) : String(skill[sortKey]);
   visible.sort((a, b) => value(a).localeCompare(value(b), undefined, { sensitivity: 'base' }) * (descending ? -1 : 1) || a.name.localeCompare(b.name));
   list.replaceChildren();
@@ -32,7 +34,10 @@ function renderList() {
     const description = element('td', '', 'desc'); const span = element('span', skill.description); span.title = skill.description; description.append(span);
     const scan = scanState.skills[skill.id];
     const scanCell = element('td', scanText(scan), scan?.updateStatus === 'update_available' ? 'needs' : 'clip');
-    row.append(element('td', skill.name, 'name clip'), description, element('td', skill.category, 'clip'), element('td', skill.tags.join(', '), 'clip'), scanCell);
+    const name = element('td', skill.name, 'name');
+    const status = staleness.skills[skill.id];
+    if (status?.stale) name.append(element('span', ` Stale: ${status.pinnedSha.slice(0, 7)} → ${status.upstreamSha.slice(0, 7)} (${status.behind} commits behind)`, 'stale-badge'));
+    row.append(name, description, element('td', skill.category, 'clip'), element('td', skill.tags.join(', '), 'clip'), scanCell);
     row.addEventListener('click', () => openSkill(skill));
     row.addEventListener('keydown', event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openSkill(skill); } });
     list.append(row);
@@ -70,13 +75,17 @@ function renderScanNote() {
   note.textContent = scanState.message || '';
 }
 search.addEventListener('input', renderList);
+staleOnly.addEventListener('change', renderList);
 document.addEventListener('keydown', event => { if (event.key !== '/' || event.metaKey || event.ctrlKey || event.altKey || ['INPUT', 'TEXTAREA'].includes(document.activeElement?.tagName) || document.activeElement?.isContentEditable) return; event.preventDefault(); search.focus(); });
 Promise.all([
   fetch('/api/skills').then(response => { if (!response.ok) throw new Error(); return response.json(); }),
   fetch('/api/scans').then(response => response.ok ? response.json() : null).catch(() => null),
-]).then(([data, scans]) => {
+  fetch('/api/staleness').then(response => response.ok ? response.json() : null).catch(() => null),
+]).then(([data, scans, status]) => {
   skills = data;
   if (scans) scanState = scans;
+  if (status) staleness = status;
+  document.querySelector('#staleness-note').textContent = status?.generatedAt ? `Staleness checked ${status.generatedAt}${status.message ? '. ' + status.message : ''}` : 'Staleness data is unavailable.';
   document.querySelector('#subtitle').textContent = `You have ${skills.length} ${skills.length === 1 ? 'skill' : 'skills'}.`;
   renderScanNote();
   renderList();

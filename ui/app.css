@@ -110,3 +110,4 @@
 .dropmenu[hidden] { display: none; }
 .dropitem { display: block; width: 100%; padding: 6px 10px; border: 0; border-radius: 6px; background: transparent; color: var(--ink); font: 500 14px/20px var(--font); text-align: left; cursor: pointer; }
 .dropitem:hover, .dropitem:focus-visible { background: var(--active); outline: none; }
+.stale-badge { display: inline-block; margin-left: .4rem; padding: .15rem .35rem; border-radius: .25rem; background: #fff0c2; color: #633e00; font-size: .75rem; white-space: normal; }
