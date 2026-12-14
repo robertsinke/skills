@@ -8,13 +8,14 @@ import type { Library } from './library.js';
 import { DEFAULT_BASE, DEFAULT_REPO, createPullRequest, validatePrRequest } from './pr.js';
 import { checkUpdates, editPr, getSource, idFrom, removePr, updatePr } from './manage.js';
 import { MAX_UPLOAD_BODY, previewUpload, uploadPr } from './upload.js';
+import type { StalenessReport } from './staleness.js';
 import { scanForUi } from './scanStatus.js';
 import { HttpError, clampLimit, searchSkillsSh } from './skillssh.js';
 
 const MAX_BODY = 2 * 1024 * 1024;
 const JSON_TYPE = 'application/json; charset=utf-8';
 
-export const isApiPath = (path: string): boolean => path === '/api/scans' || path.startsWith('/api/github/') || path.startsWith('/api/skillssh/') || path.startsWith('/api/upload/') || /^\/api\/skills\/[a-z0-9_-]+\/source$/.test(path);
+export const isApiPath = (path: string): boolean => path === '/api/scans' || path === '/api/staleness' || path.startsWith('/api/github/') || path.startsWith('/api/skillssh/') || path.startsWith('/api/upload/') || /^\/api\/skills\/[a-z0-9_-]+\/source$/.test(path);
 
 function diskSources(catalogFile: string): Record<string, unknown> {
   try {
@@ -63,7 +64,7 @@ const requireSameSite = (req: IncomingMessage): void => {
  * Add-skills API. Reads (search, preview, status) rely on Cloudflare Access in front of the host.
  * The write endpoint additionally requires the Access identity header or the Bearer key.
  */
-export async function handleApi(req: IncomingMessage, res: ServerResponse, path: string, cfg: Config, library: Library, doFetch: typeof fetch): Promise<void> {
+export async function handleApi(req: IncomingMessage, res: ServerResponse, path: string, cfg: Config, library: Library, doFetch: typeof fetch, readStaleness: () => Promise<StalenessReport | null>): Promise<void> {
   const send = (status: number, data: unknown): void => {
     res.writeHead(status, { 'content-type': JSON_TYPE, 'x-content-type-options': 'nosniff', 'cache-control': 'no-store' }).end(JSON.stringify(data));
   };
@@ -76,6 +77,21 @@ export async function handleApi(req: IncomingMessage, res: ServerResponse, path:
     if (path === '/api/skillssh/search' && req.method === 'GET') {
       const results = await searchSkillsSh(url.searchParams.get('q') ?? '', clampLimit(url.searchParams.get('limit')), doFetch);
       return send(200, { query: url.searchParams.get('q') ?? '', count: results.length, skills: results });
+    }
+    if (path === '/api/staleness' && req.method === 'GET') {
+      const report = await readStaleness();
+      if (!report) return send(200, { generatedAt: null, skills: {}, message: 'Staleness data is unavailable.' });
+      const sources = diskSources(cfg.catalogFile);
+      const skills: StalenessReport['skills'] = {};
+      let incomplete = false;
+      for (const entry of library.catalog.served) {
+        const source = sources[entry.folder] as { sha?: unknown } | undefined;
+        if (!source) continue;
+        const status = report.skills[entry.folder];
+        if (!status || status.error || status.pinnedSha !== source.sha || typeof status.stale !== 'boolean' || !/^[0-9a-f]{40}$/.test(status.upstreamSha ?? '') || !Number.isInteger(status.behind) || (status.behind ?? -1) < 0) { incomplete = true; continue; }
+        skills[entry.name] = status;
+      }
+      return send(200, { generatedAt: report.generatedAt, skills, message: incomplete ? 'Some staleness data is unavailable or out of date.' : null });
     }
     if (path === '/api/scans' && req.method === 'GET') {
       const skills = library.catalog.served.map(entry => ({ name: entry.name, folder: entry.folder }));

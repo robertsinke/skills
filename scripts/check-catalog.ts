@@ -4,6 +4,7 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve, join } from 'node:path';
+import { validateSources } from '../src/manage.js';
 import { checkParity, unexpectedDeletions } from '../src/catalogCheck.js';
 
 const root = resolve(import.meta.dirname, '..');
@@ -13,6 +14,7 @@ const baseIdx = process.argv.indexOf('--base');
 const base = baseIdx > 0 ? process.argv[baseIdx + 1] : undefined;
 
 const problems: string[] = [];
+try { validateSources(JSON.parse(readFileSync(join(root, "skill-sources.json"), "utf8"))); } catch (error) { problems.push(`skill-sources.json: ${(error as Error).message}`); }
 const parity = await checkParity(catalogFile, skillsDir);
 problems.push(...parity.problems);
 
