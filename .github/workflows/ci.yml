@@ -19,7 +19,22 @@ jobs:
           node-version: "22"
           cache: npm
       - run: npm ci
-      - run: npm test
+      - name: Detect category-only changes
+        id: category
+        if: github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref_type == 'branch' && github.ref != 'refs/heads/main')
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          PUSH_SHA: ${{ github.sha }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          if [ "$EVENT_NAME" = push ]; then
+            HEAD_SHA="$PUSH_SHA"
+            BASE_SHA=$(git merge-base origin/main "$HEAD_SHA")
+          fi
+          echo "only=$(npx tsx scripts/category-only.ts "$BASE_SHA" "$HEAD_SHA")" >> "$GITHUB_OUTPUT"
+      - if: steps.category.outputs.only != 'true'
+        run: npm test
       # Real catalog.ts.yaml vs schema and skills/ folders (PR #41 shipped a one-entry catalog).
       - run: npm run check:catalog
       # On a PR, also flag entries deleted while their skills/ folder remains.

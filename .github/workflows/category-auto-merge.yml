@@ -1,0 +1,73 @@
+name: Category auto-merge
+
+on:
+  pull_request_target:
+    types: [opened, reopened, synchronize]
+
+permissions:
+  contents: write
+  pull-requests: write
+  checks: read
+
+jobs:
+  merge:
+    if: >-
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      startsWith(github.event.pull_request.head.ref, 'skills-ui/edit-skill-') &&
+      github.event.pull_request.user.login == 'robertsinke'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --ignore-scripts
+      - name: Fetch head as data
+        env:
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: git fetch --no-tags origin "$HEAD_SHA"
+      - name: Verify catalog change
+        id: verify
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          only=$(npx --no-install tsx scripts/category-only.ts "$BASE_SHA" "$HEAD_SHA")
+          echo "only=$only" >> "$GITHUB_OUTPUT"
+          if [ "$only" != true ]; then echo '::notice::Not a category-only catalog edit; automatic merge skipped.'; fi
+      - name: Wait for checks and merge
+        if: steps.verify.outputs.only == 'true'
+        uses: actions/github-script@v7
+        env:
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        with:
+          script: |
+            const { owner, repo } = context.repo;
+            const sha = process.env.HEAD_SHA;
+            const pull_number = context.payload.pull_request.number;
+            const deadline = Date.now() + 20 * 60 * 1000;
+            let passed = false;
+            while (Date.now() < deadline) {
+              const runs = await github.paginate(github.rest.checks.listForRef, { owner, repo, ref: sha, filter: 'latest', per_page: 100 });
+              const required = ['test', 'Report'].map(name => runs.filter(run => run.name === name));
+              if (required.some(group => group.some(run => run.status === 'completed' && run.conclusion !== 'success'))) {
+                throw new Error('A required check failed.');
+              }
+              if (required.every(group => group.length > 0 && group.every(run => run.status === 'completed' && run.conclusion === 'success'))) {
+                passed = true;
+                break;
+              }
+              await new Promise(resolve => setTimeout(resolve, 15000));
+            }
+            if (!passed) throw new Error('Timed out waiting for required checks.');
+            try {
+              await github.rest.pulls.merge({ owner, repo, pull_number, sha, merge_method: 'squash' });
+            } catch (error) {
+              await github.rest.issues.createComment({ owner, repo, issue_number: pull_number, body: 'Automatic category merge failed. Please check the pull request and merge it manually when ready.' });
+              throw error;
+            }
