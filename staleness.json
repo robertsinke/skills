@@ -1,0 +1,612 @@
+{
+  "generatedAt": "2026-12-14T13:10:15.423Z",
+  "skills": {
+    "baoyu-article-illustrator": {
+      "pinnedSha": "bf1ff076e25f8da4a339eb1c8cf03361fea5ea4c",
+      "upstreamSha": "bf1ff076e25f8da4a339eb1c8cf03361fea5ea4c",
+      "lastChangedAt": "2026-11-01T23:34:21Z",
+      "stale": false,
+      "behind": 0
+    },
+    "be-delusional": {
+      "pinnedSha": "4f66c0a2bc72346b892dad464bfa994413d683e3",
+      "upstreamSha": "d31bdc9679ff2e51677981c2d6781cf53669a4f0",
+      "lastChangedAt": "2026-12-04T12:07:39Z",
+      "stale": false,
+      "behind": 0
+    },
+    "brandkit": {
+      "pinnedSha": "beb16b0d0f4dae9a6f5cb04ea41e97b93a54ab8e",
+      "upstreamSha": "beb16b0d0f4dae9a6f5cb04ea41e97b93a54ab8e",
+      "lastChangedAt": "2026-10-18T22:54:14Z",
+      "stale": false,
+      "behind": 0
+    },
+    "caveman": {
+      "pinnedSha": "694fa30311e02c2639942308513555e61ee84a6f",
+      "upstreamSha": "dc4eb4d7e5e8c7a6720fb10d7823984ad11b49bf",
+      "error": "Upstream path missing."
+    },
+    "ce-agent-native-architecture": {
+      "pinnedSha": "06e2eb00bc1b80e3f0ed54c030237e2b70af2c0b",
+      "upstreamSha": "b2fe66d39290a23108a24b97ade6bfbfd746fce7",
+      "error": "Upstream path missing."
+    },
+    "ce-agent-native-audit": {
+      "pinnedSha": "06e2eb00bc1b80e3f0ed54c030237e2b70af2c0b",
+      "upstreamSha": "b2fe66d39290a23108a24b97ade6bfbfd746fce7",
+      "error": "Upstream path missing."
+    },
+    "ce-brainstorm": {
+      "pinnedSha": "f61d1b33eaba7be6e75902e31e49e022abdca3a0",
+      "upstreamSha": "b2fe66d39290a23108a24b97ade6bfbfd746fce7",
+      "error": "Upstream path missing."
+    },
+    "ce-clean-gone-branches": {
+      "pinnedSha": "06e2eb00bc1b80e3f0ed54c030237e2b70af2c0b",
+      "upstreamSha": "b2fe66d39290a23108a24b97ade6bfbfd746fce7",
+      "error": "Upstream path missing."
+    },
+    "ce-code-review": {
+      "pinnedSha": "75695be60f690b5970cee422453808103f6f10c0",
+      "upstreamSha": "b2fe66d39290a23108a24b97ade6bfbfd746fce7",
+      "lastChangedAt": "2026-12-11T23:25:27Z",
+      "stale": true,
+      "behind": 564
+    },
+    "ce-commit": {
+      "pinnedSha": "5297a9440fa009822ceef8052b9e644e782281e1",
+      "upstreamSha": "b2fe66d39290a23108a24b97ade6bfbfd746fce7",
+      "error": "Upstream path missing."
+    },
+    "ce-commit-push-pr": {
+      "pinnedSha": "0aa6b55a8026728de75aee0ff6ae5a0e006028c5",
+      "upstreamSha": "b2fe66d39290a23108a24b97ade6bfbfd746fce7",
+      "error": "Upstream path missing."
+    },
+    "ce-compound": {
+      "pinnedSha": "796bea75b74f3b101b53f7cc1c108aece0979e6b",
+      "upstreamSha": "b2fe66d39290a23108a24b97ade6bfbfd746fce7",
+      "error": "Upstream path missing."
+    },
+    "ce-compound-refresh": {
+      "pinnedSha": "3e77a7bd8450fef7270f8b46c0f1865fd7125741",
+      "upstreamSha": "b2fe66d39290a23108a24b97ade6bfbfd746fce7",
+      "error": "Upstream path missing."
+    },
+    "ce-debug": {
+      "pinnedSha": "06e2eb00bc1b80e3f0ed54c030237e2b70af2c0b",
+      "upstreamSha": "b2fe66d39290a23108a24b97ade6bfbfd746fce7",
+      "error": "Upstream path missing."
+    },
+    "ce-demo-reel": {
+      "pinnedSha": "08bb5899036e9ca33585b38ce840e2b2bfaacac8",
+      "upstreamSha": "b2fe66d39290a23108a24b97ade6bfbfd746fce7",
+      "error": "Upstream path missing."
+    },
+    "ce-doc-review": {
+      "pinnedSha": "c9053229f07968de33b9ea7fd77502a822305523",
+      "upstreamSha": "b2fe66d39290a23108a24b97ade6bfbfd746fce7",
+      "error": "Upstream path missing."
+    },
+    "ce-frontend-design": {
+      "pinnedSha": "06e2eb00bc1b80e3f0ed54c030237e2b70af2c0b",
+      "upstreamSha": "b2fe66d39290a23108a24b97ade6bfbfd746fce7",
+      "error": "Upstream path missing."
+    },
+    "ce-ideate": {
+      "pinnedSha": "f61d1b33eaba7be6e75902e31e49e022abdca3a0",
+      "upstreamSha": "b2fe66d39290a23108a24b97ade6bfbfd746fce7",
+      "error": "Upstream path missing."
+    },
+    "ce-optimize": {
+      "pinnedSha": "4cc6f7a6ea33612aaf2d19f6c3bd5ad80bbc2a5e",
+      "upstreamSha": "b2fe66d39290a23108a24b97ade6bfbfd746fce7",
+      "error": "Upstream path missing."
+    },
+    "ce-plan": {
+      "pinnedSha": "f8f1a207a219ef3a47981a8244562ccabf8c8f0b",
+      "upstreamSha": "b2fe66d39290a23108a24b97ade6bfbfd746fce7",
+      "lastChangedAt": "2026-12-13T08:30:58Z",
+      "stale": true,
+      "behind": 568
+    },
+    "ce-proof": {
+      "pinnedSha": "1e90e0c8676846b110d33deb65844c2065811ac4",
+      "upstreamSha": "b2fe66d39290a23108a24b97ade6bfbfd746fce7",
+      "lastChangedAt": "2026-09-11T22:29:20Z",
+      "stale": true,
+      "behind": 579
+    },
+    "ce-resolve-pr-feedback": {
+      "pinnedSha": "422ffc77d1c8d269b9c7b400ad90d3929f1859f8",
+      "upstreamSha": "b2fe66d39290a23108a24b97ade6bfbfd746fce7",
+      "error": "Upstream path missing."
+    },
+    "ce-sessions": {
+      "pinnedSha": "2bab351c811eafc254da792375b87c9881030f9f",
+      "upstreamSha": "b2fe66d39290a23108a24b97ade6bfbfd746fce7",
+      "error": "Upstream path missing."
+    },
+    "ce-simplify-code": {
+      "pinnedSha": "26a802551e44d12b837ac5d3e33fc7ffacbbf354",
+      "upstreamSha": "b2fe66d39290a23108a24b97ade6bfbfd746fce7",
+      "error": "Upstream path missing."
+    },
+    "ce-strategy": {
+      "pinnedSha": "06e2eb00bc1b80e3f0ed54c030237e2b70af2c0b",
+      "upstreamSha": "b2fe66d39290a23108a24b97ade6bfbfd746fce7",
+      "error": "Upstream path missing."
+    },
+    "ce-test-browser": {
+      "pinnedSha": "06e2eb00bc1b80e3f0ed54c030237e2b70af2c0b",
+      "upstreamSha": "b2fe66d39290a23108a24b97ade6bfbfd746fce7",
+      "error": "Upstream path missing."
+    },
+    "ce-work": {
+      "pinnedSha": "6d60b7448b686c023128543cbb904ff9d0bc2d7d",
+      "upstreamSha": "b2fe66d39290a23108a24b97ade6bfbfd746fce7",
+      "lastChangedAt": "2026-12-13T08:33:15Z",
+      "stale": true,
+      "behind": 559
+    },
+    "ce-worktree": {
+      "pinnedSha": "6d738573e8003cd3e93e3d4d9347c955feca8bd2",
+      "upstreamSha": "b2fe66d39290a23108a24b97ade6bfbfd746fce7",
+      "error": "Upstream path missing."
+    },
+    "check-pr": {
+      "pinnedSha": "646e2dfad81e5157e97daecc802b68d3d2c4d1e4",
+      "upstreamSha": "33672c8734fce5b926922647db3b357972c13621",
+      "error": "Upstream path missing."
+    },
+    "clean-transcript": {
+      "pinnedSha": "6a84f0b941514140a6bc59a8b307c5e677570017",
+      "upstreamSha": "6a84f0b941514140a6bc59a8b307c5e677570017",
+      "lastChangedAt": "2026-07-20T06:23:05Z",
+      "stale": false,
+      "behind": 0
+    },
+    "cloud-icons": {
+      "pinnedSha": "3d281382eeae250069fdd19e6b72546cc2d95834",
+      "upstreamSha": "88bc8942129a77c5b38153dd83f865fa30151bf6",
+      "lastChangedAt": "2026-11-25T23:13:59Z",
+      "stale": false,
+      "behind": 0
+    },
+    "customer-call-to-product-work": {
+      "pinnedSha": "6a84f0b941514140a6bc59a8b307c5e677570017",
+      "upstreamSha": "6a84f0b941514140a6bc59a8b307c5e677570017",
+      "lastChangedAt": "2026-07-20T06:23:05Z",
+      "stale": false,
+      "behind": 0
+    },
+    "defuddle": {
+      "pinnedSha": "9c9560a870fd490b0e1a847f2c8401a50e2d931d",
+      "upstreamSha": "9c9560a870fd490b0e1a847f2c8401a50e2d931d",
+      "lastChangedAt": "2026-11-25T16:16:42Z",
+      "stale": false,
+      "behind": 0
+    },
+    "design-an-interface": {
+      "pinnedSha": "e7f0b58a4b8ad0764d9478b069fe6e48b99c320f",
+      "upstreamSha": "dc4eb4d7e5e8c7a6720fb10d7823984ad11b49bf",
+      "error": "Upstream path missing."
+    },
+    "diagnose": {
+      "pinnedSha": "694fa30311e02c2639942308513555e61ee84a6f",
+      "upstreamSha": "dc4eb4d7e5e8c7a6720fb10d7823984ad11b49bf",
+      "error": "Upstream path missing."
+    },
+    "domain-model": {
+      "pinnedSha": "60aa99c0230fbac087514ba5fca2ae6e519965fe",
+      "upstreamSha": "dc4eb4d7e5e8c7a6720fb10d7823984ad11b49bf",
+      "error": "Upstream path missing."
+    },
+    "familiar": {
+      "pinnedSha": "a95bdb96ce88f1d32226ee8d0600883c72e759a4",
+      "upstreamSha": "a95bdb96ce88f1d32226ee8d0600883c72e759a4",
+      "lastChangedAt": "2026-07-31T09:17:06Z",
+      "stale": false,
+      "behind": 0
+    },
+    "floorplan": {
+      "pinnedSha": "94f81b463b7617e06d873ac71323ce71644c8399",
+      "upstreamSha": "94f81b463b7617e06d873ac71323ce71644c8399",
+      "lastChangedAt": "2026-11-16T16:55:29Z",
+      "stale": false,
+      "behind": 0
+    },
+    "frame-a-proposal": {
+      "pinnedSha": "30eb01c901acdff9b117fa1fd65b31cf0d76f186",
+      "upstreamSha": "30eb01c901acdff9b117fa1fd65b31cf0d76f186",
+      "lastChangedAt": "2026-10-14T03:28:23Z",
+      "stale": false,
+      "behind": 0
+    },
+    "frontend-design": {
+      "pinnedSha": "82d2921c52370f23f29086de81ccfb600939c037",
+      "upstreamSha": "82d2921c52370f23f29086de81ccfb600939c037",
+      "lastChangedAt": "2026-03-19T04:45:26Z",
+      "stale": false,
+      "behind": 0
+    },
+    "grill-me": {
+      "pinnedSha": "694fa30311e02c2639942308513555e61ee84a6f",
+      "upstreamSha": "dc4eb4d7e5e8c7a6720fb10d7823984ad11b49bf",
+      "lastChangedAt": "2026-08-15T20:46:38Z",
+      "stale": true,
+      "behind": 505
+    },
+    "grill-with-docs": {
+      "pinnedSha": "bc32841b2e9782956c71430d0dfa8162d41c3e9e",
+      "upstreamSha": "dc4eb4d7e5e8c7a6720fb10d7823984ad11b49bf",
+      "lastChangedAt": "2026-08-15T20:48:40Z",
+      "stale": true,
+      "behind": 526
+    },
+    "handoff": {
+      "pinnedSha": "67bce91c80cd1020a4f068ced32d0281656842ad",
+      "upstreamSha": "dc4eb4d7e5e8c7a6720fb10d7823984ad11b49bf",
+      "lastChangedAt": "2026-12-05T07:40:37Z",
+      "stale": true,
+      "behind": 528
+    },
+    "human-review": {
+      "pinnedSha": "f9a55812f6f37e2c53da6ec26c52ef7a489485d6",
+      "upstreamSha": "f9a55812f6f37e2c53da6ec26c52ef7a489485d6",
+      "lastChangedAt": "2026-09-17T20:55:35Z",
+      "stale": false,
+      "behind": 0
+    },
+    "i-have-adhd": {
+      "pinnedSha": "2efabcacc66200232d38a3ce3ccb5116d1c678bd",
+      "upstreamSha": "658a9d0ff51e087300d864d8fa3569426337f997",
+      "lastChangedAt": "2026-10-19T21:23:26Z",
+      "stale": true,
+      "behind": 225
+    },
+    "icm-architect": {
+      "pinnedSha": "8bc2f5610d3843b3ffa31a142effe6b6337fef3c",
+      "upstreamSha": "8bc2f5610d3843b3ffa31a142effe6b6337fef3c",
+      "lastChangedAt": "2026-10-24T02:19:43Z",
+      "stale": false,
+      "behind": 0
+    },
+    "improve-codebase-architecture": {
+      "pinnedSha": "fe3b143d813e0d9f0b22531e4e4c5f239745d643",
+      "upstreamSha": "dc4eb4d7e5e8c7a6720fb10d7823984ad11b49bf",
+      "lastChangedAt": "2026-12-04T08:49:22Z",
+      "stale": true,
+      "behind": 32
+    },
+    "interaction-design": {
+      "pinnedSha": "82d2921c52370f23f29086de81ccfb600939c037",
+      "upstreamSha": "82d2921c52370f23f29086de81ccfb600939c037",
+      "lastChangedAt": "2026-03-19T04:43:10Z",
+      "stale": false,
+      "behind": 0
+    },
+    "knowledge-base": {
+      "pinnedSha": "30eb01c901acdff9b117fa1fd65b31cf0d76f186",
+      "upstreamSha": "30eb01c901acdff9b117fa1fd65b31cf0d76f186",
+      "lastChangedAt": "2026-10-14T03:28:23Z",
+      "stale": false,
+      "behind": 0
+    },
+    "kw_brainstorm": {
+      "pinnedSha": "766942e9eaee5204adbfe180f1d0651ffecf2575",
+      "upstreamSha": "766942e9eaee5204adbfe180f1d0651ffecf2575",
+      "lastChangedAt": "2026-03-22T18:53:40Z",
+      "stale": false,
+      "behind": 0
+    },
+    "kw_compound": {
+      "pinnedSha": "766942e9eaee5204adbfe180f1d0651ffecf2575",
+      "upstreamSha": "766942e9eaee5204adbfe180f1d0651ffecf2575",
+      "lastChangedAt": "2026-03-22T18:53:40Z",
+      "stale": false,
+      "behind": 0
+    },
+    "kw_confidence": {
+      "pinnedSha": "766942e9eaee5204adbfe180f1d0651ffecf2575",
+      "upstreamSha": "766942e9eaee5204adbfe180f1d0651ffecf2575",
+      "lastChangedAt": "2026-03-22T18:53:40Z",
+      "stale": false,
+      "behind": 0
+    },
+    "kw_plan": {
+      "pinnedSha": "766942e9eaee5204adbfe180f1d0651ffecf2575",
+      "upstreamSha": "766942e9eaee5204adbfe180f1d0651ffecf2575",
+      "lastChangedAt": "2026-03-22T18:53:40Z",
+      "stale": false,
+      "behind": 0
+    },
+    "kw_review": {
+      "pinnedSha": "766942e9eaee5204adbfe180f1d0651ffecf2575",
+      "upstreamSha": "766942e9eaee5204adbfe180f1d0651ffecf2575",
+      "lastChangedAt": "2026-03-22T18:53:40Z",
+      "stale": false,
+      "behind": 0
+    },
+    "kw_work": {
+      "pinnedSha": "766942e9eaee5204adbfe180f1d0651ffecf2575",
+      "upstreamSha": "766942e9eaee5204adbfe180f1d0651ffecf2575",
+      "lastChangedAt": "2026-03-22T18:53:40Z",
+      "stale": false,
+      "behind": 0
+    },
+    "lfg": {
+      "pinnedSha": "4cc6f7a6ea33612aaf2d19f6c3bd5ad80bbc2a5e",
+      "upstreamSha": "b2fe66d39290a23108a24b97ade6bfbfd746fce7",
+      "error": "Upstream path missing."
+    },
+    "mcp-builder": {
+      "pinnedSha": "2c7ec5e78b8e5d43ea02e90bb8826f6b9f147b0c",
+      "upstreamSha": "c82f95bc9d46711013adb11f692bcd915f559ce0",
+      "lastChangedAt": "2026-10-28T19:20:38Z",
+      "stale": true,
+      "behind": 37
+    },
+    "monologue-notes": {
+      "pinnedSha": "6a84f0b941514140a6bc59a8b307c5e677570017",
+      "upstreamSha": "6a84f0b941514140a6bc59a8b307c5e677570017",
+      "lastChangedAt": "2026-09-17T08:11:49Z",
+      "stale": false,
+      "behind": 0
+    },
+    "morning-note-to-work-session": {
+      "pinnedSha": "6a84f0b941514140a6bc59a8b307c5e677570017",
+      "upstreamSha": "6a84f0b941514140a6bc59a8b307c5e677570017",
+      "lastChangedAt": "2026-07-20T06:23:05Z",
+      "stale": false,
+      "behind": 0
+    },
+    "okf-knowledge-base": {
+      "pinnedSha": "30eb01c901acdff9b117fa1fd65b31cf0d76f186",
+      "upstreamSha": "30eb01c901acdff9b117fa1fd65b31cf0d76f186",
+      "lastChangedAt": "2026-08-27T22:58:57Z",
+      "stale": false,
+      "behind": 0
+    },
+    "open-diagram": {
+      "pinnedSha": "3d281382eeae250069fdd19e6b72546cc2d95834",
+      "upstreamSha": "88bc8942129a77c5b38153dd83f865fa30151bf6",
+      "lastChangedAt": "2026-11-25T23:13:59Z",
+      "stale": false,
+      "behind": 0
+    },
+    "open-knowledge": {
+      "pinnedSha": "6f2713963010ac24d6cf5c17cfda4876eb73defd",
+      "upstreamSha": "30eb01c901acdff9b117fa1fd65b31cf0d76f186",
+      "lastChangedAt": "2026-12-01T07:28:17Z",
+      "stale": true,
+      "behind": 1
+    },
+    "personal-crm": {
+      "pinnedSha": "30eb01c901acdff9b117fa1fd65b31cf0d76f186",
+      "upstreamSha": "30eb01c901acdff9b117fa1fd65b31cf0d76f186",
+      "lastChangedAt": "2026-10-14T03:28:23Z",
+      "stale": false,
+      "behind": 0
+    },
+    "ponytail": {
+      "pinnedSha": "ebd8654c2c627f721eb8f9c0d1bd4090a29f9e10",
+      "upstreamSha": "5cc61361772831d090f2f4c37129580d3be692ff",
+      "lastChangedAt": "2026-10-16T07:43:16Z",
+      "stale": false,
+      "behind": 0
+    },
+    "ponytail-audit": {
+      "pinnedSha": "ebd8654c2c627f721eb8f9c0d1bd4090a29f9e10",
+      "upstreamSha": "5cc61361772831d090f2f4c37129580d3be692ff",
+      "lastChangedAt": "2026-10-08T16:17:00Z",
+      "stale": false,
+      "behind": 0
+    },
+    "ponytail-debt": {
+      "pinnedSha": "ebd8654c2c627f721eb8f9c0d1bd4090a29f9e10",
+      "upstreamSha": "5cc61361772831d090f2f4c37129580d3be692ff",
+      "lastChangedAt": "2026-10-15T01:02:15Z",
+      "stale": false,
+      "behind": 0
+    },
+    "ponytail-gain": {
+      "pinnedSha": "ebd8654c2c627f721eb8f9c0d1bd4090a29f9e10",
+      "upstreamSha": "5cc61361772831d090f2f4c37129580d3be692ff",
+      "lastChangedAt": "2026-10-15T01:02:15Z",
+      "stale": false,
+      "behind": 0
+    },
+    "ponytail-help": {
+      "pinnedSha": "ebd8654c2c627f721eb8f9c0d1bd4090a29f9e10",
+      "upstreamSha": "5cc61361772831d090f2f4c37129580d3be692ff",
+      "lastChangedAt": "2026-12-11T23:24:13Z",
+      "stale": true,
+      "behind": 23
+    },
+    "ponytail-review": {
+      "pinnedSha": "ebd8654c2c627f721eb8f9c0d1bd4090a29f9e10",
+      "upstreamSha": "5cc61361772831d090f2f4c37129580d3be692ff",
+      "lastChangedAt": "2026-12-11T23:23:56Z",
+      "stale": true,
+      "behind": 23
+    },
+    "prototype": {
+      "pinnedSha": "694fa30311e02c2639942308513555e61ee84a6f",
+      "upstreamSha": "dc4eb4d7e5e8c7a6720fb10d7823984ad11b49bf",
+      "lastChangedAt": "2026-12-04T15:16:48Z",
+      "stale": true,
+      "behind": 505
+    },
+    "record-a-decision": {
+      "pinnedSha": "30eb01c901acdff9b117fa1fd65b31cf0d76f186",
+      "upstreamSha": "30eb01c901acdff9b117fa1fd65b31cf0d76f186",
+      "lastChangedAt": "2026-10-14T03:28:23Z",
+      "stale": false,
+      "behind": 0
+    },
+    "research-with-sources": {
+      "pinnedSha": "30eb01c901acdff9b117fa1fd65b31cf0d76f186",
+      "upstreamSha": "30eb01c901acdff9b117fa1fd65b31cf0d76f186",
+      "lastChangedAt": "2026-10-14T03:28:23Z",
+      "stale": false,
+      "behind": 0
+    },
+    "retro": {
+      "pinnedSha": "fe3b143d813e0d9f0b22531e4e4c5f239745d643",
+      "upstreamSha": "dc4eb4d7e5e8c7a6720fb10d7823984ad11b49bf",
+      "lastChangedAt": "2026-12-04T15:20:15Z",
+      "stale": true,
+      "behind": 32
+    },
+    "review-a-design": {
+      "pinnedSha": "30eb01c901acdff9b117fa1fd65b31cf0d76f186",
+      "upstreamSha": "30eb01c901acdff9b117fa1fd65b31cf0d76f186",
+      "lastChangedAt": "2026-10-14T03:28:23Z",
+      "stale": false,
+      "behind": 0
+    },
+    "setup-ts-deep-modules": {
+      "pinnedSha": "fe3b143d813e0d9f0b22531e4e4c5f239745d643",
+      "upstreamSha": "dc4eb4d7e5e8c7a6720fb10d7823984ad11b49bf",
+      "lastChangedAt": "2026-12-07T11:11:55Z",
+      "stale": true,
+      "behind": 32
+    },
+    "socratic-tutor": {
+      "pinnedSha": "45a7e47ad18b692e0df94df5619bc38b482f3d51",
+      "upstreamSha": "45a7e47ad18b692e0df94df5619bc38b482f3d51",
+      "lastChangedAt": "2026-11-03T17:53:45Z",
+      "stale": false,
+      "behind": 0
+    },
+    "tdd": {
+      "pinnedSha": "694fa30311e02c2639942308513555e61ee84a6f",
+      "upstreamSha": "dc4eb4d7e5e8c7a6720fb10d7823984ad11b49bf",
+      "lastChangedAt": "2026-12-11T12:10:06Z",
+      "stale": true,
+      "behind": 505
+    },
+    "teach": {
+      "pinnedSha": "fe3b143d813e0d9f0b22531e4e4c5f239745d643",
+      "upstreamSha": "dc4eb4d7e5e8c7a6720fb10d7823984ad11b49bf",
+      "lastChangedAt": "2026-12-06T19:35:34Z",
+      "stale": true,
+      "behind": 32
+    },
+    "to-issues": {
+      "pinnedSha": "694fa30311e02c2639942308513555e61ee84a6f",
+      "upstreamSha": "dc4eb4d7e5e8c7a6720fb10d7823984ad11b49bf",
+      "error": "Upstream path missing."
+    },
+    "to-prd": {
+      "pinnedSha": "e3b90b5238f38cdea5996e16861dcae28ef52eda",
+      "upstreamSha": "dc4eb4d7e5e8c7a6720fb10d7823984ad11b49bf",
+      "error": "Upstream path missing."
+    },
+    "topic-synthesis": {
+      "pinnedSha": "6a84f0b941514140a6bc59a8b307c5e677570017",
+      "upstreamSha": "6a84f0b941514140a6bc59a8b307c5e677570017",
+      "lastChangedAt": "2026-07-20T06:23:05Z",
+      "stale": false,
+      "behind": 0
+    },
+    "triage": {
+      "pinnedSha": "694fa30311e02c2639942308513555e61ee84a6f",
+      "upstreamSha": "dc4eb4d7e5e8c7a6720fb10d7823984ad11b49bf",
+      "lastChangedAt": "2026-09-17T08:29:58Z",
+      "stale": true,
+      "behind": 505
+    },
+    "typesafe-ai": {
+      "pinnedSha": "302eea662c54bca6730873fe245bec1d69ebc23d",
+      "upstreamSha": "302eea662c54bca6730873fe245bec1d69ebc23d",
+      "lastChangedAt": "2026-10-23T21:40:51Z",
+      "stale": false,
+      "behind": 0
+    },
+    "ub-mode": {
+      "pinnedSha": "3da62bf3fcfd2034de41f30d920d2739e566171f",
+      "upstreamSha": "3da62bf3fcfd2034de41f30d920d2739e566171f",
+      "lastChangedAt": "2026-11-02T15:08:29Z",
+      "stale": false,
+      "behind": 0
+    },
+    "ubiquitous-language": {
+      "pinnedSha": "e7f0b58a4b8ad0764d9478b069fe6e48b99c320f",
+      "upstreamSha": "dc4eb4d7e5e8c7a6720fb10d7823984ad11b49bf",
+      "error": "Upstream path missing."
+    },
+    "unslop": {
+      "pinnedSha": "82d2921c52370f23f29086de81ccfb600939c037",
+      "upstreamSha": "82d2921c52370f23f29086de81ccfb600939c037",
+      "lastChangedAt": "2026-03-19T04:43:10Z",
+      "stale": false,
+      "behind": 0
+    },
+    "visual-design-foundations": {
+      "pinnedSha": "ade0c7a211d04fa1354d10359737cace5c6fc5b0",
+      "upstreamSha": "36715e2bc3094d584612ec4cf91d290bfb526ac8",
+      "lastChangedAt": "2026-03-07T15:53:17Z",
+      "stale": true,
+      "behind": 431
+    },
+    "voice-inbox": {
+      "pinnedSha": "6a84f0b941514140a6bc59a8b307c5e677570017",
+      "upstreamSha": "6a84f0b941514140a6bc59a8b307c5e677570017",
+      "lastChangedAt": "2026-07-20T06:23:05Z",
+      "stale": false,
+      "behind": 0
+    },
+    "wait-what": {
+      "pinnedSha": "fe3b143d813e0d9f0b22531e4e4c5f239745d643",
+      "upstreamSha": "dc4eb4d7e5e8c7a6720fb10d7823984ad11b49bf",
+      "lastChangedAt": "2026-09-17T08:29:58Z",
+      "stale": false,
+      "behind": 0
+    },
+    "wayfinder": {
+      "pinnedSha": "fe3b143d813e0d9f0b22531e4e4c5f239745d643",
+      "upstreamSha": "dc4eb4d7e5e8c7a6720fb10d7823984ad11b49bf",
+      "lastChangedAt": "2026-12-12T09:20:57Z",
+      "stale": true,
+      "behind": 32
+    },
+    "webmcp": {
+      "pinnedSha": "69fa115f5841d4b55a102b4fd746dbca5cbabc6b",
+      "upstreamSha": "82eb22d4ca9b30a6459ffc938d1ef832e52a17b0",
+      "lastChangedAt": "2026-09-09T15:09:34Z",
+      "stale": false,
+      "behind": 0
+    },
+    "weekly-work-update": {
+      "pinnedSha": "6a84f0b941514140a6bc59a8b307c5e677570017",
+      "upstreamSha": "6a84f0b941514140a6bc59a8b307c5e677570017",
+      "lastChangedAt": "2026-07-20T06:23:05Z",
+      "stale": false,
+      "behind": 0
+    },
+    "wizard": {
+      "pinnedSha": "fe3b143d813e0d9f0b22531e4e4c5f239745d643",
+      "upstreamSha": "dc4eb4d7e5e8c7a6720fb10d7823984ad11b49bf",
+      "lastChangedAt": "2026-12-04T09:06:56Z",
+      "stale": true,
+      "behind": 32
+    },
+    "write-a-spec": {
+      "pinnedSha": "30eb01c901acdff9b117fa1fd65b31cf0d76f186",
+      "upstreamSha": "30eb01c901acdff9b117fa1fd65b31cf0d76f186",
+      "lastChangedAt": "2026-10-14T03:28:23Z",
+      "stale": false,
+      "behind": 0
+    },
+    "writing-for-agents": {
+      "pinnedSha": "fe3b143d813e0d9f0b22531e4e4c5f239745d643",
+      "upstreamSha": "dc4eb4d7e5e8c7a6720fb10d7823984ad11b49bf",
+      "lastChangedAt": "2026-08-19T10:03:37Z",
+      "stale": false,
+      "behind": 0
+    }
+  }
+}
