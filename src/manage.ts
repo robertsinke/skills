@@ -4,7 +4,7 @@ import { parseFrontmatter } from './frontmatter.js';
 import { TAG_RE, type PrContext, type PrResult } from './pr.js';
 import { HttpError } from './skillssh.js';
 
-export interface Source { repo: string; path: string; ref: string; sha: string | null; importedAt: string }
+export interface Source { repo: string; path: string; ref: string; sha: string; importedAt: string }
 type Sources = Record<string, Source>;
 type TreeEntry = { path: string; mode: string; type: 'blob'; sha?: string | null; content?: string };
 const CATALOG_FILE = 'catalog.ts.yaml';
@@ -17,6 +17,7 @@ export function idFrom(body: unknown): string {
   return id;
 }
 export function formatSources(sources: Sources): string {
+  validateSources(sources);
   return JSON.stringify(Object.fromEntries(Object.entries(sources).sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0)), null, 2) + '\n';
 }
 const sorted = formatSources;
@@ -26,15 +27,17 @@ export async function contents(gh: GitHub, repo: string, ref: string, path: stri
   if (data.encoding !== 'base64') throw new HttpError(502, `Cannot read ${path}.`);
   return Buffer.from(data.content, 'base64').toString('utf8');
 }
+export function validateSources(value: unknown): Sources {
+  if (!value || typeof value !== "object" || Array.isArray(value)) throw new Error("Invalid skill-sources.json.");
+  for (const [id, raw] of Object.entries(value)) {
+    const s = object(raw);
+    if (!folderId.test(id) || typeof s.repo !== "string" || !/^[A-Za-z0-9_-][A-Za-z0-9_.-]*\/(?!\.{1,2}$)[A-Za-z0-9_.-]+$/.test(s.repo) || typeof s.path !== "string" || s.path.startsWith("/") || s.path.split("/").some(p => p === "." || p === ".." || p === ".git") || s.path.includes("\\") || typeof s.ref !== "string" || !s.ref || typeof s.sha !== "string" || !shaPattern.test(s.sha) || typeof s.importedAt !== "string") throw new Error(`Invalid source: ${id}.`);
+  }
+  return value as Sources;
+}
 export async function sourcesAt(ctx: PrContext, ref: string): Promise<Sources> {
   try {
-    const value: unknown = JSON.parse(await contents(ctx.gh, ctx.targetRepo, ref, 'skill-sources.json'));
-    if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error();
-    for (const [id, raw] of Object.entries(value)) {
-      const s = object(raw);
-      if (!folderId.test(id) || typeof s.repo !== 'string' || !/^[A-Za-z0-9_-][A-Za-z0-9_.-]*\/(?!\.{1,2}$)[A-Za-z0-9_.-]+$/.test(s.repo) || typeof s.path !== 'string' || s.path.startsWith('/') || s.path.split('/').some(p => p === '.' || p === '..' || p === '.git') || s.path.includes('\\') || typeof s.ref !== 'string' || !s.ref || (s.sha !== null && (typeof s.sha !== 'string' || !shaPattern.test(s.sha))) || typeof s.importedAt !== 'string') throw new Error();
-    }
-    return value as Sources;
+    return validateSources(JSON.parse(await contents(ctx.gh, ctx.targetRepo, ref, 'skill-sources.json')));
   } catch (e) { if (e instanceof HttpError) throw e; throw new HttpError(502, 'Invalid skill-sources.json.'); }
 }
 export async function baseState(ctx: PrContext): Promise<{ sha: string; tree: string }> {
@@ -116,7 +119,7 @@ export async function updatePr(ctx: PrContext, id: string, body: unknown): Promi
   if (!source) throw new HttpError(404, 'No upstream source recorded for this skill.');
   if (!hasCatalogKey(await contents(ctx.gh, ctx.targetRepo, base.sha, CATALOG_FILE), id)) throw new HttpError(404, `Skill is absent from ${CATALOG_FILE}.`);
   const [owner, repo] = source.repo.split('/') as [string, string];
-  if (await ctx.gh.commitSha(owner, repo, toSha) !== toSha) throw new HttpError(400, 'Invalid upstream commit.');
+  if (await ctx.gh.commitSha(owner, repo, source.ref === 'HEAD' ? undefined : source.ref) !== toSha) throw new HttpError(409, 'The source ref changed. Check for updates again.');
   const compared = await comparison(ctx, id, source, base.sha, toSha);
   const entries: TreeEntry[] = [];
   let totalBytes = 0;

@@ -1,5 +1,6 @@
 import { insertCatalogEntries, hasCatalogKey } from './catalogEdit.js';
 import { GitHub, ID_RE, MAX_FILES, MAX_SKILL_BYTES, findSkillDirs, isScript, skillFiles, type TreeItem } from './github.js';
+import { validateSources, formatSources } from './manage.js';
 import { HttpError } from './skillssh.js';
 
 export const DEFAULT_REPO = 'robertsinke/skills';
@@ -70,6 +71,8 @@ export interface PrResult { url: string; number: number; branch: string; files: 
 
 export async function createPullRequest(ctx: PrContext, req: PrRequest): Promise<PrResult> {
   const { gh, targetRepo, base } = ctx;
+  const resolved = await gh.commitSha(req.owner, req.repo, req.ref === "HEAD" ? undefined : req.ref);
+  if (resolved !== req.sha) throw new HttpError(409, "The source ref changed. Preview it again.");
   const tree = await gh.tree(req.owner, req.repo, req.sha);
   if (tree.truncated) throw new HttpError(400, 'That repository is too large to import from safely (GitHub truncated the file list). Use a subfolder URL.');
   const allDirs = findSkillDirs(tree.items, '');
@@ -93,7 +96,7 @@ export async function createPullRequest(ctx: PrContext, req: PrRequest): Promise
   for (const p of plans) if (hasCatalogKey(catalog, p.skill.id)) throw new HttpError(409, `"${p.skill.id}" is already in ${CATALOG_FILE} on ${base}.`);
 
   const sidecar = await gh.api<{ content: string }>(`/repos/${T}/contents/skill-sources.json?ref=${baseCommitSha}`, 'Source metadata');
-  const sources = JSON.parse(Buffer.from(sidecar.content, 'base64').toString('utf8')) as Record<string, unknown>;
+  const sources = validateSources(JSON.parse(Buffer.from(sidecar.content, 'base64').toString('utf8')));
   for (const s of req.skills) sources[s.id] = { repo: `${req.owner}/${req.repo}`, path: s.path, ref: req.ref, sha: req.sha, importedAt: new Date((ctx.now ?? Date.now)()).toISOString() };
   const treeEntries: Record<string, unknown>[] = [];
   const fileSummary: string[] = [];
@@ -115,7 +118,7 @@ export async function createPullRequest(ctx: PrContext, req: PrRequest): Promise
   }
   treeEntries.push({ path: CATALOG_FILE, mode: '100644', type: 'blob', content: insertCatalogEntries(catalog, req.skills) });
 
-  treeEntries.push({ path: 'skill-sources.json', mode: '100644', type: 'blob', content: JSON.stringify(Object.fromEntries(Object.entries(sources).sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0)), null, 2) + '\n' });
+  treeEntries.push({ path: 'skill-sources.json', mode: '100644', type: 'blob', content: formatSources(sources) });
 
   const post = <R>(path: string, body: unknown, what: string): Promise<R> =>
     gh.api<R>(path, what, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });

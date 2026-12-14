@@ -1,0 +1,59 @@
+name: Skill staleness
+on:
+  schedule:
+    - cron: '30 5 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: skill-staleness
+  cancel-in-progress: false
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - name: Compute staleness
+        run: npx tsx scripts/staleness.ts
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: staleness
+          path: staleness.json
+  publish:
+    needs: scan
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: staleness
+      - name: Publish to status branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          BASE_SHA=$(gh api "repos/$REPO/commits/main" --jq .sha)
+          if ! gh api "repos/$REPO/git/ref/heads/status" >/dev/null 2>&1; then
+            gh api --method POST "repos/$REPO/git/refs" -f ref=refs/heads/status -f sha="$BASE_SHA" >/dev/null
+          fi
+          sha=$(gh api "repos/$REPO/contents/staleness.json?ref=status" --jq .sha 2>/dev/null || true)
+          content=$(base64 -w 0 staleness.json)
+          if [ -n "$sha" ]; then
+            gh api --method PUT "repos/$REPO/contents/staleness.json" -f message='Update skill staleness' -f branch=status -f content="$content" -f sha="$sha" >/dev/null
+          else
+            gh api --method PUT "repos/$REPO/contents/staleness.json" -f message='Update skill staleness' -f branch=status -f content="$content" >/dev/null
+          fi

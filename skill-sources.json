@@ -57,9 +57,9 @@
   },
   "ce-code-review": {
     "repo": "EveryInc/compound-engineering-plugin",
-    "path": "plugins/compound-engineering/skills/ce-code-review",
+    "path": "skills/ce-code-review",
     "ref": "main",
-    "sha": null,
+    "sha": "75695be60f690b5970cee422453808103f6f10c0",
     "importedAt": "2026-08-05T12:54:41.726Z"
   },
   "ce-commit": {
@@ -134,16 +134,16 @@
   },
   "ce-plan": {
     "repo": "EveryInc/compound-engineering-plugin",
-    "path": "plugins/compound-engineering/skills/ce-plan",
+    "path": "skills/ce-plan",
     "ref": "main",
-    "sha": null,
+    "sha": "f8f1a207a219ef3a47981a8244562ccabf8c8f0b",
     "importedAt": "2026-08-05T12:54:41.782Z"
   },
   "ce-proof": {
     "repo": "EveryInc/compound-engineering-plugin",
-    "path": "plugins/compound-engineering/skills/ce-proof",
+    "path": "skills/ce-proof",
     "ref": "main",
-    "sha": null,
+    "sha": "1e90e0c8676846b110d33deb65844c2065811ac4",
     "importedAt": "2026-08-05T12:54:41.795Z"
   },
   "ce-resolve-pr-feedback": {
@@ -183,9 +183,9 @@
   },
   "ce-work": {
     "repo": "EveryInc/compound-engineering-plugin",
-    "path": "plugins/compound-engineering/skills/ce-work",
+    "path": "skills/ce-work",
     "ref": "main",
-    "sha": null,
+    "sha": "6d60b7448b686c023128543cbb904ff9d0bc2d7d",
     "importedAt": "2026-08-05T12:54:41.823Z"
   },
   "ce-worktree": {
@@ -216,13 +216,6 @@
     "sha": "3d281382eeae250069fdd19e6b72546cc2d95834",
     "importedAt": "2026-12-06T23:41:00.691Z"
   },
-  "code-to-design": {
-    "repo": "paper-design/agent-plugins",
-    "path": "paper-desktop/skills/code-to-design",
-    "ref": "main",
-    "sha": null,
-    "importedAt": "2026-08-05T13:45:44.421Z"
-  },
   "customer-call-to-product-work": {
     "repo": "MonologueInc/monologue-toolkit",
     "path": "skills/customer-call-to-product-work",
@@ -243,13 +236,6 @@
     "ref": "main",
     "sha": "e7f0b58a4b8ad0764d9478b069fe6e48b99c320f",
     "importedAt": "2026-08-05T12:54:41.834Z"
-  },
-  "design-to-code": {
-    "repo": "paper-design/agent-plugins",
-    "path": "paper-desktop/skills/design-to-code",
-    "ref": "main",
-    "sha": null,
-    "importedAt": "2026-08-05T13:45:47.641Z"
   },
   "diagnose": {
     "repo": "mattpocock/skills",
@@ -597,7 +583,7 @@
   "ub-mode": {
     "repo": "unclebob/ub-mode",
     "path": "",
-    "ref": "main",
+    "ref": "master",
     "sha": "3da62bf3fcfd2034de41f30d920d2739e566171f",
     "importedAt": "2026-10-31T20:15:27.522Z"
   },
@@ -663,13 +649,6 @@
     "ref": "main",
     "sha": "fe3b143d813e0d9f0b22531e4e4c5f239745d643",
     "importedAt": "2026-08-06T08:42:08.748Z"
-  },
-  "write-a-skill": {
-    "repo": "mattpocock/skills",
-    "path": "skills/productivity/write-a-skill",
-    "ref": "main",
-    "sha": null,
-    "importedAt": "2026-08-05T12:54:41.914Z"
   },
   "write-a-spec": {
     "repo": "inkeep/open-knowledge-skills",

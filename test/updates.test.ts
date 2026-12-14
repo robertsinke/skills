@@ -28,7 +28,7 @@ import {
 
 const sha = (ch: string) => ch.repeat(40);
 const source = (repo: string, path = 'skills/a', pin: string | null = sha('a')): Source => ({
-  repo, path, ref: 'main', sha: pin, importedAt: '2026-01-01T00:00:00.000Z',
+  repo, path, ref: 'main', sha: pin as string, importedAt: '2026-01-01T00:00:00.000Z',
 });
 const file = (path: string, blob = '1', mode = '100644'): BlobFile => ({ path, mode, sha: blob });
 const view = (id: string, over: Partial<MemberView> = {}): MemberView => ({

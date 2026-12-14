@@ -1,0 +1,5 @@
+# Skill staleness
+
+The daily workflow compares each pinned folder with its upstream ref at 05:30 UTC and writes `staleness.json` to the `status` branch. It uses the workflow token, independently of update PR creation. The UI caches the report for ten minutes. Behind counts are repository-wide GitHub compare counts; unchanged folders are current even when the repository has advanced. Missing refs, paths, inaccessible pins, divergent histories, and API failures are recorded as errors. A failed or outdated report does not produce a stale badge.
+
+Seven sources were imported on 2026-08-05 by the old Skills Manager without a commit SHA. They entered `skill-sources.json` on 2026-12-01 in commit `13b80f3` because the schema allowed null. The backfill could not match them because the upstream paths had moved or never existed. The four moved compound-engineering skills have no exact folder match in upstream history, so their pins are the last commits touching their new paths before 2026-08-06 UTC. The three removed source entries remain local skills. The `ub-mode` ref is `master`, which contains its existing pin.
