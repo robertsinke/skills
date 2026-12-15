@@ -251,6 +251,13 @@
     "sha": "60aa99c0230fbac087514ba5fca2ae6e519965fe",
     "importedAt": "2026-08-05T12:54:41.840Z"
   },
+  "emil-design-eng": {
+    "repo": "emilkowalski/skills",
+    "path": "skills/emil-design-eng",
+    "ref": "HEAD",
+    "sha": "8660acef2380863cd8a6f40febd208e4f396d0d2",
+    "importedAt": "2026-12-15T12:12:04.592Z"
+  },
   "familiar": {
     "repo": "familiar-software/familiar",
     "path": "src/skills/familiar",
