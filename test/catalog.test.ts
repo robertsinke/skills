@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+import { readFileSync } from 'node:fs';
 import { mkdtemp, mkdir, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -101,7 +102,7 @@ describe('library (Python parity of the core operations)', () => {
     expect(alpha).toMatchObject({ name: 'alpha', category: 'engineering', tags: ['pack:test', 'demo'], uri: 'skill://engineering/alpha/SKILL.md', description: 'Plain skill used by tests.' });
     expect(alpha.metadata).toEqual({ version: '1.2.3' });
     // ignored: .DS_Store, __pycache__, hidden dirs. Sorted. SKILL.md not listed.
-    expect(alpha.files).toEqual(['assets/logo.bin', 'references/guide.md', 'scripts/run.sh']);
+    expect(alpha.files).toEqual(['assets/beep.wav', 'assets/dot.png', 'assets/logo.bin', 'assets/mark.woff2', 'references/guide.md', 'scripts/run.sh']);
     expect(items.find((i) => i.id === 'crlf')?.description).toBe('Overridden description');
     expect(items.find((i) => i.id === 'blockdesc')?.description).toBe('A folded description at the end of the frontmatter.');
     expect(items.map((i) => i.id)).not.toContain('hidden');
@@ -125,6 +126,23 @@ describe('library (Python parity of the core operations)', () => {
     await expect(l.readSkillFile('alpha', 'nope.md')).rejects.toThrow("File 'nope.md' not found in skill 'alpha'");
     await expect(l.readSkillFile('alpha', 'references')).rejects.toThrow("File 'references' not found in skill 'alpha'");
     await expect(l.readSkillFile('alpha', 'assets/logo.bin')).rejects.toThrow('alpha/assets/logo.bin is not a UTF-8 text file');
+    await expect(l.readSkillUri('alpha/assets/logo.bin')).rejects.toThrow('alpha/assets/logo.bin is not a UTF-8 text file');
+  });
+
+  it('openSkillFile returns UTF-8 text and the raw bytes of a binary file', async () => {
+    const l = await lib();
+    const guide = await l.openSkillFile('alpha', 'references/guide.md');
+    expect(guide.text).toBe('# Guide\nBody.\n');
+    expect(await l.readSkillFile('alpha', 'scripts/run.sh')).toBe(readFileSync(`${FIXTURE_SKILLS}/alpha/scripts/run.sh`, 'utf8'));
+    const bin = await l.openSkillFile('alpha', 'assets/logo.bin');
+    expect(bin.text).toBeUndefined();
+    expect(bin.bytes).toEqual(readFileSync(`${FIXTURE_SKILLS}/alpha/assets/logo.bin`));
+    const uri = await l.openSkillUri('alpha/assets/dot.png');
+    expect(uri.kind).toBe('binary');
+    if (uri.kind === 'binary') {
+      expect(uri.rel).toBe('assets/dot.png');
+      expect(uri.bytes).toEqual(readFileSync(`${FIXTURE_SKILLS}/alpha/assets/dot.png`));
+    }
   });
 
   it('skill:// paths: served name, category path, folder id, supporting files', async () => {
