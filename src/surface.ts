@@ -18,7 +18,8 @@ export const SERVER_NAME = 'central-skills';
 export const INSTRUCTIONS =
   'Library of agent skills, grouped by category. Call suggest_skills first with the user request, ' +
   'then load only the returned skills using load_skill or skills/get or resources/read as appropriate. ' +
-  'Use list_skills as a fallback when available. Use read_skill_file or resources/read for supporting files. ' +
+  'Use list_skills as a fallback when available. Use read_skill_file or resources/read for supporting files ' +
+  '(scripts, references, images, audio, fonts and any other file in the skill folder). ' +
   'list_skills, load_skill and read_skill_file are the read operations. ' +
   'create_skill, update_skill and delete_skill open a review pull request and do not write to main or to the server disk.';
 
@@ -70,9 +71,23 @@ const MIME: Record<string, string> = {
   md: 'text/markdown', json: 'application/json', html: 'text/html', txt: 'text/plain', yaml: 'application/yaml',
   yml: 'application/yaml', css: 'text/css', js: 'text/javascript', ts: 'text/typescript', svg: 'image/svg+xml',
   png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', gif: 'image/gif', webp: 'image/webp', pdf: 'application/pdf',
+  mp3: 'audio/mpeg', wav: 'audio/wav', ogg: 'audio/ogg', m4a: 'audio/mp4', flac: 'audio/flac',
+  woff: 'font/woff', woff2: 'font/woff2', ttf: 'font/ttf', otf: 'font/otf',
 };
 const mimeOf = (path: string): string => MIME[path.split('.').pop()?.toLowerCase() ?? ''] ?? 'application/octet-stream';
 const utf8 = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true });
+
+const skillFileResult = z.union([
+  z.string(),
+  z.object({ encoding: z.literal('base64'), mimeType: z.string(), data: z.string() }).strict(),
+]);
+
+/** Image and audio use the blocks models can see. Fonts and other bytes use an embedded resource, same blob as resources/read. */
+function binaryContent(uri: string, mimeType: string, data: string) {
+  if (mimeType.startsWith('image/')) return { type: 'image' as const, data, mimeType };
+  if (mimeType.startsWith('audio/')) return { type: 'audio' as const, data, mimeType };
+  return { type: 'resource' as const, resource: { uri, mimeType, blob: data } };
+}
 
 const toolError = (tool: string, exc: unknown): Error => new Error(`Error calling tool '${tool}': ${(exc as Error).message}`);
 
@@ -232,13 +247,17 @@ export function buildServer(deps: Deps, opts: { withCompat: boolean }): McpServe
 
     mcp.registerTool('read_skill_file', {
       title: 'Read Skill File',
-      description: "Read. Return the text of a supporting file inside a skill folder, e.g. ('fix-your-skills', 'reference/method.md'). This does not change the library.",
+      description: "Read. Return one file inside a skill folder, e.g. ('fix-your-skills', 'scripts/bench.sh') or ('design-taste-frontend', 'assets/objects/print-cards/fallback-dark.png'). UTF-8 text is the file text. A file that is not UTF-8 (an image, audio, a font, or other binary) is base64 in result.data with result.mimeType, and an image, audio, or resource block. This does not run the file or change the library.",
       inputSchema: z.object({ skill_id: z.string(), relative_path: z.string() }).strict(),
-      outputSchema: z.object({ result: z.string() }),
+      outputSchema: z.object({ result: skillFileResult }),
       annotations: readOnly,
     }, async ({ skill_id, relative_path }) => {
-      const result = await wrapped('read_skill_file', () => lib.readSkillFile(skill_id, relative_path));
-      return { content: [{ type: 'text', text: result }], structuredContent: { result } };
+      const opened = await wrapped('read_skill_file', () => lib.openSkillFile(skill_id, relative_path));
+      if (opened.text !== undefined) return { content: [{ type: 'text', text: opened.text }], structuredContent: { result: opened.text } };
+      const mimeType = mimeOf(opened.rel);
+      const data = opened.bytes.toString('base64');
+      const result = { encoding: 'base64' as const, mimeType, data };
+      return { content: [binaryContent(`skill://${opened.entry.path}/${opened.rel}`, mimeType, data)], structuredContent: { result } };
     });
 
     // Registered BEFORE catalog.attach so they match first (the SDK takes the first matching template).
@@ -257,7 +276,9 @@ export function buildServer(deps: Deps, opts: { withCompat: boolean }): McpServe
             return { contents: [{ uri: uri.href, mimeType: mimeOf(rel), blob: Buffer.from(bytes).toString('base64') }] };
           }
         }
-        return { contents: [{ uri: uri.href, mimeType, text: await lib.readSkillUri(path) }] };
+        const opened = await lib.openSkillUri(path);
+        if (opened.kind === 'binary') return { contents: [{ uri: uri.href, mimeType: mimeOf(opened.rel), blob: opened.bytes.toString('base64') }] };
+        return { contents: [{ uri: uri.href, mimeType, text: opened.text }] };
       } catch (exc) {
         const msg = exc instanceof SkillError ? exc.message : (exc as Error).message;
         throw new Error(`Error reading resource '${uri.href}': ${msg}`);

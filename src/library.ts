@@ -118,6 +118,16 @@ export class Library {
   }
 
   async readSkillFile(skillId: string, relativePath: string): Promise<string> {
+    const opened = await this.openSkillFile(skillId, relativePath);
+    if (opened.text === undefined) throw new SkillError(`${skillId}/${relativePath} is not a UTF-8 text file`);
+    return opened.text;
+  }
+
+  /**
+   * The file after the same path checks as readSkillFile.
+   * `text` is set for UTF-8 (universal newlines). Otherwise only `bytes` is set: the file is not executed.
+   */
+  async openSkillFile(skillId: string, relativePath: string): Promise<OpenedSkillFile> {
     const { entry, dir } = await this.skillDir(skillId);
     if (!relativePath) throw new SkillError('relative_path is required');
     const resolved = await safeResolve(join(dir, relativePath));
@@ -128,15 +138,40 @@ export class Library {
     if (!(await isFile(resolved)) || matchesAny(entry.excludePatterns, rel)) {
       throw new SkillError(`File ${pyRepr(relativePath)} not found in skill ${pyRepr(skillId)}`);
     }
-    return readText(resolved, `${skillId}/${relativePath}`);
+    const bytes = await readFile(resolved);
+    const text = decodeSkillText(bytes);
+    return text === undefined ? { entry, rel, bytes } : { entry, rel, bytes, text };
   }
 
   /** Resolve the path part of skill://<path>: bare ref = SKILL.md, anything after it = supporting file. */
   async readSkillUri(path: string): Promise<string> {
+    const opened = await this.openSkillUri(path);
+    if (opened.kind === 'binary') throw new SkillError(`${opened.entry.name}/${opened.rel} is not a UTF-8 text file`);
+    return opened.text;
+  }
+
+  /** Same resolution as readSkillUri. Binary supporting files keep their bytes and have no text. */
+  async openSkillUri(path: string): Promise<OpenedSkillUri> {
     const { entry, rel } = this.catalog.splitUriPath(path);
-    return rel === undefined ? this.loadSkill(entry.name) : this.readSkillFile(entry.name, rel);
+    if (rel === undefined) return { kind: 'skill', entry, text: await this.loadSkill(entry.name) };
+    const opened = await this.openSkillFile(entry.name, rel);
+    return opened.text === undefined
+      ? { kind: 'binary', entry, rel: opened.rel, bytes: opened.bytes }
+      : { kind: 'text', entry, rel: opened.rel, bytes: opened.bytes, text: opened.text };
   }
 }
+
+export interface OpenedSkillFile {
+  entry: Entry;
+  rel: string;
+  bytes: Buffer;
+  text?: string;
+}
+
+export type OpenedSkillUri =
+  | { kind: 'skill'; entry: Entry; text: string }
+  | { kind: 'text'; entry: Entry; rel: string; bytes: Buffer; text: string }
+  | { kind: 'binary'; entry: Entry; rel: string; bytes: Buffer };
 
 const pyStr = (v: unknown): string => (v === undefined || v === null || v === '' || v === false || v === 0 ? '' : String(v));
 
@@ -161,12 +196,18 @@ async function safeResolve(p: string): Promise<string> {
 const isInside = (child: string, parent: string): boolean => child === parent || child.startsWith(parent + sep);
 
 const decoder = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true });
-async function readText(path: string, label: string): Promise<string> {
-  const bytes = await readFile(path);
+
+/** Python read_text(): UTF-8 with universal newlines. Undefined when the bytes are not UTF-8. */
+function decodeSkillText(bytes: Buffer): string | undefined {
   try {
-    // Python read_text() uses universal newlines: CRLF and lone CR become LF.
     return decoder.decode(bytes).replace(/\r\n?/g, '\n');
   } catch {
-    throw new SkillError(`${label} is not a UTF-8 text file`);
+    return undefined;
   }
+}
+
+async function readText(path: string, label: string): Promise<string> {
+  const text = decodeSkillText(await readFile(path));
+  if (text === undefined) throw new SkillError(`${label} is not a UTF-8 text file`);
+  return text;
 }

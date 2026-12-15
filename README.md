@@ -106,7 +106,7 @@ A skill id in the tools is the served name, for example `ce-debug`. The six `kw_
 
 ## MCP server
 
-`src/` serves the library over Streamable HTTP at `/mcp`. It returns file text and never runs skill scripts. `list_skills`, `load_skill` and `read_skill_file` are the read operations. `create_skill`, `update_skill` and `delete_skill` open a review pull request; they do not write to `main` or to the server disk. Production runs `node dist/main.js`.
+`src/` serves the library over Streamable HTTP at `/mcp`. It returns file contents and never runs skill scripts. UTF-8 files come back as text. A file that is not UTF-8 comes back as base64. `list_skills`, `load_skill` and `read_skill_file` are the read operations. `create_skill`, `update_skill` and `delete_skill` open a review pull request; they do not write to `main` or to the server disk. Production runs `node dist/main.js`.
 
 Public URL: <https://skills.inhouse.works/mcp>
 
@@ -137,7 +137,7 @@ Call `suggest_skills` first, then load only what it returns.
 | `suggest_skills(task, loaded?)` | At most one skill: `uri`, `name`, `score`, `reason` |
 | `list_skills()` | `{id, name, category, tags, uri, description, files, metadata?}` |
 | `load_skill(skill_id)` | Full `SKILL.md` |
-| `read_skill_file(skill_id, relative_path)` | Text of one file inside the skill folder |
+| `read_skill_file(skill_id, relative_path)` | UTF-8 text of one file, or base64 for a file that is not UTF-8 (images, audio, fonts, other binary) |
 | `create_skill(skill_md, category, files?, id?, tags?)` | Opens a review pull request that adds the skill. Returns the pull request URL |
 | `update_skill(skill_id, skill_md?, files?, remove_files?, category?, tags?)` | Opens a review pull request that replaces SKILL.md, writes or removes files, and can change category and tags. Returns the pull request URL |
 | `delete_skill(skill_id, confirm)` | Opens a review pull request that removes the skill folder, its catalog entry and its `skill-sources.json` entry. `confirm` must match the skill id. Returns the pull request URL |

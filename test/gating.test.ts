@@ -92,6 +92,46 @@ for (const era of ERAS) {
       } finally { await c.close(); }
     });
 
+    it('plain client: read_skill_file returns UTF-8 text unchanged and binary files as base64', async () => {
+      const c = await connect(app, { ext: false, era });
+      const textOf = async (relative_path: string) => {
+        const res = await c.callTool({ name: 'read_skill_file', arguments: { skill_id: 'alpha', relative_path } });
+        expect(res.isError).not.toBe(true);
+        return res;
+      };
+      const guide = await textOf('references/guide.md');
+      expect(guide.content).toEqual([{ type: 'text', text: '# Guide\nBody.\n' }]);
+      expect(guide.structuredContent).toEqual({ result: '# Guide\nBody.\n' });
+      const script = readFileSync(`${FIXTURE_SKILLS}/alpha/scripts/run.sh`, 'utf8');
+      const run = await textOf('scripts/run.sh');
+      expect(run.content).toEqual([{ type: 'text', text: script }]);
+      expect(run.structuredContent).toEqual({ result: script });
+
+      const png = readFileSync(`${FIXTURE_SKILLS}/alpha/assets/dot.png`);
+      const image = await textOf('assets/dot.png');
+      expect(image.content).toEqual([{ type: 'image', data: png.toString('base64'), mimeType: 'image/png' }]);
+      expect(image.structuredContent).toEqual({ result: { encoding: 'base64', mimeType: 'image/png', data: png.toString('base64') } });
+
+      const wav = readFileSync(`${FIXTURE_SKILLS}/alpha/assets/beep.wav`);
+      const audio = await textOf('assets/beep.wav');
+      expect(audio.content).toEqual([{ type: 'audio', data: wav.toString('base64'), mimeType: 'audio/wav' }]);
+      expect(audio.structuredContent).toEqual({ result: { encoding: 'base64', mimeType: 'audio/wav', data: wav.toString('base64') } });
+
+      const font = readFileSync(`${FIXTURE_SKILLS}/alpha/assets/mark.woff2`);
+      const woff = await textOf('assets/mark.woff2');
+      expect(woff.content).toEqual([{
+        type: 'resource',
+        resource: { uri: 'skill://engineering/alpha/assets/mark.woff2', mimeType: 'font/woff2', blob: font.toString('base64') },
+      }]);
+      expect(woff.structuredContent).toEqual({ result: { encoding: 'base64', mimeType: 'font/woff2', data: font.toString('base64') } });
+
+      const logo = readFileSync(`${FIXTURE_SKILLS}/alpha/assets/logo.bin`);
+      const bin = await textOf('assets/logo.bin');
+      expect((bin.content[0] as { type: string }).type).toBe('resource');
+      expect(bin.structuredContent).toEqual({ result: { encoding: 'base64', mimeType: 'application/octet-stream', data: logo.toString('base64') } });
+      await c.close();
+    });
+
     it('plain client: legacy templates serve every URI form, concrete category paths win', async () => {
       const c = await connect(app, { ext: false, era });
       const read = async (uri: string) => (await c.readResource({ uri })).contents[0] as { text?: string; blob?: string; mimeType?: string };
@@ -103,7 +143,18 @@ for (const era of ERAS) {
       expect((await read('skill://knowledge/kw-plan/SKILL.md')).text).toContain('name: kw-plan'); // extension bytes
       expect((await read('skill://alpha/references/guide.md')).text).toBe('# Guide\nBody.\n');
       const bin = await read('skill://engineering/alpha/assets/logo.bin');
+      expect(bin.mimeType).toBe('application/octet-stream');
       expect(Buffer.from(bin.blob as string, 'base64')).toEqual(readFileSync(`${FIXTURE_SKILLS}/alpha/assets/logo.bin`));
+      const flat = await read('skill://alpha/assets/logo.bin');
+      expect(Buffer.from(flat.blob as string, 'base64')).toEqual(readFileSync(`${FIXTURE_SKILLS}/alpha/assets/logo.bin`));
+      const png = await read('skill://engineering/alpha/assets/dot.png');
+      expect(png.mimeType).toBe('image/png');
+      expect(Buffer.from(png.blob as string, 'base64')).toEqual(readFileSync(`${FIXTURE_SKILLS}/alpha/assets/dot.png`));
+      const wav = await read('skill://engineering/alpha/assets/beep.wav');
+      expect(wav.mimeType).toBe('audio/wav');
+      const font = await read('skill://alpha/assets/mark.woff2');
+      expect(font.mimeType).toBe('font/woff2');
+      expect(Buffer.from(font.blob as string, 'base64')).toEqual(readFileSync(`${FIXTURE_SKILLS}/alpha/assets/mark.woff2`));
       await expect(read('skill://hidden')).rejects.toThrow("Error reading resource 'skill://hidden': No skill matches resource path 'hidden'");
       await expect(read('skill://alpha/nope.md')).rejects.toThrow("File 'nope.md' not found in skill 'alpha'");
       await expect(read('skill://modes/hidden/SKILL.md')).rejects.toThrow('No skill matches');
