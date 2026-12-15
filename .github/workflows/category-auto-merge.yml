@@ -1,8 +1,14 @@
 name: Category auto-merge
 
+# GitHub blocks pull_request_target on public repositories unless an Actions
+# policy allows it. workflow_run still runs this file from the default branch
+# and grants the write token. CI and SkillSpector stay on pull_request, where
+# a fork token is read-only. Check out only the default-branch commit below.
+# Fetch the pull request head as data, and do not download its artifacts.
 on:
-  pull_request_target:
-    types: [opened, reopened, synchronize]
+  workflow_run:
+    workflows: [CI, SkillSpector]
+    types: [completed]
 
 permissions:
   contents: write
@@ -12,47 +18,124 @@ permissions:
 jobs:
   merge:
     if: >-
-      github.event.pull_request.head.repo.full_name == github.repository &&
-      startsWith(github.event.pull_request.head.ref, 'skills-ui/edit-skill-') &&
-      github.event.pull_request.user.login == 'robertsinke'
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.head_repository.full_name == github.repository &&
+      startsWith(github.event.workflow_run.head_branch, 'skills-ui/edit-skill-')
+    concurrency:
+      group: category-auto-merge-${{ github.event.workflow_run.head_sha }}
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
-      - uses: actions/checkout@v4
+      - name: Resolve pull request
+        id: pr
+        uses: actions/github-script@v7
         with:
-          ref: ${{ github.event.pull_request.base.sha }}
+          script: |
+            const workflowRun = context.payload.workflow_run;
+            const repository = `${context.repo.owner}/${context.repo.repo}`;
+            const eventHeadSha = workflowRun.head_sha || '';
+            core.setOutput('proceed', 'false');
+            if (!/^[0-9a-f]{40}$/.test(eventHeadSha)) return;
+            const linked = (workflowRun.pull_requests || []).find(pull => pull.head?.sha === eventHeadSha);
+            let pullNumber = linked?.number;
+            if (!pullNumber) {
+              const head = `${context.repo.owner}:${workflowRun.head_branch}`;
+              const { data } = await github.rest.pulls.list({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                state: 'open',
+                head,
+                per_page: 20,
+              });
+              pullNumber = data.find(pull => pull.head.sha === eventHeadSha)?.number;
+            }
+            if (!pullNumber) {
+              core.info('No open pull request for this commit.');
+              return;
+            }
+            const { data: pr } = await github.rest.pulls.get({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              pull_number: pullNumber,
+            });
+            if (pr.merged || pr.state !== 'open') {
+              core.info('Pull request is not open.');
+              return;
+            }
+            if (pr.head.sha !== eventHeadSha || !/^[0-9a-f]{40}$/.test(pr.base.sha)) return;
+            if (pr.user.login !== 'robertsinke') return;
+            if (pr.head.repo?.full_name !== repository) return;
+            if (!pr.head.ref.startsWith('skills-ui/edit-skill-')) return;
+            core.setOutput('proceed', 'true');
+            core.setOutput('number', String(pr.number));
+            core.setOutput('base_sha', pr.base.sha);
+            core.setOutput('head_sha', pr.head.sha);
+
+      - uses: actions/checkout@v4
+        if: steps.pr.outputs.proceed == 'true'
+        with:
+          ref: ${{ github.sha }}
           fetch-depth: 0
           persist-credentials: false
+
       - uses: actions/setup-node@v4
+        if: steps.pr.outputs.proceed == 'true'
         with:
           node-version: '22'
-      - run: npm ci --ignore-scripts
+
+      - if: steps.pr.outputs.proceed == 'true'
+        run: npm ci --ignore-scripts
+
       - name: Fetch head as data
+        if: steps.pr.outputs.proceed == 'true'
         env:
-          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-        run: git fetch --no-tags origin "$HEAD_SHA"
+          HEAD_SHA: ${{ steps.pr.outputs.head_sha }}
+        run: |
+          if [[ ! "$HEAD_SHA" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "::error::Refusing to fetch an unexpected head SHA."
+            exit 1
+          fi
+          git fetch --no-tags origin "$HEAD_SHA"
+
       - name: Verify catalog change
         id: verify
+        if: steps.pr.outputs.proceed == 'true'
         env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
-          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          BASE_SHA: ${{ steps.pr.outputs.base_sha }}
+          HEAD_SHA: ${{ steps.pr.outputs.head_sha }}
         run: |
+          if [[ ! "$BASE_SHA" =~ ^[0-9a-f]{40}$ || ! "$HEAD_SHA" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "::error::Refusing to compare unexpected commits."
+            exit 1
+          fi
           only=$(npx --no-install tsx scripts/category-only.ts "$BASE_SHA" "$HEAD_SHA")
           echo "only=$only" >> "$GITHUB_OUTPUT"
           if [ "$only" != true ]; then echo '::notice::Not a category-only catalog edit; automatic merge skipped.'; fi
+
       - name: Wait for checks and merge
         if: steps.verify.outputs.only == 'true'
         uses: actions/github-script@v7
         env:
-          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          HEAD_SHA: ${{ steps.pr.outputs.head_sha }}
+          PR_NUMBER: ${{ steps.pr.outputs.number }}
         with:
           script: |
             const { owner, repo } = context.repo;
             const sha = process.env.HEAD_SHA;
-            const pull_number = context.payload.pull_request.number;
+            const pull_number = Number(process.env.PR_NUMBER);
+            if (!/^[0-9a-f]{40}$/.test(sha || '') || !Number.isInteger(pull_number) || pull_number <= 0) {
+              throw new Error('Missing verified pull request.');
+            }
             const deadline = Date.now() + 20 * 60 * 1000;
             let passed = false;
             while (Date.now() < deadline) {
+              const current = await github.rest.pulls.get({ owner, repo, pull_number });
+              if (current.data.merged) {
+                core.info('Pull request was already merged.');
+                return;
+              }
               const runs = await github.paginate(github.rest.checks.listForRef, { owner, repo, ref: sha, filter: 'latest', per_page: 100 });
               const required = ['test', 'Report'].map(name => runs.filter(run => run.name === name));
               if (required.some(group => group.some(run => run.status === 'completed' && run.conclusion !== 'success'))) {
@@ -65,9 +148,19 @@ jobs:
               await new Promise(resolve => setTimeout(resolve, 15000));
             }
             if (!passed) throw new Error('Timed out waiting for required checks.');
+            const fresh = await github.rest.pulls.get({ owner, repo, pull_number });
+            if (fresh.data.merged) {
+              core.info('Pull request was already merged.');
+              return;
+            }
             try {
               await github.rest.pulls.merge({ owner, repo, pull_number, sha, merge_method: 'squash' });
             } catch (error) {
+              const again = await github.rest.pulls.get({ owner, repo, pull_number });
+              if (again.data.merged) {
+                core.info('Pull request was already merged.');
+                return;
+              }
               await github.rest.issues.createComment({ owner, repo, issue_number: pull_number, body: 'Automatic category merge failed. Please check the pull request and merge it manually when ready.' });
               throw error;
             }
