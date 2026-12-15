@@ -118,6 +118,7 @@ skills:
   progressive-blur: {category: design, tags: [frontend]}
   prototype: {category: product, tags: [design, engineering]}
   record-a-decision: {category: product, tags: [pack:inkeep, docs, adr]}
+  reframe: {category: engineering, tags: []}
   research-with-sources: {category: knowledge, tags: [pack:inkeep, research]}
   retro: {category: agents, tags: [harness, user-invoked]}
   review-a-design: {category: product, tags: [pack:inkeep, review]}
