@@ -10,7 +10,7 @@ import { startApp } from '../src/app.js';
 import { KEY, REAL_CATALOG, REAL_REPO, REAL_SKILLS, connect, cfg } from './helpers.js';
 
 const have = existsSync(join(REAL_SKILLS)) && existsSync(join(REAL_REPO, '.git'));
-const FLATTENED = ['baoyu-article-illustrator', 'i-have-adhd', 'imessage', 'macos-computer-use'];
+const FLATTENED = ['baoyu-article-illustrator', 'imessage', 'macos-computer-use'];
 
 /** `category/name/SKILL.md: … (skill skipped)` — kept on the compat tools, omitted from skills/list. */
 const skippedByExtension = (warnings: readonly string[]): string[] => warnings

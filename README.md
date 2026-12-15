@@ -13,7 +13,11 @@ git clone https://github.com/robertsinke/skills.git
 ./scripts/link-skills.sh
 ```
 
-The script symlinks every skill into `~/.claude/skills` and `~/.agents/skills`. `git pull` in the clone updates those links.
+The script writes one command stub per served skill into `~/.claude/skills`, `~/.codex/skills`, `~/.cursor/skills`, and `~/.agents/skills`. Each stub is a menu entry, not a copy of the skill. `disable-model-invocation: true` (and Codex `allow_implicit_invocation: false`) keeps the name and description out of the model context until that command is invoked. Invoking it tells the agent to load the procedure from the MCP with `load_skill`. A path that already exists and is not one of these stubs is left alone.
+
+By default the script reads `list_skills` from `https://skills.inhouse.works/mcp`, using `~/.config/skills-mcp` (or `MCP_API_KEY`, `CF_ACCESS_CLIENT_ID`, and `CF_ACCESS_CLIENT_SECRET`). It rewrites a stub only when that skill's menu entry changed, and it removes stubs for skills the server no longer serves. An empty list or a failed request leaves the previous menu in place. `./scripts/link-skills.sh --local` uses this clone instead of the live server.
+
+A session-start hook, `inhouse-skill-commands`, runs that refresh when Claude Code, Codex, Cursor, pi, or Antigravity starts a session. Claude Code also rescans skills before the first prompt. Pi and Antigravity read the stubs from `~/.agents/skills`. There is no background job. `./scripts/link-skills.sh --quiet` is what the hook runs.
 
 ## Add a skill
 
