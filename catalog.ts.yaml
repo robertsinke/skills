@@ -52,7 +52,6 @@ skills:
   clean-transcript: {category: knowledge, tags: [pack:monologue, transcripts]}
   cloud-icons: {category: engineering, tags: []}
   code-to-design: {category: design, tags: [pack:paper, requires:paper]}
-  complete-task: {category: operations, tags: [tasks, requires:roma, requires:executor, personal]}
   consulting-slides: {category: communication, tags: [slides, consulting]}
   customer-call-to-product-work: {category: product, tags: [pack:monologue]}
   defuddle: {category: knowledge, tags: [web, research]}
