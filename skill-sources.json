@@ -251,6 +251,13 @@
     "sha": "60aa99c0230fbac087514ba5fca2ae6e519965fe",
     "importedAt": "2026-08-05T12:54:41.840Z"
   },
+  "emil-design-eng": {
+    "repo": "emilkowalski/skills",
+    "path": "skills/emil-design-eng",
+    "ref": "HEAD",
+    "sha": "8660acef2380863cd8a6f40febd208e4f396d0d2",
+    "importedAt": "2026-12-15T12:12:04.592Z"
+  },
   "familiar": {
     "repo": "familiar-software/familiar",
     "path": "src/skills/familiar",
@@ -283,21 +290,21 @@
     "repo": "mattpocock/skills",
     "path": "skills/productivity/grill-me",
     "ref": "main",
-    "sha": "694fa30311e02c2639942308513555e61ee84a6f",
+    "sha": "665a2d04a818b88e57e5f535f958794134857c25",
     "importedAt": "2026-08-05T12:54:41.846Z"
   },
   "grill-with-docs": {
     "repo": "mattpocock/skills",
     "path": "skills/engineering/grill-with-docs",
     "ref": "main",
-    "sha": "bc32841b2e9782956c71430d0dfa8162d41c3e9e",
+    "sha": "665a2d04a818b88e57e5f535f958794134857c25",
     "importedAt": "2026-08-05T12:54:41.848Z"
   },
   "handoff": {
     "repo": "mattpocock/skills",
     "path": "skills/productivity/handoff",
     "ref": "main",
-    "sha": "67bce91c80cd1020a4f068ced32d0281656842ad",
+    "sha": "665a2d04a818b88e57e5f535f958794134857c25",
     "importedAt": "2026-08-05T12:54:41.852Z"
   },
   "human-review": {
@@ -325,7 +332,7 @@
     "repo": "mattpocock/skills",
     "path": "skills/engineering/improve-codebase-architecture",
     "ref": "main",
-    "sha": "fe3b143d813e0d9f0b22531e4e4c5f239745d643",
+    "sha": "665a2d04a818b88e57e5f535f958794134857c25",
     "importedAt": "2026-08-26T16:13:43.287Z"
   },
   "interaction-design": {

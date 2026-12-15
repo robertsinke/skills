@@ -52,17 +52,16 @@ skills:
   clean-transcript: {category: knowledge, tags: [pack:monologue, transcripts]}
   cloud-icons: {category: engineering, tags: []}
   code-to-design: {category: design, tags: [pack:paper, requires:paper]}
-  complete-task: {category: operations, tags: [tasks, requires:roma, requires:executor, personal]}
   consulting-slides: {category: communication, tags: [slides, consulting]}
   customer-call-to-product-work: {category: product, tags: [pack:monologue]}
   defuddle: {category: knowledge, tags: [web, research]}
   design-an-interface: {category: engineering, tags: [architecture]}
-  design-taste-frontend: {category: design, tags: [frontend]}
   design-to-code: {category: design, tags: [pack:paper, engineering, requires:paper]}
   diagnose: {category: engineering, tags: [debugging]}
   distractless: {category: operations, tags: []}
   domain-model: {category: product, tags: [domain-language, user-invoked]}
   editorial-tech: {category: design, tags: [frontend]}
+  emil-design-eng: {category: design, tags: []}
   executive-feedback: {category: communication, tags: []}
   executor-mcp-gateway: {category: agents, tags: [tools, requires:executor]}
   familiar: {category: operations, tags: [memory, requires:local]}
@@ -119,6 +118,7 @@ skills:
   progressive-blur: {category: design, tags: [frontend]}
   prototype: {category: product, tags: [design, engineering]}
   record-a-decision: {category: product, tags: [pack:inkeep, docs, adr]}
+  reframe: {category: engineering, tags: []}
   research-with-sources: {category: knowledge, tags: [pack:inkeep, research]}
   retro: {category: agents, tags: [harness, user-invoked]}
   review-a-design: {category: product, tags: [pack:inkeep, review]}
