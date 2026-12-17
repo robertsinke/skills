@@ -93,7 +93,7 @@ The server exits on startup if the catalog is invalid or a skill folder has no e
 
 | Where | Check |
 | --- | --- |
-| CI, push and pull request | `npm test` and `npm run check:catalog` |
+| CI, push and pull request | `npm test` and `npm run check:catalog`. A category-only catalog edit, or a pull request that only removes one skill, skips `npm test` and still runs `npm run check:catalog`. |
 | CI, pull requests | `npm run check:catalog -- --base origin/main` fails if an entry was deleted while `skills/<id>` remains |
 | Startup | Refuses an incomplete catalog |
 | After deploy | `postdeploy-smoke` / `npm run smoke` lists live skills and requires every non-excluded entry |
