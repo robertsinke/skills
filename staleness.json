@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-16T16:11:10.710Z",
+  "generatedAt": "2026-12-17T11:49:36.863Z",
   "skills": {
     "baoyu-article-illustrator": {
       "pinnedSha": "bf1ff076e25f8da4a339eb1c8cf03361fea5ea4c",
@@ -24,135 +24,135 @@
     },
     "caveman": {
       "pinnedSha": "694fa30311e02c2639942308513555e61ee84a6f",
-      "upstreamSha": "0cf239c83ccd814b53e8d526dd7bef0e9a49aca3",
+      "upstreamSha": "61703f8f71d668e40369940cc95e0d758d02e67b",
       "error": "Upstream path missing."
     },
     "ce-agent-native-architecture": {
       "pinnedSha": "06e2eb00bc1b80e3f0ed54c030237e2b70af2c0b",
-      "upstreamSha": "6ac8fc35e542f97f803031191513d17d99ba4999",
+      "upstreamSha": "febc3805e2daaaf00bc994b21528555fbeef3c38",
       "error": "Upstream path missing."
     },
     "ce-agent-native-audit": {
       "pinnedSha": "06e2eb00bc1b80e3f0ed54c030237e2b70af2c0b",
-      "upstreamSha": "6ac8fc35e542f97f803031191513d17d99ba4999",
+      "upstreamSha": "febc3805e2daaaf00bc994b21528555fbeef3c38",
       "error": "Upstream path missing."
     },
     "ce-brainstorm": {
       "pinnedSha": "f61d1b33eaba7be6e75902e31e49e022abdca3a0",
-      "upstreamSha": "6ac8fc35e542f97f803031191513d17d99ba4999",
+      "upstreamSha": "febc3805e2daaaf00bc994b21528555fbeef3c38",
       "error": "Upstream path missing."
     },
     "ce-clean-gone-branches": {
       "pinnedSha": "06e2eb00bc1b80e3f0ed54c030237e2b70af2c0b",
-      "upstreamSha": "6ac8fc35e542f97f803031191513d17d99ba4999",
+      "upstreamSha": "febc3805e2daaaf00bc994b21528555fbeef3c38",
       "error": "Upstream path missing."
     },
     "ce-code-review": {
       "pinnedSha": "75695be60f690b5970cee422453808103f6f10c0",
-      "upstreamSha": "6ac8fc35e542f97f803031191513d17d99ba4999",
-      "lastChangedAt": "2026-12-15T05:53:11Z",
+      "upstreamSha": "febc3805e2daaaf00bc994b21528555fbeef3c38",
+      "lastChangedAt": "2026-12-17T08:03:37Z",
       "stale": true,
-      "behind": 568
+      "behind": 569
     },
     "ce-commit": {
       "pinnedSha": "5297a9440fa009822ceef8052b9e644e782281e1",
-      "upstreamSha": "6ac8fc35e542f97f803031191513d17d99ba4999",
+      "upstreamSha": "febc3805e2daaaf00bc994b21528555fbeef3c38",
       "error": "Upstream path missing."
     },
     "ce-commit-push-pr": {
       "pinnedSha": "0aa6b55a8026728de75aee0ff6ae5a0e006028c5",
-      "upstreamSha": "6ac8fc35e542f97f803031191513d17d99ba4999",
+      "upstreamSha": "febc3805e2daaaf00bc994b21528555fbeef3c38",
       "error": "Upstream path missing."
     },
     "ce-compound": {
       "pinnedSha": "796bea75b74f3b101b53f7cc1c108aece0979e6b",
-      "upstreamSha": "6ac8fc35e542f97f803031191513d17d99ba4999",
+      "upstreamSha": "febc3805e2daaaf00bc994b21528555fbeef3c38",
       "error": "Upstream path missing."
     },
     "ce-compound-refresh": {
       "pinnedSha": "3e77a7bd8450fef7270f8b46c0f1865fd7125741",
-      "upstreamSha": "6ac8fc35e542f97f803031191513d17d99ba4999",
+      "upstreamSha": "febc3805e2daaaf00bc994b21528555fbeef3c38",
       "error": "Upstream path missing."
     },
     "ce-debug": {
       "pinnedSha": "06e2eb00bc1b80e3f0ed54c030237e2b70af2c0b",
-      "upstreamSha": "6ac8fc35e542f97f803031191513d17d99ba4999",
+      "upstreamSha": "febc3805e2daaaf00bc994b21528555fbeef3c38",
       "error": "Upstream path missing."
     },
     "ce-demo-reel": {
       "pinnedSha": "08bb5899036e9ca33585b38ce840e2b2bfaacac8",
-      "upstreamSha": "6ac8fc35e542f97f803031191513d17d99ba4999",
+      "upstreamSha": "febc3805e2daaaf00bc994b21528555fbeef3c38",
       "error": "Upstream path missing."
     },
     "ce-doc-review": {
       "pinnedSha": "c9053229f07968de33b9ea7fd77502a822305523",
-      "upstreamSha": "6ac8fc35e542f97f803031191513d17d99ba4999",
+      "upstreamSha": "febc3805e2daaaf00bc994b21528555fbeef3c38",
       "error": "Upstream path missing."
     },
     "ce-frontend-design": {
       "pinnedSha": "06e2eb00bc1b80e3f0ed54c030237e2b70af2c0b",
-      "upstreamSha": "6ac8fc35e542f97f803031191513d17d99ba4999",
+      "upstreamSha": "febc3805e2daaaf00bc994b21528555fbeef3c38",
       "error": "Upstream path missing."
     },
     "ce-ideate": {
       "pinnedSha": "f61d1b33eaba7be6e75902e31e49e022abdca3a0",
-      "upstreamSha": "6ac8fc35e542f97f803031191513d17d99ba4999",
+      "upstreamSha": "febc3805e2daaaf00bc994b21528555fbeef3c38",
       "error": "Upstream path missing."
     },
     "ce-optimize": {
       "pinnedSha": "4cc6f7a6ea33612aaf2d19f6c3bd5ad80bbc2a5e",
-      "upstreamSha": "6ac8fc35e542f97f803031191513d17d99ba4999",
+      "upstreamSha": "febc3805e2daaaf00bc994b21528555fbeef3c38",
       "error": "Upstream path missing."
     },
     "ce-plan": {
       "pinnedSha": "f8f1a207a219ef3a47981a8244562ccabf8c8f0b",
-      "upstreamSha": "6ac8fc35e542f97f803031191513d17d99ba4999",
-      "lastChangedAt": "2026-12-13T08:30:58Z",
+      "upstreamSha": "febc3805e2daaaf00bc994b21528555fbeef3c38",
+      "lastChangedAt": "2026-12-17T08:03:37Z",
       "stale": true,
-      "behind": 572
+      "behind": 573
     },
     "ce-proof": {
       "pinnedSha": "1e90e0c8676846b110d33deb65844c2065811ac4",
-      "upstreamSha": "6ac8fc35e542f97f803031191513d17d99ba4999",
+      "upstreamSha": "febc3805e2daaaf00bc994b21528555fbeef3c38",
       "lastChangedAt": "2026-09-11T22:29:20Z",
       "stale": true,
-      "behind": 583
+      "behind": 584
     },
     "ce-resolve-pr-feedback": {
       "pinnedSha": "422ffc77d1c8d269b9c7b400ad90d3929f1859f8",
-      "upstreamSha": "6ac8fc35e542f97f803031191513d17d99ba4999",
+      "upstreamSha": "febc3805e2daaaf00bc994b21528555fbeef3c38",
       "error": "Upstream path missing."
     },
     "ce-sessions": {
       "pinnedSha": "2bab351c811eafc254da792375b87c9881030f9f",
-      "upstreamSha": "6ac8fc35e542f97f803031191513d17d99ba4999",
+      "upstreamSha": "febc3805e2daaaf00bc994b21528555fbeef3c38",
       "error": "Upstream path missing."
     },
     "ce-simplify-code": {
       "pinnedSha": "26a802551e44d12b837ac5d3e33fc7ffacbbf354",
-      "upstreamSha": "6ac8fc35e542f97f803031191513d17d99ba4999",
+      "upstreamSha": "febc3805e2daaaf00bc994b21528555fbeef3c38",
       "error": "Upstream path missing."
     },
     "ce-strategy": {
       "pinnedSha": "06e2eb00bc1b80e3f0ed54c030237e2b70af2c0b",
-      "upstreamSha": "6ac8fc35e542f97f803031191513d17d99ba4999",
+      "upstreamSha": "febc3805e2daaaf00bc994b21528555fbeef3c38",
       "error": "Upstream path missing."
     },
     "ce-test-browser": {
       "pinnedSha": "06e2eb00bc1b80e3f0ed54c030237e2b70af2c0b",
-      "upstreamSha": "6ac8fc35e542f97f803031191513d17d99ba4999",
+      "upstreamSha": "febc3805e2daaaf00bc994b21528555fbeef3c38",
       "error": "Upstream path missing."
     },
     "ce-work": {
       "pinnedSha": "6d60b7448b686c023128543cbb904ff9d0bc2d7d",
-      "upstreamSha": "6ac8fc35e542f97f803031191513d17d99ba4999",
-      "lastChangedAt": "2026-12-15T05:53:11Z",
+      "upstreamSha": "febc3805e2daaaf00bc994b21528555fbeef3c38",
+      "lastChangedAt": "2026-12-17T08:03:37Z",
       "stale": true,
-      "behind": 563
+      "behind": 564
     },
     "ce-worktree": {
       "pinnedSha": "6d738573e8003cd3e93e3d4d9347c955feca8bd2",
-      "upstreamSha": "6ac8fc35e542f97f803031191513d17d99ba4999",
+      "upstreamSha": "febc3805e2daaaf00bc994b21528555fbeef3c38",
       "error": "Upstream path missing."
     },
     "check-pr": {
@@ -190,22 +190,22 @@
     },
     "design-an-interface": {
       "pinnedSha": "e7f0b58a4b8ad0764d9478b069fe6e48b99c320f",
-      "upstreamSha": "0cf239c83ccd814b53e8d526dd7bef0e9a49aca3",
+      "upstreamSha": "61703f8f71d668e40369940cc95e0d758d02e67b",
       "error": "Upstream path missing."
     },
     "diagnose": {
       "pinnedSha": "694fa30311e02c2639942308513555e61ee84a6f",
-      "upstreamSha": "0cf239c83ccd814b53e8d526dd7bef0e9a49aca3",
+      "upstreamSha": "61703f8f71d668e40369940cc95e0d758d02e67b",
       "error": "Upstream path missing."
     },
     "domain-model": {
       "pinnedSha": "60aa99c0230fbac087514ba5fca2ae6e519965fe",
-      "upstreamSha": "0cf239c83ccd814b53e8d526dd7bef0e9a49aca3",
+      "upstreamSha": "61703f8f71d668e40369940cc95e0d758d02e67b",
       "error": "Upstream path missing."
     },
     "emil-design-eng": {
       "pinnedSha": "8660acef2380863cd8a6f40febd208e4f396d0d2",
-      "upstreamSha": "8660acef2380863cd8a6f40febd208e4f396d0d2",
+      "upstreamSha": "2f93ed7588b98677c9c7906ff60f9691dc4dd50a",
       "lastChangedAt": "2026-12-13T12:33:15Z",
       "stale": false,
       "behind": 0
@@ -240,21 +240,21 @@
     },
     "grill-me": {
       "pinnedSha": "665a2d04a818b88e57e5f535f958794134857c25",
-      "upstreamSha": "0cf239c83ccd814b53e8d526dd7bef0e9a49aca3",
+      "upstreamSha": "61703f8f71d668e40369940cc95e0d758d02e67b",
       "lastChangedAt": "2026-08-15T20:46:38Z",
       "stale": false,
       "behind": 0
     },
     "grill-with-docs": {
       "pinnedSha": "665a2d04a818b88e57e5f535f958794134857c25",
-      "upstreamSha": "0cf239c83ccd814b53e8d526dd7bef0e9a49aca3",
+      "upstreamSha": "61703f8f71d668e40369940cc95e0d758d02e67b",
       "lastChangedAt": "2026-08-15T20:48:40Z",
       "stale": false,
       "behind": 0
     },
     "handoff": {
       "pinnedSha": "665a2d04a818b88e57e5f535f958794134857c25",
-      "upstreamSha": "0cf239c83ccd814b53e8d526dd7bef0e9a49aca3",
+      "upstreamSha": "61703f8f71d668e40369940cc95e0d758d02e67b",
       "lastChangedAt": "2026-12-05T07:40:37Z",
       "stale": false,
       "behind": 0
@@ -282,7 +282,7 @@
     },
     "improve-codebase-architecture": {
       "pinnedSha": "665a2d04a818b88e57e5f535f958794134857c25",
-      "upstreamSha": "0cf239c83ccd814b53e8d526dd7bef0e9a49aca3",
+      "upstreamSha": "61703f8f71d668e40369940cc95e0d758d02e67b",
       "lastChangedAt": "2026-12-14T16:37:01Z",
       "stale": false,
       "behind": 0
@@ -345,7 +345,7 @@
     },
     "lfg": {
       "pinnedSha": "4cc6f7a6ea33612aaf2d19f6c3bd5ad80bbc2a5e",
-      "upstreamSha": "6ac8fc35e542f97f803031191513d17d99ba4999",
+      "upstreamSha": "febc3805e2daaaf00bc994b21528555fbeef3c38",
       "error": "Upstream path missing."
     },
     "mcp-builder": {
@@ -441,10 +441,10 @@
     },
     "prototype": {
       "pinnedSha": "694fa30311e02c2639942308513555e61ee84a6f",
-      "upstreamSha": "0cf239c83ccd814b53e8d526dd7bef0e9a49aca3",
+      "upstreamSha": "61703f8f71d668e40369940cc95e0d758d02e67b",
       "lastChangedAt": "2026-12-04T15:16:48Z",
       "stale": true,
-      "behind": 514
+      "behind": 516
     },
     "record-a-decision": {
       "pinnedSha": "30eb01c901acdff9b117fa1fd65b31cf0d76f186",
@@ -462,10 +462,10 @@
     },
     "retro": {
       "pinnedSha": "fe3b143d813e0d9f0b22531e4e4c5f239745d643",
-      "upstreamSha": "0cf239c83ccd814b53e8d526dd7bef0e9a49aca3",
+      "upstreamSha": "61703f8f71d668e40369940cc95e0d758d02e67b",
       "lastChangedAt": "2026-12-04T15:20:15Z",
       "stale": true,
-      "behind": 41
+      "behind": 43
     },
     "review-a-design": {
       "pinnedSha": "30eb01c901acdff9b117fa1fd65b31cf0d76f186",
@@ -476,10 +476,10 @@
     },
     "setup-ts-deep-modules": {
       "pinnedSha": "fe3b143d813e0d9f0b22531e4e4c5f239745d643",
-      "upstreamSha": "0cf239c83ccd814b53e8d526dd7bef0e9a49aca3",
+      "upstreamSha": "61703f8f71d668e40369940cc95e0d758d02e67b",
       "lastChangedAt": "2026-12-07T11:11:55Z",
       "stale": true,
-      "behind": 41
+      "behind": 43
     },
     "socratic-tutor": {
       "pinnedSha": "45a7e47ad18b692e0df94df5619bc38b482f3d51",
@@ -490,26 +490,26 @@
     },
     "tdd": {
       "pinnedSha": "694fa30311e02c2639942308513555e61ee84a6f",
-      "upstreamSha": "0cf239c83ccd814b53e8d526dd7bef0e9a49aca3",
+      "upstreamSha": "61703f8f71d668e40369940cc95e0d758d02e67b",
       "lastChangedAt": "2026-12-11T12:10:06Z",
       "stale": true,
-      "behind": 514
+      "behind": 516
     },
     "teach": {
       "pinnedSha": "fe3b143d813e0d9f0b22531e4e4c5f239745d643",
-      "upstreamSha": "0cf239c83ccd814b53e8d526dd7bef0e9a49aca3",
+      "upstreamSha": "61703f8f71d668e40369940cc95e0d758d02e67b",
       "lastChangedAt": "2026-12-14T16:36:32Z",
       "stale": true,
-      "behind": 41
+      "behind": 43
     },
     "to-issues": {
       "pinnedSha": "694fa30311e02c2639942308513555e61ee84a6f",
-      "upstreamSha": "0cf239c83ccd814b53e8d526dd7bef0e9a49aca3",
+      "upstreamSha": "61703f8f71d668e40369940cc95e0d758d02e67b",
       "error": "Upstream path missing."
     },
     "to-prd": {
       "pinnedSha": "e3b90b5238f38cdea5996e16861dcae28ef52eda",
-      "upstreamSha": "0cf239c83ccd814b53e8d526dd7bef0e9a49aca3",
+      "upstreamSha": "61703f8f71d668e40369940cc95e0d758d02e67b",
       "error": "Upstream path missing."
     },
     "topic-synthesis": {
@@ -521,10 +521,10 @@
     },
     "triage": {
       "pinnedSha": "694fa30311e02c2639942308513555e61ee84a6f",
-      "upstreamSha": "0cf239c83ccd814b53e8d526dd7bef0e9a49aca3",
+      "upstreamSha": "61703f8f71d668e40369940cc95e0d758d02e67b",
       "lastChangedAt": "2026-09-17T08:29:58Z",
       "stale": true,
-      "behind": 514
+      "behind": 516
     },
     "typesafe-ai": {
       "pinnedSha": "302eea662c54bca6730873fe245bec1d69ebc23d",
@@ -542,7 +542,7 @@
     },
     "ubiquitous-language": {
       "pinnedSha": "e7f0b58a4b8ad0764d9478b069fe6e48b99c320f",
-      "upstreamSha": "0cf239c83ccd814b53e8d526dd7bef0e9a49aca3",
+      "upstreamSha": "61703f8f71d668e40369940cc95e0d758d02e67b",
       "error": "Upstream path missing."
     },
     "unslop": {
@@ -568,17 +568,17 @@
     },
     "wait-what": {
       "pinnedSha": "fe3b143d813e0d9f0b22531e4e4c5f239745d643",
-      "upstreamSha": "0cf239c83ccd814b53e8d526dd7bef0e9a49aca3",
+      "upstreamSha": "61703f8f71d668e40369940cc95e0d758d02e67b",
       "lastChangedAt": "2026-09-17T08:29:58Z",
       "stale": false,
       "behind": 0
     },
     "wayfinder": {
       "pinnedSha": "fe3b143d813e0d9f0b22531e4e4c5f239745d643",
-      "upstreamSha": "0cf239c83ccd814b53e8d526dd7bef0e9a49aca3",
-      "lastChangedAt": "2026-12-12T09:20:57Z",
+      "upstreamSha": "61703f8f71d668e40369940cc95e0d758d02e67b",
+      "lastChangedAt": "2026-12-17T09:23:43Z",
       "stale": true,
-      "behind": 41
+      "behind": 43
     },
     "webmcp": {
       "pinnedSha": "69fa115f5841d4b55a102b4fd746dbca5cbabc6b",
@@ -596,10 +596,10 @@
     },
     "wizard": {
       "pinnedSha": "fe3b143d813e0d9f0b22531e4e4c5f239745d643",
-      "upstreamSha": "0cf239c83ccd814b53e8d526dd7bef0e9a49aca3",
+      "upstreamSha": "61703f8f71d668e40369940cc95e0d758d02e67b",
       "lastChangedAt": "2026-12-04T09:06:56Z",
       "stale": true,
-      "behind": 41
+      "behind": 43
     },
     "write-a-spec": {
       "pinnedSha": "30eb01c901acdff9b117fa1fd65b31cf0d76f186",
@@ -610,7 +610,7 @@
     },
     "writing-for-agents": {
       "pinnedSha": "fe3b143d813e0d9f0b22531e4e4c5f239745d643",
-      "upstreamSha": "0cf239c83ccd814b53e8d526dd7bef0e9a49aca3",
+      "upstreamSha": "61703f8f71d668e40369940cc95e0d758d02e67b",
       "lastChangedAt": "2026-08-19T10:03:37Z",
       "stale": false,
       "behind": 0
