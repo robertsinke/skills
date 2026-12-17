@@ -48,7 +48,6 @@ skills:
   ce-work: {category: engineering, tags: [pack:ce]}
   ce-worktree: {category: shipping, tags: [pack:ce, git]}
   check-pr: {category: shipping, tags: [pr, review, requires:gh]}
-  cli-agents: {category: agents, tags: [cli, box, test]}
   clean-transcript: {category: knowledge, tags: [pack:monologue, transcripts]}
   cloud-icons: {category: engineering, tags: []}
   code-to-design: {category: design, tags: [pack:paper, requires:paper]}
