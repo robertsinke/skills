@@ -11,8 +11,12 @@ export function parseCredentialLines(text: string, names: readonly (readonly str
   const bare: string[] = [];
   for (const line of text.split(/\r?\n/).map((item) => item.trim()).filter(Boolean)) {
     const match = /^([\w-]+)\s*[:=]\s*(.*)$/.exec(line);
-    if (match) values[match[1].toLowerCase().replaceAll('-', '_')] = match[2].trim();
-    else bare.push(line);
+    if (match) {
+      const [, name, value] = match;
+      if (name !== undefined && value !== undefined) {
+        values[name.toLowerCase().replaceAll('-', '_')] = value.trim();
+      }
+    } else bare.push(line);
   }
   return names.map((aliases, index) => aliases.map((name) => values[name]).find(Boolean) || bare[index]);
 }

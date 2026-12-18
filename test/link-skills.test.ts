@@ -50,7 +50,7 @@ describe('local skill commands', () => {
     expect((await lstat(join(dest, 'alpha', 'SKILL.md'))).mtimeMs).toBe(before.mtimeMs);
 
     const changed = await installCommandStubs([{ id: 'alpha', description: 'Updated skill' }], [dest], skillsDir);
-    expect(changed.reports[0].written).toBe(1);
+    expect(changed.reports[0]?.written).toBe(1);
     expect(await readFile(join(dest, 'alpha', 'SKILL.md'), 'utf8')).toContain('Updated skill');
   });
 

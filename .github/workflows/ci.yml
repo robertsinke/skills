@@ -36,6 +36,11 @@ jobs:
           echo "removal=$(npx tsx scripts/removal-only.ts "$BASE_SHA" "$HEAD_SHA")" >> "$GITHUB_OUTPUT"
       - if: steps.fast.outputs.category != 'true' && steps.fast.outputs.removal != 'true'
         run: npm test
+      # Railway's image runs `npm run build` (tsc). Vitest does not typecheck, so a
+      # category-only or removal-only PR still has to compile. These steps stay outside
+      # the fast-path skip above.
+      - run: npm run typecheck
+      - run: npm run build
       # Real catalog.ts.yaml vs schema and skills/ folders (PR #41 shipped a one-entry catalog).
       - run: npm run check:catalog
       # On a PR, also flag entries deleted while their skills/ folder remains.
