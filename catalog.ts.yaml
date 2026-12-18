@@ -49,6 +49,7 @@ skills:
   ce-worktree: {category: shipping, tags: [pack:ce, git]}
   check-pr: {category: shipping, tags: [pr, review, requires:gh]}
   clean-transcript: {category: knowledge, tags: [pack:monologue, transcripts]}
+  clone-live-website: {category: design, tags: [website, clone, rebuild, scroll-animation, playwright, nextjs]}
   cloud-icons: {category: engineering, tags: []}
   code-to-design: {category: design, tags: [pack:paper, requires:paper]}
   consulting-slides: {category: communication, tags: [slides, consulting]}
