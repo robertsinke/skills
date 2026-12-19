@@ -46,8 +46,9 @@ describe('suggest_skills tool', () => {
         const response = await call({ task: 'overridden' });
         expect(calls).toBe(before + 2);
         expect(response.structuredContent).toEqual({
-          result: [{ name: 'crlf', uri: 'skill://product/crlf/SKILL.md', score: 0.91, reason: 'rerank of 2, fits 0.91' }],
+          result: [{ name: 'crlf', uri: 'skill://product/crlf/SKILL.md', description: 'Overridden description' }],
         });
+        expect(JSON.parse((response.content[0] as { text: string }).text)).toEqual(response.structuredContent);
         const skipped = calls;
         expect((await call({ task: 'overridden', loaded: ['crlf'] })).structuredContent).toEqual({ result: [] });
         expect(calls).toBe(skipped + 1);

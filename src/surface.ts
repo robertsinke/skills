@@ -101,9 +101,9 @@ export function buildServer(deps: Deps, opts: { withCompat: boolean }): McpServe
 
   mcp.registerTool('suggest_skills', {
     title: 'Suggest Skills',
-    description: 'Choose at most one skill for a user request. A gate ranks the catalog, then a second call re-reads the shortlist against each skill. Already-loaded skills are excluded. An empty result means none applies. k is accepted for older clients and does not raise the limit above one.',
+    description: 'Choose at most one skill for a user request and return its name, description, and URI. Already-loaded skills are excluded. An empty result means no skill applies. k is accepted for older clients and does not raise the limit above one.',
     inputSchema: z.object({ task: z.string(), loaded: z.array(z.string()).default([]), k: z.number().int().default(3) }).strict(),
-    outputSchema: z.object({ result: z.array(z.object({ uri: z.string(), name: z.string(), score: z.number(), reason: z.string() })) }),
+    outputSchema: z.object({ result: z.array(z.object({ uri: z.string(), name: z.string(), description: z.string() })) }),
     annotations: { readOnlyHint: true },
   }, async ({ task, loaded, k }) => {
     const result = await (async () => {
@@ -118,7 +118,8 @@ export function buildServer(deps: Deps, opts: { withCompat: boolean }): McpServe
         },
       });
     })().catch((exc: unknown) => { throw toolError('suggest_skills', exc); });
-    return { content: [{ type: 'text', text: JSON.stringify(result) }], structuredContent: { result } };
+    const payload = { result };
+    return { content: [{ type: 'text', text: JSON.stringify(payload) }], structuredContent: payload };
   });
 
   const prResult = z.object({
