@@ -300,6 +300,20 @@
     "sha": "665a2d04a818b88e57e5f535f958794134857c25",
     "importedAt": "2026-08-05T12:54:41.848Z"
   },
+  "hairline-adopt": {
+    "repo": "lucasmarkes/hairline",
+    "path": "skills/hairline-adopt",
+    "ref": "HEAD",
+    "sha": "034f4bf9902c6adcf3cf39d82f85e6010cb4e094",
+    "importedAt": "2026-12-19T17:18:14.430Z"
+  },
+  "hairline-create": {
+    "repo": "lucasmarkes/hairline",
+    "path": "skills/hairline-create",
+    "ref": "HEAD",
+    "sha": "034f4bf9902c6adcf3cf39d82f85e6010cb4e094",
+    "importedAt": "2026-12-19T17:18:14.430Z"
+  },
   "handoff": {
     "repo": "mattpocock/skills",
     "path": "skills/productivity/handoff",
