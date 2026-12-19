@@ -138,7 +138,7 @@ Call `suggest_skills` first, then load only what it returns.
 
 | Tool | Returns |
 | --- | --- |
-| `suggest_skills(task, loaded?)` | At most one skill: `uri`, `name`, `score`, `reason` |
+| `suggest_skills(task, loaded?)` | JSON `{result: [{uri, name, description}]}`; empty `result` when none applies |
 | `list_skills()` | `{id, name, category, tags, uri, description, files, metadata?}` |
 | `load_skill(skill_id)` | Full `SKILL.md` |
 | `read_skill_file(skill_id, relative_path)` | UTF-8 text of one file, or base64 for a file that is not UTF-8 (images, audio, fonts, other binary) |
@@ -151,6 +151,8 @@ Clients that speak the [skills extension](https://modelcontextprotocol.io/extens
 Paths are resolved and checked before any read. A `skill_id` must be a served name. A `relative_path` must stay inside that skill folder.
 
 `suggest_skills` calls TypeSafe. It fails if `TYPESAFE_API_KEY` is unset.
+
+The first call gates whether the request needs a skill and ranks the catalog by each skill's description. A passing request sends the top three to a second call, which rereads each description and the opening of its `SKILL.md`. The result is empty when the gate is below `0.3` or every shortlisted fit is below `0.3`. The prompt hook injects the returned description, not a numeric score.
 
 ### Client config
 

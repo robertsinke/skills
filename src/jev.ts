@@ -15,7 +15,6 @@ import {
   wideQuestions,
   type Rerank,
   type Skill,
-  type Wide,
 } from './vendor/jev-skill-suggestion/policy.js';
 
 /** Same budgets as the local TypeSafe path: three-skill shortlist, 0.3 gates, 700-character excerpt, 3s per call. */
@@ -36,8 +35,7 @@ export interface SuggestSkill {
 export interface SkillSuggestion {
   uri: string;
   name: string;
-  score: number;
-  reason: string;
+  description: string;
 }
 
 export interface SuggestOptions {
@@ -134,16 +132,8 @@ export async function suggestWithJev(
   return [{
     uri: picked.uri,
     name: picked.name,
-    score: scoreOf(decision.name, wide, rerank),
-    reason: decision.reason,
+    description: picked.description.trim(),
   }];
-}
-
-function scoreOf(name: string, wide: Wide | null, rerank: Rerank | null): number {
-  const fit = rerank?.fits[name];
-  if (typeof fit === 'number') return fit;
-  const probability = wide?.ranked.find((entry) => entry.name === name)?.probability;
-  return typeof probability === 'number' ? probability : 0;
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {

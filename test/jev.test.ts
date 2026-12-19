@@ -35,7 +35,7 @@ describe('TypeSafe suggestion', () => {
       }) as typeof fetch,
     });
     expect(authorization).toBe('Bearer secret-key');
-    expect(result).toEqual([{ name: 'crlf', uri: 'skill://product/crlf/SKILL.md', score: 0.91, reason: 'rerank of 2, fits 0.91' }]);
+    expect(result).toEqual([{ name: 'crlf', uri: 'skill://product/crlf/SKILL.md', description: 'Overridden description' }]);
   });
 
   it('returns nothing when the gate says the request needs no skill', async () => {
