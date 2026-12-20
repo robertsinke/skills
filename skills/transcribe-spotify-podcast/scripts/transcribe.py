@@ -5,10 +5,8 @@ from __future__ import annotations
 
 import argparse
 import json
-import os
 import re
 import shutil
-import subprocess
 import urllib.parse
 import urllib.request
 import wave
@@ -16,18 +14,6 @@ from collections import Counter
 from pathlib import Path
 
 UA = "Mozilla/5.0 (compatible; transcribe-spotify-podcast/1.0)"
-WHISPER_MODEL = "mlx-community/whisper-large-v3-turbo"
-
-
-def resolve_bin(name: str) -> str | None:
-    found = shutil.which(name)
-    if found:
-        return found
-    for prefix in ("/opt/homebrew/bin", "/usr/local/bin", str(Path.home() / ".local/bin")):
-        candidate = Path(prefix) / name
-        if candidate.is_file() and os.access(candidate, os.X_OK):
-            return str(candidate)
-    return None
 
 
 def http_json(url: str) -> dict:
@@ -99,62 +85,6 @@ def host_from_show(show: str, artist: str | None) -> str | None:
     return artist
 
 
-def run(cmd: list[str], **kwargs) -> subprocess.CompletedProcess:
-    return subprocess.run(cmd, check=True, **kwargs)
-
-
-def uvx_env() -> dict:
-    env = os.environ.copy()
-    env.setdefault("UV_CACHE_DIR", "/tmp/uv-cache")
-    env.setdefault("UV_TOOL_DIR", "/tmp/uv-tools")
-    env.setdefault("UV_PYTHON_INSTALL_DIR", "/tmp/uv-python")
-    return env
-
-
-def transcribe_file(audio: Path, out_dir: Path, output_name: str) -> Path:
-    return transcribe_many([(audio, output_name)], out_dir)[output_name]
-
-
-def transcribe_many(jobs: list[tuple[Path, str]], out_dir: Path) -> dict[str, Path]:
-    uvx = resolve_bin("uvx")
-    if not uvx:
-        raise SystemExit("uvx is required for mlx-whisper")
-    payload = {
-        "model": WHISPER_MODEL,
-        "jobs": [{"audio": str(audio), "name": name} for audio, name in jobs],
-        "out_dir": str(out_dir),
-    }
-    helper = r"""
-import json, sys
-from pathlib import Path
-import mlx_whisper
-cfg = json.loads(sys.argv[1])
-out = Path(cfg["out_dir"])
-for job in cfg["jobs"]:
-    result = mlx_whisper.transcribe(
-        job["audio"],
-        path_or_hf_repo=cfg["model"],
-        language="en",
-        word_timestamps=False,
-        condition_on_previous_text=False,
-        hallucination_silence_threshold=2,
-        verbose=False,
-    )
-    (out / f"{job['name']}.json").write_text(json.dumps(result))
-"""
-    run(
-        [uvx, "--from", "mlx-whisper==0.4.3", "python", "-c", helper, json.dumps(payload)],
-        env=uvx_env(),
-    )
-    paths = {}
-    for _, name in jobs:
-        path = out_dir / f"{name}.json"
-        if not path.exists():
-            raise SystemExit(f"Whisper wrote no JSON: {path}")
-        paths[name] = path
-    return paths
-
-
 def load_segments(path: Path) -> list[dict]:
     data = json.loads(path.read_text())
     segs = []
@@ -217,49 +147,32 @@ def overlaps(seg: dict, start: float, end: float) -> bool:
     return seg["start"] < end and seg["end"] > start
 
 
-def extract_clip(ffmpeg: str, src: Path, start: float, end: float, dest: Path) -> None:
-    duration = max(0.4, end - start)
-    run(
-        [
-            ffmpeg,
-            "-y",
-            "-v",
-            "error",
-            "-ss",
-            f"{start:.3f}",
-            "-t",
-            f"{duration:.3f}",
-            "-i",
-            str(src),
-            "-ac",
-            "1",
-            "-ar",
-            "16000",
-            str(dest),
-        ]
-    )
-
-
-def repair_hallucinations(
-    ffmpeg: str, audio: Path, work: Path, segments: list[dict]
-) -> tuple[list[dict], list[dict]]:
+def plan_repairs(work: Path, segments: list[dict]) -> list[tuple[float, float]]:
     bad = [s for s in segments if is_hallucination(s)]
     windows = merge_windows([(s["start"], s["end"]) for s in bad])
+    plan = [{"index": i, "start": start, "end": end} for i, (start, end) in enumerate(windows, 1)]
+    (work / "repair-plan.json").write_text(json.dumps(plan, indent=2) + "\n")
+    return windows
+
+
+def repair_hallucinations(work: Path, segments: list[dict]) -> tuple[list[dict], list[dict]]:
+    plan_path = work / "repair-plan.json"
+    if plan_path.exists():
+        windows = [(float(row["start"]), float(row["end"])) for row in json.loads(plan_path.read_text())]
+    else:
+        windows = plan_repairs(work, segments)
     repaired = []
     keep = [
         s
         for s in segments
         if not is_hallucination(s) and not any(overlaps(s, a, b) for a, b in windows)
     ]
-    jobs = []
     for i, (start, end) in enumerate(windows, 1):
-        clip = work / f"repair-{i}.wav"
-        extract_clip(ffmpeg, audio, start, end, clip)
-        jobs.append((clip, f"repair-{i}"))
-    outputs = transcribe_many(jobs, work) if jobs else {}
-    for i, (start, end) in enumerate(windows, 1):
+        repair_json = work / f"repair-{i}.json"
+        if not repair_json.exists():
+            raise SystemExit(f"Missing repair transcript: {repair_json}")
         piece = []
-        for seg in load_segments(outputs[f"repair-{i}"]):
+        for seg in load_segments(repair_json):
             if is_hallucination(seg):
                 continue
             piece.append(
@@ -285,26 +198,6 @@ def repair_hallucinations(
             keep.extend(piece)
     keep.sort(key=lambda s: (s["start"], s["end"]))
     return keep, repaired
-
-
-def ensure_wav(ffmpeg: str, audio: Path, wav: Path) -> None:
-    if wav.exists():
-        return
-    run(
-        [
-            ffmpeg,
-            "-y",
-            "-v",
-            "error",
-            "-i",
-            str(audio),
-            "-ac",
-            "1",
-            "-ar",
-            "16000",
-            str(wav),
-        ]
-    )
 
 
 def read_wav(path: Path):
@@ -485,22 +378,21 @@ def duration_label(ms: int | None, seconds: float | None) -> str:
     return f"{total // 60}:{total % 60:02d}"
 
 
-def main() -> None:
-    parser = argparse.ArgumentParser()
-    parser.add_argument("url")
-    parser.add_argument("--out", default="")
-    args = parser.parse_args()
+def work_dir(url: str, out: str) -> Path:
+    episode_id = spotify_episode_id(url)
+    return Path(out) if out else Path("/tmp/transcribe-spotify-podcast") / episode_id
 
-    episode_id = spotify_episode_id(args.url)
-    work = Path(args.out) if args.out else Path("/tmp/transcribe-spotify-podcast") / episode_id
+
+def prepare(url: str, out: str) -> Path:
+    work = work_dir(url, out)
     work.mkdir(parents=True, exist_ok=True)
 
     meta_path = work / "meta.json"
     if meta_path.exists():
         cached = json.loads(meta_path.read_text())
-        title = cached.get("title") or spotify_title(args.url)
+        title = cached.get("title") or spotify_title(url)
     else:
-        title = spotify_title(args.url)
+        title = spotify_title(url)
     episode = itunes_episode(title)
     audio_url = episode["episodeUrl"]
     audio = work / "episode.mp3"
@@ -518,24 +410,27 @@ def main() -> None:
         "guest": guest,
         "published": published,
         "duration": duration_label(episode.get("trackTimeMillis"), None),
-        "spotify": args.url.split("?")[0],
+        "spotify": url.split("?")[0],
         "audio": audio_url,
     }
-    (work / "meta.json").write_text(json.dumps(meta, indent=2) + "\n")
+    meta_path.write_text(json.dumps(meta, indent=2) + "\n")
+    print(work)
+    return work
 
-    ffmpeg = resolve_bin("ffmpeg")
-    if not ffmpeg:
-        raise SystemExit("ffmpeg is required")
 
+def finish(url: str, out: str) -> None:
+    work = work_dir(url, out)
+    meta = json.loads((work / "meta.json").read_text())
     transcript_json = work / "transcript.json"
     if not transcript_json.exists():
-        transcript_json = transcribe_file(audio, work, "transcript")
+        raise SystemExit(f"Missing transcript JSON: {transcript_json}")
+    wav = work / "episode.wav"
+    if not wav.exists():
+        raise SystemExit(f"Missing WAV for speaker clustering: {wav}")
 
     segments = load_segments(transcript_json)
-    segments, repaired = repair_hallucinations(ffmpeg, audio, work, segments)
-    wav = work / "episode.wav"
-    ensure_wav(ffmpeg, audio, wav)
-    segments = assign_speakers(segments, wav, host, guest)
+    segments, repaired = repair_hallucinations(work, segments)
+    segments = assign_speakers(segments, wav, meta.get("host"), meta.get("guest"))
 
     note = (
         "Draft transcript from the episode audio with Whisper large-v3-turbo. "
@@ -546,17 +441,39 @@ def main() -> None:
     write_markdown(md, meta, segments, note)
     summary = {
         "title": meta["title"],
-        "show": show,
+        "show": meta.get("show"),
         "duration": meta["duration"],
         "transcript": str(md),
         "workdir": str(work),
         "repaired": repaired,
         "speaker_review_required": True,
         "review_always": True,
-        "host": host,
-        "guest": guest,
+        "host": meta.get("host"),
+        "guest": meta.get("guest"),
     }
     print(json.dumps(summary, indent=2))
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("command", choices=("prepare", "plan-repairs", "finish"))
+    parser.add_argument("url")
+    parser.add_argument("--out", default="")
+    args = parser.parse_args()
+
+    if args.command == "prepare":
+        prepare(args.url, args.out)
+        return
+    work = work_dir(args.url, args.out)
+    if args.command == "plan-repairs":
+        transcript_json = work / "transcript.json"
+        if not transcript_json.exists():
+            raise SystemExit(f"Missing transcript JSON: {transcript_json}")
+        windows = plan_repairs(work, load_segments(transcript_json))
+        for i, (start, end) in enumerate(windows, 1):
+            print(f"{i}\t{start:.3f}\t{end:.3f}\t{work / f'repair-{i}.wav'}")
+        return
+    finish(args.url, args.out)
 
 
 if __name__ == "__main__":

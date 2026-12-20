@@ -1,18 +1,30 @@
 ---
 name: transcribe-spotify-podcast
-description: Transcribe a Spotify podcast episode into a speaker-labeled, timestamped Markdown transcript. Use when the user asks to transcribe, caption, or get the spoken text of a Spotify episode, open.spotify.com/episode URL, or a podcast episode they identified from Spotify.
+description: Transcribe a Spotify podcast episode into a speaker-labeled, timestamped Markdown transcript. Use when the user asks to transcribe, caption, or get the spoken text of a Spotify episode, open.spotify.com/episode URL, or a podcast episode they identified from Spotify. Looks up the public MP3 by sending the episode title to Spotify oEmbed and Apple iTunes Search.
+allowed-tools:
+  - Bash(sh:*)
+  - Bash(python3:*)
+  - Bash(ffmpeg:*)
+  - Bash(uvx:*)
+  - Read
+  - Write
+  - WebFetch
 ---
 
 # Transcribe Spotify Podcast
 
 Spotify pages do not expose the audio. Resolve the public MP3, transcribe locally, then repair only the broken windows. Do not scrape Spotify for the audio file. Do not treat a show-notes blurb as the transcript.
 
+The episode URL goes to Spotify oEmbed. The episode title then goes to Apple iTunes Search to find the public MP3. Say that if the user asks where the lookup goes.
+
 The script writes a draft. The review always runs after it. Do not return the draft as the finished transcript.
+
+Default language is English. Pass `--language auto` or a Whisper language code for other languages.
 
 ## Quick start
 
 ```bash
-python3 SKILL_DIR/scripts/transcribe.py 'SPOTIFY_EPISODE_URL'
+sh SKILL_DIR/scripts/transcribe.sh 'SPOTIFY_EPISODE_URL'
 ```
 
 Replace `SKILL_DIR` with this skill's folder. Output lands in `/tmp/transcribe-spotify-podcast/<episode-id>/transcript.md`.
@@ -23,8 +35,8 @@ The script prints one JSON summary: title, duration, transcript path, repaired w
 
 1. Read the episode title from Spotify oEmbed.
 2. Find the matching episode on iTunes Search and take `episodeUrl` (the MP3).
-3. Download the MP3. Skip WAV conversion. Skip word timestamps.
-4. Transcribe with `mlx-whisper` `large-v3-turbo`, `--condition-on-previous-text False`.
+3. Download the MP3. Skip word timestamps.
+4. Transcribe with `mlx-whisper` `large-v3-turbo` and `condition_on_previous_text=False`.
 5. Flag hallucination loops (`compression_ratio >= 2.4`, repeated n-grams, `!!!!` spam) and re-transcribe only those windows.
 6. Cluster two speakers from pitch and spectral features, map names from host/guest cues, and write Markdown with timestamps.
 
