@@ -1,6 +1,17 @@
 ---
 name: transcribe-instagram-reels
 description: Download, transcribe, verify, and save the actual media content from public Instagram reels or video posts. Use when a user asks to add, clip, capture, transcribe, summarize, or archive an Instagram `/reel/`, `/reels/`, or `/p/` URL that may contain video or audio. Handles metadata inspection, shortcode deduplication, yt-dlp downloads, local Whisper transcription, frame extraction, OCR, speaker attribution, clipping creation, and incomplete-source reporting.
+allowed-tools:
+  - Bash(sh:*)
+  - Bash(bash:*)
+  - Bash(python3:*)
+  - Bash(ffmpeg:*)
+  - Bash(ffprobe:*)
+  - Bash(yt-dlp:*)
+  - Bash(tesseract:*)
+  - Bash(uvx:*)
+  - Read
+  - Write
 ---
 
 # Transcribe Instagram Reels
@@ -120,7 +131,7 @@ for t in ["yt-dlp", "ffmpeg", "ffprobe", "tesseract", "uv"]:
     print(f"{t:12} {resolve(t) or 'MISSING'}")
 ```
 
-This is the same `resolve()` logic used inside `transcribe.py` — what it finds is what will be used at transcription time.
+This is the same tool lookup used by `transcribe.sh`. What it finds is what transcription will use.
 
 `ffmpeg` is needed because Instagram often serves separate DASH video and audio streams. `yt-dlp` will merge them automatically when `ffmpeg` is available.
 
@@ -132,7 +143,7 @@ Network or model-download failures should be retried with network or sandbox app
 
 ## 4. Inspect Metadata Without Flooding Context
 
-Avoid `--dump-single-json` unless the output is redirected to a file. Instagram metadata can include every format URL and produce thousands of lines.
+Avoid `--dump-single-json` unless the output is redirected to a file. Instagram metadata can include every format URL and flood the conversation.
 
 Print only the useful fields. Resolve yt-dlp via the brew prefix since ctx_execute may not have it on PATH:
 
@@ -238,10 +249,10 @@ If Instagram requires authentication:
 
 ### Use the transcription helper (all platforms)
 
-The skill ships `transcribe.py`, which auto-detects the fastest available backend and chunks long files to avoid `ctx_execute` timeouts:
+The skill ships `transcribe.sh`, which auto-detects the fastest available backend and chunks long files to avoid `ctx_execute` timeouts:
 
 ```bash
-python3 ~/.claude/skills/transcribe-instagram-reels/transcribe.py \
+sh ~/.claude/skills/transcribe-instagram-reels/transcribe.sh \
   "$WORKDIR/media.mp4"
 ```
 
@@ -250,7 +261,7 @@ Output is one JSON object per line: `{"start": 0.0, "end": 1.3, "text": "..."}`.
 Capture and convert for review:
 
 ```bash
-python3 ~/.claude/skills/transcribe-instagram-reels/transcribe.py \
+sh ~/.claude/skills/transcribe-instagram-reels/transcribe.sh \
   "$WORKDIR/media.mp4" \
   | python3 -c "
 import sys, json
@@ -270,7 +281,7 @@ for line in sys.stdin:
 
 **ctx_execute timeout:** the default 300 s limit is tight for CPU transcription of videos longer than ~90 s. Set `timeout: 300000` in the `ctx_execute` call and rely on chunking for longer files rather than increasing timeout.
 
-If the source language is not confidently English, edit the `--language en` flag inside `transcribe.py` or pass the language directly.
+If the source language is not confidently English, pass the language as the second argument to `transcribe.sh`, or `auto`.
 
 ### Manual fallback (when the helper cannot be used)
 
