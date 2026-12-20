@@ -1,0 +1,3 @@
+interface:
+  display_name: Transcribe Spotify Podcast
+  short_description: Transcribe a Spotify episode with speaker labels and timestamps
