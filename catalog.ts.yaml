@@ -140,6 +140,7 @@ skills:
   tomorrow: {category: operations, tags: [daily, personal]}
   topic-synthesis: {category: knowledge, tags: [pack:monologue]}
   transcribe-instagram-reels: {category: knowledge, tags: [media, research]}
+  transcribe-spotify-podcast: {category: knowledge, tags: [podcast, transcription, spotify, audio]}
   triage: {category: product, tags: [issues]}
   typesafe-ai: {category: engineering, tags: [ai, sdk]}
   ub-mode: {category: modes, tags: [engineering]}
