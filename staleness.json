@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-19T10:54:28.759Z",
+  "generatedAt": "2026-12-20T10:58:15.880Z",
   "skills": {
     "baoyu-article-illustrator": {
       "pinnedSha": "bf1ff076e25f8da4a339eb1c8cf03361fea5ea4c",
@@ -249,6 +249,20 @@
       "pinnedSha": "665a2d04a818b88e57e5f535f958794134857c25",
       "upstreamSha": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
       "lastChangedAt": "2026-08-15T20:48:40Z",
+      "stale": false,
+      "behind": 0
+    },
+    "hairline-adopt": {
+      "pinnedSha": "034f4bf9902c6adcf3cf39d82f85e6010cb4e094",
+      "upstreamSha": "034f4bf9902c6adcf3cf39d82f85e6010cb4e094",
+      "lastChangedAt": "2026-10-13T19:47:57Z",
+      "stale": false,
+      "behind": 0
+    },
+    "hairline-create": {
+      "pinnedSha": "034f4bf9902c6adcf3cf39d82f85e6010cb4e094",
+      "upstreamSha": "034f4bf9902c6adcf3cf39d82f85e6010cb4e094",
+      "lastChangedAt": "2026-10-14T19:59:26Z",
       "stale": false,
       "behind": 0
     },
