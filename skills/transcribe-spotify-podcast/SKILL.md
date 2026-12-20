@@ -7,6 +7,8 @@ description: Transcribe a Spotify podcast episode into a speaker-labeled, timest
 
 Spotify pages do not expose the audio. Resolve the public MP3, transcribe locally, then repair only the broken windows. Do not scrape Spotify for the audio file. Do not treat a show-notes blurb as the transcript.
 
+The script writes a draft. The review always runs after it. Do not return the draft as the finished transcript.
+
 ## Quick start
 
 ```bash
@@ -15,7 +17,7 @@ python3 SKILL_DIR/scripts/transcribe.py 'SPOTIFY_EPISODE_URL'
 
 Replace `SKILL_DIR` with this skill's folder. Output lands in `/tmp/transcribe-spotify-podcast/<episode-id>/transcript.md`.
 
-The script prints one JSON summary: title, duration, transcript path, repaired windows, and whether speaker labels need review.
+The script prints one JSON summary: title, duration, transcript path, repaired windows, host, and guest.
 
 ## What the script does
 
@@ -29,10 +31,12 @@ The script prints one JSON summary: title, duration, transcript path, repaired w
 ## Agent steps
 
 1. Run the script. Do not search the web for a third-party transcript first.
-2. Read the summary JSON and `transcript.md`.
-3. Review speaker labels. Clustering is a draft. Fix any turn that the conversation clearly assigns to the other person. Keep host and guest names from the metadata.
-4. Correct verified proper nouns only (`Hinds`, book titles, URLs). Mark remaining doubts `[unclear]`.
-5. Return the transcript path and the full transcript. Do not summarize unless asked.
+2. Read the summary JSON and the full `transcript.md`.
+3. Always review. Do not skip this because the draft looks fine.
+4. Fix speaker labels. If the host intro is labeled as the guest, swap every label. Split a turn that contains two speakers. Keep host and guest names from the metadata.
+5. Correct verified proper nouns only: guest and host names, book titles, product names, URLs. Mark remaining doubts `[unclear]`.
+6. Write the reviewed transcript back to the same `transcript.md`.
+7. Return the transcript path and the full reviewed transcript. Do not summarize unless asked.
 
 ## Accuracy rules
 
@@ -45,3 +49,4 @@ The script prints one JSON summary: title, duration, transcript path, repaired w
 ## Failure
 
 If the MP3 cannot be resolved or transcribed, say what failed and stop. Do not substitute the episode description.
+If the review cannot finish, return the draft and say which turns or names are still unchecked.

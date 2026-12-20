@@ -538,9 +538,9 @@ def main() -> None:
     segments = assign_speakers(segments, wav, host, guest)
 
     note = (
-        "Transcript generated from the episode audio with Whisper large-v3-turbo. "
+        "Draft transcript from the episode audio with Whisper large-v3-turbo. "
         "Hallucination windows were re-transcribed. Speaker labels are a draft from "
-        "voice clustering and need a conversation review. Lightly edited for punctuation."
+        "voice clustering. The skill review still has to run before this is final."
     )
     md = work / "transcript.md"
     write_markdown(md, meta, segments, note)
@@ -552,6 +552,7 @@ def main() -> None:
         "workdir": str(work),
         "repaired": repaired,
         "speaker_review_required": True,
+        "review_always": True,
         "host": host,
         "guest": guest,
     }
