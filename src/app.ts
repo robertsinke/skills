@@ -143,6 +143,7 @@ const v2Assets: Record<string, { file: string; type: string }> = {
   '/v2/add.js': { file: 'v2/add.js', type: 'text/javascript; charset=utf-8' },
   '/v2/markdown.js': { file: 'v2/markdown.js', type: 'text/javascript; charset=utf-8' },
   '/v2/whycare.js': { file: 'v2/whycare.js', type: 'text/javascript; charset=utf-8' },
+  '/v2/remove.js': { file: 'v2/remove.js', type: 'text/javascript; charset=utf-8' },
   '/v2/app.css': { file: 'v2/app.css', type: 'text/css; charset=utf-8' },
   '/v2/inhouse-emblem.svg': { file: 'v2/inhouse-emblem.svg', type: 'image/svg+xml; charset=utf-8' },
 };

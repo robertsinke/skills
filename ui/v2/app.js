@@ -1,6 +1,7 @@
 import { renderSkillMarkdown } from './markdown.js';
 import { mountAddView } from './add.js';
 import { hasDiffStats, recentCommitSubjects, whyCareHeadline } from './whycare.js';
+import { confirmMatchesSkillId, removeExplainText, removePrBody, removeSkillId } from './remove.js';
 
 const STATUS_ORDER = ['update_available', 'source_gone', 'up_to_date', 'local_only'];
 const STATUS_LABEL = {
@@ -42,6 +43,7 @@ const state = {
   detail: null,
   fileView: null,
   catEdit: null,
+  remove: null,
   addMounted: false,
 };
 
@@ -524,6 +526,7 @@ function scanText(skill) {
 async function openSkill(id) {
   state.openId = id;
   state.fileView = null;
+  state.remove = null;
   setHash(`#skill/${id}`);
   renderChrome();
   renderList();
@@ -548,6 +551,7 @@ function closePanel() {
   state.openId = '';
   state.detail = null;
   state.fileView = null;
+  state.remove = null;
   $('detail-panel').hidden = true;
   $('workspace').classList.remove('has-panel');
   if (location.hash.startsWith('#skill/')) setHash('#skills');
@@ -733,7 +737,142 @@ function renderPanel() {
   }
   details.append(body);
   scroll.append(details);
-  panel.replaceChildren(scroll);
+  panel.replaceChildren(scroll, renderRemoveFooter(skill));
+  restoreRemoveFocus();
+}
+
+function canWriteSkills() {
+  return !!state.write?.canWrite;
+}
+
+function renderRemoveFooter(skill) {
+  const skillId = removeSkillId(skill);
+  const footer = el('div', '', 'panel-footer');
+  const open = state.remove && state.remove.id === skillId;
+  const trigger = el('button', 'Remove skill…', 'remove-skill-btn');
+  trigger.type = 'button';
+  trigger.id = 'remove-skill-btn';
+  trigger.disabled = !canWriteSkills();
+  trigger.setAttribute('aria-expanded', String(!!open));
+  trigger.setAttribute('aria-controls', 'remove-confirm');
+  trigger.addEventListener('click', () => {
+    if (!canWriteSkills()) return;
+    state.remove = { id: skillId, typed: '', status: 'idle', focus: true };
+    renderPanel();
+  });
+  footer.append(trigger);
+  if (open) footer.append(renderRemoveConfirm(skillId));
+  return footer;
+}
+
+function renderRemoveConfirm(skillId) {
+  const current = state.remove;
+  const card = el('div', '', 'remove-confirm');
+  card.id = 'remove-confirm';
+  card.setAttribute('role', 'dialog');
+  card.setAttribute('aria-label', 'Confirm remove skill');
+  card.append(el('p', removeExplainText(skillId), 'remove-confirm-copy'));
+
+  if (current.status === 'done' && current.pr) {
+    const success = el('p', '', 'remove-confirm-success');
+    success.append(document.createTextNode(`PR #${current.pr.number} opened `));
+    const link = el('a', `PR #${current.pr.number}`);
+    link.href = current.pr.url;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    success.append(link);
+    card.append(success);
+    const done = el('div', '', 'remove-confirm-foot');
+    const close = el('button', 'Close', 'btn btn-secondary');
+    close.type = 'button';
+    close.addEventListener('click', () => { state.remove = null; renderPanel(); });
+    done.append(close);
+    card.append(done);
+    return card;
+  }
+
+  const label = el('label', '', 'remove-confirm-label');
+  label.append(document.createTextNode(`Type ${skillId} to confirm`));
+  const input = document.createElement('input');
+  input.id = 'remove-confirm-input';
+  input.className = 'remove-confirm-input';
+  input.type = 'text';
+  input.autocomplete = 'off';
+  input.spellcheck = false;
+  input.value = current.typed || '';
+  input.disabled = current.status === 'saving';
+  input.setAttribute('aria-label', `Type ${skillId} to confirm removal`);
+  label.append(input);
+  card.append(label);
+
+  if (current.status === 'error') {
+    const err = el('p', '', 'remove-confirm-error');
+    err.append(document.createTextNode('PR failed · '));
+    const retry = el('button', 'Retry', 'remove-confirm-retry');
+    retry.type = 'button';
+    retry.addEventListener('click', () => submitRemove(skillId));
+    err.append(retry);
+    if (current.error) err.append(el('span', current.error, 'remove-confirm-error-text'));
+    card.append(err);
+  }
+
+  const foot = el('div', '', 'remove-confirm-foot');
+  const cancel = el('button', 'Cancel', 'btn btn-secondary');
+  cancel.type = 'button';
+  cancel.id = 'remove-cancel-btn';
+  cancel.disabled = current.status === 'saving';
+  cancel.addEventListener('click', () => { state.remove = null; renderPanel(); });
+  const confirm = el('button', current.status === 'saving' ? 'Opening PR…' : 'Open remove PR', 'btn btn-remove-confirm');
+  confirm.type = 'button';
+  confirm.id = 'remove-confirm-btn';
+  confirm.disabled = current.status === 'saving' || !canWriteSkills() || !confirmMatchesSkillId(input.value, skillId);
+  confirm.addEventListener('click', () => submitRemove(skillId));
+  input.addEventListener('input', () => {
+    state.remove.typed = input.value;
+    if (state.remove.status === 'error') state.remove.status = 'idle';
+    confirm.disabled = current.status === 'saving' || !canWriteSkills() || !confirmMatchesSkillId(input.value, skillId);
+    const err = card.querySelector('.remove-confirm-error');
+    if (err) err.remove();
+  });
+  input.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      if (!confirm.disabled) submitRemove(skillId);
+    }
+  });
+  foot.append(cancel, confirm);
+  card.append(foot);
+  return card;
+}
+
+function restoreRemoveFocus() {
+  if (!state.remove?.focus || state.remove.status === 'done' || state.remove.status === 'saving') return;
+  state.remove.focus = false;
+  const input = $('remove-confirm-input');
+  if (!input) return;
+  input.focus();
+  input.setSelectionRange(input.value.length, input.value.length);
+}
+
+async function submitRemove(skillId) {
+  if (!state.remove || state.remove.id !== skillId) return;
+  if (!canWriteSkills() || !confirmMatchesSkillId(state.remove.typed, skillId)) return;
+  const typed = state.remove.typed;
+  state.remove = { id: skillId, typed, status: 'saving' };
+  renderPanel();
+  try {
+    const result = await api('/api/github/remove/pr', removePrBody(skillId, typed));
+    if (state.openId && removeSkillId((state.data?.skills || []).find((item) => item.id === state.openId)) === skillId) {
+      state.remove = { id: skillId, typed, status: 'done', pr: { number: result.number, url: result.url } };
+      toast(`PR #${result.number} opened`, result.url, `PR #${result.number}`);
+      renderPanel();
+    }
+  } catch (error) {
+    if (state.openId && removeSkillId((state.data?.skills || []).find((item) => item.id === state.openId)) === skillId) {
+      state.remove = { id: skillId, typed, status: 'error', error: error.message, focus: true };
+      renderPanel();
+    }
+  }
 }
 
 async function loadFile(id, path) {
@@ -870,6 +1009,7 @@ document.addEventListener('keydown', (event) => {
     if (!$('filter-popover').hidden || !$('update-all-popover').hidden || !$('confirm-overlay').hidden || state.catEdit) {
       closePopovers(); render(); return;
     }
+    if (state.remove) { state.remove = null; renderPanel(); return; }
     if (state.openId) { closePanel(); return; }
   }
   if (routeFromHash().view === 'add') return;

@@ -15,6 +15,10 @@ let whyCareHeadline: (commits: Array<{ subject?: string }>) => string;
 let recentCommitSubjects: (commits: Array<{ subject?: string }>, limit?: number) => string[];
 let hasDiffStats: (staleness: { filesChanged?: number; additions?: number; deletions?: number } | null | undefined) => boolean;
 let whyCareSummaryText: (commits: Array<{ subject?: string }>, filesChanged?: number, additions?: number, deletions?: number) => string;
+let confirmMatchesSkillId: (typed: unknown, skillId: unknown) => boolean;
+let removeSkillId: (skill: { id?: string; folder?: string } | null | undefined) => string;
+let removePrBody: (skillId: string, typed: string) => { id: string; confirm: string };
+let removeExplainText: (skillId: string) => string;
 
 beforeAll(async () => {
   const dom = new JSDOM('<!doctype html><html><body></body></html>');
@@ -39,6 +43,13 @@ beforeAll(async () => {
     recentCommitSubjects: (commits: Array<{ subject?: string }>, limit?: number) => string[];
     hasDiffStats: (staleness: { filesChanged?: number; additions?: number; deletions?: number } | null | undefined) => boolean;
     whyCareSummaryText: (commits: Array<{ subject?: string }>, filesChanged?: number, additions?: number, deletions?: number) => string;
+  });
+  const removeHref = new URL('../ui/v2/remove.js', import.meta.url).href;
+  ({ confirmMatchesSkillId, removeSkillId, removePrBody, removeExplainText } = await import(removeHref) as {
+    confirmMatchesSkillId: (typed: unknown, skillId: unknown) => boolean;
+    removeSkillId: (skill: { id?: string; folder?: string } | null | undefined) => string;
+    removePrBody: (skillId: string, typed: string) => { id: string; confirm: string };
+    removeExplainText: (skillId: string) => string;
   });
   app = await startFixtureApp();
 });
@@ -84,12 +95,22 @@ describe('v2 UI serving', () => {
     expect(appJs.text).toContain("from './markdown.js'");
     expect(appJs.text).toContain("from './add.js'");
     expect(appJs.text).toContain("from './whycare.js'");
+    expect(appJs.text).toContain("from './remove.js'");
+    expect(appJs.text).toContain("api('/api/github/remove/pr'");
+    expect(appJs.text).toContain('Remove skill…');
+    expect(appJs.text).toContain('Open remove PR');
+    expect(appJs.text).toContain('Opening PR…');
+    expect(appJs.text).toContain('PR failed · ');
     expect(appJs.text).toContain("api('/api/v2/skills')");
     const markdownJs = await raw(app, { method: 'GET', path: '/v2/markdown.js', auth: false });
     expect(markdownJs.text).toContain("from './vendor/marked.esm.js'");
     expect(markdownJs.text).toContain("from './vendor/purify.es.mjs'");
     const css = await raw(app, { method: 'GET', path: '/v2/app.css', auth: false });
     expect(css.text).toContain("url('/v2/fonts/Geist-Regular.woff2')");
+    expect(css.text).toContain('.remove-skill-btn');
+    expect(css.text).toContain('color: var(--inhouse-grey-500)');
+    expect(css.text).toContain('.btn-remove-confirm');
+    expect(css.text).toContain('#8C4F37');
   });
 
   it('serves the previous UI at /legacy with hashed assets, no-store, and nosniff', async () => {
@@ -133,6 +154,7 @@ describe('v2 UI serving', () => {
       ['/v2/add.js', 'text/javascript'],
       ['/v2/markdown.js', 'text/javascript'],
       ['/v2/whycare.js', 'text/javascript'],
+      ['/v2/remove.js', 'text/javascript'],
       ['/v2/inhouse-emblem.svg', 'image/svg+xml'],
       ['/v2/vendor/marked.esm.js', 'text/javascript'],
       ['/v2/vendor/purify.es.mjs', 'text/javascript'],
@@ -193,6 +215,25 @@ describe('renderSkillMarkdown XSS sanitizer', () => {
     expect(html).toMatch(/<a[^>]*href="https:\/\/example.com\/docs"[^>]*target="_blank"[^>]*rel="noopener noreferrer"/);
     expect(html).toContain('href="mailto:hi@example.com"');
     expect(html).not.toContain('name: demo');
+  });
+});
+
+describe('remove confirm helper', () => {
+  it('enables confirm only when the typed value exactly matches the skill id', () => {
+    expect(confirmMatchesSkillId('alpha', 'alpha')).toBe(true);
+    expect(confirmMatchesSkillId('alpha ', 'alpha')).toBe(false);
+    expect(confirmMatchesSkillId('Alpha', 'alpha')).toBe(false);
+    expect(confirmMatchesSkillId('', 'alpha')).toBe(false);
+    expect(confirmMatchesSkillId('alpha', '')).toBe(false);
+    expect(confirmMatchesSkillId(null, 'alpha')).toBe(false);
+  });
+
+  it('uses the folder id for the remove PR body and explanation', () => {
+    expect(removeSkillId({ id: 'ce-debug', folder: 'kw_plan' })).toBe('kw_plan');
+    expect(removeSkillId({ id: 'alpha' })).toBe('alpha');
+    expect(removePrBody('alpha', 'alpha')).toEqual({ id: 'alpha', confirm: 'alpha' });
+    expect(removeExplainText('alpha')).toBe('Opens a pull request that deletes skills/alpha and its catalog entry. Nothing is removed until the PR is merged.');
+    expect(removeExplainText('alpha')).not.toMatch(/—/);
   });
 });
 
