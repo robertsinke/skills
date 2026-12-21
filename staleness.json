@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-21T22:41:54.961Z",
+  "generatedAt": "2026-12-21T22:56:12.980Z",
   "skills": {
     "baoyu-article-illustrator": {
       "pinnedSha": "bf1ff076e25f8da4a339eb1c8cf03361fea5ea4c",
@@ -24,33 +24,6 @@
       "stale": false,
       "behind": 0,
       "pinnedAt": "2026-10-19T05:44:06Z"
-    },
-    "caveman": {
-      "pinnedSha": "694fa30311e02c2639942308513555e61ee84a6f",
-      "upstreamSha": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
-      "error": "Upstream path missing.",
-      "goneReason": "path_removed",
-      "goneDetail": "Removed from mattpocock/skills",
-      "reattachCandidates": [
-        {
-          "repo": "juliusbrussee/caveman",
-          "path": "skills/caveman",
-          "ref": "HEAD",
-          "score": 0.364,
-          "confidence": "medium",
-          "matchReason": "skills_sh",
-          "sameRepo": false,
-          "sameOwner": false,
-          "thirdPartyLabel": "from juliusbrussee, not your original source"
-        }
-      ],
-      "candidatesCheckedAt": "2026-12-21T20:01:14.908Z",
-      "candidateRules": 3,
-      "renameLookup": {
-        "fromPath": "skills/productivity/caveman",
-        "toPath": null,
-        "checkedAt": "2026-12-21T19:52:21.787Z"
-      }
     },
     "ce-agent-native-architecture": {
       "pinnedSha": "06e2eb00bc1b80e3f0ed54c030237e2b70af2c0b",
@@ -235,43 +208,12 @@
       }
     },
     "ce-compound": {
-      "pinnedSha": "796bea75b74f3b101b53f7cc1c108aece0979e6b",
+      "pinnedSha": "033b13e3c335cb399dba9008b508e00cf72e8731",
       "upstreamSha": "033b13e3c335cb399dba9008b508e00cf72e8731",
-      "error": "Upstream path missing.",
-      "goneReason": "path_moved",
-      "goneDetail": "Moved to skills/ce-compound in EveryInc/compound-engineering-plugin",
-      "suggestedRepo": "EveryInc/compound-engineering-plugin",
-      "suggestedPath": "skills/ce-compound",
-      "reattachCandidates": [
-        {
-          "repo": "EveryInc/compound-engineering-plugin",
-          "path": "skills/ce-compound",
-          "ref": "main",
-          "score": 0.761,
-          "confidence": "high",
-          "matchReason": "same_repo_renamed",
-          "sameRepo": true,
-          "sameOwner": true
-        },
-        {
-          "repo": "EveryInc/compound-engineering-plugin",
-          "path": "skills/ce-compound-refresh",
-          "ref": "main",
-          "score": 0.642,
-          "confidence": "medium",
-          "matchReason": "same_repo_similar_name",
-          "sameRepo": true,
-          "sameOwner": true
-        }
-      ],
-      "candidatesCheckedAt": "2026-12-21T20:01:14.908Z",
-      "candidateRules": 3,
-      "renameLookup": {
-        "fromPath": "plugins/compound-engineering/skills/ce-compound",
-        "toPath": "skills/ce-compound",
-        "checkedAt": "2026-12-21T19:52:21.787Z",
-        "sha": "02b72bc8a9adc71e742654347f24c38d998d9922"
-      }
+      "lastChangedAt": "2026-12-21T05:41:33Z",
+      "stale": false,
+      "behind": 0,
+      "pinnedAt": "2026-12-21T15:14:23Z"
     },
     "ce-compound-refresh": {
       "pinnedSha": "3e77a7bd8450fef7270f8b46c0f1865fd7125741",
@@ -324,150 +266,28 @@
       }
     },
     "ce-debug": {
-      "pinnedSha": "06e2eb00bc1b80e3f0ed54c030237e2b70af2c0b",
+      "pinnedSha": "033b13e3c335cb399dba9008b508e00cf72e8731",
       "upstreamSha": "033b13e3c335cb399dba9008b508e00cf72e8731",
-      "error": "Upstream path missing.",
-      "goneReason": "path_moved",
-      "goneDetail": "Moved to skills/ce-debug in EveryInc/compound-engineering-plugin",
-      "suggestedRepo": "EveryInc/compound-engineering-plugin",
-      "suggestedPath": "skills/ce-debug",
-      "reattachCandidates": [
-        {
-          "repo": "EveryInc/compound-engineering-plugin",
-          "path": "skills/ce-debug",
-          "ref": "main",
-          "score": 0.823,
-          "confidence": "high",
-          "matchReason": "same_repo_renamed",
-          "sameRepo": true,
-          "sameOwner": true
-        },
-        {
-          "repo": "kieranklaassen/compound-engineering-plugin",
-          "path": "skills/ce-debug",
-          "ref": "HEAD",
-          "score": 0.373,
-          "confidence": "medium",
-          "matchReason": "skills_sh",
-          "sameRepo": false,
-          "sameOwner": false,
-          "thirdPartyLabel": "from kieranklaassen, not your original source"
-        },
-        {
-          "repo": "kswisse/opencode-skill-pack",
-          "path": "skills/ce-debug",
-          "ref": "HEAD",
-          "score": 0.373,
-          "confidence": "medium",
-          "matchReason": "skills_sh",
-          "sameRepo": false,
-          "sameOwner": false,
-          "thirdPartyLabel": "from kswisse, not your original source"
-        }
-      ],
-      "candidatesCheckedAt": "2026-12-21T20:01:14.908Z",
-      "candidateRules": 3,
-      "renameLookup": {
-        "fromPath": "plugins/compound-engineering/skills/ce-debug",
-        "toPath": "skills/ce-debug",
-        "checkedAt": "2026-12-21T19:52:21.787Z",
-        "sha": "02b72bc8a9adc71e742654347f24c38d998d9922"
-      }
-    },
-    "ce-demo-reel": {
-      "pinnedSha": "08bb5899036e9ca33585b38ce840e2b2bfaacac8",
-      "upstreamSha": "033b13e3c335cb399dba9008b508e00cf72e8731",
-      "error": "Upstream path missing.",
-      "goneReason": "path_removed",
-      "goneDetail": "Removed from EveryInc/compound-engineering-plugin",
-      "reattachCandidates": [],
-      "candidatesCheckedAt": "2026-12-21T20:01:14.908Z",
-      "candidateRules": 3,
-      "renameLookup": {
-        "fromPath": "plugins/compound-engineering/skills/ce-demo-reel",
-        "toPath": null,
-        "checkedAt": "2026-12-21T19:52:21.787Z"
-      }
+      "lastChangedAt": "2026-12-17T08:03:37Z",
+      "stale": false,
+      "behind": 0,
+      "pinnedAt": "2026-12-21T15:14:23Z"
     },
     "ce-doc-review": {
-      "pinnedSha": "c9053229f07968de33b9ea7fd77502a822305523",
+      "pinnedSha": "033b13e3c335cb399dba9008b508e00cf72e8731",
       "upstreamSha": "033b13e3c335cb399dba9008b508e00cf72e8731",
-      "error": "Upstream path missing.",
-      "goneReason": "path_moved",
-      "goneDetail": "Moved to skills/ce-doc-review in EveryInc/compound-engineering-plugin",
-      "suggestedRepo": "EveryInc/compound-engineering-plugin",
-      "suggestedPath": "skills/ce-doc-review",
-      "reattachCandidates": [
-        {
-          "repo": "EveryInc/compound-engineering-plugin",
-          "path": "skills/ce-doc-review",
-          "ref": "main",
-          "score": 0.844,
-          "confidence": "high",
-          "matchReason": "same_repo_renamed",
-          "sameRepo": true,
-          "sameOwner": true
-        },
-        {
-          "repo": "zeptiny/opencode-setup",
-          "path": "skills/ce-doc-review",
-          "ref": "HEAD",
-          "score": 0.647,
-          "confidence": "medium",
-          "matchReason": "skills_sh",
-          "sameRepo": false,
-          "sameOwner": false,
-          "thirdPartyLabel": "from zeptiny, not your original source"
-        },
-        {
-          "repo": "kswisse/opencode-skill-pack",
-          "path": "skills/ce-doc-review",
-          "ref": "HEAD",
-          "score": 0.395,
-          "confidence": "medium",
-          "matchReason": "skills_sh",
-          "sameRepo": false,
-          "sameOwner": false,
-          "thirdPartyLabel": "from kswisse, not your original source"
-        }
-      ],
-      "candidatesCheckedAt": "2026-12-21T20:01:14.908Z",
-      "candidateRules": 3,
-      "renameLookup": {
-        "fromPath": "plugins/compound-engineering/skills/ce-doc-review",
-        "toPath": "skills/ce-doc-review",
-        "checkedAt": "2026-12-21T19:52:21.787Z",
-        "sha": "02b72bc8a9adc71e742654347f24c38d998d9922"
-      }
+      "lastChangedAt": "2026-12-21T05:13:48Z",
+      "stale": false,
+      "behind": 0,
+      "pinnedAt": "2026-12-21T15:14:23Z"
     },
     "ce-ideate": {
-      "pinnedSha": "f61d1b33eaba7be6e75902e31e49e022abdca3a0",
+      "pinnedSha": "033b13e3c335cb399dba9008b508e00cf72e8731",
       "upstreamSha": "033b13e3c335cb399dba9008b508e00cf72e8731",
-      "error": "Upstream path missing.",
-      "goneReason": "path_moved",
-      "goneDetail": "Moved to skills/ce-ideate in EveryInc/compound-engineering-plugin",
-      "suggestedRepo": "EveryInc/compound-engineering-plugin",
-      "suggestedPath": "skills/ce-ideate",
-      "reattachCandidates": [
-        {
-          "repo": "EveryInc/compound-engineering-plugin",
-          "path": "skills/ce-ideate",
-          "ref": "main",
-          "score": 0.812,
-          "confidence": "high",
-          "matchReason": "same_repo_renamed",
-          "sameRepo": true,
-          "sameOwner": true
-        }
-      ],
-      "candidatesCheckedAt": "2026-12-21T20:01:14.908Z",
-      "candidateRules": 3,
-      "renameLookup": {
-        "fromPath": "plugins/compound-engineering/skills/ce-ideate",
-        "toPath": "skills/ce-ideate",
-        "checkedAt": "2026-12-21T19:52:21.787Z",
-        "sha": "02b72bc8a9adc71e742654347f24c38d998d9922"
-      }
+      "lastChangedAt": "2026-12-21T05:13:48Z",
+      "stale": false,
+      "behind": 0,
+      "pinnedAt": "2026-12-21T15:14:23Z"
     },
     "ce-optimize": {
       "pinnedSha": "4cc6f7a6ea33612aaf2d19f6c3bd5ad80bbc2a5e",
@@ -554,122 +374,21 @@
         "sha": "02b72bc8a9adc71e742654347f24c38d998d9922"
       }
     },
-    "ce-sessions": {
-      "pinnedSha": "2bab351c811eafc254da792375b87c9881030f9f",
-      "upstreamSha": "033b13e3c335cb399dba9008b508e00cf72e8731",
-      "error": "Upstream path missing.",
-      "goneReason": "path_removed",
-      "goneDetail": "Removed from EveryInc/compound-engineering-plugin",
-      "reattachCandidates": [
-        {
-          "repo": "zeptiny/opencode-setup",
-          "path": "skills/ce-sessions",
-          "ref": "HEAD",
-          "score": 0.463,
-          "confidence": "medium",
-          "matchReason": "skills_sh",
-          "sameRepo": false,
-          "sameOwner": false,
-          "thirdPartyLabel": "from zeptiny, not your original source"
-        }
-      ],
-      "candidatesCheckedAt": "2026-12-21T20:01:14.908Z",
-      "candidateRules": 3,
-      "renameLookup": {
-        "fromPath": "plugins/compound-engineering/skills/ce-sessions",
-        "toPath": null,
-        "checkedAt": "2026-12-21T19:52:21.787Z",
-        "sha": "02b72bc8a9adc71e742654347f24c38d998d9922"
-      }
-    },
     "ce-simplify-code": {
-      "pinnedSha": "26a802551e44d12b837ac5d3e33fc7ffacbbf354",
+      "pinnedSha": "033b13e3c335cb399dba9008b508e00cf72e8731",
       "upstreamSha": "033b13e3c335cb399dba9008b508e00cf72e8731",
-      "error": "Upstream path missing.",
-      "goneReason": "path_moved",
-      "goneDetail": "Moved to skills/ce-simplify-code in EveryInc/compound-engineering-plugin",
-      "suggestedRepo": "EveryInc/compound-engineering-plugin",
-      "suggestedPath": "skills/ce-simplify-code",
-      "reattachCandidates": [
-        {
-          "repo": "EveryInc/compound-engineering-plugin",
-          "path": "skills/ce-simplify-code",
-          "ref": "main",
-          "score": 0.827,
-          "confidence": "high",
-          "matchReason": "same_repo_moved",
-          "sameRepo": true,
-          "sameOwner": true
-        },
-        {
-          "repo": "kswisse/opencode-skill-pack",
-          "path": "skills/ce-simplify-code",
-          "ref": "HEAD",
-          "score": 0.434,
-          "confidence": "medium",
-          "matchReason": "skills_sh",
-          "sameRepo": false,
-          "sameOwner": false,
-          "thirdPartyLabel": "from kswisse, not your original source"
-        }
-      ],
-      "candidatesCheckedAt": "2026-12-21T20:01:14.908Z",
-      "candidateRules": 3,
-      "renameLookup": {
-        "fromPath": "plugins/compound-engineering/skills/ce-simplify-code",
-        "toPath": null,
-        "checkedAt": "2026-12-21T19:52:21.787Z"
-      }
+      "lastChangedAt": "2026-11-28T17:23:21Z",
+      "stale": false,
+      "behind": 0,
+      "pinnedAt": "2026-12-21T15:14:23Z"
     },
     "ce-strategy": {
-      "pinnedSha": "06e2eb00bc1b80e3f0ed54c030237e2b70af2c0b",
+      "pinnedSha": "033b13e3c335cb399dba9008b508e00cf72e8731",
       "upstreamSha": "033b13e3c335cb399dba9008b508e00cf72e8731",
-      "error": "Upstream path missing.",
-      "goneReason": "path_moved",
-      "goneDetail": "Moved to skills/ce-strategy in EveryInc/compound-engineering-plugin",
-      "suggestedRepo": "EveryInc/compound-engineering-plugin",
-      "suggestedPath": "skills/ce-strategy",
-      "reattachCandidates": [
-        {
-          "repo": "EveryInc/compound-engineering-plugin",
-          "path": "skills/ce-strategy",
-          "ref": "main",
-          "score": 0.847,
-          "confidence": "high",
-          "matchReason": "same_repo_moved",
-          "sameRepo": true,
-          "sameOwner": true
-        },
-        {
-          "repo": "zeptiny/opencode-setup",
-          "path": "skills/ce-strategy",
-          "ref": "HEAD",
-          "score": 0.685,
-          "confidence": "medium",
-          "matchReason": "skills_sh",
-          "sameRepo": false,
-          "sameOwner": false,
-          "thirdPartyLabel": "from zeptiny, not your original source"
-        },
-        {
-          "repo": "kswisse/opencode-skill-pack",
-          "path": "skills/ce-strategy",
-          "ref": "HEAD",
-          "score": 0.398,
-          "confidence": "medium",
-          "matchReason": "skills_sh",
-          "sameRepo": false,
-          "sameOwner": false,
-          "thirdPartyLabel": "from kswisse, not your original source"
-        }
-      ],
-      "candidatesCheckedAt": "2026-12-21T20:01:14.908Z",
-      "candidateRules": 3,
-      "renameLookup": {
-        "fromPath": "plugins/compound-engineering/skills/ce-strategy",
-        "toPath": null,
-        "checkedAt": "2026-12-21T19:52:21.787Z"
-      }
+      "lastChangedAt": "2026-10-28T15:42:48Z",
+      "stale": false,
+      "behind": 0,
+      "pinnedAt": "2026-12-21T15:14:23Z"
     },
     "ce-test-browser": {
       "pinnedSha": "06e2eb00bc1b80e3f0ed54c030237e2b70af2c0b",
@@ -1086,32 +805,12 @@
       "pinnedAt": "2026-03-24T15:29:02Z"
     },
     "lfg": {
-      "pinnedSha": "4cc6f7a6ea33612aaf2d19f6c3bd5ad80bbc2a5e",
+      "pinnedSha": "033b13e3c335cb399dba9008b508e00cf72e8731",
       "upstreamSha": "033b13e3c335cb399dba9008b508e00cf72e8731",
-      "error": "Upstream path missing.",
-      "goneReason": "path_moved",
-      "goneDetail": "Moved to skills/lfg in EveryInc/compound-engineering-plugin",
-      "suggestedRepo": "EveryInc/compound-engineering-plugin",
-      "suggestedPath": "skills/lfg",
-      "reattachCandidates": [
-        {
-          "repo": "EveryInc/compound-engineering-plugin",
-          "path": "skills/lfg",
-          "ref": "main",
-          "score": 0.824,
-          "confidence": "high",
-          "matchReason": "same_repo_moved",
-          "sameRepo": true,
-          "sameOwner": true
-        }
-      ],
-      "candidatesCheckedAt": "2026-12-21T20:01:14.908Z",
-      "candidateRules": 3,
-      "renameLookup": {
-        "fromPath": "plugins/compound-engineering/skills/lfg",
-        "toPath": null,
-        "checkedAt": "2026-12-21T19:52:21.787Z"
-      }
+      "lastChangedAt": "2026-12-03T22:46:22Z",
+      "stale": false,
+      "behind": 0,
+      "pinnedAt": "2026-12-21T15:14:23Z"
     },
     "mcp-builder": {
       "pinnedSha": "c82f95bc9d46711013adb11f692bcd915f559ce0",
@@ -1290,58 +989,20 @@
       "pinnedAt": "2026-12-19T08:54:59Z"
     },
     "to-issues": {
-      "pinnedSha": "694fa30311e02c2639942308513555e61ee84a6f",
+      "pinnedSha": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
       "upstreamSha": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
-      "error": "Upstream path missing.",
-      "goneReason": "path_removed",
-      "goneDetail": "Removed from mattpocock/skills",
-      "reattachCandidates": [
-        {
-          "repo": "mattpocock/skills",
-          "path": "skills/engineering/to-tickets",
-          "ref": "main",
-          "score": 0.719,
-          "confidence": "high",
-          "matchReason": "same_repo_renamed",
-          "sameRepo": true,
-          "sameOwner": true
-        }
-      ],
-      "candidatesCheckedAt": "2026-12-21T20:01:14.908Z",
-      "candidateRules": 3,
-      "renameLookup": {
-        "fromPath": "skills/engineering/to-issues",
-        "toPath": "skills/engineering/to-tickets",
-        "checkedAt": "2026-12-21T19:52:21.787Z",
-        "sha": "386d4ff719a7c420ad1454232d0436b01f1b8c17"
-      }
+      "lastChangedAt": "2026-11-29T14:31:56Z",
+      "stale": false,
+      "behind": 0,
+      "pinnedAt": "2026-12-19T08:54:59Z"
     },
     "to-prd": {
-      "pinnedSha": "e3b90b5238f38cdea5996e16861dcae28ef52eda",
+      "pinnedSha": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
       "upstreamSha": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
-      "error": "Upstream path missing.",
-      "goneReason": "path_removed",
-      "goneDetail": "Removed from mattpocock/skills",
-      "reattachCandidates": [
-        {
-          "repo": "mattpocock/skills",
-          "path": "skills/engineering/to-spec",
-          "ref": "main",
-          "score": 0.818,
-          "confidence": "high",
-          "matchReason": "same_repo_renamed",
-          "sameRepo": true,
-          "sameOwner": true
-        }
-      ],
-      "candidatesCheckedAt": "2026-12-21T20:01:14.908Z",
-      "candidateRules": 3,
-      "renameLookup": {
-        "fromPath": "skills/engineering/to-prd",
-        "toPath": "skills/engineering/to-spec",
-        "checkedAt": "2026-12-21T19:52:21.787Z",
-        "sha": "386d4ff719a7c420ad1454232d0436b01f1b8c17"
-      }
+      "lastChangedAt": "2026-08-19T13:01:26Z",
+      "stale": false,
+      "behind": 0,
+      "pinnedAt": "2026-12-19T08:54:59Z"
     },
     "topic-synthesis": {
       "pinnedSha": "6a84f0b941514140a6bc59a8b307c5e677570017",
@@ -1374,22 +1035,6 @@
       "stale": false,
       "behind": 0,
       "pinnedAt": "2026-11-02T15:08:29Z"
-    },
-    "ubiquitous-language": {
-      "pinnedSha": "e7f0b58a4b8ad0764d9478b069fe6e48b99c320f",
-      "upstreamSha": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
-      "error": "Upstream path missing.",
-      "goneReason": "path_removed",
-      "goneDetail": "Removed from mattpocock/skills",
-      "reattachCandidates": [],
-      "candidatesCheckedAt": "2026-12-21T20:01:14.908Z",
-      "candidateRules": 3,
-      "renameLookup": {
-        "fromPath": "ubiquitous-language",
-        "toPath": null,
-        "checkedAt": "2026-12-21T19:52:21.787Z",
-        "sha": "62f43a18177be6ec82da242e59ffbc490a4c22ea"
-      }
     },
     "unslop": {
       "pinnedSha": "82d2921c52370f23f29086de81ccfb600939c037",
