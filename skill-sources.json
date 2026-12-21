@@ -106,10 +106,10 @@
   },
   "ce-doc-review": {
     "repo": "EveryInc/compound-engineering-plugin",
-    "path": "plugins/compound-engineering/skills/ce-doc-review",
+    "path": "skills/ce-doc-review",
     "ref": "main",
-    "sha": "c9053229f07968de33b9ea7fd77502a822305523",
-    "importedAt": "2026-08-05T12:54:41.759Z"
+    "sha": "033b13e3c335cb399dba9008b508e00cf72e8731",
+    "importedAt": "2026-12-21T22:34:25.538Z"
   },
   "ce-frontend-design": {
     "repo": "EveryInc/compound-engineering-plugin",
