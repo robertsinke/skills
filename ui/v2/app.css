@@ -398,10 +398,14 @@ button, input, select { font-family: inherit; font-size: inherit; color: inherit
 .cell-check input[type="checkbox"] { width: 14px; height: 14px; accent-color: var(--inhouse-blue); cursor: pointer; }
 
 .status-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; display: inline-block; }
-.dot-update { background: var(--inhouse-blue); }
-.dot-gone   { background: var(--inhouse-red); }
-.dot-ok     { background: var(--inhouse-green); }
+.dot-update { background: var(--inhouse-blue); background-color: #2463EB; }
+.dot-gone   { background: var(--inhouse-red); background-color: #AE6A50; }
+.dot-ok     { background: var(--inhouse-green); background-color: #3F6656; }
 .dot-local  { background: var(--inhouse-grey-400); }
+.skill-row .cell-name-line > .status-dot.dot-ok,
+.p-status-row .p-status-left > .status-dot.dot-ok {
+  background-color: #3F6656;
+}
 
 .cell-name { display: flex; flex-direction: column; align-items: stretch; justify-content: center; gap: 1px; min-width: 0; font-weight: 500; color: var(--inhouse-carbon); letter-spacing: -0.01em; }
 .cell-name-line { display: flex; align-items: center; gap: 9px; min-width: 0; }

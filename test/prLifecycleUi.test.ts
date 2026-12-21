@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { JSDOM } from 'jsdom';
 import { describe, expect, it } from 'vitest';
 
 const bulkHref = new URL('../ui/v2/bulk.js', import.meta.url).href;
@@ -49,6 +50,7 @@ const {
   AUTO_REATTACH_NOTE,
   skillStatusDotClass,
   skillRowPrSubtitle,
+  skillRowShowsGoneReason,
 } = await import(prHref) as {
   autoReattachedNote: (skill: unknown) => string;
   formatCheckDuration: (seconds: number | null) => string;
@@ -61,6 +63,7 @@ const {
   AUTO_REATTACH_NOTE: string;
   skillStatusDotClass: (skill: unknown, prs?: unknown[], mergeState?: unknown) => string;
   skillRowPrSubtitle: (skill: unknown, prs?: unknown[], mergeState?: unknown) => string;
+  skillRowShowsGoneReason: (skill: unknown, prs?: unknown[], mergeState?: unknown) => boolean;
 };
 
 const { bulkReattachEvidence, bulkReattachQuietReason } = await import(reattachHref) as {
@@ -185,10 +188,13 @@ describe('merge button gating', () => {
 
 describe('PR status and failed check copy', () => {
   it('sets reattaching, updating, and deploying status lines', () => {
-    expect(openPrStatusLine({ number: 142, state: 'open', kind: 'reattach' })).toBe('Reattaching · PR #142');
-    expect(openPrStatusLine({ number: 142, state: 'open', kind: 'bulk_reattach' })).toBe('Reattaching · PR #142');
-    expect(openPrStatusLine({ number: 142, state: 'open', kind: 'auto_reattach' })).toBe('Reattaching · PR #142');
-    expect(openPrStatusLine({ number: 9, state: 'open', kind: 'update' })).toBe('Updating · PR #9');
+    expect(openPrStatusLine({ number: 142, state: 'open', kind: 'reattach' })).toBe('Reattaching · checks running');
+    expect(openPrStatusLine({ number: 142, state: 'open', kind: 'bulk_reattach', checks: { failed: 0, pending: 2, passed: 0, requiredPassed: false } })).toBe('Reattaching · checks running');
+    expect(openPrStatusLine({ number: 142, state: 'open', kind: 'auto_reattach', checks: { failed: 0, pending: 0, passed: 1, requiredPassed: true } })).toBe('Reattaching · checks passed');
+    expect(openPrStatusLine({ number: 142, state: 'open', kind: 'reattach', checks: { failed: 1, pending: 0, passed: 0, requiredPassed: false } })).toBe('Reattaching · checks failed');
+    expect(openPrStatusLine({ number: 9, state: 'open', kind: 'update' })).toBe('Updating · checks running');
+    expect(openPrStatusLine({ number: 9, state: 'open', kind: 'bulk_update', checks: { failed: 0, pending: 0, passed: 1, requiredPassed: true } })).toBe('Updating · checks passed');
+    expect(openPrStatusLine({ number: 9, state: 'open', kind: 'update', checks: { failed: 1, pending: 0, passed: 0, requiredPassed: false } })).toBe('Updating · checks failed');
     expect(mergedPrStatusLine({ status: 'source_gone' }, { number: 142, state: 'merged', kind: 'reattach' })).toBe('Reattached · deploying');
     expect(mergedPrStatusLine({ status: 'source_gone' }, { number: 142, state: 'open', kind: 'reattach' }, { status: 'done', number: 142 })).toBe('Reattached · deploying');
     expect(mergedPrStatusLine({ status: 'up_to_date' }, { number: 142, state: 'merged', kind: 'reattach' })).toBe('');
@@ -204,16 +210,41 @@ describe('PR status and failed check copy', () => {
     const updateMerged = { number: 9, state: 'merged', kind: 'update', skillIds: ['beta'] };
     expect(skillStatusDotClass(gone, [reattachOpen])).toBe('dot-update');
     expect(skillStatusDotClass(stale, [updateOpen])).toBe('dot-update');
+    expect(skillStatusDotClass(gone, [{ ...reattachOpen, checks: { failed: 1, pending: 0, passed: 0, requiredPassed: false } }])).toBe('dot-gone');
+    expect(skillStatusDotClass(stale, [{ ...updateOpen, checks: { failed: 0, pending: 1, passed: 0, requiredPassed: false } }])).toBe('dot-update');
     expect(skillStatusDotClass(gone, [reattachMerged])).toBe('dot-ok');
     expect(skillStatusDotClass(stale, [updateMerged])).toBe('dot-ok');
     expect(skillStatusDotClass(gone, [{ ...reattachOpen, state: 'open' }], { status: 'done', number: 142 })).toBe('dot-ok');
     expect(skillStatusDotClass(gone)).toBe('dot-gone');
     expect(skillStatusDotClass(stale)).toBe('dot-update');
     expect(skillStatusDotClass({ status: 'up_to_date' })).toBe('dot-ok');
-    expect(skillRowPrSubtitle(gone, [reattachOpen])).toBe('Pending PR #142');
+    expect(skillRowPrSubtitle(gone, [reattachOpen])).toBe('Reattaching · checks running');
+    expect(skillRowPrSubtitle(gone, [{ ...reattachOpen, checks: { failed: 0, pending: 0, passed: 1, requiredPassed: true } }])).toBe('Reattaching · checks passed');
+    expect(skillRowPrSubtitle(gone, [{ ...reattachOpen, checks: { failed: 1, pending: 0, passed: 0, requiredPassed: false } }])).toBe('Reattaching · checks failed');
+    expect(skillRowPrSubtitle(stale, [updateOpen])).toBe('Updating · checks running');
     expect(skillRowPrSubtitle(gone, [reattachMerged])).toBe('Reattached · deploying');
     expect(skillRowPrSubtitle(stale, [updateMerged])).toBe('Updated · deploying');
     expect(skillRowPrSubtitle(gone)).toBe('');
+    expect(skillRowShowsGoneReason(gone)).toBe(true);
+    expect(skillRowShowsGoneReason(gone, [reattachOpen])).toBe(false);
+    expect(skillRowShowsGoneReason(gone, [reattachMerged])).toBe(false);
+    expect(skillRowPrSubtitle(gone, [reattachOpen])).not.toContain('Pending PR');
+    expect(skillRowPrSubtitle(gone, [reattachOpen])).not.toContain('Removed upstream');
+  });
+
+  it('paints merged deploying dots green in the row and the panel', () => {
+    const css = readFileSync(resolve('ui/v2/app.css'), 'utf8');
+    const html = `<!doctype html><html><head><style>${css}</style></head><body>
+      <div class="skill-row has-pending-pr"><div class="cell-name"><div class="cell-name-line"><span class="status-dot dot-ok" id="row-dot"></span></div></div></div>
+      <div class="p-status-row"><span class="p-status-left"><span class="status-dot dot-ok" id="panel-dot"></span>Reattached · deploying</span></div>
+    </body></html>`;
+    const dom = new JSDOM(html);
+    const rowDot = dom.window.document.getElementById('row-dot');
+    const panelDot = dom.window.document.getElementById('panel-dot');
+    expect(rowDot?.className).toBe('status-dot dot-ok');
+    expect(panelDot?.className).toBe('status-dot dot-ok');
+    expect(dom.window.getComputedStyle(rowDot!).backgroundColor).toBe('rgb(63, 102, 86)');
+    expect(dom.window.getComputedStyle(panelDot!).backgroundColor).toBe('rgb(63, 102, 86)');
   });
 
   it('prefixes failed check summaries with the skill id', () => {
@@ -261,7 +292,10 @@ describe('PR tracking labels', () => {
     expect(appJs).toContain('mergedPrStatusLine');
     expect(appJs).toContain('skillStatusDotClass');
     expect(appJs).toContain('skillRowPrSubtitle');
-    expect(readFileSync(resolve('ui/v2/pr.js'), 'utf8')).toContain('Reattaching · PR #');
+    expect(appJs).toContain('skillRowShowsGoneReason');
+    expect(appJs).toContain("mergedLine ? 'dot-ok'");
+    expect(readFileSync(resolve('ui/v2/pr.js'), 'utf8')).toContain('Reattaching · checks');
+    expect(readFileSync(resolve('ui/v2/pr.js'), 'utf8')).toContain('Updating · checks');
     expect(readFileSync(resolve('ui/v2/pr.js'), 'utf8')).toContain('Reattached · deploying');
     expect(appJs).toContain("document.createTextNode(' merged')");
     expect(appJs).toContain('bulk-reattach-list');
@@ -275,6 +309,9 @@ describe('PR tracking labels', () => {
     expect(readFileSync(resolve('ui/v2/pr.js'), 'utf8')).toContain('Reattached automatically, moved in repo');
     expect(readFileSync(resolve('ui/v2/bulk.js'), 'utf8')).toContain('Open 1 PR for 1 skill');
     expect(css).toContain('.pending-pr-badge');
+    expect(css).toContain('.skill-row .cell-name-line > .status-dot.dot-ok');
+    expect(css).toContain('.p-status-row .p-status-left > .status-dot.dot-ok');
+    expect(css).toContain('background-color: #3F6656');
     expect(css).toContain('.bulk-reattach-list');
     expect(css).toContain('.bulk-reattach-foot');
     expect(css).toContain('border-top: 1px solid #D3D6E0');
