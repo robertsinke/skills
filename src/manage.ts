@@ -352,7 +352,7 @@ export async function detachPr(ctx: PrContext, id: string): Promise<PrResult> {
   const sources = await sourcesAt(ctx, base.sha);
   if (!Object.hasOwn(sources, id)) throw new HttpError(404, 'No upstream source recorded for this skill.');
   delete sources[id];
-  return publish(ctx, base, `Detach skill from upstream: ${id}`, [blob('skill-sources.json', sorted(sources))], `Detaches ${id} from upstream via ${via(ctx)}. The skill folder and catalog entry stay in place.`, `detach-skill-${id}`);
+  return publish(ctx, base, `Keep as standalone: ${id}`, [blob('skill-sources.json', sorted(sources))], `Keeps ${id} as standalone via ${via(ctx)}. The skill folder and catalog entry stay in place.`, `detach-skill-${id}`);
 }
 
 /**

@@ -30,7 +30,7 @@ export interface ScanDocument {
 const record = (scannedAt: string, updateStatus: UpdateStatus, lastCheckError: string | null, detail: string | null): SkillScanRecord =>
   ({ lastCheckedAt: scannedAt, updateStatus, lastCheckError, detail });
 
-/** One row per sourced skill. Skills with no source are omitted; the UI calls those local-only. */
+/** One row per sourced skill. Skills with no source are omitted; the UI calls those standalone. */
 export function recordsFromRun(sourceIds: readonly string[], units: readonly ClassifiedUnit[], scannedAt: string): Record<string, SkillScanRecord> {
   const byId = new Map<string, ClassifiedUnit>();
   for (const unit of units) for (const id of unit.memberIds) byId.set(id, unit);

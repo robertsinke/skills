@@ -10,7 +10,7 @@ const STATUS_LABEL = {
   update_available: 'Update available',
   source_gone: 'Source gone',
   up_to_date: 'Up to date',
-  local_only: 'Local only',
+  local_only: 'Standalone',
   needs_attention: 'Needs attention',
 };
 const DOT = {
@@ -214,7 +214,7 @@ function renderFilterPopover() {
     ['update_available', 'Update available', c.update_available, 'dot-update'],
     ['source_gone', 'Source gone', c.source_gone, 'dot-gone'],
     ['up_to_date', 'Up to date', c.up_to_date, 'dot-ok'],
-    ['local_only', 'Local only', c.local_only, 'dot-local'],
+    ['local_only', 'Standalone', c.local_only, 'dot-local'],
   ];
   for (const [key, label, count, dot] of options) {
     const btn = el('button', '', `fp-opt${state.statusFilter === key ? ' is-selected' : ''}`);
@@ -528,7 +528,7 @@ function renderDiff(diff) {
 function scanText(skill) {
   const scan = state.scans?.skills?.[skill.id];
   if (!scan) return 'Scan status unavailable';
-  if (scan.localOnly || scan.updateStatus === 'local_only') return 'Local only';
+  if (scan.localOnly || scan.updateStatus === 'local_only') return 'Standalone';
   if (scan.updateStatus === 'not_scanned') return 'No successful scan';
   if (scan.updateStatus === 'error') return scan.lastCheckError || 'Scan error';
   if (scan.updateStatus === 'source_gone') return 'Source gone';
@@ -645,7 +645,7 @@ function renderPanel() {
     status.append(btn);
   } else if (skill.status === 'source_gone') {
     const actions = el('div', '', 'p-actions');
-    const btn = el('button', 'Keep as local', 'btn btn-secondary'); btn.type = 'button';
+    const btn = el('button', 'Keep as standalone', 'btn btn-secondary'); btn.type = 'button';
     btn.addEventListener('click', () => keepLocal([skill]));
     actions.append(btn);
     const target = selectedReattachCandidate(skill);
@@ -739,7 +739,7 @@ function renderPanel() {
     link.href = `https://github.com/${skill.source.repo}/tree/${skill.source.sha}/${skill.source.path}`;
     link.target = '_blank'; link.rel = 'noopener noreferrer';
     src.append(link, el('span', `@${skill.source.sha.slice(0, 7)}`, 'meta-mono'));
-  } else src.append(document.createTextNode('Local only'));
+  } else src.append(document.createTextNode('Standalone'));
   dl.append(src);
   dl.append(el('dt', 'Tags'));
   const tags = el('dd');

@@ -400,6 +400,7 @@ describe('reattach helper labels', () => {
     expect(onlyThirdPartyCopies(forks, 'EveryInc/plugin')).toBe(true);
     expect(goneStatusText({ staleness: { goneReason: 'path_removed' }, source: { repo: 'EveryInc/plugin' } }, forks)).toBe('Removed upstream');
     expect(gonePanelNote({ staleness: { goneReason: 'path_removed' }, source: { repo: 'EveryInc/plugin' } }, forks)).toBe('This skill was removed from the original source. Any suggestions below are from other owners, not your original source.');
+    expect(gonePanelNote({ folder: 'alpha', source: { repo: 'EveryInc/plugin', path: 'skills/alpha' } })).toBe('skills/alpha was removed or renamed in EveryInc/plugin. Your pinned copy continues to be served until you keep it as standalone.');
     expect(visibleReattachCandidates([
       { repo: 'other/skills', confidence: 'low', sameOwner: false },
       { repo: 'royalaid/plugin', confidence: 'medium', sameOwner: false },

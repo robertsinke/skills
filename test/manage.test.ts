@@ -147,7 +147,8 @@ describe('management API', () => {
     expect(tree[0].path).toBe('skill-sources.json');
     expect(JSON.parse(tree[0].content).alpha).toBeUndefined();
     expect(JSON.parse(tree[0].content).bulky).toMatchObject(sources.bulky);
-    expect(gh.writes.find(w => w.path.endsWith('/pulls'))!.body.title).toBe('Detach skill from upstream: alpha');
+    expect(gh.writes.find(w => w.path.endsWith('/pulls'))!.body.title).toBe('Keep as standalone: alpha');
+    expect(gh.writes.find(w => w.path.endsWith('/pulls'))!.body.body).toContain('Keeps alpha as standalone');
   });
 });
 
