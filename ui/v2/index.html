@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Skills | Inhouse</title>
+  <link rel="stylesheet" href="/v2/app.css">
+  <script type="module" src="/v2/app.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="topbar-left">
+        <a class="brand" href="#skills">
+          <img class="brand-emblem" src="/v2/inhouse-emblem.svg" alt="Inhouse">
+          <span class="brand-name">Inhouse</span>
+        </a>
+        <span class="brand-divider" aria-hidden="true"></span>
+        <nav class="primary-nav" aria-label="Primary">
+          <a href="#skills" id="nav-skills" aria-current="page">Skills</a>
+          <a href="#add" id="nav-add">Add skills</a>
+        </nav>
+      </div>
+      <div class="topbar-center" id="topbar-center">
+        <div class="search-filter-bar">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5" fill="none" stroke="currentColor"/><path d="M10.5 10.5L14 14" fill="none" stroke="currentColor"/></svg>
+          <span id="filter-tokens"></span>
+          <input id="skill-search" type="search" placeholder="Search skills..." autocomplete="off" aria-label="Search skills">
+          <kbd>/</kbd>
+        </div>
+        <span class="popover-anchor">
+          <button type="button" class="filter-btn" id="filter-btn" aria-expanded="false" aria-haspopup="dialog">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 4h11M4.5 8h7M6.5 12h3" fill="none" stroke="currentColor"/></svg>
+            Filter
+          </button>
+          <div class="filter-popover" id="filter-popover" role="dialog" aria-label="Filter skills" hidden></div>
+        </span>
+      </div>
+      <div class="topbar-right" id="topbar-right">
+        <span class="popover-anchor" id="update-all-anchor" hidden>
+          <button type="button" class="update-all-link" id="update-all-btn"></button>
+          <div class="confirm-popover" id="update-all-popover" role="dialog" aria-label="Confirm update all skills" hidden></div>
+        </span>
+        <button type="button" class="icon-btn" id="refresh-btn" aria-label="Refresh staleness check">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 8a5.5 5.5 0 1 1-1.4-3.7" fill="none" stroke="currentColor"/><path d="M13.5 2.5v2.8h-2.8" fill="none" stroke="currentColor"/></svg>
+        </button>
+      </div>
+    </header>
+    <div class="bulk-bar" id="bulk-bar" role="region" aria-label="Selected skills actions" hidden>
+      <div class="bulk-bar-left"><span class="bulk-count" id="bulk-count"></span><span id="bulk-names"></span></div>
+      <div class="bulk-bar-actions">
+        <button type="button" class="btn-on-dark-solid" id="bulk-update">Update selected</button>
+        <button type="button" class="btn-on-dark" id="bulk-keep">Keep selected as local</button>
+        <button type="button" class="btn-on-dark" id="bulk-category">Change category</button>
+        <button type="button" class="btn-on-dark" id="bulk-clear">Clear</button>
+      </div>
+    </div>
+    <main class="workspace" id="workspace">
+      <section class="list-pane" id="view-skills" aria-label="Skills list">
+        <div class="skills-grid" id="skills-grid" role="table" aria-label="Skills catalog">
+          <div class="grid-head" role="row" id="grid-head"></div>
+          <div role="rowgroup" id="skill-rows"></div>
+        </div>
+        <footer class="list-footer" id="list-footer"></footer>
+      </section>
+      <aside class="detail-panel" id="detail-panel" aria-label="Skill details" hidden></aside>
+      <section class="add-workspace" id="view-add" hidden></section>
+    </main>
+  </div>
+  <div class="toast" id="toast" role="status" hidden></div>
+  <div class="confirm-overlay" id="confirm-overlay" hidden>
+    <div class="confirm-popover confirm-dialog" id="bulk-confirm" role="dialog" aria-label="Confirm selected updates"></div>
+  </div>
+</body>
+</html>

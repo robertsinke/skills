@@ -1,0 +1,865 @@
+import { renderSkillMarkdown } from './markdown.js';
+import { mountAddView } from './add.js';
+
+const STATUS_ORDER = ['update_available', 'source_gone', 'up_to_date', 'local_only'];
+const STATUS_LABEL = {
+  update_available: 'Update available',
+  source_gone: 'Source gone',
+  up_to_date: 'Up to date',
+  local_only: 'Local only',
+  needs_attention: 'Needs attention',
+};
+const DOT = {
+  update_available: 'dot-update',
+  source_gone: 'dot-gone',
+  up_to_date: 'dot-ok',
+  local_only: 'dot-local',
+  needs_attention: 'dot-update',
+};
+
+const $ = (id) => document.getElementById(id);
+const el = (tag, text, className) => {
+  const node = document.createElement(tag);
+  if (text) node.textContent = text;
+  if (className) node.className = className;
+  return node;
+};
+
+const state = {
+  data: null,
+  scans: null,
+  usage: null,
+  write: null,
+  query: '',
+  statusFilter: 'needs_attention',
+  categoryFilter: '',
+  sortKey: 'status',
+  descending: false,
+  selected: new Set(),
+  openId: '',
+  focusId: '',
+  detail: null,
+  fileView: null,
+  catEdit: null,
+  addMounted: false,
+};
+
+async function api(path, body) {
+  const response = await fetch(path, body === undefined ? undefined : { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+  let data = null;
+  try { data = await response.json(); } catch { /* keep null */ }
+  if (!response.ok) throw new Error(data?.message || `Request failed (${response.status})`);
+  return data;
+}
+
+function toast(message, href, label) {
+  const box = $('toast');
+  box.replaceChildren(el('span', '', 'toast-dot'), el('span', message));
+  if (href) {
+    const link = el('a', label || 'Open');
+    link.href = href; link.target = '_blank'; link.rel = 'noopener noreferrer';
+    box.append(link);
+  }
+  box.hidden = false;
+  clearTimeout(toast.timer);
+  toast.timer = setTimeout(() => { box.hidden = true; }, 6000);
+}
+
+function formatChecked(iso) {
+  if (!iso) return 'Checked time unavailable';
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return 'Checked time unavailable';
+  const time = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Oslo', hour: '2-digit', minute: '2-digit', hour12: false }).format(date);
+  return `Checked ${time} Oslo`;
+}
+
+function formatBytes(size) {
+  if (typeof size !== 'number') return '';
+  if (size < 1024) return `${size} B`;
+  if (size < 1048576) return `${(size / 1024).toFixed(1)} KB`;
+  return `${(size / 1048576).toFixed(1)} MB`;
+}
+
+function loadsLabel(skill) {
+  if (!state.data?.usage?.hasData || !skill.loads30d) return '--';
+  return String(skill.loads30d);
+}
+
+function matchesStatus(skill) {
+  if (state.statusFilter === 'all') return true;
+  if (state.statusFilter === 'needs_attention') return skill.status === 'update_available' || skill.status === 'source_gone';
+  return skill.status === state.statusFilter;
+}
+
+function visibleSkills() {
+  const query = state.query.trim().toLowerCase();
+  const skills = (state.data?.skills || []).filter((skill) => {
+    if (!matchesStatus(skill)) return false;
+    if (state.categoryFilter && skill.category !== state.categoryFilter) return false;
+    if (!query) return true;
+    return [skill.name, skill.description, skill.category, ...(skill.tags || [])].join(' ').toLowerCase().includes(query);
+  });
+  const dir = state.descending ? -1 : 1;
+  skills.sort((a, b) => {
+    let cmp = 0;
+    if (state.sortKey === 'status') cmp = STATUS_ORDER.indexOf(a.status) - STATUS_ORDER.indexOf(b.status);
+    else if (state.sortKey === 'loads') cmp = (a.loads30d || 0) - (b.loads30d || 0);
+    else if (state.sortKey === 'category') cmp = a.category.localeCompare(b.category);
+    else cmp = a.name.localeCompare(b.name);
+    return cmp * dir || a.name.localeCompare(b.name);
+  });
+  return skills;
+}
+
+function counts() {
+  const skills = state.data?.skills || [];
+  const by = { update_available: 0, source_gone: 0, up_to_date: 0, local_only: 0, total: skills.length, needs_attention: 0 };
+  for (const skill of skills) {
+    by[skill.status] += 1;
+    if (skill.status === 'update_available' || skill.status === 'source_gone') by.needs_attention += 1;
+  }
+  return by;
+}
+
+function closePopovers() {
+  $('filter-popover').hidden = true;
+  $('filter-btn').classList.remove('is-open');
+  $('filter-btn').setAttribute('aria-expanded', 'false');
+  $('update-all-popover').hidden = true;
+  $('confirm-overlay').hidden = true;
+  state.catEdit = null;
+}
+
+function setHash(hash) {
+  if (location.hash !== hash) history.replaceState(null, '', hash);
+}
+
+function routeFromHash() {
+  const hash = location.hash || '#skills';
+  if (hash === '#add') return { view: 'add' };
+  const skill = /^#skill\/([a-z0-9]+(?:-[a-z0-9]+)*)$/.exec(hash);
+  if (skill) return { view: 'skills', skill: skill[1] };
+  return { view: 'skills' };
+}
+
+function renderChrome() {
+  const route = routeFromHash();
+  const add = route.view === 'add';
+  $('nav-add').toggleAttribute('aria-current', add);
+  if (add) $('nav-add').setAttribute('aria-current', 'page'); else $('nav-add').removeAttribute('aria-current');
+  if (!add) $('nav-skills').setAttribute('aria-current', 'page'); else $('nav-skills').removeAttribute('aria-current');
+  $('topbar-center').hidden = add;
+  $('view-skills').hidden = add;
+  $('view-add').hidden = !add;
+  $('detail-panel').hidden = add || !state.openId;
+  $('workspace').classList.toggle('has-panel', !add && !!state.openId);
+  if (add && !state.addMounted) {
+    mountAddView($('view-add'));
+    state.addMounted = true;
+  }
+  const updates = counts().update_available;
+  $('update-all-anchor').hidden = add || updates < 1;
+  $('update-all-btn').textContent = `${updates} update${updates === 1 ? '' : 's'} · Update all`;
+  $('refresh-btn').title = `${formatChecked(state.data?.generatedAt)} · Click to refresh`;
+}
+
+function token(label, onRemove, dot) {
+  const wrap = el('span', '', 'filter-token');
+  if (dot) wrap.append(el('span', '', `status-dot ${dot}`));
+  wrap.append(document.createTextNode(label));
+  const btn = el('button', '×');
+  btn.type = 'button';
+  btn.setAttribute('aria-label', `Remove ${label} filter`);
+  btn.addEventListener('click', onRemove);
+  wrap.append(btn);
+  return wrap;
+}
+
+function renderTokens() {
+  const box = $('filter-tokens');
+  box.replaceChildren();
+  const c = counts();
+  if (state.statusFilter !== 'all') {
+    const n = state.statusFilter === 'needs_attention' ? c.needs_attention : c[state.statusFilter];
+    const label = state.statusFilter === 'needs_attention' ? `Needs attention · ${n}` : STATUS_LABEL[state.statusFilter];
+    box.append(token(label, () => { state.statusFilter = 'all'; render(); }, DOT[state.statusFilter]));
+  }
+  if (state.categoryFilter) box.append(token(state.categoryFilter, () => { state.categoryFilter = ''; render(); }));
+}
+
+function renderFilterPopover() {
+  const pop = $('filter-popover');
+  pop.replaceChildren();
+  const c = counts();
+  const status = el('div', '', 'fp-section');
+  status.append(el('p', 'Status', 'fp-label'));
+  const list = el('div', '', 'fp-list');
+  const options = [
+    ['needs_attention', 'Needs attention', c.needs_attention, 'dot-update'],
+    ['all', 'All skills', c.total, ''],
+    ['update_available', 'Update available', c.update_available, 'dot-update'],
+    ['source_gone', 'Source gone', c.source_gone, 'dot-gone'],
+    ['up_to_date', 'Up to date', c.up_to_date, 'dot-ok'],
+    ['local_only', 'Local only', c.local_only, 'dot-local'],
+  ];
+  for (const [key, label, count, dot] of options) {
+    const btn = el('button', '', `fp-opt${state.statusFilter === key ? ' is-selected' : ''}`);
+    btn.type = 'button';
+    const left = el('span', '', 'fp-opt-left');
+    if (dot) left.append(el('span', '', `status-dot ${dot}`));
+    left.append(document.createTextNode(label));
+    btn.append(left, el('span', String(count), 'fp-count'));
+    btn.addEventListener('click', () => { state.statusFilter = key; render(); });
+    list.append(btn);
+  }
+  status.append(list);
+  const cats = el('div', '', 'fp-section');
+  cats.append(el('p', 'Category', 'fp-label'));
+  const chips = el('div', '', 'fp-cats');
+  const all = el('button', 'All', `fp-cat-chip${!state.categoryFilter ? ' is-selected' : ''}`);
+  all.type = 'button';
+  all.addEventListener('click', () => { state.categoryFilter = ''; render(); });
+  chips.append(all);
+  const catCounts = {};
+  for (const skill of state.data?.skills || []) catCounts[skill.category] = (catCounts[skill.category] || 0) + 1;
+  for (const cat of state.data?.categories || Object.keys(catCounts)) {
+    const chip = el('button', cat, `fp-cat-chip${state.categoryFilter === cat ? ' is-selected' : ''}`);
+    chip.type = 'button';
+    chip.addEventListener('click', () => { state.categoryFilter = cat; render(); });
+    chips.append(chip);
+  }
+  cats.append(chips);
+  const foot = el('div', '', 'fp-foot');
+  const reset = el('button', 'Reset filters', 'reset-filters');
+  reset.type = 'button';
+  reset.addEventListener('click', () => { state.statusFilter = 'all'; state.categoryFilter = ''; render(); });
+  foot.append(reset, el('span', `Showing ${visibleSkills().length} of ${c.total}`, 'fp-count'));
+  pop.append(status, cats, foot);
+}
+
+function sortHeader(label, key) {
+  const span = el('span', '', `sort-hdr${state.sortKey === key ? ' is-sorted' : ''}`);
+  span.append(document.createTextNode(label), el('span', state.sortKey === key && state.descending ? '▴' : '▾', 'sort-caret'));
+  span.addEventListener('click', (event) => {
+    event.stopPropagation();
+    if (state.sortKey === key) state.descending = !state.descending;
+    else { state.sortKey = key; state.descending = key === 'loads'; }
+    renderList();
+  });
+  return span;
+}
+
+function renderHead() {
+  const head = $('grid-head');
+  head.replaceChildren();
+  const grid = $('skills-grid');
+  grid.classList.toggle('with-select', state.selected.size > 0);
+  const check = el('div', '', 'cell-check');
+  check.setAttribute('role', 'columnheader');
+  const box = document.createElement('input');
+  box.type = 'checkbox';
+  box.setAttribute('aria-label', 'Select all');
+  const vis = visibleSkills();
+  box.checked = vis.length > 0 && vis.every((skill) => state.selected.has(skill.id));
+  box.addEventListener('change', () => {
+    if (box.checked) for (const skill of vis) state.selected.add(skill.id);
+    else state.selected.clear();
+    render();
+  });
+  check.append(box);
+  head.append(check);
+  const name = el('div', '', 'col-name'); name.setAttribute('role', 'columnheader'); name.append(sortHeader('Name', 'name'));
+  const desc = el('div', '', 'col-desc'); desc.setAttribute('role', 'columnheader'); desc.textContent = 'Description';
+  const cat = el('div', '', 'col-cat'); cat.setAttribute('role', 'columnheader'); cat.append(sortHeader('Category', 'category'));
+  const loads = el('div', '', 'col-loads'); loads.setAttribute('role', 'columnheader'); loads.append(sortHeader('30d loads', 'loads'));
+  head.append(name, desc, cat, loads);
+}
+
+function categoryCell(skill) {
+  const cell = el('div', '', 'cell-cat');
+  cell.setAttribute('role', 'cell');
+  const edit = state.catEdit;
+  if (edit && edit.id === skill.id && edit.where === 'table') {
+    renderCombo(cell, skill, edit);
+    return cell;
+  }
+  if (edit && edit.id === skill.id && edit.status === 'saving') {
+    cell.append(el('span', 'Opening PR…', 'cat-saving'));
+    return cell;
+  }
+  if (edit && edit.id === skill.id && edit.status === 'error') {
+    const err = el('span', '', 'cat-error');
+    err.append(document.createTextNode('PR failed · '));
+    const retry = el('button', 'Retry'); retry.type = 'button';
+    retry.addEventListener('click', (event) => { event.stopPropagation(); saveCategory(skill, edit.next, edit.create); });
+    err.append(retry);
+    cell.append(err);
+    return cell;
+  }
+  const btn = el('span', skill.category, 'cat-editable');
+  btn.title = 'Click to change category';
+  btn.addEventListener('click', (event) => {
+    event.stopPropagation();
+    state.catEdit = { id: skill.id, where: 'table', value: skill.category, highlight: 0 };
+    renderList();
+    cell.querySelector('input')?.focus();
+  });
+  cell.append(btn);
+  return cell;
+}
+
+function validSlug(value) {
+  return /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(value) && value.length <= 40;
+}
+
+function renderCombo(host, skill, edit) {
+  const input = document.createElement('input');
+  input.className = 'cat-combo-input';
+  input.value = edit.value;
+  input.setAttribute('aria-label', `Edit category for ${skill.name}`);
+  const menu = el('div', '', 'cat-combo-menu');
+  menu.setAttribute('role', 'listbox');
+  const cats = state.data?.categories || [];
+  const q = edit.value.trim().toLowerCase();
+  const shown = cats.filter((cat) => !q || cat.includes(q));
+  const create = q && validSlug(q) && !cats.includes(q);
+  const options = [...shown.map((cat) => ({ cat, create: false })), ...(create ? [{ cat: q, create: true }] : [])];
+  options.forEach((opt, index) => {
+    const row = el('button', '', `cat-combo-opt${index === edit.highlight ? ' is-highlighted' : ''}${opt.create ? ' is-create' : ''}`);
+    row.type = 'button';
+    row.append(el('span', opt.create ? `+ Create "${opt.cat}"` : opt.cat), el('span', opt.create ? 'Enter' : opt.cat === skill.category ? 'current' : ''));
+    row.addEventListener('mousedown', (event) => { event.preventDefault(); chooseCategory(skill, opt.cat, opt.create); });
+    menu.append(row);
+  });
+  input.addEventListener('input', () => { state.catEdit.value = input.value; state.catEdit.highlight = 0; render(); restoreComboFocus(); });
+  input.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') { event.preventDefault(); state.catEdit = null; render(); }
+    if (event.key === 'ArrowDown') { event.preventDefault(); state.catEdit.highlight = Math.min(options.length - 1, edit.highlight + 1); render(); restoreComboFocus(); }
+    if (event.key === 'ArrowUp') { event.preventDefault(); state.catEdit.highlight = Math.max(0, edit.highlight - 1); render(); restoreComboFocus(); }
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      const opt = options[edit.highlight] || options[0];
+      if (opt) chooseCategory(skill, opt.cat, opt.create);
+    }
+  });
+  input.addEventListener('blur', () => { setTimeout(() => { if (state.catEdit?.id === skill.id && state.catEdit.status !== 'saving') { state.catEdit = null; render(); } }, 120); });
+  host.append(input, menu);
+}
+
+function restoreComboFocus() {
+  const input = document.querySelector('.cat-combo-input');
+  if (input) { input.focus(); input.setSelectionRange(input.value.length, input.value.length); }
+}
+
+function chooseCategory(skill, category, create) {
+  if (!category || category === skill.category) { state.catEdit = null; render(); return; }
+  saveCategory(skill, category, create);
+}
+
+async function saveCategory(skill, category, create) {
+  const bulk = !!state.catEdit?.bulk;
+  const targets = bulk ? selectedSkills() : [skill];
+  state.catEdit = { id: skill.id, where: state.catEdit?.where || 'table', status: 'saving', next: category, create, bulk };
+  render();
+  try {
+    let last = null;
+    for (const target of targets) {
+      const body = { id: target.folder, category };
+      if (create) body.createCategory = true;
+      last = await api('/api/github/edit/pr', body);
+      target.category = category;
+    }
+    if (create && state.data && !state.data.categories.includes(category)) state.data.categories.push(category);
+    state.catEdit = null;
+    if (last) toast(`PR #${last.number} opened`, last.url, `PR #${last.number}`);
+    render();
+  } catch {
+    state.catEdit = { id: skill.id, where: 'table', status: 'error', next: category, create, bulk };
+    render();
+  }
+}
+
+function renderList() {
+  renderHead();
+  const rows = $('skill-rows');
+  rows.replaceChildren();
+  const vis = visibleSkills();
+  if (!vis.length) {
+    rows.append(el('div', state.data ? 'No skills match these filters.' : 'Loading skills...', 'empty-row'));
+  }
+  let lastStatus = '';
+  for (const skill of vis) {
+    if (state.sortKey === 'status' && lastStatus && lastStatus !== skill.status) {
+      rows.append(el('div', '', 'status-run-gap'));
+    }
+    lastStatus = skill.status;
+    const row = el('div', '', `skill-row${state.openId === skill.id ? ' is-selected' : ''}${state.focusId === skill.id ? ' is-focused' : ''}`);
+    row.setAttribute('role', 'row');
+    row.tabIndex = 0;
+    row.dataset.id = skill.id;
+    const check = el('div', '', 'cell-check');
+    const box = document.createElement('input');
+    box.type = 'checkbox';
+    box.checked = state.selected.has(skill.id);
+    box.setAttribute('aria-label', `Select ${skill.name}`);
+    box.addEventListener('click', (event) => event.stopPropagation());
+    box.addEventListener('change', () => {
+      if (box.checked) state.selected.add(skill.id); else state.selected.delete(skill.id);
+      render();
+    });
+    check.append(box);
+    row.append(check);
+    const name = el('div', '', 'cell-name');
+    name.append(el('span', '', `status-dot ${DOT[skill.status]}`), el('span', skill.name, 'name-text'));
+    if (skill.daysBehind != null) name.append(el('span', `${skill.daysBehind}d`, 'behind-meta'));
+    const desc = el('div', skill.description, 'cell-desc');
+    desc.title = skill.description;
+    const loads = el('div', loadsLabel(skill), `cell-loads${loadsLabel(skill) === '--' ? ' loads-empty' : ''}`);
+    row.append(name, desc, categoryCell(skill), loads);
+    row.addEventListener('click', () => openSkill(skill.id));
+    row.addEventListener('focus', () => { state.focusId = skill.id; });
+    rows.append(row);
+  }
+  renderFooter(vis.length);
+  renderBulk();
+}
+
+function renderFooter(shown) {
+  const foot = $('list-footer');
+  foot.replaceChildren();
+  const total = counts().total;
+  const left = el('span');
+  if (state.statusFilter === 'needs_attention' && !state.categoryFilter && !state.query) {
+    left.append(document.createTextNode(`Showing ${shown} skills needing attention · `));
+    const all = el('button', `Show all ${total} skills`, 'footer-link');
+    all.type = 'button';
+    all.addEventListener('click', () => { state.statusFilter = 'all'; render(); });
+    left.append(all);
+  } else if (state.statusFilter !== 'all' || state.categoryFilter || state.query) {
+    left.append(document.createTextNode(`Showing ${shown} matching skills · `));
+    const clear = el('button', 'Clear filters', 'footer-link');
+    clear.type = 'button';
+    clear.addEventListener('click', () => { state.statusFilter = 'all'; state.categoryFilter = ''; state.query = ''; $('skill-search').value = ''; render(); });
+    left.append(clear);
+  } else {
+    left.textContent = `Showing all ${total} skills`;
+  }
+  foot.append(left);
+}
+
+function selectedSkills() {
+  return (state.data?.skills || []).filter((skill) => state.selected.has(skill.id));
+}
+
+function renderBulk() {
+  const bar = $('bulk-bar');
+  const picked = selectedSkills();
+  bar.hidden = picked.length === 0;
+  if (!picked.length) return;
+  $('bulk-count').textContent = `${picked.length} selected`;
+  $('bulk-names').textContent = picked.map((skill) => skill.name).slice(0, 4).join(', ') + (picked.length > 4 ? ', ...' : '');
+  const stale = picked.filter((skill) => skill.status === 'update_available');
+  const gone = picked.filter((skill) => skill.status === 'source_gone');
+  $('bulk-update').hidden = stale.length === 0;
+  $('bulk-update').textContent = `Update selected (${stale.length})`;
+  $('bulk-keep').hidden = gone.length === 0;
+}
+
+function renderDiff(diff) {
+  const box = el('div', '', 'diff-box');
+  box.setAttribute('role', 'region');
+  box.setAttribute('aria-label', 'Unified diff of SKILL.md');
+  const lines = String(diff || '').split('\n');
+  let oldLn = 0;
+  let newLn = 0;
+  for (const line of lines) {
+    if (line.startsWith('@@')) {
+      const match = /@@ -(\d+)(?:,\d+)? \+(\d+)/.exec(line);
+      if (match) { oldLn = Number(match[1]); newLn = Number(match[2]); }
+      box.append(el('div', line, 'diff-hunk'));
+      continue;
+    }
+    if (line.startsWith('+++') || line.startsWith('---') || line.startsWith('diff ') || line.startsWith('index ')) continue;
+    const row = el('div', '', 'diff-line');
+    let sig = ' ';
+    let text = line;
+    let cls = '';
+    if (line.startsWith('+')) { sig = '+'; text = line.slice(1); cls = ' is-add'; row.className += cls; }
+    else if (line.startsWith('-')) { sig = '-'; text = line.slice(1); cls = ' is-del'; row.className += cls; }
+    const ln = sig === '-' ? oldLn : newLn;
+    row.append(el('span', String(ln || ''), 'diff-ln'), el('span', sig, 'diff-sig'), el('span', text));
+    box.append(row);
+    if (sig !== '+') oldLn += 1;
+    if (sig !== '-') newLn += 1;
+  }
+  return box;
+}
+
+function scanText(skill) {
+  const scan = state.scans?.skills?.[skill.id];
+  if (!scan) return 'Scan status unavailable';
+  if (scan.localOnly || scan.updateStatus === 'local_only') return 'Local only';
+  if (scan.updateStatus === 'not_scanned') return 'No successful scan';
+  if (scan.updateStatus === 'error') return scan.lastCheckError || 'Scan error';
+  if (scan.updateStatus === 'source_gone') return 'Source gone';
+  if (scan.updateStatus === 'update_available') return 'Needs update';
+  return 'Clean (SkillSpector)';
+}
+
+async function openSkill(id) {
+  state.openId = id;
+  state.fileView = null;
+  setHash(`#skill/${id}`);
+  renderChrome();
+  renderList();
+  const panel = $('detail-panel');
+  panel.hidden = false;
+  panel.replaceChildren(el('div', 'Loading skill...', 'panel-scroll'));
+  try {
+    const [detail] = await Promise.all([
+      api(`/api/skills/${encodeURIComponent(id)}`),
+      state.usage ? Promise.resolve(state.usage) : api('/api/usage?days=30').then((data) => { state.usage = data; return data; }),
+      state.scans ? Promise.resolve(state.scans) : api('/api/scans').then((data) => { state.scans = data; return data; }).catch(() => null),
+    ]);
+    if (state.openId !== id) return;
+    state.detail = detail;
+    renderPanel();
+  } catch {
+    if (state.openId === id) panel.replaceChildren(el('div', 'Could not load this skill.', 'panel-scroll'));
+  }
+}
+
+function closePanel() {
+  state.openId = '';
+  state.detail = null;
+  state.fileView = null;
+  $('detail-panel').hidden = true;
+  $('workspace').classList.remove('has-panel');
+  if (location.hash.startsWith('#skill/')) setHash('#skills');
+  renderList();
+}
+
+function whyCareText(skill) {
+  if (skill.status === 'source_gone') {
+    const path = skill.source?.path || skill.folder;
+    const repo = skill.source?.repo || 'the upstream repository';
+    return `${path} was removed or renamed in ${repo}. Your pinned copy continues to be served until you keep it as local.`;
+  }
+  if (skill.staleness?.summary) return skill.staleness.summary;
+  return 'An upstream update is available. A plain-language summary has not been generated yet. Open the commits and diff to review the change.';
+}
+
+function renderPanel() {
+  const skill = (state.data?.skills || []).find((item) => item.id === state.openId);
+  const detail = state.detail;
+  const panel = $('detail-panel');
+  if (!skill || !detail) return;
+  const scroll = el('div', '', 'panel-scroll');
+  const head = el('div', '', 'p-head');
+  head.append(el('h1', skill.name, 'p-title'));
+  const close = el('button', '×', 'p-close'); close.type = 'button'; close.setAttribute('aria-label', 'Close panel');
+  close.addEventListener('click', closePanel);
+  head.append(close);
+  scroll.append(head, el('p', skill.description, 'p-desc'));
+
+  const status = el('div', '', 'p-status-row');
+  const left = el('span', '', 'p-status-left');
+  left.append(el('span', '', `status-dot ${DOT[skill.status]}`), document.createTextNode(STATUS_LABEL[skill.status]));
+  if (skill.status === 'update_available' && skill.daysBehind != null) left.append(el('span', ` · ${skill.daysBehind}d behind`, 'p-status-muted'));
+  if (skill.status === 'source_gone') left.append(el('span', ' · upstream removed', 'p-status-muted'));
+  if (skill.status === 'up_to_date' && skill.source?.pinnedAt) {
+    const days = Math.max(0, Math.floor((Date.now() - Date.parse(skill.source.pinnedAt)) / 86400000));
+    left.append(el('span', ` · pinned ${days} days ago`, 'p-status-muted'));
+  }
+  status.append(left);
+  if (skill.status === 'update_available') {
+    const btn = el('button', 'Update', 'btn btn-primary'); btn.type = 'button';
+    btn.addEventListener('click', () => updateSkills([skill]));
+    status.append(btn);
+  } else if (skill.status === 'source_gone') {
+    const btn = el('button', 'Keep as local', 'btn btn-secondary'); btn.type = 'button';
+    btn.addEventListener('click', () => keepLocal([skill]));
+    status.append(btn);
+  }
+  scroll.append(status);
+
+  if (skill.status === 'update_available' || skill.status === 'source_gone') {
+    const care = el('div', '', `why-care${skill.status === 'source_gone' ? ' is-gone' : ''}`);
+    care.append(el('p', whyCareText(skill), 'why-care-text'));
+    if (skill.status === 'update_available') {
+      const commits = skill.staleness?.commits || [];
+      const details = document.createElement('details');
+      details.className = 'why-care-details';
+      const files = skill.staleness?.filesChanged;
+      const add = skill.staleness?.additions;
+      const del = skill.staleness?.deletions;
+      const stats = files != null ? ` (+${add ?? 0} / -${del ?? 0}, ${files} file${files === 1 ? '' : 's'})` : '';
+      details.append(el('summary', `See ${commits.length} commit${commits.length === 1 ? '' : 's'} · diff${stats}`));
+      if (commits.length) {
+        const list = el('ul', '', 'commit-list');
+        for (const commit of commits) {
+          const item = el('li', '', 'commit-item');
+          const sha = skill.source?.repo ? el('a', (commit.sha || '').slice(0, 7), 'commit-sha') : el('span', (commit.sha || '').slice(0, 7), 'commit-sha');
+          if (sha.tagName === 'A') {
+            sha.href = `https://github.com/${skill.source.repo}/commit/${commit.sha}`;
+            sha.target = '_blank'; sha.rel = 'noopener noreferrer';
+          }
+          item.append(sha, el('span', commit.subject || '', 'commit-msg'), el('span', (commit.date || '').slice(0, 10), 'commit-date'));
+          list.append(item);
+        }
+        details.append(list);
+      }
+      if (skill.source?.repo && skill.source.sha && skill.staleness?.upstreamSha) {
+        const compare = el('a', 'View compare on GitHub');
+        compare.href = `https://github.com/${skill.source.repo}/compare/${skill.source.sha}...${skill.staleness.upstreamSha}`;
+        compare.target = '_blank'; compare.rel = 'noopener noreferrer';
+        details.append(compare);
+      }
+      if (skill.staleness?.skillMdDiff) details.append(renderDiff(skill.staleness.skillMdDiff));
+      else details.append(el('p', 'No SKILL.md diff is available for this update.', 'muted'));
+      if (skill.staleness?.diffTruncated) details.append(el('p', 'Diff truncated.', 'muted'));
+      care.append(details);
+    }
+    scroll.append(care);
+  }
+
+  const article = el('article', '', 'md-body');
+  const files = (detail.fileSizes || []).map((file) => file.path);
+  article.innerHTML = renderSkillMarkdown(detail.content || '', files);
+  scroll.append(article);
+
+  const details = document.createElement('details');
+  details.className = 'details-native details-block';
+  const fileCount = (detail.fileSizes || []).filter((file) => file.path !== 'SKILL.md').length;
+  const loads = !state.data?.usage?.hasData || !skill.loads30d ? 'No load data yet' : `${skill.loads30d} loads`;
+  const summary = document.createElement('summary');
+  summary.append(el('span', 'Details & files'), el('span', `${skill.category} · ${loads} · ${fileCount} files`, 'details-summary-right'));
+  details.append(summary);
+  const body = el('div', '', 'details-body');
+  const dl = el('dl', '', 'meta-dl');
+  dl.append(el('dt', 'Category'));
+  const catDd = el('dd');
+  if (state.catEdit && state.catEdit.id === skill.id && state.catEdit.where === 'panel') renderCombo(catDd, skill, state.catEdit);
+  else {
+    const catBtn = el('button', `${skill.category} ▾`, 'panel-cat-btn'); catBtn.type = 'button';
+    catBtn.addEventListener('click', () => { state.catEdit = { id: skill.id, where: 'panel', value: skill.category, highlight: 0 }; renderPanel(); });
+    catDd.append(catBtn);
+  }
+  dl.append(catDd);
+  dl.append(el('dt', 'Source'));
+  const src = el('dd');
+  if (skill.source) {
+    const link = el('a', skill.source.repo, 'meta-mono');
+    link.href = `https://github.com/${skill.source.repo}/tree/${skill.source.sha}/${skill.source.path}`;
+    link.target = '_blank'; link.rel = 'noopener noreferrer';
+    src.append(link, el('span', `@${skill.source.sha.slice(0, 7)}`, 'meta-mono'));
+  } else src.append(document.createTextNode('Local only'));
+  dl.append(src);
+  dl.append(el('dt', 'Tags'));
+  const tags = el('dd');
+  for (const tag of skill.tags || []) tags.append(el('span', tag, 'tag-chip'));
+  if (!(skill.tags || []).length) tags.append(document.createTextNode('None'));
+  dl.append(tags);
+  dl.append(el('dt', 'Security'), Object.assign(el('dd'), { textContent: scanText(skill) }));
+  body.append(dl);
+
+  const usage = state.usage?.skills?.[skill.id];
+  const totalLoads = usage?.loads ?? skill.loads30d ?? 0;
+  const mini = el('div', '', 'mini-usage');
+  if (!state.usage || totalLoads === 0) mini.append(el('div', 'No load data yet', 'usage-empty'));
+  else {
+    const headU = el('div', '', 'mini-usage-head');
+    headU.append(el('strong', `${totalLoads} loads in 30 days`));
+    mini.append(headU);
+    const split = el('div', '', 'client-split');
+    for (const [client, count] of Object.entries(usage.byClient || {})) {
+      const span = el('span');
+      span.append(document.createTextNode(`${client} `), el('strong', String(count)));
+      split.append(span);
+    }
+    mini.append(split);
+  }
+  body.append(mini);
+
+  const list = el('ul', '', 'files-list');
+  for (const file of detail.fileSizes || []) {
+    const row = el('li', '', `file-row${state.fileView?.path === file.path ? ' is-selected' : ''}`);
+    row.append(el('span', file.path), el('span', formatBytes(file.size), 'file-size'));
+    row.addEventListener('click', () => loadFile(skill.id, file.path));
+    list.append(row);
+  }
+  body.append(list);
+  if (state.fileView) {
+    const pre = el('pre', state.fileView.text, 'file-preview');
+    body.append(pre);
+  }
+  details.append(body);
+  scroll.append(details);
+  panel.replaceChildren(scroll);
+}
+
+async function loadFile(id, path) {
+  try {
+    const data = await api(`/api/skills/${encodeURIComponent(id)}/file?path=${encodeURIComponent(path)}`);
+    state.fileView = { path, text: data.binary ? 'Binary file. Contents are not shown.' : (data.content ?? '') };
+    renderPanel();
+  } catch (error) {
+    state.fileView = { path, text: error.message };
+    renderPanel();
+  }
+}
+
+async function updateSkills(skills) {
+  const stale = skills.filter((skill) => skill.status === 'update_available');
+  if (!stale.length) return;
+  for (const skill of stale) {
+    try {
+      const check = await api('/api/github/updates/check', { id: skill.folder });
+      const result = await api('/api/github/updates/pr', { id: skill.folder, toSha: check.toSha });
+      toast(`PR #${result.number} opened`, result.url, `PR #${result.number}`);
+    } catch (error) {
+      toast(error.message);
+    }
+  }
+}
+
+async function keepLocal(skills) {
+  for (const skill of skills.filter((item) => item.status === 'source_gone')) {
+    try {
+      const result = await api('/api/github/detach/pr', { id: skill.folder });
+      toast(`PR #${result.number} opened`, result.url, `PR #${result.number}`);
+    } catch (error) { toast(error.message); }
+  }
+}
+
+function fillConfirm(target, skills, title) {
+  target.replaceChildren();
+  const head = el('div', '', 'popover-head');
+  head.append(el('h3', title), el('p', 'Each skill opens a reviewable pull request against main. Nothing merges until approved.'));
+  const list = el('ul', '', 'popover-list');
+  for (const skill of skills.slice(0, 6)) {
+    const item = el('li', '', 'popover-item');
+    const from = skill.source?.sha ? skill.source.sha.slice(0, 7) : 'unknown';
+    const to = skill.staleness?.upstreamSha ? skill.staleness.upstreamSha.slice(0, 7) : 'latest';
+    item.append(el('span', skill.name, 'popover-skill'), el('span', `${from} → ${to}`, 'popover-sha'));
+    const delta = el('span', '', 'popover-delta');
+    if (skill.staleness?.additions != null) delta.append(el('span', `+${skill.staleness.additions}`, 'stat-add'), document.createTextNode(' '), el('span', `-${skill.staleness.deletions ?? 0}`, 'stat-del'));
+    item.append(delta);
+    list.append(item);
+  }
+  target.append(head, list);
+  if (skills.length > 6) target.append(el('div', `+ ${skills.length - 6} more skills (all ${skills.length} will open as PRs)`, 'popover-more'));
+  const foot = el('div', '', 'popover-foot');
+  const cancel = el('button', 'Cancel', 'btn btn-secondary'); cancel.type = 'button';
+  const go = el('button', `Open ${skills.length} update PR${skills.length === 1 ? '' : 's'}`, 'btn btn-primary'); go.type = 'button';
+  cancel.addEventListener('click', closePopovers);
+  go.addEventListener('click', async () => { closePopovers(); await updateSkills(skills); });
+  foot.append(cancel, go);
+  target.append(foot);
+}
+
+function render() {
+  renderChrome();
+  if (routeFromHash().view === 'add') return;
+  renderTokens();
+  renderFilterPopover();
+  renderList();
+  if (state.openId && state.detail) renderPanel();
+}
+
+async function loadAll() {
+  try {
+    const [data, scans, usage, write] = await Promise.all([
+      api('/api/v2/skills'),
+      api('/api/scans').catch(() => null),
+      api('/api/usage?days=30').catch(() => null),
+      api('/api/github/status').catch(() => null),
+    ]);
+    state.data = data;
+    state.scans = scans;
+    state.usage = usage;
+    state.write = write;
+    const route = routeFromHash();
+    render();
+    if (route.skill) openSkill(route.skill);
+  } catch {
+    $('skill-rows').replaceChildren(el('div', 'Could not load skills. Reload the page to try again.', 'empty-row'));
+  }
+}
+
+$('skill-search').addEventListener('input', () => { state.query = $('skill-search').value; renderList(); renderFilterPopover(); });
+$('filter-btn').addEventListener('click', () => {
+  const open = $('filter-popover').hidden;
+  closePopovers();
+  $('filter-popover').hidden = !open;
+  $('filter-btn').classList.toggle('is-open', open);
+  $('filter-btn').setAttribute('aria-expanded', String(open));
+});
+$('update-all-btn').addEventListener('click', () => {
+  const skills = (state.data?.skills || []).filter((skill) => skill.status === 'update_available');
+  fillConfirm($('update-all-popover'), skills, `Open update PRs for ${skills.length} skill${skills.length === 1 ? '' : 's'}?`);
+  $('update-all-popover').hidden = false;
+});
+$('refresh-btn').addEventListener('click', () => loadAll());
+$('bulk-clear').addEventListener('click', () => { state.selected.clear(); render(); });
+$('bulk-update').addEventListener('click', () => {
+  const skills = selectedSkills().filter((skill) => skill.status === 'update_available');
+  fillConfirm($('bulk-confirm'), skills, `Open update PRs for ${skills.length} selected skill${skills.length === 1 ? '' : 's'}?`);
+  $('confirm-overlay').hidden = false;
+});
+$('bulk-keep').addEventListener('click', () => keepLocal(selectedSkills()));
+$('bulk-category').addEventListener('click', () => {
+  const first = selectedSkills()[0];
+  if (!first) return;
+  state.catEdit = { id: first.id, where: 'table', value: first.category, highlight: 0, bulk: true };
+  renderList();
+  restoreComboFocus();
+});
+$('confirm-overlay').addEventListener('click', (event) => { if (event.target === $('confirm-overlay')) closePopovers(); });
+
+document.addEventListener('keydown', (event) => {
+  if (event.key === '/' && !event.metaKey && !event.ctrlKey && !event.altKey && !['INPUT', 'TEXTAREA'].includes(document.activeElement?.tagName)) {
+    event.preventDefault();
+    $('skill-search').focus();
+    return;
+  }
+  if (event.key === 'Escape') {
+    if (!$('filter-popover').hidden || !$('update-all-popover').hidden || !$('confirm-overlay').hidden || state.catEdit) {
+      closePopovers(); render(); return;
+    }
+    if (state.openId) { closePanel(); return; }
+  }
+  if (routeFromHash().view === 'add') return;
+  const vis = visibleSkills();
+  if (!vis.length) return;
+  const index = Math.max(0, vis.findIndex((skill) => skill.id === (state.focusId || state.openId)));
+  if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+    if (['INPUT', 'TEXTAREA'].includes(document.activeElement?.tagName)) return;
+    event.preventDefault();
+    const next = event.key === 'ArrowDown' ? Math.min(vis.length - 1, index + 1) : Math.max(0, index - 1);
+    state.focusId = vis[next].id;
+    renderList();
+    document.querySelector(`.skill-row[data-id="${state.focusId}"]`)?.focus();
+  }
+  if (event.key === 'Enter' && document.activeElement?.classList?.contains('skill-row')) {
+    event.preventDefault();
+    openSkill(document.activeElement.dataset.id);
+  }
+});
+
+document.addEventListener('click', (event) => {
+  if (!$('filter-popover').hidden && !event.target.closest('.popover-anchor')) {
+    $('filter-popover').hidden = true;
+    $('filter-btn').classList.remove('is-open');
+  }
+});
+
+window.addEventListener('hashchange', () => {
+  const route = routeFromHash();
+  render();
+  if (route.skill) openSkill(route.skill);
+  else if (route.view === 'skills' && state.openId && !location.hash.startsWith('#skill/')) closePanel();
+});
+
+if (!location.hash) setHash('#skills');
+loadAll();
