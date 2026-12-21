@@ -15,7 +15,9 @@ COPY --from=build /app/dist ./dist
 COPY --from=build /app/build-ui ./ui
 COPY package.json catalog.ts.yaml ./
 COPY skills ./skills
+COPY scripts/docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
+RUN chmod +x /usr/local/bin/docker-entrypoint.sh
 ENV CATALOG_FILE=/app/catalog.ts.yaml
-USER node
 EXPOSE 8000
+ENTRYPOINT ["/usr/local/bin/docker-entrypoint.sh"]
 CMD ["node", "dist/main.js"]
