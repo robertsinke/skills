@@ -153,13 +153,6 @@
     "sha": "422ffc77d1c8d269b9c7b400ad90d3929f1859f8",
     "importedAt": "2026-08-05T12:54:41.803Z"
   },
-  "ce-sessions": {
-    "repo": "EveryInc/compound-engineering-plugin",
-    "path": "plugins/compound-engineering/skills/ce-sessions",
-    "ref": "main",
-    "sha": "2bab351c811eafc254da792375b87c9881030f9f",
-    "importedAt": "2026-08-05T12:54:41.811Z"
-  },
   "ce-simplify-code": {
     "repo": "EveryInc/compound-engineering-plugin",
     "path": "plugins/compound-engineering/skills/ce-simplify-code",

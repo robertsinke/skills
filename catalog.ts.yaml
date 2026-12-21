@@ -41,7 +41,6 @@ skills:
   ce-plan: {category: product, tags: [pack:ce, planning]}
   ce-proof: {category: communication, tags: [pack:ce, human-review, requires:proof]}
   ce-resolve-pr-feedback: {category: shipping, tags: [pack:ce, pr, review]}
-  ce-sessions: {category: agents, tags: [pack:ce, memory]}
   ce-simplify-code: {category: engineering, tags: [pack:ce]}
   ce-strategy: {category: product, tags: [pack:ce]}
   ce-test-browser: {category: shipping, tags: [pack:ce, testing]}
