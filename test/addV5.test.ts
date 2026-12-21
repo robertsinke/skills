@@ -148,6 +148,17 @@ describe('formatting and validation helpers', () => {
     expect(H.githubSummary(src, 4)).toBe('acme/skills @ a91c4e2 · main · 4 skills found');
     expect(H.githubSummary(src, 1)).toBe('acme/skills @ a91c4e2 · main · 1 skill found');
     expect(H.githubSummary({ ...src, subpath: 'skills' }, 2)).toBe('acme/skills @ a91c4e2 · main · folder skills · 2 skills found');
+    expect(H.searchSummary(3, 'release notes')).toBe('3 results · skills.sh · release notes');
+    expect(H.searchSummary(1, 'pdf')).toBe('1 result · skills.sh · pdf');
+    expect(H.formatInstalls(1840)).toBe('1.8k installs');
+    expect(H.formatInstalls(920)).toBe('920 installs');
+    expect(H.formatInstalls(1250000)).toBe('1.3M installs');
+    expect(H.formatInstalls(1)).toBe('1 install');
+    expect(H.formatInstalls(0)).toBe('0 installs');
+    expect(H.formatInstalls(1000)).toBe('1k installs');
+    expect(H.searchHitDescription({ description: '  Drafts release notes.  ' })).toBe('Drafts release notes.');
+    expect(H.searchHitDescription({ installs: 12 })).toBe('');
+    expect(H.searchHitDescription(null)).toBe('');
     expect(H.scriptFlagLabel(0)).toBe('');
     expect(H.scriptFlagLabel(1)).toBe('1 script');
     expect(H.scriptFlagLabel(3)).toBe('3 scripts');
@@ -587,14 +598,16 @@ describe('Add skills view', () => {
     expect(search.method).toBe('GET');
     expect(search.path).toBe('/api/skillssh/search?q=release%20notes&limit=30');
     expect(q('#add-intent').textContent).toBe('skills.sh');
-    expect(q('#add-summary').textContent).toBe('3 results on skills.sh for “release notes”');
+    expect(q('#add-summary').textContent).toBe('3 results · skills.sh · release notes');
     expect(qa('.add-col-source')).toHaveLength(1);
-    expect(qa('.add-cell-source').map((c) => c.textContent)).toEqual(['skills.sh · linear/skills', 'skills.sh · acme/skills', 'skills.sh · foo/bar']);
-    expect(qa('.add-cell-desc')[0]!.textContent).toBe('1,234 installs on skills.sh');
+    expect(qa('.add-cell-source').map((c) => c.textContent)).toEqual(['linear/skills', 'acme/skills', 'foo/bar']);
+    expect(qa('.add-cell-desc')[0]!.textContent).toBe('');
+    expect(qa('.add-row')[0]!.querySelector('.flag-installs')?.textContent).toBe('1.2k installs');
     expect(qa('.add-row')[2]!.querySelector('.flag-in-lib')?.textContent).toBe('In library');
     qa('.add-row')[0]!.click();
     await vi.waitFor(() => expect(q('#add-panel .md-body')).toBeTruthy());
     expect(calls.find((c) => c.path === '/api/github/preview')?.body).toEqual({ source: 'linear/skills', skillId: 'release-notes-writer' });
+    expect(qa('.add-cell-desc')[0]!.textContent).toBe('Drafts release notes.');
     expect(q('#add-panel .p-source-line').textContent).toBe('linear/skills @ a91c4e2 · default branch');
     expect(q('.panel-cat-btn')).toBeTruthy();
     // Select it and open the PR: the body uses the resolved repo, sha and path
@@ -615,6 +628,18 @@ describe('Add skills view', () => {
     await vi.waitFor(() => expect(qa('.add-row')).toHaveLength(2));
     expect(qa('.add-col-source')).toHaveLength(0);
     expect(qa('.add-cell-source')).toHaveLength(0);
+    expect(qa('.add-cell-desc').map((c) => c.textContent)).toEqual(['', '']);
+    expect(qa('.flag-installs').map((c) => c.textContent)).toEqual(['1 install', '1 install']);
+  });
+
+  it('uses a search hit description when the skills.sh response includes one', async () => {
+    const hit = (skillId: string, extra = {}) => ({ id: `acme/skills/${skillId}`, source: 'acme/skills', skillId, name: skillId, installs: 920, url: 'https://skills.sh/x', github: true, ...extra });
+    mount({ 'GET /api/skillssh/search': () => ({ json: { query: 'pdf', count: 2, skills: [hit('pdf', { description: 'Fill PDF forms.' }), hit('docx')] } }) });
+    await ready();
+    submit('pdf');
+    await vi.waitFor(() => expect(qa('.add-row')).toHaveLength(2));
+    expect(qa('.add-cell-desc').map((c) => c.textContent)).toEqual(['Fill PDF forms.', '']);
+    expect(qa('.flag-installs').map((c) => c.textContent)).toEqual(['920 installs', '920 installs']);
   });
 
   it('debounces re-searching by 250ms after an initial query and shows API errors inline', async () => {
