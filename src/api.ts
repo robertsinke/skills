@@ -6,7 +6,7 @@ import type { Config } from './config.js';
 import { GitHub, buildPreview } from './github.js';
 import type { Library } from './library.js';
 import { DEFAULT_BASE, DEFAULT_REPO, createPullRequest, validatePrRequest } from './pr.js';
-import { checkUpdates, detachPr, editPr, getSource, idFrom, reattachPr, removePr, updatePr, validateSources } from './manage.js';
+import { bulkUpdatePr, checkUpdates, detachPr, editPr, getSource, idFrom, reattachPr, removePr, updatePr, validateSources } from './manage.js';
 import { lookupReattachCandidates } from './reattach.js';
 import { buildSkillsV2 } from './skillsV2.js';
 import { MAX_UPLOAD_BODY, previewUpload, uploadPr } from './upload.js';
@@ -168,7 +168,7 @@ export async function handleApi(req: IncomingMessage, res: ServerResponse, path:
         return send(200, await uploadPr({ ...ctx, ...(email ? { requestedBy: email } : {}) }, await readJson(req, MAX_UPLOAD_BODY), library.catalog.categories, existing));
       }
     }
-    const writes = ['/api/github/pr', '/api/github/updates/pr', '/api/github/edit/pr', '/api/github/remove/pr', '/api/github/detach/pr', '/api/github/reattach/pr'];
+    const writes = ['/api/github/pr', '/api/github/updates/pr', '/api/github/updates/bulk/pr', '/api/github/edit/pr', '/api/github/remove/pr', '/api/github/detach/pr', '/api/github/reattach/pr'];
     if (req.method === 'POST' && (path === '/api/github/preview' || path === '/api/github/updates/check' || writes.includes(path))) requireJson(req);
     if (path === '/api/github/updates/check' && req.method === 'POST') {
       const id = idFrom(await readJson(req));
@@ -185,6 +185,7 @@ export async function handleApi(req: IncomingMessage, res: ServerResponse, path:
       if (!email && !isAuthorized(req.headers.authorization, cfg.apiKey)) return send(401, { error: 'unauthorized', message: 'Sign in through Cloudflare Access or send the Bearer key.' });
       if (!cfg.githubToken) return send(503, { error: 'no_token', message: 'Adding skills needs a GitHub token on the server (env var SKILLS_GITHUB_TOKEN).' });
       const body = await readJson(req);
+      if (path === '/api/github/updates/bulk/pr') return send(200, await bulkUpdatePr(ctx, body));
       if (path !== '/api/github/pr') {
         const id = idFrom(body);
         if (!existing(id)) throw new HttpError(404, 'Skill not found.');

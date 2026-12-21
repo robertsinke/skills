@@ -301,6 +301,15 @@ button, input, select { font-family: inherit; font-size: inherit; color: inherit
   font-size: 12px; font-weight: 500; cursor: pointer; white-space: nowrap;
 }
 .update-all-link:hover { background: #E6EEFD; }
+.select-all-updates {
+  height: 32px; padding: 0 11px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-default);
+  background: var(--inhouse-white);
+  color: var(--inhouse-carbon);
+  font-size: 12px; font-weight: 500; cursor: pointer; white-space: nowrap;
+}
+.select-all-updates:hover { background: var(--bg-hover); }
 
 .icon-btn {
   width: 32px; height: 32px;
@@ -708,6 +717,7 @@ button, input, select { font-family: inherit; font-size: inherit; color: inherit
 .skills-grid .cell-check { opacity: 0; }
 .skill-row:hover .cell-check,
 .skill-row:focus-within .cell-check,
+.skill-row.is-updatable .cell-check,
 .skills-grid.with-select .cell-check,
 .grid-head .cell-check { opacity: 1; }
 .skills-grid:not(.with-select) .grid-head .cell-check { opacity: 0; }
@@ -759,6 +769,10 @@ button, input, select { font-family: inherit; font-size: inherit; color: inherit
   display: grid; place-items: center; z-index: 50;
 }
 .confirm-dialog { position: relative; top: auto; right: auto; }
+.confirm-bulk { width: 440px; }
+.bulk-count-line, .bulk-diff-summary { margin: 0 0 8px 0; font-size: 12.5px; color: var(--inhouse-grey-500); }
+.bulk-pr-error { margin-top: 8px; font-size: 12px; color: #8C4F37; }
+.bulk-pr-error button { border: 0; background: none; color: var(--inhouse-blue); cursor: pointer; padding: 0; }
 
 .toast {
   position: fixed; right: 24px; bottom: 24px; z-index: 60;

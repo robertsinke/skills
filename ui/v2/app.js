@@ -3,6 +3,7 @@ import { mountAddView } from './add.js';
 import { hasDiffStats, recentCommitSubjects, whyCareHeadline } from './whycare.js';
 import { confirmMatchesSkillId, removeExplainText, removePrBody, removeSkillId } from './remove.js';
 import { bestReattachCandidate, candidateIsThirdParty, confidenceLabel, gonePanelNote, goneReasonLabel, goneStatusText, matchReasonLabel, onlyThirdPartyCopies, reattachExplainText, reattachPrBody, similarityText, thirdPartyLabel } from './reattach.js';
+import { bulkUpdateExplain, bulkUpdatePrBody, combinedDiffSummary, combinedDiffSummaryText } from './bulk.js';
 
 const STATUS_ORDER = ['update_available', 'source_gone', 'up_to_date', 'local_only'];
 const STATUS_LABEL = {
@@ -48,6 +49,7 @@ const state = {
   reattach: null,
   reattachById: {},
   addMounted: false,
+  bulkBusy: false,
 };
 
 async function api(path, body) {
@@ -169,6 +171,7 @@ function renderChrome() {
   }
   const updates = counts().update_available;
   $('update-all-anchor').hidden = add || updates < 1;
+  $('select-all-updates-btn').hidden = add || updates < 1;
   $('update-all-btn').textContent = `${updates} update${updates === 1 ? '' : 's'} · Update all`;
   $('refresh-btn').title = `${formatChecked(state.data?.generatedAt)} · Click to refresh`;
 }
@@ -410,7 +413,7 @@ function renderList() {
       rows.append(el('div', '', 'status-run-gap'));
     }
     lastStatus = skill.status;
-    const row = el('div', '', `skill-row${state.openId === skill.id ? ' is-selected' : ''}${state.focusId === skill.id ? ' is-focused' : ''}`);
+    const row = el('div', '', `skill-row${state.openId === skill.id ? ' is-selected' : ''}${state.focusId === skill.id ? ' is-focused' : ''}${skill.status === 'update_available' ? ' is-updatable' : ''}`);
     row.setAttribute('role', 'row');
     row.tabIndex = 0;
     row.dataset.id = skill.id;
@@ -1066,6 +1069,35 @@ async function updateSkills(skills) {
   }
 }
 
+async function submitBulkUpdate(skills, submit, errorBox) {
+  const stale = skills.filter((skill) => skill.status === 'update_available');
+  if (!stale.length || state.bulkBusy) return;
+  state.bulkBusy = true;
+  submit.disabled = true;
+  submit.textContent = 'Opening PR…';
+  if (errorBox) { errorBox.hidden = true; errorBox.replaceChildren(); }
+  try {
+    const result = await api('/api/github/updates/bulk/pr', bulkUpdatePrBody(stale.map((skill) => skill.folder)));
+    closePopovers();
+    toast(`PR #${result.number} opened`, result.url, `PR #${result.number}`);
+    state.selected.clear();
+    render();
+  } catch {
+    submit.disabled = false;
+    submit.textContent = 'Open 1 update PR';
+    if (errorBox) {
+      errorBox.hidden = false;
+      errorBox.replaceChildren(document.createTextNode('PR failed · '));
+      const retry = el('button', 'Retry'); retry.type = 'button';
+      retry.addEventListener('click', () => submitBulkUpdate(stale, submit, errorBox));
+      errorBox.append(retry);
+    }
+    toast('PR failed · Retry');
+  } finally {
+    state.bulkBusy = false;
+  }
+}
+
 async function keepLocal(skills) {
   for (const skill of skills.filter((item) => item.status === 'source_gone')) {
     try {
@@ -1075,33 +1107,30 @@ async function keepLocal(skills) {
   }
 }
 
-function fillConfirm(target, skills, title) {
+function fillConfirm(target, skills, title, submitId) {
   target.replaceChildren();
+  const summary = combinedDiffSummary(skills);
   const head = el('div', '', 'popover-head');
-  head.append(el('h3', title), el('p', 'Each skill opens a reviewable pull request against main. Nothing merges until approved.'));
+  head.append(el('h3', title), el('p', bulkUpdateExplain(skills.length)));
+  head.append(el('p', `${skills.length} skill${skills.length === 1 ? '' : 's'} to update`, 'bulk-count-line'));
+  head.append(el('p', combinedDiffSummaryText(summary), 'bulk-diff-summary'));
   const list = el('ul', '', 'popover-list');
-  for (const skill of skills.slice(0, 6)) {
+  for (const row of summary.rows) {
     const item = el('li', '', 'popover-item');
-    const from = skill.source?.sha ? skill.source.sha.slice(0, 7) : 'unknown';
-    const to = skill.staleness?.upstreamSha ? skill.staleness.upstreamSha.slice(0, 7) : 'latest';
-    item.append(el('span', skill.name, 'popover-skill'), el('span', `${from} → ${to}`, 'popover-sha'));
-    const delta = el('span', '', 'popover-delta');
-    if (hasDiffStats(skill.staleness)) {
-      delta.append(el('span', `+${skill.staleness.additions ?? 0}`, 'stat-add'), document.createTextNode(' '), el('span', `-${skill.staleness.deletions ?? 0}`, 'stat-del'));
-    } else {
-      delta.classList.add('popover-delta-empty');
-      delta.textContent = '–';
-    }
+    item.append(el('span', row.id, 'popover-skill'), el('span', row.pin, 'popover-sha'));
+    const delta = el('span', row.delta, `popover-delta${row.truncated ? ' popover-delta-empty' : ''}`);
     item.append(delta);
     list.append(item);
   }
-  target.append(head, list);
-  if (skills.length > 6) target.append(el('div', `+ ${skills.length - 6} more skills (all ${skills.length} will open as PRs)`, 'popover-more'));
+  const errorBox = el('div', '', 'bulk-pr-error');
+  errorBox.hidden = true;
+  target.append(head, list, errorBox);
   const foot = el('div', '', 'popover-foot');
   const cancel = el('button', 'Cancel', 'btn btn-secondary'); cancel.type = 'button';
-  const go = el('button', `Open ${skills.length} update PR${skills.length === 1 ? '' : 's'}`, 'btn btn-primary'); go.type = 'button';
+  const go = el('button', 'Open 1 update PR', 'btn btn-primary'); go.type = 'button';
+  if (submitId) go.id = submitId;
   cancel.addEventListener('click', closePopovers);
-  go.addEventListener('click', async () => { closePopovers(); await updateSkills(skills); });
+  go.addEventListener('click', () => submitBulkUpdate(skills, go, errorBox));
   foot.append(cancel, go);
   target.append(foot);
 }
@@ -1143,16 +1172,22 @@ $('filter-btn').addEventListener('click', () => {
   $('filter-btn').classList.toggle('is-open', open);
   $('filter-btn').setAttribute('aria-expanded', String(open));
 });
+$('select-all-updates-btn').addEventListener('click', () => {
+  for (const skill of state.data?.skills || []) {
+    if (skill.status === 'update_available') state.selected.add(skill.id);
+  }
+  render();
+});
 $('update-all-btn').addEventListener('click', () => {
   const skills = (state.data?.skills || []).filter((skill) => skill.status === 'update_available');
-  fillConfirm($('update-all-popover'), skills, `Open update PRs for ${skills.length} skill${skills.length === 1 ? '' : 's'}?`);
+  fillConfirm($('update-all-popover'), skills, `Update ${skills.length} skill${skills.length === 1 ? '' : 's'}`);
   $('update-all-popover').hidden = false;
 });
 $('refresh-btn').addEventListener('click', () => loadAll());
 $('bulk-clear').addEventListener('click', () => { state.selected.clear(); render(); });
 $('bulk-update').addEventListener('click', () => {
   const skills = selectedSkills().filter((skill) => skill.status === 'update_available');
-  fillConfirm($('bulk-confirm'), skills, `Open update PRs for ${skills.length} selected skill${skills.length === 1 ? '' : 's'}?`);
+  fillConfirm($('bulk-confirm'), skills, `Update ${skills.length} selected skill${skills.length === 1 ? '' : 's'}`, 'bulk-confirm-submit');
   $('confirm-overlay').hidden = false;
 });
 $('bulk-keep').addEventListener('click', () => keepLocal(selectedSkills()));
