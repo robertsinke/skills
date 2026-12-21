@@ -1,10 +1,11 @@
 import { renderSkillMarkdown } from './markdown.js';
 import {
   SEARCH_DEBOUNCE_MS, MIN_SEARCH_LENGTH, MAX_UPLOAD_FILE_BYTES,
-  detectIntent, intentLabel, shortSha, pluralize, sourceText, scriptFlagLabel, formatBytes,
+  detectIntent, intentLabel, shortSha, pluralize, sourceText, scriptFlagLabel, formatBytes, formatInstalls,
+  githubSummary, searchSummary, searchHitDescription,
   hasMultipleSources, moveIndex, canToggleRow, isBlocked, toggleResult, selectedRows, uniqueKey, isValidSkillId, parseTags,
   selectionIssue, defaultCategory, categoryOptions, barLabel, namesSummary, groupBySource, buildGithubPrBody, buildUploadPrBody,
-  pickPreviewSkill, isSingleArchive, dragHasFiles, isTypingTarget, refLabel,
+  pickPreviewSkill, isSingleArchive, dragHasFiles, isTypingTarget,
 } from './addv5.js';
 
 const make = (tag, text, className) => {
@@ -164,7 +165,7 @@ export function mountAddView(root) {
   function newRow(fields) {
     return {
       key: '', skillId: '', name: '', description: '', category: defaultCategory(state.categories), tags: '', path: '',
-      source: '', repoSource: null, searchSource: '', wantedId: '', kind: 'github',
+      source: '', repoSource: null, searchSource: '', wantedId: '', kind: 'github', installs: 0,
       loaded: true, loading: false, error: '', detail: null,
       flags: { scripts: [], tooBig: false, tooManyFiles: false },
       exists: false, unavailable: '', checked: false, prNumber: 0, prUrl: '', loadPromise: null,
@@ -251,8 +252,8 @@ export function mountAddView(root) {
         taken.add(key);
         return newRow({
           key, skillId: item.skillId, name: item.name, kind: 'search', searchSource: item.source, wantedId: item.skillId,
-          description: `${Number(item.installs || 0).toLocaleString('en-US')} installs on skills.sh`,
-          source: `skills.sh · ${item.source}`, loaded: false,
+          description: searchHitDescription(item), installs: Number(item.installs) || 0,
+          source: item.source, loaded: false,
           exists: state.known.has(item.skillId),
           unavailable: item.github ? '' : 'Not on GitHub',
         });
@@ -553,13 +554,13 @@ export function mountAddView(root) {
     if (!ready) return;
     if (state.kind === 'github' && state.source) {
       const s = state.source;
-      summary.append(
-        make('strong', `${s.owner}/${s.repo}`),
-        make('span', ` @ ${shortSha(s.sha)} \u00B7 ${refLabel(s.ref)}${s.subpath ? ` \u00B7 folder ${s.subpath}` : ''}`, 'add-meta-sha'),
-        make('span', ` \u00B7 ${pluralize(state.rows.length, 'skill')} found`),
-      );
+      const text = githubSummary(s, state.rows.length);
+      const head = `${s.owner}/${s.repo}`;
+      summary.append(make('strong', head), make('span', text.slice(head.length), 'add-meta-sha'));
     } else if (state.kind === 'skillssh') {
-      summary.append(make('strong', pluralize(state.rows.length, 'result')), document.createTextNode(` on skills.sh for “${state.query}”`));
+      const text = searchSummary(state.rows.length, state.query);
+      const head = pluralize(state.rows.length, 'result');
+      summary.append(make('strong', head), document.createTextNode(text.slice(head.length)));
     } else if (state.kind === 'upload') {
       summary.append(make('strong', state.source.upload), document.createTextNode(` · ${pluralize(state.rows.length, 'skill')} found`));
     }
@@ -609,6 +610,7 @@ export function mountAddView(root) {
     const flag = make('div', '', 'add-cell-flag');
     const f = flagFor(row);
     if (f) { const span = make('span', f.text, f.cls); if (f.title) span.title = f.title; flag.append(span); }
+    else if (row.kind === 'search') flag.append(make('span', formatInstalls(row.installs), 'flag-installs'));
     cells.push(flag);
     el.append(...cells);
 

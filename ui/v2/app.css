@@ -988,6 +988,7 @@ details.details-native summary::-webkit-details-marker { display: none; }
 .flag-script { color: var(--inhouse-red); }
 .flag-in-lib { color: var(--inhouse-grey-400); font-weight: 400; }
 .flag-in-pr { color: var(--inhouse-green); }
+.flag-installs { color: var(--inhouse-grey-400); font-weight: 400; }
 .add-cat-static { font-size: 12px; color: var(--inhouse-grey-500); }
 
 .inline-cat-btn {

@@ -41,6 +41,34 @@ export function githubSummary(source, skillCount) {
   return `${sourceText(source)}${folder} · ${pluralize(skillCount, 'skill')} found`;
 }
 
+/** One-line summary for a skills.sh search. */
+export function searchSummary(count, query) {
+  return `${pluralize(count, 'result')} · skills.sh · ${query}`;
+}
+
+const trimTenth = (n) => {
+  const rounded = Math.round(n * 10) / 10;
+  return Number.isInteger(rounded) ? String(rounded) : rounded.toFixed(1);
+};
+
+/** Abbreviated install count for the Flags column: 1840 -> "1.8k installs", 1 -> "1 install". */
+export function formatInstalls(count) {
+  const n = Math.max(0, Math.floor(Number(count) || 0));
+  const noun = n === 1 ? 'install' : 'installs';
+  if (n < 1000) return `${n} ${noun}`;
+  if (n < 1_000_000) {
+    const k = n / 1000;
+    return `${k >= 100 ? String(Math.round(k)) : trimTenth(k)}k ${noun}`;
+  }
+  const m = n / 1_000_000;
+  return `${m >= 100 ? String(Math.round(m)) : trimTenth(m)}M ${noun}`;
+}
+
+/** Description from a skills.sh search hit, or '' when the response has none. */
+export function searchHitDescription(item) {
+  return typeof item?.description === 'string' ? item.description.trim() : '';
+}
+
 export const scriptFlagLabel = (count) => (count > 0 ? (count === 1 ? '1 script' : `${count} scripts`) : '');
 
 export function formatBytes(bytes) {
