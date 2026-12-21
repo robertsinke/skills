@@ -202,7 +202,9 @@ npm ci
 MCP_API_KEY=$(openssl rand -hex 32) npm run dev
 ```
 
-Listens on `0.0.0.0:${PORT:-8000}`. There is no Cloudflare layer locally: only the Bearer key. The process exits if `MCP_API_KEY` is missing. The website is at `/` and does not need the key.
+Listens on `0.0.0.0:${PORT:-8000}`. There is no Cloudflare layer locally: only the Bearer key. The process exits if `MCP_API_KEY` is missing. The website is at `/` and does not need the key. `/` serves the v2 UI. `/v2` and `/v2/` serve the same page. The previous UI stays at `/legacy` and `/legacy/` for rollback.
+
+To roll back, set `HOME_UI` in `src/app.ts` from `'v2'` to `'legacy'` and redeploy. That makes `/` serve the previous UI again. `/v2` still serves the v2 UI.
 
 ```sh
 npm test

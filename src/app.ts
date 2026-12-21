@@ -134,20 +134,28 @@ export async function startApp(cfg: Config, log: (msg: string) => void = () => {
 }
 
 const assets: Record<string, { file: string; type: string }> = {
-  '/': { file: 'index.html', type: 'text/html; charset=utf-8' },
   '/app.js': { file: 'app.js', type: 'text/javascript; charset=utf-8' },
   '/add.js': { file: 'add.js', type: 'text/javascript; charset=utf-8' },
   '/app.css': { file: 'app.css', type: 'text/css; charset=utf-8' },
 };
 const v2Assets: Record<string, { file: string; type: string }> = {
-  '/v2': { file: 'v2/index.html', type: 'text/html; charset=utf-8' },
-  '/v2/': { file: 'v2/index.html', type: 'text/html; charset=utf-8' },
   '/v2/app.js': { file: 'v2/app.js', type: 'text/javascript; charset=utf-8' },
   '/v2/add.js': { file: 'v2/add.js', type: 'text/javascript; charset=utf-8' },
   '/v2/markdown.js': { file: 'v2/markdown.js', type: 'text/javascript; charset=utf-8' },
   '/v2/whycare.js': { file: 'v2/whycare.js', type: 'text/javascript; charset=utf-8' },
   '/v2/app.css': { file: 'v2/app.css', type: 'text/css; charset=utf-8' },
   '/v2/inhouse-emblem.svg': { file: 'v2/inhouse-emblem.svg', type: 'image/svg+xml; charset=utf-8' },
+};
+const V2_HTML = { file: 'v2/index.html', type: 'text/html; charset=utf-8' };
+const LEGACY_HTML = { file: 'index.html', type: 'text/html; charset=utf-8' };
+// Rollback: set HOME_UI to 'legacy' so GET / serves ui/index.html again. /v2 and /legacy stay available either way.
+const HOME_UI: 'v2' | 'legacy' = 'v2';
+const htmlPages: Record<string, { file: string; type: string }> = {
+  '/': HOME_UI === 'v2' ? V2_HTML : LEGACY_HTML,
+  '/v2': V2_HTML,
+  '/v2/': V2_HTML,
+  '/legacy': LEGACY_HTML,
+  '/legacy/': LEGACY_HTML,
 };
 const V2_CSP = "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'";
 const v2Headers = { 'content-security-policy': V2_CSP };
@@ -190,27 +198,30 @@ async function serveUi(method: string | undefined, path: string, library: Librar
       return notFound;
     }
   }
-  const v2 = Object.hasOwn(v2Assets, path) ? v2Assets[path] : v2VendorAsset(path);
-  if (v2) {
-    let body = await readFile(fileURLToPath(new URL(`../ui/${v2.file}`, import.meta.url)), 'utf8');
-    if (v2.file === 'v2/index.html') {
+  const html = Object.hasOwn(htmlPages, path) ? htmlPages[path] : undefined;
+  if (html) {
+    let body = await readFile(fileURLToPath(new URL(`../ui/${html.file}`, import.meta.url)), 'utf8');
+    if (html.file === 'v2/index.html') {
       // Version script and stylesheet URLs by content hash so a cached asset cannot pair with new HTML.
       for (const name of ['app.js', 'add.js', 'markdown.js', 'app.css']) {
         body = body.replace(`"/v2/${name}"`, `"/v2/${name}?v=${await hashUiFile(`v2/${name}`)}"`);
       }
+      return { status: 200, type: html.type, body, headers: v2Headers };
     }
+    // Version the script/style URLs by content hash so a cached old add.js/app.js can never be paired with new HTML.
+    for (const name of ['app.js', 'add.js', 'app.css']) {
+      body = body.replace(`"/${name}"`, `"/${name}?v=${await hashUiFile(name)}"`);
+    }
+    return { status: 200, type: html.type, body };
+  }
+  const v2 = Object.hasOwn(v2Assets, path) ? v2Assets[path] : v2VendorAsset(path);
+  if (v2) {
+    const body = await readFile(fileURLToPath(new URL(`../ui/${v2.file}`, import.meta.url)), 'utf8');
     return { status: 200, type: v2.type, body, headers: v2Headers };
   }
   const asset = Object.hasOwn(assets, path) ? assets[path] : undefined;
   if (asset) {
-    let body = await readFile(fileURLToPath(new URL(`../ui/${asset.file}`, import.meta.url)), 'utf8');
-    if (asset.file === 'index.html') {
-      // Version the script/style URLs by content hash so a cached old add.js/app.js can never be paired with new HTML.
-      for (const name of ['app.js', 'add.js', 'app.css']) {
-        const content = await readFile(fileURLToPath(new URL(`../ui/${name}`, import.meta.url)));
-        body = body.replace(`"/${name}"`, `"/${name}?v=${createHash('sha256').update(content).digest('hex').slice(0, 12)}"`);
-      }
-    }
+    const body = await readFile(fileURLToPath(new URL(`../ui/${asset.file}`, import.meta.url)), 'utf8');
     return { status: 200, type: asset.type, body };
   }
   if (path === '/api/skills') return { status: 200, type: 'application/json; charset=utf-8', body: JSON.stringify(await library.listSkills()) };
