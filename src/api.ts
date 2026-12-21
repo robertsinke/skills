@@ -11,6 +11,7 @@ import { buildSkillsV2 } from './skillsV2.js';
 import { MAX_UPLOAD_BODY, previewUpload, uploadPr } from './upload.js';
 import type { StalenessReport } from './staleness.js';
 import { scanForUi } from './scanStatus.js';
+import { prefetchSkillDescriptions } from './skillDescriptions.js';
 import { HttpError, clampLimit, searchSkillsSh } from './skillssh.js';
 import { parseUsageDays, type UsageTracker } from './usage.js';
 
@@ -78,7 +79,8 @@ export async function handleApi(req: IncomingMessage, res: ServerResponse, path:
 
     if (path === '/api/skillssh/search' && req.method === 'GET') {
       const results = await searchSkillsSh(url.searchParams.get('q') ?? '', clampLimit(url.searchParams.get('limit')), doFetch);
-      return send(200, { query: url.searchParams.get('q') ?? '', count: results.length, skills: results });
+      const skills = await prefetchSkillDescriptions(results, doFetch);
+      return send(200, { query: url.searchParams.get('q') ?? '', count: skills.length, skills });
     }
     if (path === '/api/staleness' && req.method === 'GET') {
       const report = await readStaleness();

@@ -2,6 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { App } from '../src/app.js';
 import { insertCatalogEntries } from '../src/catalogEdit.js';
 import { parseSource, slugify } from '../src/github.js';
+import { resetSkillDescriptionCache } from '../src/skillDescriptions.js';
 import { mapSkillsShItem } from '../src/skillssh.js';
 import { loadConfig } from '../src/config.js';
 import { raw, startFixtureApp, KEY } from './helpers.js';
@@ -87,8 +88,8 @@ function fakeGitHub() {
     calls.push({ method, url, body, auth: headers.authorization });
     let m: RegExpExecArray | null;
     if (url.startsWith('https://skills.sh/api/search')) return json({ skills: [{ source: 'o/r', skillId: 'cool', name: 'cool', installs: 3 }], count: 1 });
-    if ((m = /^https:\/\/raw\.githubusercontent\.com\/o\/r\/([0-9a-f]{40})\/(.+)$/.exec(url))) {
-      const content = files[decodeURIComponent(m[2]!)];
+    if ((m = /^https:\/\/raw\.githubusercontent\.com\/o\/r\/(?:HEAD|[0-9a-f]{40})\/(.+)$/.exec(url))) {
+      const content = files[decodeURIComponent(m[1]!)];
       return content === undefined ? new Response('nf', { status: 404 }) : new Response(content);
     }
     if (/^https:\/\/api\.github\.com\/repos\/o\/r\/commits\/(main|HEAD)$/.test(url)) return json({ sha: SHA });
@@ -114,14 +115,15 @@ const post = (app: App, path: string, body: unknown, headers: Record<string, str
 
 describe('github and skills.sh API', () => {
   let app: App; let fake: ReturnType<typeof fakeGitHub>;
-  beforeAll(async () => { fake = fakeGitHub(); app = await startFixtureApp({}, { fetch: fake.fetch }); });
+  beforeAll(async () => { resetSkillDescriptionCache(); fake = fakeGitHub(); app = await startFixtureApp({}, { fetch: fake.fetch }); });
   afterAll(async () => { await app.close(); });
 
   it('searches skills.sh without a key and clamps the limit', async () => {
     const r = await raw(app, { method: 'GET', path: '/api/skillssh/search?q=react&limit=999', auth: false });
     expect(r.status).toBe(200);
-    expect(r.body.skills[0]).toMatchObject({ source: 'o/r', github: true, url: 'https://skills.sh/o/r/cool' });
-    expect(fake.calls.at(-1)!.url).toBe('https://skills.sh/api/search?q=react&limit=50');
+    expect(r.body.skills[0]).toMatchObject({ source: 'o/r', github: true, url: 'https://skills.sh/o/r/cool', description: 'Does cool things' });
+    expect(fake.calls.some((c) => c.url === 'https://skills.sh/api/search?q=react&limit=50')).toBe(true);
+    expect(fake.calls.some((c) => c.url === 'https://raw.githubusercontent.com/o/r/HEAD/skills/cool/SKILL.md' && !c.auth)).toBe(true);
     expect((await raw(app, { method: 'GET', path: '/api/skillssh/search?q=a', auth: false })).status).toBe(400);
   });
 
@@ -178,7 +180,7 @@ describe('github and skills.sh API', () => {
 
 describe('pull request flow', () => {
   let app: App; let fake: ReturnType<typeof fakeGitHub>;
-  beforeAll(async () => { fake = fakeGitHub(); app = await startFixtureApp({ githubToken: 'tok-test' }, { fetch: fake.fetch }); });
+  beforeAll(async () => { resetSkillDescriptionCache(); fake = fakeGitHub(); app = await startFixtureApp({ githubToken: 'tok-test' }, { fetch: fake.fetch }); });
   afterAll(async () => { await app.close(); });
   const good = { owner: 'o', repo: 'r', sha: SHA, ref: 'main', skills: [{ path: 'skills/cool', id: 'cool', category: 'engineering', tags: ['a', 'pack:b'] }] };
   const mail = { 'cf-access-authenticated-user-email': 'me@example.com' };
