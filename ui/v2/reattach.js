@@ -98,6 +98,33 @@ export function bestReattachCandidate(candidates) {
   return list.find((item) => item && (item.confidence === 'high' || item.confidence === 'medium')) || null;
 }
 
+export const REATTACH_RADIO_GROUP_LABEL = 'Suggested new source';
+
+export function reattachRadioChecked(picked) {
+  return picked ? 'true' : 'false';
+}
+
+export function reattachRadioTabIndex(picked) {
+  return picked ? 0 : -1;
+}
+
+export function isReattachRadioMoveKey(key) {
+  return key === 'ArrowUp' || key === 'ArrowDown' || key === 'ArrowLeft' || key === 'ArrowRight';
+}
+
+export function isReattachRadioPickKey(key) {
+  return key === 'Enter' || key === ' ' || key === 'Spacebar';
+}
+
+export function nextReattachRadioIndex(index, key, count) {
+  const n = Number(count) || 0;
+  if (n <= 0) return -1;
+  const current = Number.isFinite(index) ? Math.max(0, Math.min(n - 1, Math.trunc(index))) : 0;
+  if (key === 'ArrowDown' || key === 'ArrowRight') return (current + 1) % n;
+  if (key === 'ArrowUp' || key === 'ArrowLeft') return (current - 1 + n) % n;
+  return current;
+}
+
 export function reattachPrBody(id, candidate) {
   return { id, repo: candidate.repo, path: candidate.path, ref: candidate.ref };
 }
