@@ -18,12 +18,12 @@ open-diagram turns a short description (JSON, Mermaid, or a Python script) into 
 
 Write the plan in a few lines first. Use only facts the user gave. Never invent systems, owners, numbers or statuses; if a fact the picture needs is missing, ask, or write "Owner: Not yet named" when owner lines are wanted but no owner was named.
 
-- **Layout.** `columns` for flows, read left to right (where things come from, what handles them, who uses the result) or top to bottom for layers (in JSON, one column holding every layer: `"columns": [[top, ..., bottom]]`). `ring` for cycles, with goals or shared parts in `center`. `panels` with an `x` and `y` for any other shape.
+- **Layout.** Use `columns` for left-to-right flows. For a vertical flow use `rows` in JSON or `d.rows([[start], [a, b], [finish]])` in Python. Each inner list is one level. Links between levels run down or up and links between neighbors run across. Rows with the same number of panels share column widths. Set `gap` between levels and `col_gap` between neighbors. In Mermaid use `flowchart TD`. `ring` for cycles, with goals or shared parts in `center`. `panels` with an `x` and `y` for any other shape.
 - **Columns.** Three to six columns, each holding one to three panels. Avoid long lines between distant panels: place the two side by side, or route through a lane.
 - **Panels.** One panel per system or team, titled in two to four words. Add a `sub` line only when it adds a fact.
 - **Tiles.** Up to about nine per panel, labels of four words or fewer. Put detail in `sub`.
 - **Statuses.** Only if the user cares about state: `live`, `building`, `trial`, `planned`, `retiring`.
-- **Lines.** Only the flows that matter. `kind="planned"` for connections still to build. A line that must jump past a column goes through a lane (`"lane": "top"` in JSON, `via_y` in Python). Lines are curved by default; when the user asks for straight, square or right-angle lines, set `"routing": "orthogonal"` (JSON) or `Diagram(..., routing="orthogonal")` (Python).
+- **Lines.** Only the flows that matter. `kind="planned"` for connections still to build. Try `routing="avoid"` to route around intervening boxes. For a return path beside a vertical flow, use `"lane": "left"` or `"lane": "right"` in JSON, or `via_x` in Python. A line that must jump past a column goes through a lane (`"lane": "top"` in JSON, `via_y` in Python). Lines are curved by default; when the user asks for straight, square or right-angle lines, set `"routing": "orthogonal"` (JSON) or `Diagram(..., routing="orthogonal")` (Python).
 - **Extras.** Steps, owners (`footer="Owner: ..."`), groups and a `Note` only when the user's material supports them.
 
 ## 3. Write it
@@ -39,7 +39,7 @@ Write the plan in a few lines first. Use only facts the user gave. Never invent 
            {"from": "web", "to": "ops", "lane": "top", "kind": "planned", "label": "direct"}]}
 ```
 
-Top-level keys: `title` (required); one layout of `columns`, `ring` (with optional `center`, `start_angle`) or `panels`; plus `subtitle`, `tag`, `note` (`title`, `lines`), `steps` (`[[1, "First"]]`), `steps_label`, `gap`, `row_gap`, `valign`, `groups`, `links`, `statuses`, `theme`, `routing` (`curved` or `orthogonal`), `legend` (`false` hides the key). The key says "Live" for parts with no state and "Data flows today" for solid lines; for a process, a cycle or a stack, set `"legend": false`, or name each line kind in `"theme": {"link_labels": {"flow": "..."}}` (this replaces the default names, so list every kind the picture uses). Panel keys: `title` (required), `id`, `sub`, `status`, `step`, `footer`, `tone`, `width`, `x`/`y` (in `panels` only), `tiles` with `cols` and `label`, or `sections`. Link keys: `from`, `to`, `kind`, `label`, `start`, `end` (a side or `auto`), `lane`, `via_x`, `via_y`, `cross_ok`, `dash` (`solid`, `dashed` or `dotted`), `routing`.
+Top-level keys: `title` (required); one layout of `columns`, `rows`, `ring` (with optional `center`, `start_angle`) or `panels`; plus `subtitle`, `tag`, `note` (`title`, `lines`), `steps` (`[[1, "First"]]`), `steps_label`, `gap`, `row_gap`, `col_gap`, `valign`, `groups`, `links`, `statuses`, `theme`, `routing` (`curved`, `orthogonal`, or `avoid`), `legend` (`false` hides the key). The key says "Live" for parts with no state and "Data flows today" for solid lines; for a process, a cycle or a stack, set `"legend": false`, or name each line kind in `"theme": {"link_labels": {"flow": "..."}}` (this replaces the default names, so list every kind the picture uses). Panel keys: `title` (required), `id`, `sub`, `status`, `step`, `footer`, `tone`, `width`, `x`/`y` (in `panels` only), `tiles` with `cols` and `label`, or `sections`. Link keys: `from`, `to`, `kind`, `label`, `start`, `end` (a side or `auto`), `lane`, `via_x`, `via_y`, `cross_ok`, `dash` (`solid`, `dashed` or `dotted`), `routing`.
 
 **Python** (keep all words in lists at the top; build in a `build()` that returns the `Diagram`):
 
@@ -95,11 +95,11 @@ d.enclosure("Cloud account", [work, raw], border="solid", pad=40)
 - A border style says nothing about whether a part is live or planned; use statuses for that. For job orchestration, give the line its own kind with `dash="dashed"` (for example `kind="control"`) and name that kind in `Theme(link_labels=...)`, so the key explains it.
 - For a small icon beside a tile label inside a panel, use `Tile(label, icon=...)`.
 
-Other blocks: `Card(title, [(name, value), ...], intro=)` for a worked example; `Graph(nodes, links, at)` for a map of things and links, with `at` giving each node a `(column, row)`; `Row(a, b)` to put sections side by side; `Text(...)` for a short paragraph. Placing: `add(block, x, y)`, `right_of(ref, block, align=)`, `below(ref, block)`, `stack([...])`, `columns([[...], ...])`, `ring([...], center=[...])`. Tones: `neutral`, `accent` (soft yellow header), `dark` (charcoal header).
+Other blocks: `Card(title, [(name, value), ...], intro=)` for a worked example; `Graph(nodes, links, at)` for a map of things and links, with `at` giving each node a `(column, row)`; `Row(a, b)` to put sections side by side; `Text(...)` for a short paragraph. Placing: `add(block, x, y)`, `right_of(ref, block, align=)`, `below(ref, block)`, `stack([...])`, `columns([[...], ...])`, `rows([[...], ...])`, `ring([...], center=[...])`. Tones: `neutral`, `accent` (soft yellow header), `dark` (charcoal header).
 
 ## 4. Run it and fix every named problem
 
-Run `open-diagram check FILE` (works for `.json`, `.mmd` and `.py`) or run the script; `save()` writes the files, prints a summary, then raises `LayoutError` listing every problem. Fix them all and run again until it says `0 layout problem(s)`. Use the first row whose words the message contains; the more specific rows come first.
+Run `open-diagram check FILE` (works for `.json`, `.mmd` and `.py`) or run the script; `save()` writes the files, prints a summary, then raises `LayoutError` listing every problem. If the user wants a picture they can zoom and click through, also call `save_html(path)` (or pass `--html` to `open-diagram draw`, or `html: true` to the MCP `draw` tool). Fix them all and run again until it says `0 layout problem(s)`. Use the first row whose words the message contains; the more specific rows come first.
 
 | Message contains | Fix |
 | --- | --- |
@@ -108,10 +108,10 @@ Run `open-diagram check FILE` (works for `.json`, `.mmd` and `.py`) or run the s
 | `groups ... overlap` | Move one group's blocks so the two shaded areas no longer cross, or put one group wholly inside the other |
 | `graph: the label ... touches` | Spread the nodes in `at`, or shorten the label |
 | `graph: the labels ... touch` | Spread the nodes in `at`, or shorten one of the labels |
-| `overlap` or `px apart` | Move one block, raise `gap` or `row_gap`, or place it with `right_of()` / `below()` |
-| `crosses` | Route the line through a lane (`lane`, `via_y` or `via_x`), change `start` and `end` sides, or move a block. Use `cross_ok` only when the line should pass behind |
-| `label ... sits on` | Shorten the label, or widen the gap between the two columns |
-| `facing away` | Use `start="auto", end="auto"`, choose other sides, or route the line through a lane |
+| `overlap` or `px apart` | Move one block, raise `gap`, `col_gap`, or `row_gap`, or place it with `right_of()` / `below()` |
+| `crosses` | Try `routing="avoid"` or route the line through a lane (`lane`, `via_y` or `via_x`), change `start` and `end` sides, or move a block. Use `cross_ok` only when the line should pass behind |
+| `label ... sits on` | Shorten the label, or widen the gap between the rows or columns |
+| `facing away` | Use `rows` for a vertical flow. For other layouts use `start="auto", end="auto"`, choose other sides, or route the line through a lane |
 | `graph: the line ... runs through` | Move a node so the straight line between the pair is clear |
 | `needs N px` | Give the block more width, or shorten the words |
 | `smallest text` | Do not shrink text below the theme minimum; shorten the words instead |
