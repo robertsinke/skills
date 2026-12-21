@@ -389,7 +389,7 @@ After creating your evaluation file, you can use the provided evaluation harness
 
    Or install manually:
    ```bash
-   pip install anthropic==2.17.0 mcp==1.30.0
+   pip install anthropic mcp
    ```
 
 2. **Set API Key**
