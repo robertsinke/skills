@@ -162,10 +162,10 @@
   },
   "ce-simplify-code": {
     "repo": "EveryInc/compound-engineering-plugin",
-    "path": "plugins/compound-engineering/skills/ce-simplify-code",
+    "path": "skills/ce-simplify-code",
     "ref": "main",
-    "sha": "26a802551e44d12b837ac5d3e33fc7ffacbbf354",
-    "importedAt": "2026-08-05T12:54:41.814Z"
+    "sha": "033b13e3c335cb399dba9008b508e00cf72e8731",
+    "importedAt": "2026-12-21T22:32:43.327Z"
   },
   "ce-strategy": {
     "repo": "EveryInc/compound-engineering-plugin",
