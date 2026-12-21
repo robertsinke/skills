@@ -70,9 +70,18 @@ export function matchConfidenceLabel(confidence) {
 export function matchReasonLabel(reason) {
   if (reason === 'same_repo_moved') return 'moved within the same repo';
   if (reason === 'same_repo_renamed') return 'renamed within the same repo';
+  if (reason === 'same_repo_same_name') return 'same name in the same repo';
+  if (reason === 'same_repo_similar_name') return 'similar name in the same repo';
+  if (reason === 'same_repo_similar') return 'similar content in the same repo';
   if (reason === 'repo_renamed') return 'found in the renamed repo';
   if (reason === 'skills_sh') return 'found via skills.sh';
   return reason || 'possible match';
+}
+
+export function focusPickedReattachRadio(root = document) {
+  const picked = root.querySelector('#reattach-radios [role="radio"][aria-checked="true"]');
+  if (picked && typeof picked.focus === 'function') picked.focus();
+  return picked;
 }
 
 export function candidateQuietLine(candidate, sourceRepo, renamedRepo) {

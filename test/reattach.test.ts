@@ -8,9 +8,12 @@ import {
   capDiffPreview,
   confidenceFor,
   fetchRawSkillMd,
+  folderNamesAreCloseVariants,
   lookupReattachCandidates,
   resetReattachCache,
   scoreReattachCandidate,
+  searchReattachCandidates,
+  skillNamesMatch,
 } from '../src/reattach.js';
 import { raw } from './helpers.js';
 import { cfg, FIXTURE_CATALOG, FIXTURE_SKILLS } from './helpers.js';
@@ -93,6 +96,126 @@ describe('reattach scoring', () => {
     expect(fork!.thirdParty).toBe(true);
     expect(fork!.sameOwner).toBe(false);
     expect(fork!.authorNote).toBe('fork/copy by royalaid, not the original author');
+  });
+});
+
+describe('tight reattach candidate rules', () => {
+  const cavemanMd = '---\nname: caveman\ndescription: Ultra compressed communication.\n---\nRespond terse like smart caveman. Drop filler words.\n';
+  const protoMd = '---\nname: prototype\ndescription: Build a throwaway prototype.\n---\n# Prototype\nExplore a design with a tiny throwaway program.\n';
+  const diagnoseMd = '---\nname: diagnose\ndescription: Diagnosis loop for hard bugs.\n---\n# Diagnose\nBuild a feedback loop then reproduce the bug.\n';
+  const diagnosingMd = '---\nname: diagnosing-bugs\ndescription: Diagnosis loop for hard bugs.\n---\n# Diagnosing Bugs\nBuild a feedback loop then reproduce the bug.\n';
+  const domainMd = '---\nname: domain-model\ndescription: Grill a plan against the domain model.\n---\n# Domain\nChallenge terms and update CONTEXT.md.\n';
+  const modelingMd = '---\nname: domain-modeling\ndescription: Build and sharpen a domain model.\n---\n# Domain Modeling\nChallenge terms and update GLOSSARY.md.\n';
+  const issuesMd = '---\nname: to-issues\ndescription: Break a plan into issues.\n---\n# To Issues\nDraft tracer bullet issues and publish them.\n';
+  const ticketsMd = '---\nname: to-tickets\ndescription: Break a plan into tickets with blocking edges.\n---\n# To Tickets\nDraft tracer bullet tickets and publish them.\n';
+  const prdMd = '---\nname: to-prd\ndescription: Turn conversation context into a PRD.\n---\n# PRD\nSynthesize a PRD from the current conversation.\n';
+  const specMd = '---\nname: to-spec\ndescription: Turn conversation context into a spec.\n---\n# Spec\nSynthesize a spec from the current conversation.\n';
+
+  it('treats diagnose and domain-model as close folder variants and rejects to-prd vs to-spec', () => {
+    expect(skillNamesMatch('Domain_Model', 'domain-model')).toBe(true);
+    expect(folderNamesAreCloseVariants('diagnose', 'diagnosing-bugs')).toBe(true);
+    expect(folderNamesAreCloseVariants('domain-model', 'domain-modeling')).toBe(true);
+    expect(folderNamesAreCloseVariants('to-prd', 'to-spec')).toBe(false);
+    expect(folderNamesAreCloseVariants('to-issues', 'to-tickets')).toBe(false);
+    expect(folderNamesAreCloseVariants('caveman', 'prototype')).toBe(false);
+  });
+
+  it('drops unrelated same-repo caveman neighbours around 50% similarity', async () => {
+    const fetcher: typeof fetch = async (input) => {
+      const url = String(input);
+      if (url.includes('skills.sh')) return json({ skills: [] });
+      if (url.includes('raw.githubusercontent.com/mattpocock/skills/') && url.includes('/prototype/')) return new Response(protoMd);
+      if (url.includes('raw.githubusercontent.com/mattpocock/skills/') && url.includes('/diagnosing-bugs/')) return new Response(diagnosingMd);
+      if (url.includes('raw.githubusercontent.com/mattpocock/skills/') && url.includes('/tdd/')) return new Response('---\nname: tdd\ndescription: Test driven development.\n---\n# TDD\nRed green refactor.\n');
+      if (/\/repos\/mattpocock\/skills$/.test(url)) return json({ full_name: 'mattpocock/skills', default_branch: 'main' });
+      if (url.includes('/commits/main')) return json({ sha: sha('b') });
+      if (url.includes('/git/trees/')) return json({ tree: [
+        { path: 'skills/engineering/prototype/SKILL.md', type: 'blob' },
+        { path: 'skills/engineering/diagnosing-bugs/SKILL.md', type: 'blob' },
+        { path: 'skills/engineering/tdd/SKILL.md', type: 'blob' },
+      ] });
+      if (url.includes('/commits?path=')) return json([{ sha: sha('c') }]);
+      if (url.includes(`/commits/${sha('c')}`)) return json({ sha: sha('c'), files: [{ filename: 'skills/productivity/caveman/SKILL.md', status: 'removed' }] });
+      return json({}, 404);
+    };
+    const found = await searchReattachCandidates({
+      skillId: 'caveman',
+      folder: 'caveman',
+      source: { repo: 'mattpocock/skills', path: 'skills/productivity/caveman', ref: 'main', sha: sha('a'), importedAt: '2026-01-01T00:00:00.000Z' },
+      localMd: cavemanMd,
+      gh: new GitHub(fetcher, 'tok'),
+      doFetch: fetcher,
+    });
+    expect(found).toEqual([]);
+  });
+
+  it('keeps the four Matt Pocock renames with accurate labels', async () => {
+    const cases = [
+      { id: 'diagnose', path: 'skills/engineering/diagnose', next: 'skills/engineering/diagnosing-bugs', local: diagnoseMd, remote: diagnosingMd, reason: 'same_repo_renamed', renamed: true },
+      { id: 'domain-model', path: 'domain-model', next: 'skills/engineering/domain-modeling', local: domainMd, remote: modelingMd, reason: 'same_repo_similar_name', renamed: false },
+      { id: 'to-issues', path: 'skills/engineering/to-issues', next: 'skills/engineering/to-tickets', local: issuesMd, remote: ticketsMd, reason: 'same_repo_renamed', renamed: true },
+      { id: 'to-prd', path: 'skills/engineering/to-prd', next: 'skills/engineering/to-spec', local: prdMd, remote: specMd, reason: 'same_repo_renamed', renamed: true },
+    ];
+    for (const item of cases) {
+      const fetcher: typeof fetch = async (input) => {
+        const url = String(input);
+        if (url.includes('skills.sh')) return json({ skills: [] });
+        if (url.includes(`raw.githubusercontent.com/mattpocock/skills/`) && url.includes(`/${item.next}/`)) return new Response(item.remote);
+        if (/\/repos\/mattpocock\/skills$/.test(url)) return json({ full_name: 'mattpocock/skills', default_branch: 'main' });
+        if (url.includes('/commits/main')) return json({ sha: sha('b') });
+        if (url.includes('/git/trees/')) return json({ tree: [{ path: `${item.next}/SKILL.md`, type: 'blob' }] });
+        if (url.includes('/commits?path=')) return json([{ sha: sha('c') }]);
+        if (url.includes(`/commits/${sha('c')}`)) {
+          if (item.id === 'to-issues') return json({ sha: sha('c'), files: [
+            { filename: 'skills/engineering/to-issues/SKILL.md', status: 'removed' },
+            { filename: 'skills/engineering/to-tickets/SKILL.md', status: 'added' },
+          ] });
+          if (item.id === 'domain-model') return json({ sha: sha('c'), files: [
+            { filename: 'skills/domain-model/SKILL.md', previous_filename: 'domain-model/SKILL.md', status: 'renamed' },
+          ] });
+          return json({ sha: sha('c'), files: [
+            { filename: `${item.next}/SKILL.md`, previous_filename: `${item.path}/SKILL.md`, status: 'renamed' },
+          ] });
+        }
+        if (url.includes('/commits?path=skills%2Fdomain-model') || url.includes('/commits?path=skills/domain-model')) return json([]);
+        return json({}, 404);
+      };
+      const found = await searchReattachCandidates({
+        skillId: item.id,
+        folder: item.id,
+        source: { repo: 'mattpocock/skills', path: item.path, ref: 'main', sha: sha('a'), importedAt: '2026-01-01T00:00:00.000Z' },
+        localMd: item.local,
+        gh: new GitHub(fetcher, 'tok'),
+        doFetch: fetcher,
+      });
+      expect(found.map((row) => row.path), item.id).toEqual([item.next]);
+      expect(found[0]!.matchReason, item.id).toBe(item.reason);
+      if (item.renamed) expect(found[0]!.matchReason).toBe('same_repo_renamed');
+    }
+  });
+
+  it('still qualifies an EveryInc same-owner move', async () => {
+    const movedMd = '---\nname: ce-brainstorm\ndescription: Brainstorm.\n---\n# Moved\n';
+    const fetcher: typeof fetch = async (input) => {
+      const url = String(input);
+      if (url.includes('skills.sh')) return json({ skills: [] });
+      if (url.includes('raw.githubusercontent.com/EveryInc/compound-engineering-plugin')) return new Response(movedMd);
+      if (/\/repos\/EveryInc\/compound-engineering-plugin$/.test(url)) return json({ full_name: 'EveryInc/compound-engineering-plugin', default_branch: 'main' });
+      if (url.includes('/commits/main')) return json({ sha: sha('b') });
+      if (url.includes('/git/trees/')) return json({ tree: [{ path: 'skills/ce-brainstorm/SKILL.md', type: 'blob' }] });
+      if (url.includes('/commits?path=')) return json([]);
+      return json({}, 404);
+    };
+    const found = await searchReattachCandidates({
+      skillId: 'ce-brainstorm',
+      folder: 'ce-brainstorm',
+      source: { repo: 'EveryInc/compound-engineering-plugin', path: 'plugins/compound-engineering/skills/ce-brainstorm', ref: 'main', sha: sha('a'), importedAt: '2026-01-01T00:00:00.000Z' },
+      localMd: '---\nname: ce-brainstorm\ndescription: Brainstorm.\n---\n# Local\n',
+      gh: new GitHub(fetcher, 'tok'),
+      doFetch: fetcher,
+    });
+    expect(found).toHaveLength(1);
+    expect(found[0]).toMatchObject({ repo: 'EveryInc/compound-engineering-plugin', path: 'skills/ce-brainstorm', matchReason: 'same_repo_moved', sameOwner: true });
   });
 });
 
