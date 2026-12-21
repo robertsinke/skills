@@ -78,10 +78,10 @@
   },
   "ce-compound": {
     "repo": "EveryInc/compound-engineering-plugin",
-    "path": "plugins/compound-engineering/skills/ce-compound",
+    "path": "skills/ce-compound",
     "ref": "main",
-    "sha": "796bea75b74f3b101b53f7cc1c108aece0979e6b",
-    "importedAt": "2026-08-05T12:54:41.734Z"
+    "sha": "033b13e3c335cb399dba9008b508e00cf72e8731",
+    "importedAt": "2026-12-21T22:34:15.145Z"
   },
   "ce-compound-refresh": {
     "repo": "EveryInc/compound-engineering-plugin",
