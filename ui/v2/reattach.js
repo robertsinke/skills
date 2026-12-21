@@ -51,12 +51,15 @@ export function goneStatusText(skill) {
   return goneReasonLabel(skill?.staleness?.goneReason);
 }
 
+export const THIRD_PARTY_SUGGESTIONS_NOTE = 'These come from other owners. Check the diff before you reattach.';
+
+export function reattachSuggestionsNote(candidates, sourceRepo, renamedRepo) {
+  return onlyThirdPartyCopies(candidates, sourceRepo, renamedRepo) ? THIRD_PARTY_SUGGESTIONS_NOTE : '';
+}
+
 export function gonePanelNote(skill, candidates) {
-  const reason = skill?.staleness?.goneReason;
-  const onlyThirdParty = reason === 'path_removed' && onlyThirdPartyCopies(candidates, skill?.source?.repo, skill?.staleness?.suggestedRepo);
-  if (onlyThirdParty) {
-    return 'This skill was removed from the original source. Any suggestions below are from other owners, not your original source.';
-  }
+  const thirdPartyNote = reattachSuggestionsNote(candidates, skill?.source?.repo, skill?.staleness?.suggestedRepo);
+  if (thirdPartyNote) return thirdPartyNote;
   if (typeof skill?.staleness?.goneDetail === 'string' && skill.staleness.goneDetail) return skill.staleness.goneDetail;
   const path = skill?.source?.path || skill?.folder || 'This path';
   const repo = skill?.source?.repo || 'the upstream repository';
@@ -84,17 +87,36 @@ export function matchReasonLabel(reason) {
   return reason || 'possible match';
 }
 
+function folderOf(path) {
+  const parts = String(path || '').split('/').filter(Boolean);
+  return parts[parts.length - 1] || '';
+}
+
+export function candidateEvidenceLabel(candidate, skillFolder) {
+  const reason = candidate?.matchReason;
+  if (reason === 'same_repo_renamed' || candidate?.historyRename === true) return 'renamed in git history';
+  if (reason === 'same_repo_moved' || candidate?.sameNameMove === true) return 'same-name move';
+  if (reason === 'same_repo_same_name' || candidate?.nameMatch === true) return 'same name';
+  if (reason === 'same_repo_similar_name' || candidate?.closeVariant === true) return 'close folder variant';
+  const folder = folderOf(candidate?.path);
+  const skill = String(skillFolder || '');
+  if (folder && skill && folder.toLowerCase() === skill.toLowerCase()) return 'same name';
+  return '';
+}
+
 export function focusPickedReattachRadio(root = document) {
   const picked = root.querySelector('#reattach-radios [role="radio"][aria-checked="true"]');
   if (picked && typeof picked.focus === 'function') picked.focus();
   return picked;
 }
 
-export function candidateQuietLine(candidate, sourceRepo, renamedRepo) {
-  const reason = candidateIsThirdParty(candidate, sourceRepo, renamedRepo)
-    ? thirdPartyLabel(ownerOf(candidate?.repo))
-    : matchReasonLabel(candidate?.matchReason);
-  return `${matchConfidenceLabel(candidate?.confidence)} · ${similarityText(candidate)} · ${reason}`;
+export function candidateQuietLine(candidate, sourceRepo, renamedRepo, skillFolder) {
+  const confidence = matchConfidenceLabel(candidate?.confidence);
+  const similarity = similarityText(candidate);
+  const evidence = candidateEvidenceLabel(candidate, skillFolder);
+  if (evidence) return `${confidence} · ${evidence} · ${similarity}`;
+  if (candidateIsThirdParty(candidate, sourceRepo, renamedRepo)) return `${confidence} · ${similarity}`;
+  return `${confidence} · ${similarity} · ${matchReasonLabel(candidate?.matchReason)}`;
 }
 
 export function similarityText(candidate) {

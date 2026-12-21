@@ -2,7 +2,7 @@ import { renderSkillMarkdown } from './markdown.js';
 import { mountAddView } from './add.js';
 import { hasDiffStats, recentCommitSubjects, whyCareHeadline } from './whycare.js';
 import { confirmMatchesSkillId, removeExplainText, removePrBody, removeSkillId } from './remove.js';
-import { candidateIsThirdParty, candidateQuietLine, focusPickedReattachRadio, gonePanelNote, goneReasonLabel, goneStatusText, isReattachRadioMoveKey, isReattachRadioPickKey, nextReattachRadioIndex, REATTACH_RADIO_GROUP_LABEL, reattachExplainText, reattachPrBody, reattachRadioChecked, reattachRadioTabIndex, thirdPartyLabel, visibleReattachCandidates } from './reattach.js';
+import { candidateQuietLine, focusPickedReattachRadio, gonePanelNote, goneReasonLabel, goneStatusText, isReattachRadioMoveKey, isReattachRadioPickKey, nextReattachRadioIndex, REATTACH_RADIO_GROUP_LABEL, reattachExplainText, reattachPrBody, reattachRadioChecked, reattachRadioTabIndex, visibleReattachCandidates } from './reattach.js';
 import { bulkUpdateExplain, bulkUpdatePrBody, combinedDiffSummary, combinedDiffSummaryText } from './bulk.js';
 
 const STATUS_ORDER = ['update_available', 'source_gone', 'up_to_date', 'local_only'];
@@ -634,6 +634,7 @@ function renderPanel() {
   left.append(el('span', '', `status-dot ${DOT[skill.status]}`), document.createTextNode(STATUS_LABEL[skill.status]));
   if (skill.status === 'update_available' && skill.daysBehind != null) left.append(el('span', ` · ${skill.daysBehind}d behind`, 'p-status-muted'));
   if (skill.status === 'source_gone') left.append(el('span', ` · ${goneStatusText(skill, knownCandidates(skill))}`, 'p-status-muted'));
+  if (skill.status === 'local_only') left.append(el('span', ' · No upstream source', 'p-status-muted'));
   if (skill.status === 'up_to_date' && skill.source?.pinnedAt) {
     const days = Math.max(0, Math.floor((Date.now() - Date.parse(skill.source.pinnedAt)) / 86400000));
     left.append(el('span', ` · pinned ${days} days ago`, 'p-status-muted'));
@@ -843,10 +844,7 @@ function renderReattachSection(skill) {
     loc.append(el('span', candidate.repo, 'meta-mono'), el('span', candidate.path || '/', 'meta-mono'));
     top.append(loc);
     body.append(top);
-    body.append(el('p', candidateQuietLine(candidate, skill.source?.repo, skill.staleness?.suggestedRepo), 'reattach-meta'));
-    if (candidateIsThirdParty(candidate, skill.source?.repo, skill.staleness?.suggestedRepo)) {
-      body.append(el('p', thirdPartyLabel((candidate.repo || '').split('/')[0]), 'reattach-third-party'));
-    }
+    body.append(el('p', candidateQuietLine(candidate, skill.source?.repo, skill.staleness?.suggestedRepo, skill.folder), 'reattach-meta'));
     if (candidate.diffPreview) {
       const details = document.createElement('details');
       details.className = 'reattach-diff';

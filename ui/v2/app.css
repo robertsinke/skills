@@ -716,8 +716,8 @@ button, input, select { font-family: inherit; font-size: inherit; color: inherit
 
 .skills-grid .cell-check { opacity: 0; }
 .skill-row:hover .cell-check,
+.skill-row:focus .cell-check,
 .skill-row:focus-within .cell-check,
-.skill-row.is-updatable .cell-check,
 .skills-grid.with-select .cell-check,
 .grid-head .cell-check { opacity: 1; }
 .skills-grid:not(.with-select) .grid-head .cell-check { opacity: 0; }
@@ -898,7 +898,6 @@ details.details-native summary::-webkit-details-marker { display: none; }
 .reattach-loc { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .reattach-loc .meta-mono { font-family: var(--font-mono); font-size: 12px; color: var(--inhouse-grey-500); }
 .reattach-meta { margin: 6px 0 0 0; font-size: 12px; color: var(--inhouse-grey-500); }
-.reattach-third-party { margin: 6px 0 0 0; font-size: 12px; color: #AE6A50; }
 .reattach-diff { margin-top: 8px; }
 .reattach-diff summary { cursor: pointer; font-size: 12px; font-weight: 500; color: var(--inhouse-blue); }
 .reattach-confirm {
@@ -907,7 +906,7 @@ details.details-native summary::-webkit-details-marker { display: none; }
 }
 .reattach-confirm-copy { margin: 0 0 10px 0; font-size: 12.5px; line-height: 1.5; color: var(--inhouse-carbon); }
 .reattach-confirm-foot { display: flex; justify-content: flex-end; gap: 8px; }
-.reattach-confirm-error { margin: 0 0 10px 0; font-size: 12.5px; color: #8C4F37; }
+.reattach-confirm-error { margin: 0 0 10px 0; font-size: 12.5px; color: #6E7180; }
 .reattach-confirm-retry { background: none; border: 0; padding: 0; color: var(--inhouse-blue); cursor: pointer; font-size: 12.5px; }
 .reattach-confirm-error-text { display: block; margin-top: 4px; color: var(--inhouse-grey-500); }
 .reattach-confirm-success { margin: 0; font-size: 12.5px; }
