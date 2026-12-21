@@ -13,7 +13,7 @@ WORKDIR /app
 COPY --from=build /app/node_modules ./node_modules
 COPY --from=build /app/dist ./dist
 COPY --from=build /app/build-ui ./ui
-COPY package.json catalog.ts.yaml ./
+COPY package.json catalog.ts.yaml skill-sources.json ./
 COPY skills ./skills
 COPY scripts/docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
 RUN chmod +x /usr/local/bin/docker-entrypoint.sh

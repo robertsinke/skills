@@ -6,7 +6,7 @@ import type { Config } from './config.js';
 import { GitHub, buildPreview } from './github.js';
 import type { Library } from './library.js';
 import { DEFAULT_BASE, DEFAULT_REPO, createPullRequest, validatePrRequest } from './pr.js';
-import { checkUpdates, detachPr, editPr, getSource, idFrom, removePr, updatePr } from './manage.js';
+import { checkUpdates, detachPr, editPr, getSource, idFrom, removePr, updatePr, validateSources } from './manage.js';
 import { buildSkillsV2 } from './skillsV2.js';
 import { MAX_UPLOAD_BODY, previewUpload, uploadPr } from './upload.js';
 import type { StalenessReport } from './staleness.js';
@@ -20,11 +20,18 @@ const JSON_TYPE = 'application/json; charset=utf-8';
 
 export const isApiPath = (path: string): boolean => path === '/api/scans' || path === '/api/staleness' || path === '/api/usage' || path === '/api/v2/skills' || path.startsWith('/api/github/') || path.startsWith('/api/skillssh/') || path.startsWith('/api/upload/') || /^\/api\/skills\/[a-z0-9_-]+\/source$/.test(path) || /^\/api\/skills\/[a-z0-9][a-z0-9_-]{0,63}\/file$/.test(path);
 
-function diskSources(catalogFile: string): Record<string, unknown> {
+let diskSourcesWarned = false;
+
+export function diskSources(catalogFile: string): Record<string, unknown> {
+  const path = join(dirname(catalogFile), 'skill-sources.json');
   try {
-    const value: unknown = JSON.parse(readFileSync(join(dirname(catalogFile), 'skill-sources.json'), 'utf8'));
-    return value !== null && typeof value === 'object' && !Array.isArray(value) ? value as Record<string, unknown> : {};
-  } catch {
+    return validateSources(JSON.parse(readFileSync(path, 'utf8')));
+  } catch (exc) {
+    if (!diskSourcesWarned) {
+      diskSourcesWarned = true;
+      const detail = exc instanceof Error ? exc.message : String(exc);
+      console.warn(`WARN: could not load ${path}: ${detail}`);
+    }
     return {};
   }
 }
