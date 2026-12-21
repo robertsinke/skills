@@ -46,16 +46,29 @@ export interface ReattachSearchContext {
   resolveRepo: (repo: string) => Promise<{ liveRepo: string; defaultBranch: string } | undefined>;
   commitSha: (repo: string, ref: string) => Promise<string>;
   tree: (repo: string, sha: string) => Promise<{ items: { path: string; type: string }[]; truncated: boolean }>;
+  renameLookups: Map<string, RenameLookupRecord>;
 }
 
 const CACHE_TTL_MS = 60 * 60 * 1000;
 const CACHE_MAX = 200;
 const DIFF_CHAR_CAP = 8000;
 const DIFF_LINE_CAP = 120;
-const SAME_REPO_SCAN = 25;
+const SAME_REPO_SCAN = 80;
 const RAW_CONCURRENCY = 6;
 const SKILLS_SH_LIMIT = 10;
+const BODY_SIMILARITY_MIN = 0.75;
+const RENAME_COMMIT_LIST = 8;
+const RENAME_COMMIT_DETAILS = 4;
+const RENAME_CHAIN_HOPS = 4;
+export const CANDIDATE_RULES_VERSION = 2;
 const REPO_RE = /^[A-Za-z0-9_-][A-Za-z0-9_.-]*\/(?!\.{1,2}$)[A-Za-z0-9_.-]+$/;
+
+export interface RenameLookupRecord {
+  fromPath: string;
+  toPath: string | null;
+  sha?: string;
+  checkedAt: string;
+}
 
 interface CacheEntry { expiresAt: number; value: ReattachLookupResult }
 const cache = new Map<string, CacheEntry>();
@@ -136,6 +149,232 @@ function stripFrontmatter(md: string): string {
   if (!md.startsWith('---')) return md;
   const end = md.indexOf('\n---', 3);
   return end === -1 ? md : md.slice(end + 4);
+}
+
+export function normalizeSkillName(value: string): string {
+  return value.toLowerCase().replace(/[^a-z0-9]+/g, '');
+}
+
+function stemSkillName(value: string): string {
+  let stemmed = normalizeSkillName(value);
+  for (const suffix of ['ingly', 'ing', 'tion', 'sion', 'ment', 'ness', 'edly', 'ed', 'es']) {
+    if (stemmed.endsWith(suffix) && stemmed.length - suffix.length >= 4) {
+      stemmed = stemmed.slice(0, -suffix.length);
+      break;
+    }
+  }
+  return stemmed;
+}
+
+function stemsEqual(a: string, b: string): boolean {
+  if (a === b) return true;
+  return a + 'e' === b || b + 'e' === a;
+}
+
+function tokenStems(value: string): string[] {
+  return value.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean).map(stemSkillName);
+}
+
+function levenshtein(a: string, b: string): number {
+  if (a === b) return 0;
+  if (!a.length) return b.length;
+  if (!b.length) return a.length;
+  const prev = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) {
+    let diag = prev[0]!;
+    prev[0] = i;
+    for (let j = 1; j <= b.length; j++) {
+      const nextDiag = prev[j]!;
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+      prev[j] = Math.min(prev[j]! + 1, prev[j - 1]! + 1, diag + cost);
+      diag = nextDiag;
+    }
+  }
+  return prev[b.length]!;
+}
+
+export function skillNamesMatch(a: string, b: string): boolean {
+  if (!a || !b) return false;
+  if (a.toLowerCase() === b.toLowerCase()) return true;
+  const left = normalizeSkillName(a);
+  const right = normalizeSkillName(b);
+  return !!left && left === right;
+}
+
+export function folderNamesAreCloseVariants(a: string, b: string): boolean {
+  if (skillNamesMatch(a, b)) return true;
+  const left = normalizeSkillName(a);
+  const right = normalizeSkillName(b);
+  if (!left || !right) return false;
+  const shorter = left.length <= right.length ? left : right;
+  const longer = left.length <= right.length ? right : left;
+  if (shorter.length >= 5 && longer.startsWith(shorter)) return true;
+  const leftStems = tokenStems(a);
+  const rightStems = tokenStems(b);
+  const shorterStems = leftStems.length <= rightStems.length ? leftStems : rightStems;
+  const longerStems = leftStems.length <= rightStems.length ? rightStems : leftStems;
+  if (shorterStems.length && shorterStems.every((stem, i) => stem.length >= 4 && stemsEqual(stem, longerStems[i] ?? ''))) return true;
+  return Math.min(left.length, right.length) >= 6 && levenshtein(left, right) <= 2;
+}
+
+function frontmatterName(md: string): string {
+  const name = parseFrontmatter(md).name;
+  return typeof name === 'string' ? name : '';
+}
+
+function folderOf(path: string): string {
+  return path.split('/').filter(Boolean).at(-1) ?? path;
+}
+
+export function bodySimilarity(localMd: string, candidateMd: string): number {
+  if (localMd === candidateMd) return 1;
+  return jaccard(tokens(stripFrontmatter(localMd)), tokens(stripFrontmatter(candidateMd)));
+}
+
+export interface CandidateEvidence {
+  nameMatch: boolean;
+  closeVariant: boolean;
+  bodyScore: number;
+  historyRename: boolean;
+  identical: boolean;
+}
+
+export function candidateEvidence(opts: {
+  skillId: string;
+  sourcePath: string;
+  localMd: string;
+  candidatePath: string;
+  candidateMd: string;
+  historyPath?: string | null;
+}): CandidateEvidence {
+  const localName = frontmatterName(opts.localMd) || opts.skillId;
+  const candidateName = frontmatterName(opts.candidateMd) || folderOf(opts.candidatePath);
+  const sourceFolder = folderOf(opts.sourcePath) || opts.skillId;
+  const candidateFolder = folderOf(opts.candidatePath);
+  const nameMatch = skillNamesMatch(localName, candidateName)
+    || skillNamesMatch(opts.skillId, candidateFolder)
+    || skillNamesMatch(sourceFolder, candidateFolder)
+    || skillNamesMatch(opts.skillId, candidateName);
+  const closeVariant = !nameMatch && (
+    folderNamesAreCloseVariants(sourceFolder, candidateFolder)
+    || folderNamesAreCloseVariants(opts.skillId, candidateFolder)
+    || folderNamesAreCloseVariants(localName, candidateName)
+    || folderNamesAreCloseVariants(localName, candidateFolder)
+  );
+  const bodyScore = bodySimilarity(opts.localMd, opts.candidateMd);
+  const historyRename = !!opts.historyPath && (opts.candidatePath === opts.historyPath || candidateFolder === folderOf(opts.historyPath));
+  return { nameMatch, closeVariant, bodyScore, historyRename, identical: opts.localMd === opts.candidateMd };
+}
+
+export function sameOwnerCandidateQualifies(evidence: CandidateEvidence, historyOnlyAllowed: boolean): boolean {
+  if (evidence.nameMatch || evidence.closeVariant || evidence.identical || evidence.bodyScore >= BODY_SIMILARITY_MIN) return true;
+  return historyOnlyAllowed && evidence.historyRename;
+}
+
+export function matchReasonForEvidence(opts: {
+  evidence: CandidateEvidence;
+  sameRepo: boolean;
+  renamedRepo: boolean;
+  moved: boolean;
+}): string {
+  if (opts.renamedRepo) return 'repo_renamed';
+  if (!opts.sameRepo) return 'skills_sh';
+  if (opts.moved) return 'same_repo_moved';
+  const similarEnough = opts.evidence.identical || opts.evidence.bodyScore >= BODY_SIMILARITY_MIN;
+  if (opts.evidence.historyRename || (opts.evidence.nameMatch && similarEnough)) return 'same_repo_renamed';
+  if (opts.evidence.nameMatch) return 'same_repo_same_name';
+  if (opts.evidence.closeVariant) return 'same_repo_similar_name';
+  return 'same_repo_similar';
+}
+
+interface GitHubCommitListItem { sha?: string }
+interface GitHubCommitFile { filename?: string; previous_filename?: string; status?: string }
+interface GitHubCommitDetail { sha?: string; files?: GitHubCommitFile[] }
+
+function skillDirFromFile(filename: string): string | undefined {
+  if (filename === 'SKILL.md') return '';
+  if (filename.endsWith('/SKILL.md')) return filename.slice(0, -'/SKILL.md'.length);
+  const parts = filename.split('/').filter(Boolean);
+  if (parts.length >= 2) return parts.slice(0, -1).join('/');
+  return undefined;
+}
+
+function pathTouchesSkill(filename: string | undefined, skillPath: string): boolean {
+  if (!filename) return false;
+  if (!skillPath) return filename === 'SKILL.md' || !filename.includes('/');
+  return filename === skillPath || filename.startsWith(`${skillPath}/`);
+}
+
+async function lookupFolderRename(opts: {
+  gh: GitHub;
+  repo: string;
+  fromPath: string;
+  currentDirs: readonly string[];
+  previous?: RenameLookupRecord;
+  nowIso: string;
+}): Promise<RenameLookupRecord> {
+  if (opts.previous && opts.previous.fromPath === opts.fromPath) {
+    const checked = Date.parse(opts.previous.checkedAt);
+    const fresh = Number.isFinite(checked) && Date.parse(opts.nowIso) - checked < 7 * 24 * 60 * 60 * 1000;
+    const targetStillThere = !opts.previous.toPath || opts.currentDirs.includes(opts.previous.toPath);
+    if (fresh && targetStillThere) return opts.previous;
+  }
+  const current = new Set(opts.currentDirs);
+  const record: RenameLookupRecord = { fromPath: opts.fromPath, toPath: null, checkedAt: opts.nowIso };
+  let path = opts.fromPath;
+  let detailsLeft = RENAME_COMMIT_DETAILS;
+  for (let hop = 0; hop < RENAME_CHAIN_HOPS; hop++) {
+    let commits: GitHubCommitListItem[] = [];
+    try {
+      commits = await opts.gh.api<GitHubCommitListItem[]>(
+        `/repos/${opts.repo}/commits?path=${encodeURIComponent(path)}&per_page=${RENAME_COMMIT_LIST}`,
+        'Skill path history',
+      );
+    } catch {
+      break;
+    }
+    let nextPath: string | undefined;
+    for (const item of commits) {
+      if (!item.sha || detailsLeft <= 0) break;
+      detailsLeft -= 1;
+      let detail: GitHubCommitDetail;
+      try {
+        detail = await opts.gh.api<GitHubCommitDetail>(`/repos/${opts.repo}/commits/${item.sha}`, 'Skill rename commit');
+      } catch {
+        continue;
+      }
+      const files = detail.files ?? [];
+      const renamed = files.find((file) => file.status === 'renamed' && pathTouchesSkill(file.previous_filename, path) && typeof file.filename === 'string');
+      if (renamed?.filename) {
+        const dir = skillDirFromFile(renamed.filename);
+        if (dir !== undefined && dir !== path) {
+          nextPath = dir;
+          record.sha = item.sha;
+          break;
+        }
+      }
+      const removed = files.some((file) => file.status === 'removed' && pathTouchesSkill(file.filename, path) && (file.filename === `${path}/SKILL.md` || file.filename === 'SKILL.md' || file.filename === path));
+      if (removed) {
+        const added = [...new Set(files
+          .filter((file) => file.status === 'added' && typeof file.filename === 'string' && file.filename.endsWith('SKILL.md'))
+          .map((file) => skillDirFromFile(file.filename!))
+          .filter((dir): dir is string => dir !== undefined && dir !== path))];
+        if (added.length === 1) {
+          nextPath = added[0];
+          record.sha = item.sha;
+          break;
+        }
+      }
+    }
+    if (!nextPath) break;
+    path = nextPath;
+    if (current.has(path)) {
+      record.toPath = path;
+      return record;
+    }
+  }
+  if (current.has(path) && path !== opts.fromPath) record.toPath = path;
+  return record;
 }
 
 export interface ScoreInput {
@@ -274,6 +513,7 @@ export function createReattachSearchContext(gh: GitHub, _doFetch: typeof fetch):
       }
       return pending;
     },
+    renameLookups: new Map<string, RenameLookupRecord>(),
   };
 }
 
@@ -297,6 +537,7 @@ function buildCandidate(opts: {
   renamedRepo?: string;
   localMd: string;
   hit: RawHit;
+  historyPath?: string | null;
 }): ReattachCandidate {
   const scored = scoreReattachCandidate({
     skillId: opts.skillId,
@@ -307,6 +548,25 @@ function buildCandidate(opts: {
     candidatePath: opts.hit.path,
     candidateMd: opts.hit.md,
   });
+  const evidence = candidateEvidence({
+    skillId: opts.skillId,
+    sourcePath: opts.source.path,
+    localMd: opts.localMd,
+    candidatePath: opts.hit.path,
+    candidateMd: opts.hit.md,
+    historyPath: opts.historyPath,
+  });
+  const moved = scored.sameRepo
+    && opts.hit.path !== opts.source.path
+    && (skillNamesMatch(folderOf(opts.hit.path), folderOf(opts.source.path) || opts.skillId) || skillNamesMatch(folderOf(opts.hit.path), opts.skillId));
+  const matchReason = scored.sameOwner
+    ? matchReasonForEvidence({
+      evidence,
+      sameRepo: scored.sameRepo,
+      renamedRepo: !!opts.renamedRepo && sameText(opts.hit.repo, opts.renamedRepo) && !sameText(opts.source.repo, opts.renamedRepo),
+      moved: !!moved && !evidence.historyRename,
+    })
+    : (opts.hit.matchReason === 'skills_sh' || !scored.sameOwner ? 'skills_sh' : opts.hit.matchReason);
   const confidence = confidenceFor({ sameOwner: scored.sameOwner, sameRepo: scored.sameRepo, identical: scored.identical, score: scored.score });
   const encoder = new TextEncoder();
   const rawDiff = unifiedDiff('SKILL.md', encoder.encode(opts.localMd), encoder.encode(opts.hit.md)) ?? '';
@@ -318,7 +578,7 @@ function buildCandidate(opts: {
     ref: opts.hit.ref,
     score: scored.score,
     confidence,
-    matchReason: opts.hit.matchReason,
+    matchReason: thirdParty ? (opts.hit.matchReason || 'skills_sh') : matchReason,
     sameRepo: scored.sameRepo,
     sameOwner: scored.sameOwner,
     thirdParty,
@@ -327,6 +587,36 @@ function buildCandidate(opts: {
     diffTruncated: capped.truncated,
     identical: scored.identical,
   };
+}
+
+function candidateAllowed(opts: {
+  skillId: string;
+  source: Source;
+  renamedRepo?: string;
+  localMd: string;
+  hit: RawHit;
+  historyPath?: string | null;
+  historyOnlyAllowed: boolean;
+}): boolean {
+  const scored = scoreReattachCandidate({
+    skillId: opts.skillId,
+    sourceRepo: opts.source.repo,
+    ...(opts.renamedRepo ? { renamedRepo: opts.renamedRepo } : {}),
+    localMd: opts.localMd,
+    candidateRepo: opts.hit.repo,
+    candidatePath: opts.hit.path,
+    candidateMd: opts.hit.md,
+  });
+  if (!scored.sameOwner) return true;
+  const evidence = candidateEvidence({
+    skillId: opts.skillId,
+    sourcePath: opts.source.path,
+    localMd: opts.localMd,
+    candidatePath: opts.hit.path,
+    candidateMd: opts.hit.md,
+    historyPath: opts.historyPath,
+  });
+  return sameOwnerCandidateQualifies(evidence, opts.historyOnlyAllowed);
 }
 
 async function discoverHits(opts: {
@@ -338,13 +628,15 @@ async function discoverHits(opts: {
   doFetch: typeof fetch;
   report?: StalenessReport | null;
   context?: ReattachSearchContext;
-}): Promise<{ hits: RawHit[]; renamedRepo?: string }> {
+  nowIso?: string;
+}): Promise<{ hits: RawHit[]; renamedRepo?: string; historyPath?: string | null; renameLookup?: RenameLookupRecord }> {
   const stale = opts.report?.skills[opts.folder];
   const context = opts.context ?? createReattachSearchContext(opts.gh, opts.doFetch);
   const resolved = await context.resolveRepo(opts.source.repo);
   const liveRepo = resolved?.liveRepo ?? opts.source.repo;
   const renamedRepo = resolved && !sameText(liveRepo, opts.source.repo) ? liveRepo : (typeof stale?.suggestedRepo === 'string' ? stale.suggestedRepo : undefined);
   const ref = opts.source.ref === 'HEAD' ? (resolved?.defaultBranch ?? 'HEAD') : opts.source.ref;
+  const nowIso = opts.nowIso ?? new Date().toISOString();
 
   const hits: RawHit[] = [];
   const seen = new Set<string>();
@@ -355,42 +647,53 @@ async function discoverHits(opts: {
     hits.push(hit);
   };
 
-  let exactSameRepo = false;
+  let historyPath: string | null | undefined;
+  let renameLookup: RenameLookupRecord | undefined;
   if (resolved) {
     try {
       const sha = await context.commitSha(liveRepo, ref);
       const tree = await context.tree(liveRepo, sha);
       if (!tree.truncated) {
         const dirs = findSkillDirs(tree.items, '');
-        const wanted = new Set([opts.skillId.toLowerCase(), (opts.source.path.split('/').filter(Boolean).at(-1) ?? '').toLowerCase()].filter(Boolean));
-        const exact = dirs.filter((dir) => dir !== opts.source.path && wanted.has((dir.split('/').filter(Boolean).at(-1) ?? dir).toLowerCase()));
-        const matchReason = renamedRepo ? 'repo_renamed' : 'same_repo_moved';
-        const fetched = await pool(exact.slice(0, 5), RAW_CONCURRENCY, async (dir) => {
-          const md = await fetchRawSkillMd(opts.doFetch, liveRepo, sha, dir);
-          return md ? { repo: liveRepo, path: dir, ref, md, matchReason } : undefined;
+        const cacheKey = `${liveRepo.toLowerCase()}::${opts.source.path}`;
+        const cached = context.renameLookups.get(cacheKey) ?? (stale?.renameLookup && stale.renameLookup.fromPath === opts.source.path ? stale.renameLookup : undefined);
+        renameLookup = await lookupFolderRename({
+          gh: opts.gh,
+          repo: liveRepo,
+          fromPath: opts.source.path,
+          currentDirs: dirs,
+          ...(cached ? { previous: cached } : {}),
+          nowIso,
         });
-        for (const hit of fetched) if (hit) { remember(hit); exactSameRepo = true; }
-
-        if (!exactSameRepo) {
-          const others = dirs.filter((dir) => dir !== opts.source.path).slice(0, SAME_REPO_SCAN);
-          const scanned = await pool(others, RAW_CONCURRENCY, async (dir) => {
-            const md = await fetchRawSkillMd(opts.doFetch, liveRepo, sha, dir);
-            if (!md) return undefined;
-            const scored = scoreReattachCandidate({
-              skillId: opts.skillId,
-              sourceRepo: opts.source.repo,
-              ...(renamedRepo ? { renamedRepo } : {}),
-              localMd: opts.localMd,
-              candidateRepo: liveRepo,
-              candidatePath: dir,
-              candidateMd: md,
-            });
-            if (scored.identical || scored.score >= 0.45) {
-              return { repo: liveRepo, path: dir, ref, md, matchReason: 'same_repo_renamed' } satisfies RawHit;
-            }
-            return undefined;
-          });
-          for (const hit of scanned) if (hit) remember(hit);
+        context.renameLookups.set(cacheKey, renameLookup);
+        historyPath = renameLookup.toPath;
+        const others = dirs.filter((dir) => dir !== opts.source.path).slice(0, SAME_REPO_SCAN);
+        const scanned = await pool(others, RAW_CONCURRENCY, async (dir) => {
+          const md = await fetchRawSkillMd(opts.doFetch, liveRepo, sha, dir);
+          if (!md) return undefined;
+          return { repo: liveRepo, path: dir, ref, md, matchReason: renamedRepo ? 'repo_renamed' : 'same_repo_moved' } satisfies RawHit;
+        });
+        const fetched = scanned.filter((hit): hit is RawHit => !!hit);
+        const preliminary = fetched.filter((hit) => candidateAllowed({
+          skillId: opts.skillId,
+          source: opts.source,
+          ...(renamedRepo ? { renamedRepo } : {}),
+          localMd: opts.localMd,
+          hit,
+          historyPath,
+          historyOnlyAllowed: false,
+        }));
+        const historyOnlyAllowed = preliminary.length === 0;
+        for (const hit of fetched) {
+          if (candidateAllowed({
+            skillId: opts.skillId,
+            source: opts.source,
+            ...(renamedRepo ? { renamedRepo } : {}),
+            localMd: opts.localMd,
+            hit,
+            historyPath,
+            historyOnlyAllowed,
+          })) remember(hit);
         }
       }
     } catch { /* same-repo lookup is best effort */ }
@@ -411,11 +714,23 @@ async function discoverHits(opts: {
         }
         return undefined;
       });
-      for (const hit of fetched) if (hit) remember(hit);
+      const sameOwnerQualified = hits.some((hit) => isSameOwner(hit.repo, opts.source.repo, renamedRepo));
+      for (const hit of fetched) {
+        if (!hit) continue;
+        if (candidateAllowed({
+          skillId: opts.skillId,
+          source: opts.source,
+          ...(renamedRepo ? { renamedRepo } : {}),
+          localMd: opts.localMd,
+          hit,
+          historyPath,
+          historyOnlyAllowed: !sameOwnerQualified,
+        })) remember(hit);
+      }
     }
   } catch { /* skills.sh is best effort */ }
 
-  return { hits, ...(renamedRepo ? { renamedRepo } : {}) };
+  return { hits, ...(renamedRepo ? { renamedRepo } : {}), historyPath, ...(renameLookup ? { renameLookup } : {}) };
 }
 
 export async function searchReattachCandidates(opts: {
@@ -427,13 +742,36 @@ export async function searchReattachCandidates(opts: {
   doFetch: typeof fetch;
   report?: StalenessReport | null;
   context?: ReattachSearchContext;
+  nowIso?: string;
 }): Promise<CompactReattachCandidate[]> {
-  const { hits, renamedRepo } = await discoverHits(opts);
+  const { hits, renamedRepo, historyPath } = await discoverHits(opts);
   return hits
-    .map((hit) => buildCandidate({ skillId: opts.skillId, source: opts.source, ...(renamedRepo ? { renamedRepo } : {}), localMd: opts.localMd, hit }))
+    .map((hit) => buildCandidate({ skillId: opts.skillId, source: opts.source, ...(renamedRepo ? { renamedRepo } : {}), localMd: opts.localMd, hit, historyPath }))
     .sort(compareCandidates)
     .slice(0, 5)
     .map(compactCandidate);
+}
+
+export async function searchReattachResult(opts: {
+  skillId: string;
+  folder: string;
+  source: Source;
+  localMd: string;
+  gh: GitHub;
+  doFetch: typeof fetch;
+  report?: StalenessReport | null;
+  context?: ReattachSearchContext;
+  nowIso?: string;
+}): Promise<{ candidates: CompactReattachCandidate[]; renameLookup?: RenameLookupRecord }> {
+  const discovered = await discoverHits(opts);
+  return {
+    candidates: discovered.hits
+      .map((hit) => buildCandidate({ skillId: opts.skillId, source: opts.source, ...(discovered.renamedRepo ? { renamedRepo: discovered.renamedRepo } : {}), localMd: opts.localMd, hit, historyPath: discovered.historyPath }))
+      .sort(compareCandidates)
+      .slice(0, 5)
+      .map(compactCandidate),
+    ...(discovered.renameLookup ? { renameLookup: discovered.renameLookup } : {}),
+  };
 }
 
 async function hydrateCompact(opts: {
@@ -443,31 +781,39 @@ async function hydrateCompact(opts: {
   doFetch: typeof fetch;
   compact: CompactReattachCandidate;
   renamedRepo?: string;
-}): Promise<ReattachCandidate> {
+  historyPath?: string | null;
+}): Promise<{ candidate: ReattachCandidate; md: string }> {
   const md = await fetchRawSkillMd(opts.doFetch, opts.compact.repo, opts.compact.ref || 'HEAD', opts.compact.path) ?? '';
   if (md) {
-    return buildCandidate({
-      skillId: opts.skillId,
-      source: opts.source,
-      ...(opts.renamedRepo ? { renamedRepo: opts.renamedRepo } : {}),
-      localMd: opts.localMd,
-      hit: { repo: opts.compact.repo, path: opts.compact.path, ref: opts.compact.ref, md, matchReason: opts.compact.matchReason },
-    });
+    return {
+      md,
+      candidate: buildCandidate({
+        skillId: opts.skillId,
+        source: opts.source,
+        ...(opts.renamedRepo ? { renamedRepo: opts.renamedRepo } : {}),
+        localMd: opts.localMd,
+        hit: { repo: opts.compact.repo, path: opts.compact.path, ref: opts.compact.ref, md, matchReason: opts.compact.matchReason },
+        historyPath: opts.historyPath,
+      }),
+    };
   }
   return {
-    repo: opts.compact.repo,
-    path: opts.compact.path,
-    ref: opts.compact.ref,
-    score: opts.compact.score,
-    confidence: opts.compact.confidence,
-    matchReason: opts.compact.matchReason,
-    sameRepo: opts.compact.sameRepo,
-    sameOwner: opts.compact.sameOwner,
-    thirdParty: !opts.compact.sameOwner,
-    ...(opts.compact.thirdPartyLabel ? { authorNote: opts.compact.thirdPartyLabel } : {}),
-    diffPreview: '',
-    diffTruncated: false,
-    identical: false,
+    md,
+    candidate: {
+      repo: opts.compact.repo,
+      path: opts.compact.path,
+      ref: opts.compact.ref,
+      score: opts.compact.score,
+      confidence: opts.compact.confidence,
+      matchReason: opts.compact.matchReason,
+      sameRepo: opts.compact.sameRepo,
+      sameOwner: opts.compact.sameOwner,
+      thirdParty: !opts.compact.sameOwner,
+      ...(opts.compact.thirdPartyLabel ? { authorNote: opts.compact.thirdPartyLabel } : {}),
+      diffPreview: '',
+      diffTruncated: false,
+      identical: false,
+    },
   };
 }
 
@@ -492,6 +838,7 @@ export async function lookupReattachCandidates(opts: {
 
   let candidates: ReattachCandidate[];
   if (Array.isArray(stale?.reattachCandidates)) {
+    const historyPath = stale.renameLookup?.toPath;
     const hydrated = await pool(stale.reattachCandidates.slice(0, 5), RAW_CONCURRENCY, (compact) => hydrateCompact({
       skillId: opts.skillId,
       source: opts.source,
@@ -499,12 +846,34 @@ export async function lookupReattachCandidates(opts: {
       doFetch: opts.doFetch,
       compact,
       ...(renamedRepo ? { renamedRepo } : {}),
+      historyPath,
     }));
-    candidates = hydrated.sort(compareCandidates);
+    const qualifiedWithoutHistory = hydrated.filter(({ candidate, md }) => candidateAllowed({
+      skillId: opts.skillId,
+      source: opts.source,
+      ...(renamedRepo ? { renamedRepo } : {}),
+      localMd: opts.localMd,
+      hit: { repo: candidate.repo, path: candidate.path, ref: candidate.ref, md, matchReason: candidate.matchReason },
+      historyPath,
+      historyOnlyAllowed: false,
+    }));
+    const historyOnlyAllowed = !qualifiedWithoutHistory.some((item) => item.candidate.sameOwner);
+    candidates = hydrated
+      .filter(({ candidate, md }) => candidateAllowed({
+        skillId: opts.skillId,
+        source: opts.source,
+        ...(renamedRepo ? { renamedRepo } : {}),
+        localMd: opts.localMd,
+        hit: { repo: candidate.repo, path: candidate.path, ref: candidate.ref, md, matchReason: candidate.matchReason },
+        historyPath,
+        historyOnlyAllowed,
+      }))
+      .map((item) => item.candidate)
+      .sort(compareCandidates);
   } else {
     const discovered = await discoverHits(opts);
     candidates = discovered.hits
-      .map((hit) => buildCandidate({ skillId: opts.skillId, source: opts.source, ...(discovered.renamedRepo ? { renamedRepo: discovered.renamedRepo } : {}), localMd: opts.localMd, hit }))
+      .map((hit) => buildCandidate({ skillId: opts.skillId, source: opts.source, ...(discovered.renamedRepo ? { renamedRepo: discovered.renamedRepo } : {}), localMd: opts.localMd, hit, historyPath: discovered.historyPath }))
       .sort(compareCandidates)
       .slice(0, 5);
   }

@@ -26,6 +26,7 @@ let reattachExplainText: (repo: string, path: string, ref: string) => string;
 let onlyThirdPartyCopies: (candidates: unknown[], sourceRepo?: string) => boolean;
 let candidateQuietLine: (candidate: unknown, sourceRepo?: string, renamedRepo?: string) => string;
 let matchReasonLabel: (reason: string | undefined) => string;
+let focusPickedReattachRadio: (root?: Document) => Element | null;
 let reattachRadioChecked: (picked: boolean) => string;
 let reattachRadioTabIndex: (picked: boolean) => number;
 let nextReattachRadioIndex: (index: number, key: string, count: number) => number;
@@ -69,7 +70,7 @@ beforeAll(async () => {
     removeExplainText: (skillId: string) => string;
   });
   const reattachHref = new URL('../ui/v2/reattach.js', import.meta.url).href;
-  ({ goneReasonLabel, goneStatusText, thirdPartyLabel, reattachExplainText, onlyThirdPartyCopies, candidateQuietLine, matchReasonLabel, reattachRadioChecked, reattachRadioTabIndex, nextReattachRadioIndex, isReattachRadioMoveKey, isReattachRadioPickKey, REATTACH_RADIO_GROUP_LABEL } = await import(reattachHref) as {
+  ({ goneReasonLabel, goneStatusText, thirdPartyLabel, reattachExplainText, onlyThirdPartyCopies, candidateQuietLine, matchReasonLabel, reattachRadioChecked, reattachRadioTabIndex, nextReattachRadioIndex, isReattachRadioMoveKey, isReattachRadioPickKey, REATTACH_RADIO_GROUP_LABEL, focusPickedReattachRadio } = await import(reattachHref) as {
     goneReasonLabel: (reason: string | undefined, opts?: { onlyThirdParty?: boolean }) => string;
     goneStatusText: (skill: unknown, candidates?: unknown[]) => string;
     thirdPartyLabel: (owner: string) => string;
@@ -83,6 +84,7 @@ beforeAll(async () => {
     isReattachRadioMoveKey: (key: string) => boolean;
     isReattachRadioPickKey: (key: string) => boolean;
     REATTACH_RADIO_GROUP_LABEL: string;
+    focusPickedReattachRadio: (root?: Document) => Element | null;
   });
   const bulkHref = new URL('../ui/v2/bulk.js', import.meta.url).href;
   ({ bulkUpdateExplain, combinedDiffSummary, combinedDiffSummaryText, bulkUpdatePrBody } = await import(bulkHref) as {
@@ -382,6 +384,9 @@ describe('reattach helper labels', () => {
     expect(thirdPartyLabel('royalaid')).toBe('fork/copy by royalaid, not the original author');
     expect(matchReasonLabel('same_repo_moved')).toBe('moved within the same repo');
     expect(matchReasonLabel('same_repo_renamed')).toBe('renamed within the same repo');
+    expect(matchReasonLabel('same_repo_same_name')).toBe('same name in the same repo');
+    expect(matchReasonLabel('same_repo_similar_name')).toBe('similar name in the same repo');
+    expect(matchReasonLabel('same_repo_similar')).toBe('similar content in the same repo');
     expect(matchReasonLabel('repo_renamed')).toBe('found in the renamed repo');
     expect(candidateQuietLine({ repo: 'EveryInc/plugin', confidence: 'high', score: 0.81, matchReason: 'repo_renamed', sameOwner: true }, 'EveryInc/plugin')).toBe('High match · 81% similar · found in the renamed repo');
     expect(candidateQuietLine({ repo: 'EveryInc/plugin', confidence: 'high', score: 0.9, matchReason: 'same_repo_moved', sameOwner: true, sameRepo: true }, 'EveryInc/plugin')).toBe('High match · 90% similar · moved within the same repo');
@@ -427,6 +432,30 @@ describe('reattach radio helpers', () => {
     expect(nextReattachRadioIndex(0, 'ArrowDown', 0)).toBe(-1);
   });
 
+  it('moves keyboard focus to the newly picked radio card', () => {
+    const group = document.createElement('div');
+    group.id = 'reattach-radios';
+    const first = document.createElement('div');
+    first.setAttribute('role', 'radio');
+    first.setAttribute('aria-checked', 'false');
+    first.tabIndex = -1;
+    const second = document.createElement('div');
+    second.setAttribute('role', 'radio');
+    second.setAttribute('aria-checked', 'true');
+    second.tabIndex = 0;
+    group.append(first, second);
+    document.body.append(group);
+    first.focus();
+    const next = nextReattachRadioIndex(0, 'ArrowDown', 2);
+    expect(next).toBe(1);
+    first.setAttribute('aria-checked', 'false');
+    second.setAttribute('aria-checked', 'true');
+    const picked = focusPickedReattachRadio(document);
+    expect(picked).toBe(second);
+    expect(document.activeElement).toBe(second);
+    group.remove();
+  });
+
   it('wires the v2 reattach cards as a radiogroup with a preview-diff stop', () => {
     const appJs = readFileSync(resolve('ui/v2/app.js'), 'utf8');
     const css = readFileSync(resolve('ui/v2/app.css'), 'utf8');
@@ -439,6 +468,8 @@ describe('reattach radio helpers', () => {
     expect(appJs).toContain("el('span', '', 'reattach-radio')");
     expect(appJs).toContain("details.addEventListener('keydown', (event) => event.stopPropagation())");
     expect(appJs).toContain("event.target.closest('details, summary, a, button')");
+    expect(appJs).toContain('focusPickedReattachRadio()');
+    expect(appJs).toContain('if (!candidates.length) return null;');
     expect(appJs).not.toContain("role', 'button'");
     expect(appJs).not.toContain('aria-pressed');
     expect(css).toContain('.reattach-candidate:focus-visible');

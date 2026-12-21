@@ -2,7 +2,7 @@ import { renderSkillMarkdown } from './markdown.js';
 import { mountAddView } from './add.js';
 import { hasDiffStats, recentCommitSubjects, whyCareHeadline } from './whycare.js';
 import { confirmMatchesSkillId, removeExplainText, removePrBody, removeSkillId } from './remove.js';
-import { candidateIsThirdParty, candidateQuietLine, gonePanelNote, goneReasonLabel, goneStatusText, isReattachRadioMoveKey, isReattachRadioPickKey, nextReattachRadioIndex, onlyThirdPartyCopies, REATTACH_RADIO_GROUP_LABEL, reattachExplainText, reattachPrBody, reattachRadioChecked, reattachRadioTabIndex, thirdPartyLabel } from './reattach.js';
+import { candidateIsThirdParty, candidateQuietLine, focusPickedReattachRadio, gonePanelNote, goneReasonLabel, goneStatusText, isReattachRadioMoveKey, isReattachRadioPickKey, nextReattachRadioIndex, onlyThirdPartyCopies, REATTACH_RADIO_GROUP_LABEL, reattachExplainText, reattachPrBody, reattachRadioChecked, reattachRadioTabIndex, thirdPartyLabel } from './reattach.js';
 import { bulkUpdateExplain, bulkUpdatePrBody, combinedDiffSummary, combinedDiffSummaryText } from './bulk.js';
 
 const STATUS_ORDER = ['update_available', 'source_gone', 'up_to_date', 'local_only'];
@@ -705,7 +705,10 @@ function renderPanel() {
     scroll.append(care);
   }
 
-  if (skill.status === 'source_gone') scroll.append(renderReattachSection(skill));
+  if (skill.status === 'source_gone') {
+    const reattachSection = renderReattachSection(skill);
+    if (reattachSection) scroll.append(reattachSection);
+  }
 
   const article = el('article', '', 'md-body');
   const files = (detail.fileSizes || []).map((file) => file.path);
@@ -786,23 +789,13 @@ function renderPanel() {
 }
 
 function renderReattachSection(skill) {
+  const cached = state.reattachById[skill.folder];
+  const preview = knownCandidates(skill);
+  const candidates = cached?.status === 'ready' ? (cached.candidates || []) : preview;
+  if (!candidates.length) return null;
   const section = el('div', '', 'reattach-section');
   section.id = 'reattach-section';
   section.append(el('h2', 'Suggested new source', 'reattach-heading'));
-  const cached = state.reattachById[skill.folder];
-  const preview = knownCandidates(skill);
-  if ((!cached || cached.status === 'loading') && !preview.length) {
-    section.append(el('p', 'Looking up a new source...', 'muted'));
-    return section;
-  }
-  if (cached?.status === 'error' && !preview.length) {
-    section.append(el('p', cached.error || 'Could not look up a new source.', 'muted'));
-    return section;
-  }
-  const candidates = cached?.status === 'ready' ? (cached.candidates || []) : preview;
-  if (!candidates.length) {
-    section.append(el('p', 'No replacement source was found.', 'muted'));
-  }
   const selected = selectedReattachCandidate(skill, candidates);
   const group = el('div', '', 'reattach-radios');
   group.id = 'reattach-radios';
@@ -836,11 +829,13 @@ function renderReattachSection(skill) {
       if (isReattachRadioMoveKey(event.key)) {
         event.preventDefault();
         pickByIndex(nextReattachRadioIndex(index, event.key, candidates.length), true);
+        focusPickedReattachRadio();
         return;
       }
       if (isReattachRadioPickKey(event.key)) {
         event.preventDefault();
         selectTarget(true);
+        focusPickedReattachRadio();
       }
     });
     const radio = el('span', '', 'reattach-radio');
@@ -954,6 +949,7 @@ async function loadReattachCandidates(skill) {
     const data = await api(`/api/skills/${encodeURIComponent(folder)}/reattach/candidates`);
     state.reattachById[folder] = { status: 'ready', candidates: data.candidates || [], goneReason: data.goneReason, goneDetail: data.goneDetail };
     if (state.openId === skill.id) {
+      if (document.activeElement?.closest?.('#reattach-radios')) state.reattachRadioFocus = true;
       renderList();
       renderPanel();
     } else {
@@ -1072,8 +1068,7 @@ function renderRemoveConfirm(skillId) {
 function restoreReattachRadioFocus() {
   if (!state.reattachRadioFocus) return;
   state.reattachRadioFocus = false;
-  const picked = document.querySelector('#reattach-radios [role="radio"][aria-checked="true"]');
-  if (picked) picked.focus();
+  focusPickedReattachRadio();
 }
 
 function restoreRemoveFocus() {

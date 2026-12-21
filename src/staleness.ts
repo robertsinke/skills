@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { GitHub, findSkillDirs } from './github.js';
 import type { Source } from './manage.js';
-import { createReattachSearchContext, searchReattachCandidates, type CompactReattachCandidate } from './reattach.js';
+import { CANDIDATE_RULES_VERSION, createReattachSearchContext, searchReattachResult, type CompactReattachCandidate, type RenameLookupRecord } from './reattach.js';
 import { HttpError } from './skillssh.js';
 import { folderBlobs, sameFiles } from './updates.js';
 
@@ -43,6 +43,8 @@ export interface StalenessEntry {
   suggestedRepo?: string;
   reattachCandidates?: CompactReattachCandidate[];
   candidatesCheckedAt?: string;
+  candidateRules?: number;
+  renameLookup?: RenameLookupRecord;
 }
 
 export interface ComputeStalenessOptions {
@@ -279,6 +281,7 @@ function readLocalSkillMd(dir: string | undefined, id: string): string {
 
 function reuseCandidates(prev: StalenessEntry | undefined, pinnedSha: string, now: Date): CompactReattachCandidate[] | undefined {
   if (!prev || prev.pinnedSha !== pinnedSha || !Array.isArray(prev.reattachCandidates) || typeof prev.candidatesCheckedAt !== 'string') return undefined;
+  if (prev.candidateRules !== CANDIDATE_RULES_VERSION) return undefined;
   const checked = Date.parse(prev.candidatesCheckedAt);
   if (!Number.isFinite(checked) || now.getTime() - checked >= CANDIDATE_TTL_MS) return undefined;
   return prev.reattachCandidates.slice(0, 3);
@@ -366,23 +369,28 @@ export async function computeStaleness(gh: GitHub, sources: Record<string, Sourc
         if (reused) {
           entry.reattachCandidates = reused;
           entry.candidatesCheckedAt = opts.previousReport!.skills[id]!.candidatesCheckedAt;
+          entry.candidateRules = CANDIDATE_RULES_VERSION;
+          if (opts.previousReport!.skills[id]!.renameLookup) entry.renameLookup = opts.previousReport!.skills[id]!.renameLookup;
         } else {
           try {
-            const found = await searchReattachCandidates({
+            const found = await searchReattachResult({
               skillId: id,
               folder: id,
               source,
               localMd: readLocalSkillMd(opts.localSkillsDir, id),
               gh,
               doFetch: opts.doFetch ?? fetch,
-              report: { generatedAt: now.toISOString(), skills: { [id]: entry } },
+              report: { generatedAt: now.toISOString(), skills: { [id]: { ...entry, ...(opts.previousReport?.skills[id]?.renameLookup ? { renameLookup: opts.previousReport.skills[id]!.renameLookup } : {}) } } },
               context: search,
+              nowIso: now.toISOString(),
             });
-            entry.reattachCandidates = found.slice(0, 3);
+            entry.reattachCandidates = found.candidates.slice(0, 3);
+            if (found.renameLookup) entry.renameLookup = found.renameLookup;
           } catch {
             entry.reattachCandidates = [];
           }
           entry.candidatesCheckedAt = now.toISOString();
+          entry.candidateRules = CANDIDATE_RULES_VERSION;
         }
       }
     }
