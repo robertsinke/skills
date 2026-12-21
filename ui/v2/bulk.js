@@ -13,7 +13,7 @@ export function bulkUpdatePrBody(ids) {
 export function skillPinLabel(skill) {
   const from = skill?.source?.sha ? String(skill.source.sha).slice(0, 7) : 'unknown';
   const to = skill?.staleness?.upstreamSha ? String(skill.staleness.upstreamSha).slice(0, 7) : 'latest';
-  return `${from} -> ${to}`;
+  return `${from} → ${to}`;
 }
 
 export function skillHasCompleteStats(skill) {
@@ -22,10 +22,10 @@ export function skillHasCompleteStats(skill) {
 }
 
 export function skillDeltaLabel(skill) {
-  if (!skillHasCompleteStats(skill)) return '–';
+  if (!skillHasCompleteStats(skill)) return '';
   const add = skill.staleness.additions ?? 0;
   const del = skill.staleness.deletions ?? 0;
-  return `+${add} / -${del}`;
+  return `+${add} / −${del}`;
 }
 
 export function combinedDiffSummary(skills) {
@@ -58,8 +58,8 @@ export function combinedDiffSummary(skills) {
 export function combinedDiffSummaryText(summary) {
   const count = summary?.count ?? 0;
   const noun = count === 1 ? 'skill' : 'skills';
-  if (!summary?.withStats) return `${count} ${noun} to update. Diff stats unavailable.`;
+  if (!summary?.withStats) return `${count} ${noun} · Diff stats unavailable`;
   const files = summary.filesChanged ?? 0;
   const fileWord = files === 1 ? 'file' : 'files';
-  return `${count} ${noun} to update, ${files} ${fileWord} changed (+${summary.additions ?? 0} / -${summary.deletions ?? 0}).`;
+  return `${count} ${noun} · ${files} ${fileWord} changed (+${summary.additions ?? 0} / −${summary.deletions ?? 0})`;
 }
