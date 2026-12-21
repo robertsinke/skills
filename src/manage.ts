@@ -16,6 +16,21 @@ export function idFrom(body: unknown): string {
   if (typeof id !== 'string' || !folderId.test(id)) throw new HttpError(400, 'Invalid skill id.');
   return id;
 }
+export const BULK_UPDATE_LIMIT = 50;
+export function idsFrom(body: unknown): string[] {
+  const raw = object(body).ids;
+  if (!Array.isArray(raw) || raw.length === 0) throw new HttpError(400, 'ids must be a list of 1 to 50 skill ids.');
+  const ids: string[] = [];
+  const seen = new Set<string>();
+  for (const value of raw) {
+    if (typeof value !== 'string' || !folderId.test(value)) throw new HttpError(400, 'Invalid skill id.');
+    if (seen.has(value)) continue;
+    seen.add(value);
+    ids.push(value);
+  }
+  if (ids.length < 1 || ids.length > BULK_UPDATE_LIMIT) throw new HttpError(400, 'ids must be a list of 1 to 50 skill ids.');
+  return ids;
+}
 export function formatSources(sources: Sources): string {
   validateSources(sources);
   return JSON.stringify(Object.fromEntries(Object.entries(sources).sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0)), null, 2) + '\n';
@@ -135,6 +150,88 @@ export async function updatePr(ctx: PrContext, id: string, body: unknown): Promi
   sources[id] = { ...source, sha: toSha }; entries.push(blob('skill-sources.json', sorted(sources)));
   const flagged = [...compared.after].filter(([p, f]) => isScript(p, f.mode)).map(([p]) => p);
   return publish(ctx, base, `Update skill: ${id}`, entries, [`Source: https://github.com/${source.repo}/tree/${toSha}/${source.path}`, `From: ${source.sha ?? 'Unknown imported commit'}`, `To: ${toSha}`, '', 'Changed files:', ...compared.files.filter(f => f.status !== 'unchanged').map(f => `- ${f.status}: ${f.path}`), '', 'Scripts to review:', ...(flagged.length ? flagged.map(p => `- ${p}`) : ['- None']), '', 'Local changes that will be overwritten:', ...(compared.localChanges.length ? compared.localChanges.map(p => `- ${p}`) : ['- None'])].join('\n'));
+}
+
+type SkillFileChange = { path: string; status: 'added' | 'removed' | 'modified' };
+
+function localSkillChanges(local: Map<string, TreeItem>, after: Map<string, TreeItem>): SkillFileChange[] {
+  const paths = [...new Set([...local.keys(), ...after.keys()])].sort();
+  const out: SkillFileChange[] = [];
+  for (const path of paths) {
+    const a = local.get(path), b = after.get(path);
+    if (!a && b) out.push({ path, status: 'added' });
+    else if (a && !b) out.push({ path, status: 'removed' });
+    else if (!same(a, b)) out.push({ path, status: 'modified' });
+  }
+  return out;
+}
+
+function shortSha(sha: string | null | undefined): string {
+  return typeof sha === 'string' && sha.length >= 7 ? sha.slice(0, 7) : 'unknown';
+}
+
+function bulkUpdatePrBody(updated: { id: string; fromSha: string; toSha: string; files: SkillFileChange[] }[], skipped: string[]): string {
+  const lines = [
+    `Updates ${updated.length} skill${updated.length === 1 ? '' : 's'} in one pull request so files and skill-sources.json deploy together.`,
+    '',
+    '| Skill | Pin | Files |',
+    '| --- | --- | --- |',
+  ];
+  for (const row of updated) {
+    const files = row.files.length ? row.files.map(change => `${change.status} ${change.path}`).join(', ') : 'none';
+    lines.push(`| ${row.id} | ${shortSha(row.fromSha)} -> ${shortSha(row.toSha)} | ${files} |`);
+  }
+  if (skipped.length) lines.push('', `Skipped (already up to date): ${skipped.join(', ')}`);
+  return lines.join('\n');
+}
+
+async function skillUpdateEntries(ctx: PrContext, id: string, source: Source, toSha: string, compared: Awaited<ReturnType<typeof comparison>>): Promise<TreeEntry[]> {
+  const [owner, repo] = source.repo.split('/') as [string, string];
+  const entries: TreeEntry[] = [];
+  let totalBytes = 0;
+  if (compared.after.size > MAX_FILES) throw new HttpError(400, 'Upstream skill exceeds the size or file limit.');
+  for (const [path, f] of compared.after) {
+    const data = await ctx.gh.raw(owner, repo, toSha, f.path);
+    totalBytes += data.length;
+    if (totalBytes > MAX_SKILL_BYTES) throw new HttpError(400, 'Upstream skill exceeds size limit.');
+    const b = await ctx.gh.api<{ sha: string }>(`/repos/${ctx.targetRepo}/git/blobs`, 'Upload', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ content: Buffer.from(data).toString('base64'), encoding: 'base64' }) });
+    entries.push({ path: `skills/${id}/${path}`, mode: f.mode === '100755' ? '100755' : '100644', type: 'blob', sha: b.sha });
+  }
+  for (const path of compared.local.keys()) if (!compared.after.has(path)) entries.push({ path: `skills/${id}/${path}`, mode: '100644', type: 'blob', sha: null });
+  return entries;
+}
+
+/** One commit and one pull request that updates every selected skill with upstream file changes. */
+export async function bulkUpdatePr(ctx: PrContext, body: unknown): Promise<PrResult & { skipped: string[]; updated: string[] }> {
+  const ids = idsFrom(body);
+  const base = await baseState(ctx);
+  const sources = await sourcesAt(ctx, base.sha);
+  const catalog = await contents(ctx.gh, ctx.targetRepo, base.sha, CATALOG_FILE);
+  const importedAt = new Date().toISOString();
+  const entries: TreeEntry[] = [];
+  const updated: { id: string; fromSha: string; toSha: string; files: SkillFileChange[] }[] = [];
+  const skipped: string[] = [];
+  for (const id of ids) {
+    if (!hasCatalogKey(catalog, id)) throw new HttpError(404, `Skill is absent from ${CATALOG_FILE}.`);
+    const source = Object.hasOwn(sources, id) ? sources[id] : undefined;
+    if (!source) throw new HttpError(404, 'No upstream source recorded for this skill.');
+    const [owner, repo] = source.repo.split('/') as [string, string];
+    const toSha = await ctx.gh.commitSha(owner, repo, source.ref === 'HEAD' ? undefined : source.ref);
+    const compared = await comparison(ctx, id, source, base.sha, toSha);
+    const files = localSkillChanges(compared.local, compared.after);
+    if (files.length === 0) {
+      skipped.push(id);
+      continue;
+    }
+    entries.push(...await skillUpdateEntries(ctx, id, source, toSha, compared));
+    sources[id] = { ...source, sha: toSha, importedAt };
+    updated.push({ id, fromSha: source.sha, toSha, files });
+  }
+  if (updated.length === 0) throw new HttpError(400, skipped.length ? `No selected skills have updates. Already up to date: ${skipped.join(', ')}.` : 'No selected skills have updates.');
+  entries.push(blob('skill-sources.json', sorted(sources)));
+  const title = updated.length === 1 ? `Update skill: ${updated[0]!.id}` : `Update ${updated.length} skills`;
+  const result = await publish(ctx, base, title, entries, bulkUpdatePrBody(updated, skipped), 'bulk-update');
+  return { ...result, skipped, updated: updated.map(row => row.id) };
 }
 const via = (ctx: PrContext): string => ctx.requestedBy === 'MCP client' ? 'MCP' : 'the skills web UI';
 

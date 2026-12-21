@@ -37,9 +37,10 @@
         </span>
       </div>
       <div class="topbar-right" id="topbar-right">
+        <button type="button" class="select-all-updates" id="select-all-updates-btn" hidden>Select all updates</button>
         <span class="popover-anchor" id="update-all-anchor" hidden>
           <button type="button" class="update-all-link" id="update-all-btn"></button>
-          <div class="confirm-popover" id="update-all-popover" role="dialog" aria-label="Confirm update all skills" hidden></div>
+          <div class="confirm-popover confirm-bulk" id="update-all-popover" role="dialog" aria-label="Confirm update all skills" hidden></div>
         </span>
         <button type="button" class="icon-btn" id="refresh-btn" aria-label="Refresh staleness check">
           <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 8a5.5 5.5 0 1 1-1.4-3.7" fill="none" stroke="currentColor"/><path d="M13.5 2.5v2.8h-2.8" fill="none" stroke="currentColor"/></svg>
@@ -69,7 +70,7 @@
   </div>
   <div class="toast" id="toast" role="status" hidden></div>
   <div class="confirm-overlay" id="confirm-overlay" hidden>
-    <div class="confirm-popover confirm-dialog" id="bulk-confirm" role="dialog" aria-label="Confirm selected updates"></div>
+    <div class="confirm-popover confirm-dialog confirm-bulk" id="bulk-confirm" role="dialog" aria-label="Confirm selected updates"></div>
   </div>
 </body>
 </html>

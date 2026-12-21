@@ -24,6 +24,10 @@ let goneStatusText: (skill: unknown, candidates?: unknown[]) => string;
 let thirdPartyLabel: (owner: string) => string;
 let reattachExplainText: (repo: string, path: string, ref: string) => string;
 let onlyThirdPartyCopies: (candidates: unknown[], sourceRepo?: string) => boolean;
+let bulkUpdateExplain: (count: number) => string;
+let combinedDiffSummary: (skills: unknown[]) => { count: number; filesChanged: number; additions: number; deletions: number; withStats: number; rows: Array<{ id: string; pin: string; delta: string; truncated: boolean }> };
+let combinedDiffSummaryText: (summary: { count: number; filesChanged: number; additions: number; deletions: number; withStats: number }) => string;
+let bulkUpdatePrBody: (ids: string[]) => { ids: string[] };
 
 beforeAll(async () => {
   const dom = new JSDOM('<!doctype html><html><body></body></html>');
@@ -63,6 +67,13 @@ beforeAll(async () => {
     thirdPartyLabel: (owner: string) => string;
     reattachExplainText: (repo: string, path: string, ref: string) => string;
     onlyThirdPartyCopies: (candidates: unknown[], sourceRepo?: string) => boolean;
+  });
+  const bulkHref = new URL('../ui/v2/bulk.js', import.meta.url).href;
+  ({ bulkUpdateExplain, combinedDiffSummary, combinedDiffSummaryText, bulkUpdatePrBody } = await import(bulkHref) as {
+    bulkUpdateExplain: (count: number) => string;
+    combinedDiffSummary: (skills: unknown[]) => { count: number; filesChanged: number; additions: number; deletions: number; withStats: number; rows: Array<{ id: string; pin: string; delta: string; truncated: boolean }> };
+    combinedDiffSummaryText: (summary: { count: number; filesChanged: number; additions: number; deletions: number; withStats: number }) => string;
+    bulkUpdatePrBody: (ids: string[]) => { ids: string[] };
   });
   app = await startFixtureApp();
 });
@@ -110,6 +121,14 @@ describe('v2 UI serving', () => {
     expect(appJs.text).toContain("from './whycare.js'");
     expect(appJs.text).toContain("from './remove.js'");
     expect(appJs.text).toContain("from './reattach.js'");
+    expect(appJs.text).toContain("from './bulk.js'");
+    expect(appJs.text).toContain("api('/api/github/updates/bulk/pr'");
+    expect(appJs.text).toContain("api('/api/github/updates/pr'");
+    expect(appJs.text).toContain('select-all-updates-btn');
+    expect(appJs.text).toContain('bulk-confirm-submit');
+    expect(appJs.text).toContain('Open 1 update PR');
+    expect(appJs.text).toContain('Opening PR…');
+    expect(appJs.text).toContain('PR failed · ');
     expect(appJs.text).toContain('gone-reason-badge');
     expect(appJs.text).toContain('reattach-section');
     expect(appJs.text).toContain('reattach-open-btn');
@@ -174,6 +193,7 @@ describe('v2 UI serving', () => {
       ['/v2/whycare.js', 'text/javascript'],
       ['/v2/remove.js', 'text/javascript'],
       ['/v2/reattach.js', 'text/javascript'],
+      ['/v2/bulk.js', 'text/javascript'],
       ['/v2/inhouse-emblem.svg', 'image/svg+xml'],
       ['/v2/vendor/marked.esm.js', 'text/javascript'],
       ['/v2/vendor/purify.es.mjs', 'text/javascript'],
@@ -276,6 +296,31 @@ describe('why-care summary helper', () => {
     expect(whyCareSummaryText(commits, 0, 0, 0)).toBe('4 upstream commits since your pin: Keep the pin; Add note; Bump marked (#2185).');
     expect(whyCareSummaryText(commits, 0, 0, 0)).not.toMatch(/0 files|\+0 \/ -0/);
     expect(whyCareSummaryText([{ subject: 'One' }], 1, 3, 0)).toContain('1 file (+3 / -0 lines)');
+  });
+});
+
+describe('bulk update helper', () => {
+  it('formats one-PR copy and a combined diff summary with truncated dashes', () => {
+    expect(bulkUpdateExplain(3)).toBe('Opens 1 pull request updating 3 skills (files and skill-sources.json) so everything deploys in one merge.');
+    expect(bulkUpdateExplain(1)).toBe('Opens 1 pull request updating 1 skill (files and skill-sources.json) so everything deploys in one merge.');
+    expect(bulkUpdateExplain(3)).not.toMatch(/—/);
+    const skills = [
+      { id: 'alpha', folder: 'alpha', source: { sha: 'a'.repeat(40) }, staleness: { upstreamSha: 'b'.repeat(40), filesChanged: 2, additions: 6, deletions: 1 } },
+      { id: 'bulky', folder: 'bulky', source: { sha: 'c'.repeat(40) }, staleness: { upstreamSha: 'd'.repeat(40), filesChanged: 1, additions: 2, deletions: 0 } },
+      { id: 'crlf', folder: 'crlf', source: { sha: 'e'.repeat(40) }, staleness: { upstreamSha: 'f'.repeat(40), diffTruncated: true, filesChanged: 9, additions: 9, deletions: 9 } },
+    ];
+    const summary = combinedDiffSummary(skills);
+    expect(summary.count).toBe(3);
+    expect(summary.withStats).toBe(2);
+    expect(summary.filesChanged).toBe(3);
+    expect(summary.additions).toBe(8);
+    expect(summary.deletions).toBe(1);
+    expect(summary.rows.map((row) => row.id)).toEqual(['alpha', 'bulky', 'crlf']);
+    expect(summary.rows[0]).toMatchObject({ pin: 'aaaaaaa -> bbbbbbb', delta: '+6 / -1', truncated: false });
+    expect(summary.rows[2]).toMatchObject({ delta: '–', truncated: true });
+    expect(combinedDiffSummaryText(summary)).toBe('3 skills to update, 3 files changed (+8 / -1).');
+    expect(combinedDiffSummaryText(summary)).not.toMatch(/—/);
+    expect(bulkUpdatePrBody(['alpha', 'bulky'])).toEqual({ ids: ['alpha', 'bulky'] });
   });
 });
 
