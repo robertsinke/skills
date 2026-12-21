@@ -1,6 +1,11 @@
 export interface NewEntry { id: string; category: string; tags: readonly string[] }
 
 const KEY_LINE = /^ {2}("?)([^\s":#][^":]*)\1:(\s|$)/;
+export const CATEGORY_SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
+export function isCategorySlug(value: unknown): value is string {
+  return typeof value === 'string' && value.length >= 1 && value.length <= 40 && CATEGORY_SLUG.test(value);
+}
 
 export const entryLine = (e: NewEntry, eol = '\n'): string =>
   `  ${e.id}: {category: ${e.category}, tags: [${e.tags.join(', ')}]}${eol}`;
@@ -59,6 +64,38 @@ export function removeCatalogEntry(text: string, id: string): string {
   const lines = text.split(/\r?\n/);
   const { start, end } = entryBounds(lines, id);
   lines.splice(start, end - start);
+  return lines.join(eol);
+}
+
+/** Append a category to `categories:` while keeping comments, existing items, and line endings. */
+export function insertCatalogCategory(text: string, category: string): string {
+  if (!isCategorySlug(category)) throw new Error('Invalid category.');
+  const eol = text.includes('\r\n') ? '\r\n' : '\n';
+  const lines = text.split(/\r?\n/);
+  const start = lines.findIndex((l) => /^categories:\s*(?:#.*)?$/.test(l) || /^categories:\s*\[/.test(l));
+  if (start === -1) throw new Error('catalog has no top-level "categories:" section');
+  const header = lines[start]!;
+  const flow = /^categories:\s*\[(.*)\]\s*(#.*)?$/.exec(header);
+  if (flow) {
+    const items = flow[1]!.split(',').map((s) => s.trim()).filter(Boolean);
+    if (items.includes(category)) return text;
+    const comment = flow[2] ? ` ${flow[2]}` : '';
+    lines[start] = `categories: [${[...items, category].join(', ')}]${comment}`;
+    return lines.join(eol);
+  }
+  let end = lines.length;
+  const existing: string[] = [];
+  for (let i = start + 1; i < lines.length; i++) {
+    const line = lines[i]!;
+    if (/^\S/.test(line) && !line.startsWith('#')) { end = i; break; }
+    const item = /^ {2}- ([a-z0-9]+(?:-[a-z0-9]+)*)\s*(?:#.*)?$/.exec(line);
+    if (item) existing.push(item[1]!);
+    end = i + 1;
+  }
+  if (existing.includes(category)) return text;
+  let at = end;
+  while (at > start + 1 && lines[at - 1]!.trim() === '') at--;
+  lines.splice(at, 0, `  - ${category}`);
   return lines.join(eol);
 }
 

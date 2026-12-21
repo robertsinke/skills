@@ -1,5 +1,6 @@
-import { readdir, readFile, realpath, stat } from 'node:fs/promises';
+import { lstat, readdir, readFile, realpath, stat } from 'node:fs/promises';
 import { join, relative, resolve, sep } from 'node:path';
+import { HttpError } from './skillssh.js';
 import { Catalog, SKILL_FILE, SkillError, cmp, loadCatalog, pyRepr, type Entry } from './catalog.js';
 import { matchesAny } from './glob.js';
 import { parseFrontmatter } from './frontmatter.js';
@@ -83,6 +84,67 @@ export class Library {
 
   async supportingFiles(entry: Entry): Promise<string[]> {
     return (await this.allFiles(entry)).filter((f) => f !== SKILL_FILE);
+  }
+
+  /** Regular files under the skill folder: SKILL.md first, then alphabetical relative paths. */
+  async diskFiles(entry: Entry): Promise<Array<{ path: string; size: number }>> {
+    const base = join(this.skillsDir, entry.folder);
+    const out: Array<{ path: string; size: number }> = [];
+    const walk = async (dir: string): Promise<void> => {
+      for (const d of await readdir(dir, { withFileTypes: true })) {
+        const abs = join(dir, d.name);
+        const rel = relative(base, abs).split(sep).join('/');
+        if (d.isDirectory()) await walk(abs);
+        else if (d.isFile()) out.push({ path: rel, size: (await stat(abs)).size });
+        else if (d.isSymbolicLink()) {
+          try {
+            const resolved = await realpath(abs);
+            if (!isInside(resolved, base) || resolved === base) continue;
+            const info = await stat(resolved);
+            if (info.isFile()) out.push({ path: rel, size: info.size });
+          } catch { /* skip broken or escaping links in the listing */ }
+        }
+      }
+    };
+    await walk(base);
+    out.sort((a, b) => a.path === SKILL_FILE ? -1 : b.path === SKILL_FILE ? 1 : cmp(a.path, b.path));
+    return out;
+  }
+
+  /**
+   * Read one file under a served skill for the UI. Path checks reject traversal, NULs,
+   * backslashes, `.git`, escaping symlinks, non-regular files, and files over 256 KiB.
+   */
+  async readUiFile(skillId: string, relativePath: string | null): Promise<{ path: string; size: number; content: string | null; binary: boolean }> {
+    const rel = requireUiFilePath(relativePath);
+    let dir: string;
+    try {
+      ({ dir } = await this.skillDir(skillId));
+    } catch (exc) {
+      if (exc instanceof SkillError) throw new HttpError(404, 'Skill not found.');
+      throw exc;
+    }
+    const abs = join(dir, rel);
+    let info;
+    try { info = await lstat(abs); } catch { throw new HttpError(404, 'File not found.'); }
+    let resolved = abs;
+    if (info.isSymbolicLink()) {
+      try { resolved = await realpath(abs); } catch { throw new HttpError(404, 'File not found.'); }
+      if (resolved === dir || !isInside(resolved, dir)) throw new HttpError(400, 'Invalid file path.');
+      try { info = await stat(resolved); } catch { throw new HttpError(404, 'File not found.'); }
+    } else {
+      try { resolved = await realpath(abs); } catch { resolved = abs; }
+      if (resolved === dir || !isInside(resolved, dir)) throw new HttpError(400, 'Invalid file path.');
+    }
+    if (!info.isFile()) throw new HttpError(400, 'Invalid file path.');
+    if (info.size > 256 * 1024) throw new HttpError(413, 'File is too large.');
+    const bytes = await readFile(resolved);
+    if (bytes.includes(0)) return { path: rel, size: bytes.length, content: null, binary: true };
+    try {
+      return { path: rel, size: bytes.length, content: new TextDecoder('utf-8', { fatal: true }).decode(bytes), binary: false };
+    } catch {
+      return { path: rel, size: bytes.length, content: null, binary: true };
+    }
   }
 
   /** Raw SKILL.md text of a catalog entry, from disk. */
@@ -194,6 +256,15 @@ async function safeResolve(p: string): Promise<string> {
 }
 
 const isInside = (child: string, parent: string): boolean => child === parent || child.startsWith(parent + sep);
+
+/** Strict relative path for the UI file endpoint. */
+export function requireUiFilePath(raw: string | null): string {
+  if (raw === null || raw === '') throw new HttpError(400, 'Invalid file path.');
+  if (raw.includes('\0') || raw.includes('\\') || raw.startsWith('/') || raw !== raw.trim()) throw new HttpError(400, 'Invalid file path.');
+  const parts = raw.split('/');
+  if (parts.some((p) => p === '' || p === '.' || p === '..' || p === '.git')) throw new HttpError(400, 'Invalid file path.');
+  return raw;
+}
 
 const decoder = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true });
 

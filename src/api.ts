@@ -6,7 +6,8 @@ import type { Config } from './config.js';
 import { GitHub, buildPreview } from './github.js';
 import type { Library } from './library.js';
 import { DEFAULT_BASE, DEFAULT_REPO, createPullRequest, validatePrRequest } from './pr.js';
-import { checkUpdates, editPr, getSource, idFrom, removePr, updatePr } from './manage.js';
+import { checkUpdates, detachPr, editPr, getSource, idFrom, removePr, updatePr } from './manage.js';
+import { buildSkillsV2 } from './skillsV2.js';
 import { MAX_UPLOAD_BODY, previewUpload, uploadPr } from './upload.js';
 import type { StalenessReport } from './staleness.js';
 import { scanForUi } from './scanStatus.js';
@@ -16,7 +17,7 @@ import { parseUsageDays, type UsageTracker } from './usage.js';
 const MAX_BODY = 2 * 1024 * 1024;
 const JSON_TYPE = 'application/json; charset=utf-8';
 
-export const isApiPath = (path: string): boolean => path === '/api/scans' || path === '/api/staleness' || path === '/api/usage' || path.startsWith('/api/github/') || path.startsWith('/api/skillssh/') || path.startsWith('/api/upload/') || /^\/api\/skills\/[a-z0-9_-]+\/source$/.test(path);
+export const isApiPath = (path: string): boolean => path === '/api/scans' || path === '/api/staleness' || path === '/api/usage' || path === '/api/v2/skills' || path.startsWith('/api/github/') || path.startsWith('/api/skillssh/') || path.startsWith('/api/upload/') || /^\/api\/skills\/[a-z0-9_-]+\/source$/.test(path) || /^\/api\/skills\/[a-z0-9][a-z0-9_-]{0,63}\/file$/.test(path);
 
 function diskSources(catalogFile: string): Record<string, unknown> {
   try {
@@ -101,6 +102,17 @@ export async function handleApi(req: IncomingMessage, res: ServerResponse, path:
     if (path === '/api/usage' && req.method === 'GET') {
       return send(200, usage.report(parseUsageDays(url.searchParams.get('days'))));
     }
+    if (path === '/api/v2/skills' && req.method === 'GET') {
+      const listed = await library.listSkills();
+      const descriptions = new Map(listed.map((item) => [item.id, item.description]));
+      return send(200, buildSkillsV2({
+        catalog: library.catalog,
+        descriptions,
+        sources: diskSources(cfg.catalogFile),
+        report: await readStaleness(),
+        usage: usage.report(30),
+      }));
+    }
     if (path === '/api/github/status' && req.method === 'GET') {
       const info = { repo: targetRepo, categories: library.catalog.categories, existingIds: library.catalog.entries.map((e) => e.folder).sort() };
       return send(200, cfg.githubToken
@@ -108,11 +120,15 @@ export async function handleApi(req: IncomingMessage, res: ServerResponse, path:
         : { canWrite: false, ...info, reason: 'Adding skills needs a GitHub token on the server (env var SKILLS_GITHUB_TOKEN). Search and preview still work.' });
     }
     const sourceMatch = /^\/api\/skills\/([a-z0-9_-]+)\/source$/.exec(path);
+    const fileMatch = /^\/api\/skills\/([a-z0-9][a-z0-9_-]{0,63})\/file$/.exec(path);
     const ctx = { gh, targetRepo, base: cfg.githubBase ?? DEFAULT_BASE };
     if (sourceMatch && req.method === 'GET') {
       const id = idFrom({ id: sourceMatch[1] });
       if (!existing(id)) throw new HttpError(404, 'Skill not found.');
       return send(200, await getSource(ctx, id));
+    }
+    if (fileMatch && req.method === 'GET') {
+      return send(200, await library.readUiFile(fileMatch[1]!, url.searchParams.get('path')));
     }
     if (path.startsWith('/api/upload/') && req.method === 'POST') {
       requireJson(req); requireSameSite(req);
@@ -124,7 +140,7 @@ export async function handleApi(req: IncomingMessage, res: ServerResponse, path:
         return send(200, await uploadPr({ ...ctx, ...(email ? { requestedBy: email } : {}) }, await readJson(req, MAX_UPLOAD_BODY), library.catalog.categories, existing));
       }
     }
-    const writes = ['/api/github/pr', '/api/github/updates/pr', '/api/github/edit/pr', '/api/github/remove/pr'];
+    const writes = ['/api/github/pr', '/api/github/updates/pr', '/api/github/edit/pr', '/api/github/remove/pr', '/api/github/detach/pr'];
     if (req.method === 'POST' && (path === '/api/github/preview' || path === '/api/github/updates/check' || writes.includes(path))) requireJson(req);
     if (path === '/api/github/updates/check' && req.method === 'POST') {
       const id = idFrom(await readJson(req));
@@ -146,6 +162,7 @@ export async function handleApi(req: IncomingMessage, res: ServerResponse, path:
         if (!existing(id)) throw new HttpError(404, 'Skill not found.');
         if (path === '/api/github/updates/pr') return send(200, await updatePr(ctx, id, body));
         if (path === '/api/github/edit/pr') return send(200, await editPr(ctx, id, body, library.catalog.categories));
+        if (path === '/api/github/detach/pr') return send(200, await detachPr(ctx, id));
         return send(200, await removePr(ctx, id, body));
       }
       const request = validatePrRequest(body, library.catalog.categories, new Set(library.catalog.entries.map((e) => e.folder)));

@@ -1,5 +1,5 @@
 import { GitHub, MAX_FILES, MAX_SKILL_BYTES, findSkillDirs, isScript, skillFiles, type TreeItem } from './github.js';
-import { editCatalogEntry, hasCatalogKey, removeCatalogEntry } from './catalogEdit.js';
+import { editCatalogEntry, hasCatalogKey, insertCatalogCategory, isCategorySlug, removeCatalogEntry } from './catalogEdit.js';
 import { parseFrontmatter } from './frontmatter.js';
 import { TAG_RE, type PrContext, type PrResult } from './pr.js';
 import { HttpError } from './skillssh.js';
@@ -103,11 +103,12 @@ export async function checkUpdates(ctx: PrContext, id: string) {
   const result = await comparison(ctx, id, source, base.sha, toSha);
   return { id, fromSha: source.sha, toSha, upToDate: source.sha === toSha, files: result.files, localChanges: result.localChanges, ...(source.sha === null ? { unknownCommit: true, message: 'The imported commit is not recorded, so it cannot be compared with a known baseline.' } : {}) };
 }
-export async function publish(ctx: PrContext, base: { sha: string; tree: string }, title: string, entries: TreeEntry[], body: string): Promise<PrResult> {
+export async function publish(ctx: PrContext, base: { sha: string; tree: string }, title: string, entries: TreeEntry[], body: string, branchStem?: string): Promise<PrResult> {
   const post = <T>(path: string, data: unknown): Promise<T> => ctx.gh.api<T>(`/repos/${ctx.targetRepo}${path}`, title, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) });
   const tree = await post<{ sha: string }>('/git/trees', { base_tree: base.tree, tree: entries });
   const commit = await post<{ sha: string }>('/git/commits', { message: title, tree: tree.sha, parents: [base.sha] });
-  const branch = `skills-ui/${title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/-+$/, '').slice(0, 70)}-${Date.now().toString(36)}-${crypto.randomUUID().slice(0, 8)}`;
+  const stem = (branchStem ?? title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/-+$/, '')).slice(0, 70);
+  const branch = `skills-ui/${stem}-${Date.now().toString(36)}-${crypto.randomUUID().slice(0, 8)}`;
   await post('/git/refs', { ref: `refs/heads/${branch}`, sha: commit.sha });
   const pr = await post<{ html_url: string; number: number }>('/pulls', { title, body, head: branch, base: ctx.base, maintainer_can_modify: true });
   return { url: pr.html_url, number: pr.number, branch, files: entries.length };
@@ -149,6 +150,12 @@ function requireCategory(category: unknown, categories: readonly string[]): stri
   return category;
 }
 
+function requireCategoryOrNew(category: unknown, categories: readonly string[], createCategory: boolean): string {
+  if (!createCategory) return requireCategory(category, categories);
+  if (!isCategorySlug(category)) throw new HttpError(400, 'Unknown category.');
+  return category;
+}
+
 function requireTags(tags: unknown): string[] {
   if (!Array.isArray(tags) || tags.length > 12 || tags.some(t => typeof t !== 'string' || !TAG_RE.test(t))) throw new HttpError(400, 'Invalid tags.');
   return tags as string[];
@@ -166,17 +173,31 @@ export async function editPr(ctx: PrContext, id: string, body: unknown, categori
   const b = object(body), md = b.skillMd, category = b.category, tags = b.tags;
   if (md === undefined && category === undefined && tags === undefined) throw new HttpError(400, 'Supply a change.');
   const skillMd = md === undefined ? undefined : requireSkillMd(md);
-  const nextCategory = category === undefined ? undefined : requireCategory(category, categories);
+  const createCategory = b.createCategory === true;
+  const nextCategory = category === undefined ? undefined : requireCategoryOrNew(category, categories, createCategory);
   const nextTags = tags === undefined ? undefined : requireTags(tags);
   const base = await baseState(ctx), entries: TreeEntry[] = [];
-  const text = await contents(ctx.gh, ctx.targetRepo, base.sha, CATALOG_FILE);
+  let text = await contents(ctx.gh, ctx.targetRepo, base.sha, CATALOG_FILE);
   if (!hasCatalogKey(text, id)) throw new HttpError(404, `Skill is absent from ${CATALOG_FILE}.`);
+  if (nextCategory !== undefined && createCategory && !categories.includes(nextCategory)) {
+    try { text = insertCatalogCategory(text, nextCategory); }
+    catch { throw new HttpError(400, `Cannot safely edit categories in ${CATALOG_FILE}.`); }
+  }
   if (nextCategory !== undefined || nextTags !== undefined) {
     try { entries.push(blob(CATALOG_FILE, editCatalogEntry(text, id, nextCategory, nextTags))); }
     catch { throw new HttpError(400, `Cannot safely edit this entry in ${CATALOG_FILE}. Edit SKILL.md separately.`); }
   }
   if (typeof skillMd === 'string') entries.push(blob(`skills/${id}/SKILL.md`, skillMd));
   return publish(ctx, base, `Edit skill: ${id}`, entries, `Edits ${id} via ${via(ctx)}.`);
+}
+
+/** Keep the skill folder and catalog entry, and drop only the upstream source record. */
+export async function detachPr(ctx: PrContext, id: string): Promise<PrResult> {
+  const base = await baseState(ctx);
+  const sources = await sourcesAt(ctx, base.sha);
+  if (!Object.hasOwn(sources, id)) throw new HttpError(404, 'No upstream source recorded for this skill.');
+  delete sources[id];
+  return publish(ctx, base, `Detach skill from upstream: ${id}`, [blob('skill-sources.json', sorted(sources))], `Detaches ${id} from upstream via ${via(ctx)}. The skill folder and catalog entry stay in place.`, `detach-skill-${id}`);
 }
 
 /**
