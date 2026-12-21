@@ -161,7 +161,7 @@ function renderChrome() {
   $('detail-panel').hidden = add || !state.openId;
   $('workspace').classList.toggle('has-panel', !add && !!state.openId);
   if (add && !state.addMounted) {
-    mountAddView($('view-add'));
+    state.addApi = mountAddView($('view-add'));
     state.addMounted = true;
   }
   const updates = counts().update_available;
@@ -1000,6 +1000,8 @@ $('bulk-category').addEventListener('click', () => {
 $('confirm-overlay').addEventListener('click', (event) => { if (event.target === $('confirm-overlay')) closePopovers(); });
 
 document.addEventListener('keydown', (event) => {
+  // The Add skills view owns its keyboard shortcuts (see add.js).
+  if (routeFromHash().view === 'add') return;
   if (event.key === '/' && !event.metaKey && !event.ctrlKey && !event.altKey && !['INPUT', 'TEXTAREA'].includes(document.activeElement?.tagName)) {
     event.preventDefault();
     $('skill-search').focus();
@@ -1012,7 +1014,6 @@ document.addEventListener('keydown', (event) => {
     if (state.remove) { state.remove = null; renderPanel(); return; }
     if (state.openId) { closePanel(); return; }
   }
-  if (routeFromHash().view === 'add') return;
   const vis = visibleSkills();
   if (!vis.length) return;
   const index = Math.max(0, vis.findIndex((skill) => skill.id === (state.focusId || state.openId)));
@@ -1040,6 +1041,7 @@ document.addEventListener('click', (event) => {
 window.addEventListener('hashchange', () => {
   const route = routeFromHash();
   render();
+  if (route.view === 'add') state.addApi?.focus();
   if (route.skill) openSkill(route.skill);
   else if (route.view === 'skills' && state.openId && !location.hash.startsWith('#skill/')) closePanel();
 });

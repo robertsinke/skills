@@ -141,6 +141,7 @@ const assets: Record<string, { file: string; type: string }> = {
 const v2Assets: Record<string, { file: string; type: string }> = {
   '/v2/app.js': { file: 'v2/app.js', type: 'text/javascript; charset=utf-8' },
   '/v2/add.js': { file: 'v2/add.js', type: 'text/javascript; charset=utf-8' },
+  '/v2/addv5.js': { file: 'v2/addv5.js', type: 'text/javascript; charset=utf-8' },
   '/v2/markdown.js': { file: 'v2/markdown.js', type: 'text/javascript; charset=utf-8' },
   '/v2/whycare.js': { file: 'v2/whycare.js', type: 'text/javascript; charset=utf-8' },
   '/v2/remove.js': { file: 'v2/remove.js', type: 'text/javascript; charset=utf-8' },
