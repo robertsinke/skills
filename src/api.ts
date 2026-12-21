@@ -6,12 +6,13 @@ import type { Config } from './config.js';
 import { GitHub, buildPreview } from './github.js';
 import type { Library } from './library.js';
 import { DEFAULT_BASE, DEFAULT_REPO, createPullRequest, validatePrRequest } from './pr.js';
-import { readBulkJob, startBulkUpdateJob } from './bulkJob.js';
-import { checkUpdates, detachPr, editPr, getSource, idFrom, reattachPr, removePr, updatePr, validateSources } from './manage.js';
+import { readBulkJob, startBulkReattachJob, startBulkUpdateJob } from './bulkJob.js';
+import { checkUpdates, detachPr, editPr, getSource, idFrom, reattachItemsFrom, reattachPr, removePr, updatePr, validateSources } from './manage.js';
+import { getTrackedPr, listTrackedPrs, mergePullRequest, pendingPrsBySkill, servePrEvents } from './prTracker.js';
 import { lookupReattachCandidates } from './reattach.js';
 import { buildSkillsV2 } from './skillsV2.js';
 import { MAX_UPLOAD_BODY, previewUpload, uploadPr } from './upload.js';
-import { sourcePins, type StalenessReport } from './staleness.js';
+import { sourcePins, type StalenessReader, type StalenessReport } from './staleness.js';
 import { scanForUi } from './scanStatus.js';
 import { prefetchSkillDescriptions } from './skillDescriptions.js';
 import { HttpError, clampLimit, searchSkillsSh } from './skillssh.js';
@@ -76,7 +77,7 @@ const requireSameSite = (req: IncomingMessage): void => {
  * Add-skills API. Reads (search, preview, status) rely on Cloudflare Access in front of the host.
  * The write endpoint additionally requires the Access identity header or the Bearer key.
  */
-export async function handleApi(req: IncomingMessage, res: ServerResponse, path: string, cfg: Config, library: Library, doFetch: typeof fetch, readStaleness: (pins?: Record<string, string>) => Promise<StalenessReport | null>, usage: UsageTracker): Promise<void> {
+export async function handleApi(req: IncomingMessage, res: ServerResponse, path: string, cfg: Config, library: Library, doFetch: typeof fetch, readStaleness: StalenessReader, usage: UsageTracker): Promise<void> {
   const send = (status: number, data: unknown): void => {
     res.writeHead(status, { 'content-type': JSON_TYPE, 'x-content-type-options': 'nosniff', 'cache-control': 'no-store' }).end(JSON.stringify(data));
   };
@@ -123,6 +124,7 @@ export async function handleApi(req: IncomingMessage, res: ServerResponse, path:
         sources,
         report: await readStaleness(sourcePins(sources)),
         usage: usage.report(30),
+        pendingPrs: pendingPrsBySkill(),
       }));
     }
     if (path === '/api/github/status' && req.method === 'GET') {
@@ -137,6 +139,23 @@ export async function handleApi(req: IncomingMessage, res: ServerResponse, path:
     const ctx = { gh, targetRepo, base: cfg.githubBase ?? DEFAULT_BASE };
     const jobMatch = /^\/api\/github\/jobs\/([a-f0-9]{8,64})$/.exec(path);
     if (jobMatch && req.method === 'GET') return send(200, await readBulkJob(ctx, jobMatch[1]!, url.searchParams.get('lookup') === '1'));
+    if (path === '/api/github/prs/events' && req.method === 'GET') {
+      await servePrEvents(req, res, gh, targetRepo);
+      return;
+    }
+    if (path === '/api/github/prs' && req.method === 'GET') return send(200, await listTrackedPrs(gh, targetRepo));
+    const trackedPr = /^\/api\/github\/prs\/([1-9]\d{0,8})$/.exec(path);
+    if (trackedPr && req.method === 'GET') return send(200, await getTrackedPr(gh, targetRepo, Number(trackedPr[1])));
+    const mergePr = /^\/api\/github\/prs\/([1-9]\d{0,8})\/merge$/.exec(path);
+    if (mergePr && req.method === 'POST') {
+      requireJson(req);
+      requireSameSite(req);
+      const email = header(req, 'cf-access-authenticated-user-email');
+      if (!email && !isAuthorized(req.headers.authorization, cfg.apiKey)) return send(401, { error: 'unauthorized', message: 'Sign in through Cloudflare Access or send the Bearer key.' });
+      if (!cfg.githubToken) return send(503, { error: 'no_token', message: 'Adding skills needs a GitHub token on the server (env var SKILLS_GITHUB_TOKEN).' });
+      await readJson(req);
+      return send(200, await mergePullRequest(gh, targetRepo, Number(mergePr[1]), () => readStaleness.invalidate()));
+    }
     if (sourceMatch && req.method === 'GET') {
       const id = idFrom({ id: sourceMatch[1] });
       if (!existing(id)) throw new HttpError(404, 'Skill not found.');
@@ -172,7 +191,7 @@ export async function handleApi(req: IncomingMessage, res: ServerResponse, path:
         return send(200, await uploadPr({ ...ctx, ...(email ? { requestedBy: email } : {}) }, await readJson(req, MAX_UPLOAD_BODY), library.catalog.categories, existing));
       }
     }
-    const writes = ['/api/github/pr', '/api/github/updates/pr', '/api/github/updates/bulk/pr', '/api/github/edit/pr', '/api/github/remove/pr', '/api/github/detach/pr', '/api/github/reattach/pr'];
+    const writes = ['/api/github/pr', '/api/github/updates/pr', '/api/github/updates/bulk/pr', '/api/github/edit/pr', '/api/github/remove/pr', '/api/github/detach/pr', '/api/github/reattach/pr', '/api/github/reattach/bulk/pr'];
     if (req.method === 'POST' && (path === '/api/github/preview' || path === '/api/github/updates/check' || writes.includes(path))) requireJson(req);
     if (path === '/api/github/updates/check' && req.method === 'POST') {
       const id = idFrom(await readJson(req));
@@ -190,6 +209,11 @@ export async function handleApi(req: IncomingMessage, res: ServerResponse, path:
       if (!cfg.githubToken) return send(503, { error: 'no_token', message: 'Adding skills needs a GitHub token on the server (env var SKILLS_GITHUB_TOKEN).' });
       const body = await readJson(req);
       if (path === '/api/github/updates/bulk/pr') return send(202, startBulkUpdateJob(ctx, body));
+      if (path === '/api/github/reattach/bulk/pr') {
+        const items = reattachItemsFrom(body);
+        for (const item of items) if (!existing(item.id)) throw new HttpError(404, 'Skill not found.');
+        return send(202, startBulkReattachJob(ctx, items));
+      }
       if (path !== '/api/github/pr') {
         const id = idFrom(body);
         if (!existing(id)) throw new HttpError(404, 'Skill not found.');

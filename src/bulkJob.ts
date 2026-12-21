@@ -1,15 +1,16 @@
-import { bulkJobId } from './bulkId.js';
-import { bulkUpdatePr, findOpenPull, idsFrom } from './manage.js';
+import { bulkJobId, bulkReattachJobId } from './bulkId.js';
+import { bulkReattachPr, bulkUpdatePr, findOpenPull, idsFrom, reattachItemsFrom, type ReattachItem } from './manage.js';
 import type { PrContext, PrResult } from './pr.js';
 import { HttpError } from './skillssh.js';
 
 type JobStatus = 'queued' | 'running' | 'done' | 'error';
+type JobResult = PrResult & { skipped: string[]; updated: string[] };
 
 interface Job {
   id: string;
   status: JobStatus;
   branch?: string;
-  result?: PrResult & { skipped: string[]; updated: string[] };
+  result?: JobResult;
   message?: string;
 }
 
@@ -41,37 +42,46 @@ function view(job: Job): BulkJobView {
   };
 }
 
-/** Start a bulk update, or join the one already running for these skill ids. Returns before GitHub work finishes. */
-export function startBulkUpdateJob(ctx: PrContext, body: unknown): BulkJobView {
-  const ids = idsFrom(body);
-  const jobId = bulkJobId(ids);
+function evictFinished(): void {
+  if (jobs.size < 100) return;
+  for (const [id, current] of jobs) {
+    if (current.status === 'done' || current.status === 'error') jobs.delete(id);
+    if (jobs.size <= 80) break;
+  }
+}
+
+function launch(jobId: string, exec: (job: Job) => Promise<JobResult>): BulkJobView {
   const existing = jobs.get(jobId);
   if (existing && (existing.status === 'queued' || existing.status === 'running')) return view(existing);
-  if (jobs.size >= 100) {
-    for (const [id, current] of jobs) {
-      if (current.status === 'done' || current.status === 'error') jobs.delete(id);
-      if (jobs.size <= 80) break;
-    }
-  }
+  evictFinished();
   const job: Job = { id: jobId, status: 'running' };
   jobs.set(jobId, job);
-  void run(job, ctx, body);
+  void (async () => {
+    try {
+      const result = await exec(job);
+      if (jobs.get(job.id) !== job) return;
+      job.result = result;
+      job.branch = result.branch;
+      job.status = 'done';
+    } catch (error) {
+      if (jobs.get(job.id) !== job) return;
+      job.status = 'error';
+      job.message = error instanceof HttpError ? error.message : 'Could not open the pull request.';
+      if (!(error instanceof HttpError)) console.error('bulk job failed');
+    }
+  })();
   return view(job);
 }
 
-async function run(job: Job, ctx: PrContext, body: unknown): Promise<void> {
-  try {
-    const result = await bulkUpdatePr(ctx, body, { onBranch: (branch) => { job.branch = branch; } });
-    if (jobs.get(job.id) !== job) return;
-    job.result = result;
-    job.branch = result.branch;
-    job.status = 'done';
-  } catch (error) {
-    if (jobs.get(job.id) !== job) return;
-    job.status = 'error';
-    job.message = error instanceof HttpError ? error.message : 'Could not open the pull request.';
-    if (!(error instanceof HttpError)) console.error('bulk update job failed');
-  }
+/** Start a bulk update, or join the one already running for these skill ids. Returns before GitHub work finishes. */
+export function startBulkUpdateJob(ctx: PrContext, body: unknown): BulkJobView {
+  const ids = idsFrom(body);
+  return launch(bulkJobId(ids), (job) => bulkUpdatePr(ctx, body, { onBranch: (branch) => { job.branch = branch; } }));
+}
+
+/** Start a bulk reattach, or join the one already running for the same skills and targets. */
+export function startBulkReattachJob(ctx: PrContext, items: readonly ReattachItem[]): BulkJobView {
+  return launch(bulkReattachJobId(items), (job) => bulkReattachPr(ctx, { items }, { onBranch: (branch) => { job.branch = branch; } }));
 }
 
 export async function readBulkJob(ctx: PrContext, id: string, lookup: boolean): Promise<BulkJobView> {
@@ -93,3 +103,5 @@ export async function readBulkJob(ctx: PrContext, id: string, lookup: boolean): 
   }
   return view(job);
 }
+
+export { reattachItemsFrom };

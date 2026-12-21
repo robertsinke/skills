@@ -49,6 +49,18 @@ describe('staleness', () => {
     expect(await read({ alpha: 'b'.repeat(40) })).toMatchObject({ generatedAt: 'after-pin' }); expect(calls).toBe(3);
     expect(STALENESS_CACHE_MS).toBe(5 * 60_000);
   });
+  it('refetches after the cache is invalidated', async () => {
+    let calls = 0;
+    const fetcher: typeof fetch = async () => {
+      calls += 1;
+      return json({ content: Buffer.from(JSON.stringify({ generatedAt: String(calls), skills: {} })).toString('base64') });
+    };
+    const read = createStalenessReader(fetcher, 'o/r', undefined, () => 0);
+    expect((await read())?.generatedAt).toBe('1');
+    expect((await read())?.generatedAt).toBe('1');
+    read.invalidate();
+    expect((await read())?.generatedAt).toBe('2');
+  });
   it('reads old and new staleness.json payloads', async () => {
     const reports = [
       { generatedAt: 'old', skills: { alpha: { pinnedSha: old, stale: true, behind: 1 } } },
@@ -273,6 +285,12 @@ describe('reattach candidate reuse across staleness runs', () => {
     expect(workflow).toContain('workflow_dispatch');
     expect(workflow).toContain('group: skill-staleness');
     expect(workflow).toContain('skill-sources.json');
+    expect(workflow).toContain('auto-reattach:');
+    expect(workflow).toContain('pull-requests: write');
+    expect(workflow).toContain('contents: write');
+    expect(workflow).toContain("github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'");
+    expect(workflow).toContain('npx tsx src/autoReattach.ts');
+    expect(workflow).not.toMatch(/auto-reattach:[\s\S]*push:/);
     expect(workflow).toContain("branches:");
     expect(workflow).toMatch(/push:[\s\S]*skills\/\*\*/);
     const script = readFileSync('scripts/staleness.ts', 'utf8');

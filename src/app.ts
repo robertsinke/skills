@@ -12,6 +12,7 @@ import { createRouter, type Router } from './router.js';
 import type { Config } from './config.js';
 import { createStalenessReader } from './staleness.js';
 import { handleApi, isApiPath } from './api.js';
+import { stopPrTracker } from './prTracker.js';
 import { DEFAULT_BASE, DEFAULT_REPO } from './pr.js';
 import { currentUsageClient, UsageTracker, usageFromSkillPath } from './usage.js';
 
@@ -125,6 +126,7 @@ export async function startApp(cfg: Config, log: (msg: string) => void = () => {
     router,
     warnings,
     close: async () => {
+      stopPrTracker();
       await usage.close();
       await router.close();
       http.closeAllConnections();

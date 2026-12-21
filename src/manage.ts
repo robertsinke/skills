@@ -1,12 +1,21 @@
 import { GitHub, MAX_FILES, MAX_SKILL_BYTES, findSkillDirs, isScript, skillFiles, type TreeItem } from './github.js';
 import { editCatalogEntry, hasCatalogKey, insertCatalogCategory, isCategorySlug, removeCatalogEntry } from './catalogEdit.js';
-import { bulkBranchName } from './bulkId.js';
+import { bulkBranchName, bulkReattachBranchName } from './bulkId.js';
 import { parseFrontmatter } from './frontmatter.js';
+import { withSkillPrMarker, type SkillPrKind } from './prMeta.js';
 import { mapLimit } from './limit.js';
 import { TAG_RE, type PrContext, type PrResult } from './pr.js';
 import { HttpError } from './skillssh.js';
 
-export interface Source { repo: string; path: string; ref: string; sha: string; importedAt: string }
+export interface Source {
+  repo: string;
+  path: string;
+  ref: string;
+  sha: string;
+  importedAt: string;
+  autoReattachedAt?: string;
+  autoReattachedReason?: string;
+}
 type Sources = Record<string, Source>;
 type TreeEntry = { path: string; mode: string; type: 'blob'; sha?: string | null; content?: string };
 const CATALOG_FILE = 'catalog.ts.yaml';
@@ -49,6 +58,8 @@ export function validateSources(value: unknown): Sources {
   for (const [id, raw] of Object.entries(value)) {
     const s = object(raw);
     if (!folderId.test(id) || typeof s.repo !== "string" || !/^[A-Za-z0-9_-][A-Za-z0-9_.-]*\/(?!\.{1,2}$)[A-Za-z0-9_.-]+$/.test(s.repo) || typeof s.path !== "string" || s.path.startsWith("/") || s.path.split("/").some(p => p === "." || p === ".." || p === ".git") || s.path.includes("\\") || typeof s.ref !== "string" || !s.ref || typeof s.sha !== "string" || !shaPattern.test(s.sha) || typeof s.importedAt !== "string") throw new Error(`Invalid source: ${id}.`);
+    if (s.autoReattachedAt !== undefined && typeof s.autoReattachedAt !== 'string') throw new Error(`Invalid source: ${id}.`);
+    if (s.autoReattachedReason !== undefined && typeof s.autoReattachedReason !== 'string') throw new Error(`Invalid source: ${id}.`);
   }
   return value as Sources;
 }
@@ -156,7 +167,7 @@ export async function publish(ctx: PrContext, base: { sha: string; tree: string 
   const stem = (branchStem ?? title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/-+$/, '')).slice(0, 70);
   const branch = exactBranch ?? `skills-ui/${stem}-${Date.now().toString(36)}-${crypto.randomUUID().slice(0, 8)}`;
   if (exactBranch) {
-    if (!exactBranch.startsWith('skills-ui/bulk-')) throw new HttpError(500, 'Refusing to update this branch.');
+    if (!exactBranch.startsWith('skills-ui/bulk-') && !exactBranch.startsWith('skills-auto/reattach-')) throw new HttpError(500, 'Refusing to update this branch.');
     try {
       await post('/git/refs', { ref: `refs/heads/${branch}`, sha: commit.sha });
     } catch (error) {
@@ -411,8 +422,153 @@ export async function reattachPr(ctx: PrContext, body: unknown): Promise<PrResul
   if (tree.truncated) throw new HttpError(400, 'GitHub truncated the upstream tree.');
   const mdPath = path ? `${path}/SKILL.md` : 'SKILL.md';
   if (!tree.items.some((item) => item.type === 'blob' && item.path === mdPath)) throw new HttpError(404, 'SKILL.md was not found at that path.');
-  sources[id] = { repo: liveRepo, path, ref, sha, importedAt: new Date().toISOString() };
-  return publish(ctx, base, `Reattach skill source: ${id}`, [blob('skill-sources.json', sorted(sources))], `Reattaches ${id} to ${liveRepo}/${path} (${ref}) via ${via(ctx)}. Updates skill-sources.json only.`, `reattach-skill-${id}`);
+  sources[id] = withoutAuto({ ...sources[id]!, repo: liveRepo, path, ref, sha, importedAt: new Date().toISOString() });
+  const summary = `Reattaches ${id} to ${sourceLabel(liveRepo, path, ref)} via ${via(ctx)}. Updates skill-sources.json only.`;
+  return publish(ctx, base, `Reattach skill source: ${id}`, [blob('skill-sources.json', sorted(sources))], withSkillPrMarker(summary, 'reattach', [id]), `reattach-skill-${id}`);
+}
+
+export interface ReattachItem {
+  id: string;
+  repo: string;
+  path: string;
+  ref?: string;
+  sha?: string;
+  confidence?: string;
+  matchReason?: string;
+}
+
+export const BULK_REATTACH_LIMIT = 50;
+const CONFIDENCE = new Set(['high', 'medium', 'low']);
+
+export function reattachItemsFrom(body: unknown): ReattachItem[] {
+  const raw = object(body).items;
+  if (!Array.isArray(raw) || raw.length === 0) throw new HttpError(400, 'items must be a list of 1 to 50 skills.');
+  const items: ReattachItem[] = [];
+  const seen = new Set<string>();
+  for (const value of raw) {
+    const row = object(value);
+    const id = row.id;
+    if (typeof id !== 'string' || !folderId.test(id)) throw new HttpError(400, 'Invalid skill id.');
+    if (seen.has(id)) continue;
+    seen.add(id);
+    const repo = requireRepo(row.repo);
+    const path = requireSourcePath(row.path);
+    const ref = requireSourceRef(row.ref);
+    let sha: string | undefined;
+    if (row.sha !== undefined && row.sha !== null && row.sha !== '') {
+      if (typeof row.sha !== 'string' || !shaPattern.test(row.sha)) throw new HttpError(400, 'sha must be a full commit sha.');
+      sha = row.sha;
+    }
+    let confidence: string | undefined;
+    if (row.confidence !== undefined && row.confidence !== null && row.confidence !== '') {
+      if (typeof row.confidence !== 'string' || !CONFIDENCE.has(row.confidence)) throw new HttpError(400, 'Invalid confidence.');
+      confidence = row.confidence;
+    }
+    let matchReason: string | undefined;
+    if (row.matchReason !== undefined && row.matchReason !== null && row.matchReason !== '') {
+      if (typeof row.matchReason !== 'string' || row.matchReason.length > 80 || /[\x00-\x1f]/.test(row.matchReason)) throw new HttpError(400, 'Invalid match reason.');
+      matchReason = row.matchReason;
+    }
+    items.push({ id, repo, path, ...(ref ? { ref } : {}), ...(sha ? { sha } : {}), ...(confidence ? { confidence } : {}), ...(matchReason ? { matchReason } : {}) });
+  }
+  if (items.length < 1 || items.length > BULK_REATTACH_LIMIT) throw new HttpError(400, 'items must be a list of 1 to 50 skills.');
+  return items;
+}
+
+function sourceLabel(repo: string, path: string, ref: string): string {
+  return path ? `${repo}/${path} (${ref})` : `${repo} (${ref})`;
+}
+
+function withoutAuto(source: Source): Source {
+  const next: Source = { ...source };
+  delete next.autoReattachedAt;
+  delete next.autoReattachedReason;
+  return next;
+}
+
+export interface BulkReattachOptions {
+  onBranch?: (branch: string) => void;
+  /** Set only by the scheduled auto reattach, never by the HTTP body. */
+  auto?: boolean;
+  branch?: string;
+  now?: () => Date;
+}
+
+/** One commit and one pull request that points every selected skill at a new upstream and refreshes its files. */
+export async function bulkReattachPr(ctx: PrContext, body: unknown, hooks?: BulkReattachOptions): Promise<PrResult & { skipped: string[]; updated: string[] }> {
+  const items = reattachItemsFrom(body);
+  const requestedBranch = hooks?.branch;
+  if (requestedBranch && !requestedBranch.startsWith('skills-ui/bulk-reattach-') && !requestedBranch.startsWith('skills-auto/reattach-')) {
+    throw new HttpError(500, 'Refusing to update this branch.');
+  }
+  const base = await baseState(ctx);
+  const sources = await sourcesAt(ctx, base.sha);
+  const catalog = await contents(ctx.gh, ctx.targetRepo, base.sha, CATALOG_FILE);
+  const [targetOwner, targetRepo] = ctx.targetRepo.split('/') as [string, string];
+  const target = await ctx.gh.tree(targetOwner, targetRepo, base.sha);
+  if (target.truncated) throw new HttpError(400, 'GitHub truncated the target tree.');
+  const trees = new Map<string, Promise<{ items: TreeItem[]; truncated: boolean }>>();
+  const importedAt = (hooks?.now ?? (() => new Date()))().toISOString();
+  const plans = await mapLimit(items, 4, async (item) => {
+    if (!hasCatalogKey(catalog, item.id)) throw new HttpError(404, `Skill is absent from ${CATALOG_FILE}.`);
+    const current = Object.hasOwn(sources, item.id) ? sources[item.id] : undefined;
+    if (!current) throw new HttpError(404, 'No upstream source recorded for this skill.');
+    let liveRepo = item.repo;
+    let defaultBranch = 'HEAD';
+    try {
+      const info = await ctx.gh.api<{ full_name?: string; default_branch?: string }>(`/repos/${item.repo}`, `Repository ${item.repo}`);
+      if (typeof info.full_name === 'string' && REPO_RE.test(info.full_name)) liveRepo = info.full_name;
+      if (typeof info.default_branch === 'string' && info.default_branch) defaultBranch = info.default_branch;
+    } catch (error) {
+      if (error instanceof HttpError && error.status === 404) throw new HttpError(404, 'Repository was not found on GitHub.');
+      throw error;
+    }
+    const ref = item.ref ?? defaultBranch;
+    const [owner, name] = liveRepo.split('/') as [string, string];
+    let sha: string;
+    try {
+      sha = await ctx.gh.commitSha(owner, name, ref === 'HEAD' ? undefined : ref);
+    } catch (error) {
+      if (error instanceof HttpError && error.status === 404) throw new HttpError(404, 'Branch or ref was not found on GitHub.');
+      throw error;
+    }
+    if (item.sha && item.sha !== sha) throw new HttpError(409, 'The source ref does not match the supplied sha.');
+    const next: Source = withoutAuto({ ...current, repo: liveRepo, path: item.path, ref, sha, importedAt });
+    if (hooks?.auto) {
+      next.autoReattachedAt = importedAt;
+      next.autoReattachedReason = 'moved_in_repo';
+    }
+    const after = await sourceFiles(ctx.gh, next, sha, trees);
+    const local = targetFilesFrom(target.items, item.id);
+    return { item, current, next, after, local };
+  });
+  const branch = requestedBranch ?? bulkReattachBranchName(items);
+  hooks?.onBranch?.(branch);
+  const open = await findOpenPull(ctx, branch);
+  const kind: SkillPrKind = hooks?.auto ? 'auto_reattach' : 'bulk_reattach';
+  const title = `Reattach ${plans.length} skill${plans.length === 1 ? '' : 's'}`;
+  const updated = plans.map((plan) => plan.item.id);
+  if (open) return { url: open.url, number: open.number, branch, files: plans.reduce((n, plan) => n + plan.after.size + 1, 1), skipped: [], updated };
+  const entries: TreeEntry[] = [];
+  for (const plan of plans) {
+    entries.push(...await skillUpdateEntries(ctx, plan.item.id, plan.next, plan.next.sha, { after: plan.after, local: plan.local }));
+    sources[plan.item.id] = plan.next;
+  }
+  entries.push(blob('skill-sources.json', sorted(sources)));
+  const lines = [
+    `Reattaches ${plans.length} skill${plans.length === 1 ? '' : 's'} in one pull request so the new source and the files under skills/ deploy together.`,
+    ...(hooks?.auto ? ['', 'These skills moved inside the same repository and were selected automatically.'] : []),
+    '',
+  ];
+  for (const plan of plans) {
+    const from = sourceLabel(plan.current.repo, plan.current.path, plan.current.ref);
+    const to = sourceLabel(plan.next.repo, plan.next.path, plan.next.ref);
+    const why = plan.item.matchReason ? ` (${plan.item.matchReason})` : '';
+    lines.push(`- ${plan.item.id}: ${from} -> ${to}${why}`);
+  }
+  lines.push('', `Skills: ${updated.join(', ')}`, '', `Opened via ${via(ctx)}.`);
+  const result = await publish(ctx, base, title, entries, withSkillPrMarker(lines.join('\n'), kind, updated), 'bulk-reattach', branch);
+  return { ...result, skipped: [], updated };
 }
 
 /** Keep the skill folder and catalog entry, and drop only the upstream source record. */
