@@ -1,5 +1,6 @@
 import { insertCatalogEntries, hasCatalogKey } from './catalogEdit.js';
 import { GitHub, ID_RE, MAX_FILES, MAX_SKILL_BYTES, findSkillDirs, isScript, skillFiles, type TreeItem } from './github.js';
+import { mapLimit } from './limit.js';
 import { validateSources, formatSources } from './manage.js';
 import { HttpError } from './skillssh.js';
 
@@ -159,13 +160,4 @@ export async function createPullRequest(ctx: PrContext, req: PrRequest): Promise
   ].join('\n');
   const pr = await post<{ html_url: string; number: number }>(`/repos/${T}/pulls`, { title, head: branch, base, body, maintainer_can_modify: true }, 'Pull request');
   return { url: pr.html_url, number: pr.number, branch, files: count };
-}
-
-async function mapLimit<T, R>(items: readonly T[], size: number, fn: (x: T) => Promise<R>): Promise<R[]> {
-  const out: R[] = new Array(items.length);
-  let next = 0;
-  await Promise.all(Array.from({ length: Math.min(size, items.length) }, async () => {
-    while (next < items.length) { const i = next++; out[i] = await fn(items[i]!); }
-  }));
-  return out;
 }

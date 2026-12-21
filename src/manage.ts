@@ -1,6 +1,8 @@
 import { GitHub, MAX_FILES, MAX_SKILL_BYTES, findSkillDirs, isScript, skillFiles, type TreeItem } from './github.js';
 import { editCatalogEntry, hasCatalogKey, insertCatalogCategory, isCategorySlug, removeCatalogEntry } from './catalogEdit.js';
+import { bulkBranchName } from './bulkId.js';
 import { parseFrontmatter } from './frontmatter.js';
+import { mapLimit } from './limit.js';
 import { TAG_RE, type PrContext, type PrResult } from './pr.js';
 import { HttpError } from './skillssh.js';
 
@@ -64,9 +66,15 @@ export async function getSource(ctx: PrContext, id: string): Promise<Source | { 
   const sources = await sourcesAt(ctx, encodeURIComponent(ctx.base));
   return Object.hasOwn(sources, id) ? sources[id]! : { localOnly: true };
 }
-async function sourceFiles(gh: GitHub, source: Source, sha: string): Promise<Map<string, TreeItem>> {
+async function sourceFiles(gh: GitHub, source: Source, sha: string, cache?: Map<string, Promise<{ items: TreeItem[]; truncated: boolean }>>): Promise<Map<string, TreeItem>> {
   const [owner, repo] = source.repo.split('/') as [string, string];
-  const tree = await gh.tree(owner, repo, sha);
+  const key = `${owner}/${repo}/${sha}`;
+  let pending = cache?.get(key);
+  if (!pending) {
+    pending = gh.tree(owner, repo, sha);
+    cache?.set(key, pending);
+  }
+  const tree = await pending;
   if (tree.truncated) throw new HttpError(400, 'GitHub truncated the upstream tree.');
   const dirs = findSkillDirs(tree.items, '');
   if (!dirs.includes(source.path)) throw new HttpError(404, 'Upstream skill folder has no SKILL.md.');
@@ -74,12 +82,15 @@ async function sourceFiles(gh: GitHub, source: Source, sha: string): Promise<Map
   if (files.length > MAX_FILES || files.reduce((n, f) => n + (f.size ?? 0), 0) > MAX_SKILL_BYTES) throw new HttpError(400, 'Upstream skill exceeds the size or file limit.');
   return new Map(files.map(f => [source.path ? f.path.slice(source.path.length + 1) : f.path, f]));
 }
+function targetFilesFrom(items: readonly TreeItem[], id: string): Map<string, TreeItem> {
+  const prefix = `skills/${id}/`;
+  return new Map(items.filter(f => f.type === 'blob' && f.path.startsWith(prefix)).map(f => [f.path.slice(prefix.length), f]));
+}
 async function targetFiles(ctx: PrContext, sha: string, id: string): Promise<Map<string, TreeItem>> {
   const [owner, repo] = ctx.targetRepo.split('/') as [string, string];
   const tree = await ctx.gh.tree(owner, repo, sha);
   if (tree.truncated) throw new HttpError(400, 'GitHub truncated the target tree.');
-  const prefix = `skills/${id}/`;
-  return new Map(tree.items.filter(f => f.type === 'blob' && f.path.startsWith(prefix)).map(f => [f.path.slice(prefix.length), f]));
+  return targetFilesFrom(tree.items, id);
 }
 const same = (a?: TreeItem, b?: TreeItem): boolean => !a && !b || !!a && !!b && !!a.sha && a.sha === b.sha && a.mode === b.mode;
 export function unifiedDiff(path: string, oldBytes: Uint8Array, newBytes: Uint8Array): string | undefined {
@@ -118,13 +129,46 @@ export async function checkUpdates(ctx: PrContext, id: string) {
   const result = await comparison(ctx, id, source, base.sha, toSha);
   return { id, fromSha: source.sha, toSha, upToDate: source.sha === toSha, files: result.files, localChanges: result.localChanges, ...(source.sha === null ? { unknownCommit: true, message: 'The imported commit is not recorded, so it cannot be compared with a known baseline.' } : {}) };
 }
-export async function publish(ctx: PrContext, base: { sha: string; tree: string }, title: string, entries: TreeEntry[], body: string, branchStem?: string): Promise<PrResult> {
-  const post = <T>(path: string, data: unknown): Promise<T> => ctx.gh.api<T>(`/repos/${ctx.targetRepo}${path}`, title, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) });
+/** Open pull request whose head is exactly `branch`, if one is still open. */
+export async function findOpenPull(ctx: PrContext, branch: string): Promise<{ url: string; number: number } | undefined> {
+  const owner = ctx.targetRepo.split('/')[0];
+  if (!owner || !branch) return undefined;
+  const query = new URLSearchParams({ state: 'open', head: `${owner}:${branch}`, per_page: '5' });
+  const pulls = await ctx.gh.api<unknown>(`/repos/${ctx.targetRepo}/pulls?${query}`, 'Open pull requests');
+  if (!Array.isArray(pulls)) throw new HttpError(502, 'GitHub returned an unexpected pull request list.');
+  for (const raw of pulls) {
+    const pr = object(raw);
+    if (typeof pr.html_url === 'string' && typeof pr.number === 'number') return { url: pr.html_url, number: pr.number };
+  }
+  return undefined;
+}
+
+async function putBlob(ctx: PrContext, data: Uint8Array): Promise<string> {
+  const created = await ctx.gh.api<{ sha: string }>(`/repos/${ctx.targetRepo}/git/blobs`, 'Upload', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ content: Buffer.from(data).toString('base64'), encoding: 'base64' }) });
+  if (!/^[0-9a-f]{40}$/.test(created.sha ?? '')) throw new HttpError(502, 'GitHub returned an unexpected blob.');
+  return created.sha;
+}
+
+export async function publish(ctx: PrContext, base: { sha: string; tree: string }, title: string, entries: TreeEntry[], body: string, branchStem?: string, exactBranch?: string): Promise<PrResult> {
+  const post = <T>(path: string, data: unknown, method: 'POST' | 'PATCH' = 'POST'): Promise<T> => ctx.gh.api<T>(`/repos/${ctx.targetRepo}${path}`, title, { method, headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) });
   const tree = await post<{ sha: string }>('/git/trees', { base_tree: base.tree, tree: entries });
   const commit = await post<{ sha: string }>('/git/commits', { message: title, tree: tree.sha, parents: [base.sha] });
   const stem = (branchStem ?? title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/-+$/, '')).slice(0, 70);
-  const branch = `skills-ui/${stem}-${Date.now().toString(36)}-${crypto.randomUUID().slice(0, 8)}`;
-  await post('/git/refs', { ref: `refs/heads/${branch}`, sha: commit.sha });
+  const branch = exactBranch ?? `skills-ui/${stem}-${Date.now().toString(36)}-${crypto.randomUUID().slice(0, 8)}`;
+  if (exactBranch) {
+    if (!exactBranch.startsWith('skills-ui/bulk-')) throw new HttpError(500, 'Refusing to update this branch.');
+    try {
+      await post('/git/refs', { ref: `refs/heads/${branch}`, sha: commit.sha });
+    } catch (error) {
+      if (!(error instanceof HttpError) || !/HTTP 422/.test(error.message)) throw error;
+      const ref = `heads/${branch}`.split('/').map(encodeURIComponent).join('/');
+      await post(`/git/refs/${ref}`, { sha: commit.sha, force: true }, 'PATCH');
+    }
+    const open = await findOpenPull(ctx, branch);
+    if (open) return { url: open.url, number: open.number, branch, files: entries.length };
+  } else {
+    await post('/git/refs', { ref: `refs/heads/${branch}`, sha: commit.sha });
+  }
   const pr = await post<{ html_url: string; number: number }>('/pulls', { title, body, head: branch, base: ctx.base, maintainer_can_modify: true });
   return { url: pr.html_url, number: pr.number, branch, files: entries.length };
 }
@@ -137,16 +181,7 @@ export async function updatePr(ctx: PrContext, id: string, body: unknown): Promi
   const [owner, repo] = source.repo.split('/') as [string, string];
   if (await ctx.gh.commitSha(owner, repo, source.ref === 'HEAD' ? undefined : source.ref) !== toSha) throw new HttpError(409, 'The source ref changed. Check for updates again.');
   const compared = await comparison(ctx, id, source, base.sha, toSha);
-  const entries: TreeEntry[] = [];
-  let totalBytes = 0;
-  for (const [path, f] of compared.after) {
-    const data = await ctx.gh.raw(owner, repo, toSha, f.path);
-    totalBytes += data.length;
-    if (totalBytes > MAX_SKILL_BYTES) throw new HttpError(400, 'Upstream skill exceeds size limit.');
-    const b = await ctx.gh.api<{ sha: string }>(`/repos/${ctx.targetRepo}/git/blobs`, 'Upload', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ content: Buffer.from(data).toString('base64'), encoding: 'base64' }) });
-    entries.push({ path: `skills/${id}/${path}`, mode: f.mode === '100755' ? '100755' : '100644', type: 'blob', sha: b.sha });
-  }
-  for (const path of compared.local.keys()) if (!compared.after.has(path)) entries.push({ path: `skills/${id}/${path}`, mode: '100644', type: 'blob', sha: null });
+  const entries = await skillUpdateEntries(ctx, id, source, toSha, compared);
   sources[id] = { ...source, sha: toSha }; entries.push(blob('skill-sources.json', sorted(sources)));
   const flagged = [...compared.after].filter(([p, f]) => isScript(p, f.mode)).map(([p]) => p);
   return publish(ctx, base, `Update skill: ${id}`, entries, [`Source: https://github.com/${source.repo}/tree/${toSha}/${source.path}`, `From: ${source.sha ?? 'Unknown imported commit'}`, `To: ${toSha}`, '', 'Changed files:', ...compared.files.filter(f => f.status !== 'unchanged').map(f => `- ${f.status}: ${f.path}`), '', 'Scripts to review:', ...(flagged.length ? flagged.map(p => `- ${p}`) : ['- None']), '', 'Local changes that will be overwritten:', ...(compared.localChanges.length ? compared.localChanges.map(p => `- ${p}`) : ['- None'])].join('\n'));
@@ -185,52 +220,86 @@ function bulkUpdatePrBody(updated: { id: string; fromSha: string; toSha: string;
   return lines.join('\n');
 }
 
-async function skillUpdateEntries(ctx: PrContext, id: string, source: Source, toSha: string, compared: Awaited<ReturnType<typeof comparison>>): Promise<TreeEntry[]> {
+async function skillUpdateEntries(ctx: PrContext, id: string, source: Source, toSha: string, compared: { after: Map<string, TreeItem>; local: Map<string, TreeItem> }): Promise<TreeEntry[]> {
   const [owner, repo] = source.repo.split('/') as [string, string];
-  const entries: TreeEntry[] = [];
-  let totalBytes = 0;
-  if (compared.after.size > MAX_FILES) throw new HttpError(400, 'Upstream skill exceeds the size or file limit.');
-  for (const [path, f] of compared.after) {
+  const files = [...compared.after];
+  if (files.length > MAX_FILES) throw new HttpError(400, 'Upstream skill exceeds the size or file limit.');
+  const uploaded = await mapLimit(files, 6, async ([path, f]) => {
     const data = await ctx.gh.raw(owner, repo, toSha, f.path);
-    totalBytes += data.length;
+    return { path, mode: f.mode === '100755' ? '100755' : '100644', sha: await putBlob(ctx, data), bytes: data.length };
+  });
+  let totalBytes = 0;
+  for (const file of uploaded) {
+    totalBytes += file.bytes;
     if (totalBytes > MAX_SKILL_BYTES) throw new HttpError(400, 'Upstream skill exceeds size limit.');
-    const b = await ctx.gh.api<{ sha: string }>(`/repos/${ctx.targetRepo}/git/blobs`, 'Upload', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ content: Buffer.from(data).toString('base64'), encoding: 'base64' }) });
-    entries.push({ path: `skills/${id}/${path}`, mode: f.mode === '100755' ? '100755' : '100644', type: 'blob', sha: b.sha });
   }
+  const entries: TreeEntry[] = uploaded.map(({ path, mode, sha }) => ({ path: `skills/${id}/${path}`, mode, type: 'blob', sha }));
   for (const path of compared.local.keys()) if (!compared.after.has(path)) entries.push({ path: `skills/${id}/${path}`, mode: '100644', type: 'blob', sha: null });
   return entries;
 }
 
+type BulkUpload = { skillId: string; rel: string; mode: string; owner: string; repo: string; sha: string; upstreamPath: string };
+
 /** One commit and one pull request that updates every selected skill with upstream file changes. */
-export async function bulkUpdatePr(ctx: PrContext, body: unknown): Promise<PrResult & { skipped: string[]; updated: string[] }> {
+export async function bulkUpdatePr(ctx: PrContext, body: unknown, hooks?: { onBranch?: (branch: string) => void }): Promise<PrResult & { skipped: string[]; updated: string[] }> {
   const ids = idsFrom(body);
   const base = await baseState(ctx);
   const sources = await sourcesAt(ctx, base.sha);
   const catalog = await contents(ctx.gh, ctx.targetRepo, base.sha, CATALOG_FILE);
+  const [targetOwner, targetRepo] = ctx.targetRepo.split('/') as [string, string];
+  const target = await ctx.gh.tree(targetOwner, targetRepo, base.sha);
+  if (target.truncated) throw new HttpError(400, 'GitHub truncated the target tree.');
+  const trees = new Map<string, Promise<{ items: TreeItem[]; truncated: boolean }>>();
   const importedAt = new Date().toISOString();
-  const entries: TreeEntry[] = [];
-  const updated: { id: string; fromSha: string; toSha: string; files: SkillFileChange[] }[] = [];
-  const skipped: string[] = [];
-  for (const id of ids) {
+  const plans = await mapLimit(ids, 4, async (id) => {
     if (!hasCatalogKey(catalog, id)) throw new HttpError(404, `Skill is absent from ${CATALOG_FILE}.`);
     const source = Object.hasOwn(sources, id) ? sources[id] : undefined;
     if (!source) throw new HttpError(404, 'No upstream source recorded for this skill.');
     const [owner, repo] = source.repo.split('/') as [string, string];
     const toSha = await ctx.gh.commitSha(owner, repo, source.ref === 'HEAD' ? undefined : source.ref);
-    const compared = await comparison(ctx, id, source, base.sha, toSha);
-    const files = localSkillChanges(compared.local, compared.after);
-    if (files.length === 0) {
-      skipped.push(id);
+    const after = await sourceFiles(ctx.gh, source, toSha, trees);
+    const local = targetFilesFrom(target.items, id);
+    const files = localSkillChanges(local, after);
+    return { id, source, toSha, files, after, local };
+  });
+  const entries: TreeEntry[] = [];
+  const uploads: BulkUpload[] = [];
+  const updated: { id: string; fromSha: string; toSha: string; files: SkillFileChange[] }[] = [];
+  const skipped: string[] = [];
+  for (const plan of plans) {
+    if (plan.files.length === 0) {
+      skipped.push(plan.id);
       continue;
     }
-    entries.push(...await skillUpdateEntries(ctx, id, source, toSha, compared));
-    sources[id] = { ...source, sha: toSha, importedAt };
-    updated.push({ id, fromSha: source.sha, toSha, files });
+    if (plan.after.size > MAX_FILES) throw new HttpError(400, 'Upstream skill exceeds the size or file limit.');
+    const [owner, repo] = plan.source.repo.split('/') as [string, string];
+    for (const [path, file] of plan.after) {
+      uploads.push({ skillId: plan.id, rel: path, mode: file.mode === '100755' ? '100755' : '100644', owner, repo, sha: plan.toSha, upstreamPath: file.path });
+    }
+    for (const path of plan.local.keys()) if (!plan.after.has(path)) entries.push({ path: `skills/${plan.id}/${path}`, mode: '100644', type: 'blob', sha: null });
+    sources[plan.id] = { ...plan.source, sha: plan.toSha, importedAt };
+    updated.push({ id: plan.id, fromSha: plan.source.sha, toSha: plan.toSha, files: plan.files });
   }
   if (updated.length === 0) throw new HttpError(400, skipped.length ? `No selected skills have updates. Already up to date: ${skipped.join(', ')}.` : 'No selected skills have updates.');
-  entries.push(blob('skill-sources.json', sorted(sources)));
+  const branch = bulkBranchName(plans.map((plan) => ({ id: plan.id, toSha: plan.toSha })));
+  hooks?.onBranch?.(branch);
+  const open = await findOpenPull(ctx, branch);
   const title = updated.length === 1 ? `Update skill: ${updated[0]!.id}` : `Update ${updated.length} skills`;
-  const result = await publish(ctx, base, title, entries, bulkUpdatePrBody(updated, skipped), 'bulk-update');
+  const plannedFiles = entries.length + uploads.length + 1;
+  if (open) return { url: open.url, number: open.number, branch, files: plannedFiles, skipped, updated: updated.map((row) => row.id) };
+  const uploaded = await mapLimit(uploads, 6, async (file) => {
+    const data = await ctx.gh.raw(file.owner, file.repo, file.sha, file.upstreamPath);
+    return { skillId: file.skillId, path: `skills/${file.skillId}/${file.rel}`, mode: file.mode, sha: await putBlob(ctx, data), bytes: data.length };
+  });
+  const totals = new Map<string, number>();
+  for (const file of uploaded) {
+    const total = (totals.get(file.skillId) ?? 0) + file.bytes;
+    totals.set(file.skillId, total);
+    if (total > MAX_SKILL_BYTES) throw new HttpError(400, 'Upstream skill exceeds size limit.');
+    entries.push({ path: file.path, mode: file.mode, type: 'blob', sha: file.sha });
+  }
+  entries.push(blob('skill-sources.json', sorted(sources)));
+  const result = await publish(ctx, base, title, entries, bulkUpdatePrBody(updated, skipped), 'bulk-update', branch);
   return { ...result, skipped, updated: updated.map(row => row.id) };
 }
 const via = (ctx: PrContext): string => ctx.requestedBy === 'MCP client' ? 'MCP' : 'the skills web UI';

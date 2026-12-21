@@ -152,7 +152,7 @@ describe('v2 UI serving', () => {
     expect(appJs.text).toContain("from './remove.js'");
     expect(appJs.text).toContain("from './reattach.js'");
     expect(appJs.text).toContain("from './bulk.js'");
-    expect(appJs.text).toContain("api('/api/github/updates/bulk/pr'");
+    expect(appJs.text).toContain('runBulkUpdate(');
     expect(appJs.text).toContain("api('/api/github/updates/pr'");
     expect(appJs.text).not.toContain('select-all-updates-btn');
     expect(appJs.text).toContain('bulk-confirm-submit');

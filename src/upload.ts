@@ -2,6 +2,7 @@ import { inflateRawSync } from 'node:zlib';
 import { hasCatalogKey, insertCatalogEntries } from './catalogEdit.js';
 import { ID_RE, MAX_FILES, MAX_SKILL_BYTES, isScript } from './github.js';
 import { parseFrontmatter } from './frontmatter.js';
+import { mapLimit } from './limit.js';
 import { baseState, contents, publish, sourcesAt } from './manage.js';
 import { TAG_RE, type PrContext, type PrResult } from './pr.js';
 import { HttpError } from './skillssh.js';
@@ -183,11 +184,11 @@ export async function uploadPr(ctx: PrContext, body: unknown, categories: readon
   const before = keysOf(catalog), after = new Set(keysOf(next));
   if (before.length === 0 || before.some(k => !after.has(k)) || after.size !== before.length + 1) throw new HttpError(500, 'Refusing to edit the catalog: the result would not keep every existing entry.');
 
-  const entries = [] as Parameters<typeof publish>[3];
-  for (const f of skill.files) {
+  const uploaded = await mapLimit(skill.files, 6, async (f) => {
     const blob = await ctx.gh.api<{ sha: string }>(`/repos/${ctx.targetRepo}/git/blobs`, 'Upload', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ content: f.bytes.toString('base64'), encoding: 'base64' }) });
-    entries.push({ path: `skills/${id}/${f.path}`, mode: f.executable ? '100755' : '100644', type: 'blob', sha: blob.sha });
-  }
+    return { path: `skills/${id}/${f.path}`, mode: f.executable ? '100755' : '100644', type: 'blob' as const, sha: blob.sha };
+  });
+  const entries = [...uploaded] as Parameters<typeof publish>[3];
   entries.push({ path: CATALOG_FILE, mode: '100644', type: 'blob', content: next });
   const title = `Add skill: ${id}`;
   return publish(ctx, base, title, entries, [

@@ -6,7 +6,8 @@ import type { Config } from './config.js';
 import { GitHub, buildPreview } from './github.js';
 import type { Library } from './library.js';
 import { DEFAULT_BASE, DEFAULT_REPO, createPullRequest, validatePrRequest } from './pr.js';
-import { bulkUpdatePr, checkUpdates, detachPr, editPr, getSource, idFrom, reattachPr, removePr, updatePr, validateSources } from './manage.js';
+import { readBulkJob, startBulkUpdateJob } from './bulkJob.js';
+import { checkUpdates, detachPr, editPr, getSource, idFrom, reattachPr, removePr, updatePr, validateSources } from './manage.js';
 import { lookupReattachCandidates } from './reattach.js';
 import { buildSkillsV2 } from './skillsV2.js';
 import { MAX_UPLOAD_BODY, previewUpload, uploadPr } from './upload.js';
@@ -133,6 +134,8 @@ export async function handleApi(req: IncomingMessage, res: ServerResponse, path:
     const fileMatch = /^\/api\/skills\/([a-z0-9][a-z0-9_-]{0,63})\/file$/.exec(path);
     const reattachMatch = /^\/api\/skills\/([a-z0-9][a-z0-9_-]{0,63})\/reattach\/candidates$/.exec(path);
     const ctx = { gh, targetRepo, base: cfg.githubBase ?? DEFAULT_BASE };
+    const jobMatch = /^\/api\/github\/jobs\/([a-f0-9]{8,64})$/.exec(path);
+    if (jobMatch && req.method === 'GET') return send(200, await readBulkJob(ctx, jobMatch[1]!, url.searchParams.get('lookup') === '1'));
     if (sourceMatch && req.method === 'GET') {
       const id = idFrom({ id: sourceMatch[1] });
       if (!existing(id)) throw new HttpError(404, 'Skill not found.');
@@ -185,7 +188,7 @@ export async function handleApi(req: IncomingMessage, res: ServerResponse, path:
       if (!email && !isAuthorized(req.headers.authorization, cfg.apiKey)) return send(401, { error: 'unauthorized', message: 'Sign in through Cloudflare Access or send the Bearer key.' });
       if (!cfg.githubToken) return send(503, { error: 'no_token', message: 'Adding skills needs a GitHub token on the server (env var SKILLS_GITHUB_TOKEN).' });
       const body = await readJson(req);
-      if (path === '/api/github/updates/bulk/pr') return send(200, await bulkUpdatePr(ctx, body));
+      if (path === '/api/github/updates/bulk/pr') return send(202, startBulkUpdateJob(ctx, body));
       if (path !== '/api/github/pr') {
         const id = idFrom(body);
         if (!existing(id)) throw new HttpError(404, 'Skill not found.');
