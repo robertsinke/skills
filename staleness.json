@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-21T20:01:14.908Z",
+  "generatedAt": "2026-12-21T22:12:41.671Z",
   "skills": {
     "baoyu-article-illustrator": {
       "pinnedSha": "bf1ff076e25f8da4a339eb1c8cf03361fea5ea4c",
@@ -44,13 +44,13 @@
           "thirdPartyLabel": "from juliusbrussee, not your original source"
         }
       ],
+      "candidatesCheckedAt": "2026-12-21T20:01:14.908Z",
+      "candidateRules": 3,
       "renameLookup": {
         "fromPath": "skills/productivity/caveman",
         "toPath": null,
         "checkedAt": "2026-12-21T19:52:21.787Z"
-      },
-      "candidatesCheckedAt": "2026-12-21T20:01:14.908Z",
-      "candidateRules": 3
+      }
     },
     "ce-agent-native-architecture": {
       "pinnedSha": "06e2eb00bc1b80e3f0ed54c030237e2b70af2c0b",
@@ -59,13 +59,13 @@
       "goneReason": "path_removed",
       "goneDetail": "Removed from EveryInc/compound-engineering-plugin",
       "reattachCandidates": [],
+      "candidatesCheckedAt": "2026-12-21T20:01:14.908Z",
+      "candidateRules": 3,
       "renameLookup": {
         "fromPath": "plugins/compound-engineering/skills/ce-agent-native-architecture",
         "toPath": null,
         "checkedAt": "2026-12-21T19:52:21.787Z"
-      },
-      "candidatesCheckedAt": "2026-12-21T20:01:14.908Z",
-      "candidateRules": 3
+      }
     },
     "ce-agent-native-audit": {
       "pinnedSha": "06e2eb00bc1b80e3f0ed54c030237e2b70af2c0b",
@@ -74,13 +74,13 @@
       "goneReason": "path_removed",
       "goneDetail": "Removed from EveryInc/compound-engineering-plugin",
       "reattachCandidates": [],
+      "candidatesCheckedAt": "2026-12-21T20:01:14.908Z",
+      "candidateRules": 3,
       "renameLookup": {
         "fromPath": "plugins/compound-engineering/skills/ce-agent-native-audit",
         "toPath": null,
         "checkedAt": "2026-12-21T19:52:21.787Z"
-      },
-      "candidatesCheckedAt": "2026-12-21T20:01:14.908Z",
-      "candidateRules": 3
+      }
     },
     "ce-brainstorm": {
       "pinnedSha": "f61d1b33eaba7be6e75902e31e49e022abdca3a0",
@@ -102,14 +102,14 @@
           "sameOwner": true
         }
       ],
+      "candidatesCheckedAt": "2026-12-21T20:01:14.908Z",
+      "candidateRules": 3,
       "renameLookup": {
         "fromPath": "plugins/compound-engineering/skills/ce-brainstorm",
         "toPath": "skills/ce-brainstorm",
         "checkedAt": "2026-12-21T19:52:21.787Z",
         "sha": "02b72bc8a9adc71e742654347f24c38d998d9922"
-      },
-      "candidatesCheckedAt": "2026-12-21T20:01:14.908Z",
-      "candidateRules": 3
+      }
     },
     "ce-clean-gone-branches": {
       "pinnedSha": "06e2eb00bc1b80e3f0ed54c030237e2b70af2c0b",
@@ -118,117 +118,21 @@
       "goneReason": "path_removed",
       "goneDetail": "Removed from EveryInc/compound-engineering-plugin",
       "reattachCandidates": [],
+      "candidatesCheckedAt": "2026-12-21T20:01:14.908Z",
+      "candidateRules": 3,
       "renameLookup": {
         "fromPath": "plugins/compound-engineering/skills/ce-clean-gone-branches",
         "toPath": null,
         "checkedAt": "2026-12-21T19:52:21.787Z"
-      },
-      "candidatesCheckedAt": "2026-12-21T20:01:14.908Z",
-      "candidateRules": 3
+      }
     },
     "ce-code-review": {
-      "pinnedSha": "75695be60f690b5970cee422453808103f6f10c0",
+      "pinnedSha": "033b13e3c335cb399dba9008b508e00cf72e8731",
       "upstreamSha": "033b13e3c335cb399dba9008b508e00cf72e8731",
       "lastChangedAt": "2026-12-21T05:13:48Z",
-      "stale": true,
-      "behind": 577,
-      "pinnedAt": "2026-08-05T00:40:06Z",
-      "filesChanged": 0,
-      "additions": 0,
-      "deletions": 0,
-      "commits": [
-        {
-          "sha": "3f915bda1b76450d05924e63009d451792c8626b",
-          "subject": "fix(scratch): hand native tools a Windows path for the scratch root on Git Bash (#2185)",
-          "author": "Trevin Chow",
-          "date": "2026-12-21T05:13:48Z"
-        },
-        {
-          "sha": "febc3805e2daaaf00bc994b21528555fbeef3c38",
-          "subject": "feat(packs): let a pack extend another pack (#2176)",
-          "author": "Kieran Klaassen",
-          "date": "2026-12-17T08:03:37Z"
-        },
-        {
-          "sha": "2f1dbd5dbc951f1f4e6dd9ff4ade2b00c854836f",
-          "subject": "fix(cross-model): bump acpx to 0.25.0 (#2168)",
-          "author": "github-actions[bot]",
-          "date": "2026-12-15T05:53:11Z"
-        },
-        {
-          "sha": "5997fe507454079986685800036b2eefb163b3a5",
-          "subject": "fix(cross-model): prefer native agy acp on the antigravity route (#2148)",
-          "author": "Luke",
-          "date": "2026-12-11T23:25:27Z"
-        },
-        {
-          "sha": "61e85090f082130aab6276e180f3f5842bbb0f0c",
-          "subject": "fix(ce-code-review): leave loosening a new guard to a person (#2137)",
-          "author": "Trevin Chow",
-          "date": "2026-12-04T05:01:29Z"
-        },
-        {
-          "sha": "21ea7b13b4168129d596e0ae4ece8b14e22af885",
-          "subject": "feat(afg): add autonomous mode for a repository (#2096)",
-          "author": "Kieran Klaassen",
-          "date": "2026-12-03T22:46:22Z"
-        },
-        {
-          "sha": "ddb524f4aa8ae6ce0b518a1ac1404dc57169e7f8",
-          "subject": "feat(packs): declare packs only under uses: in compound.yaml (#2131)",
-          "author": "Kieran Klaassen",
-          "date": "2026-12-03T22:08:20Z"
-        },
-        {
-          "sha": "880a6dfc73e04adfac7b3e4af74f7f1b84519602",
-          "subject": "fix(skills): optimize subagent model selection and async collection for Antigravity (#2114)",
-          "author": "Trevin Chow",
-          "date": "2026-11-28T17:23:21Z"
-        },
-        {
-          "sha": "58d1a83d9207c96c9fb4934589b8b5967849dfdb",
-          "subject": "fix(ce-compound): label stale learnings and clear the mark once settled (#2093)",
-          "author": "Trevin Chow",
-          "date": "2026-11-20T19:45:27Z"
-        },
-        {
-          "sha": "8d2a49cd8ab3a12e11ee2822f56cd57a106f01e1",
-          "subject": "fix(cross-model): retry the Codex peer when the account lacks its model or effort (#2076)",
-          "author": "Trevin Chow",
-          "date": "2026-11-16T21:19:29Z"
-        },
-        {
-          "sha": "3cdf53d5a8625c97b0cdd5f5aa102213d86c3a52",
-          "subject": "fix(skills): decode doc and git text as UTF-8 in validator and review-scope scripts (#2063)",
-          "author": "Luke Johnson",
-          "date": "2026-11-12T03:05:47Z"
-        },
-        {
-          "sha": "fae57f54951fa51d00b150572b29dd87761a8515",
-          "subject": "feat(cross-model): support Pi as a cross-model host and target (#2050)",
-          "author": "Trevin Chow",
-          "date": "2026-11-10T23:07:43Z"
-        },
-        {
-          "sha": "fb5548f246c67044a43940adb3f9b84d3f62606a",
-          "subject": "fix(ce-code-review): state precedence for conflicting CODING_STANDARDS.md files (#2048)",
-          "author": "Trevin Chow",
-          "date": "2026-11-10T19:49:08Z"
-        },
-        {
-          "sha": "d293bf4bcc5d7eb4aec52aa78ee6c51e4cb62bef",
-          "subject": "fix(cross-model): attest the omp serving family from the session's recorded model (#2043)",
-          "author": "Anthony Giuliano",
-          "date": "2026-11-09T21:37:43Z"
-        },
-        {
-          "sha": "dd0ce6e36222e4d998a1c11eebc90b5e7de4d4ce",
-          "subject": "fix(cross-model): bump acpx to 0.22.0 (#2040)",
-          "author": "github-actions[bot]",
-          "date": "2026-11-09T19:24:06Z"
-        }
-      ],
-      "summary": "15 upstream commits since your pin: hand native tools a Windows path for the scratch root on Git Bash (#2185); let a pack extend another pack (#2176); bump acpx to 0.25.0 (#2168)."
+      "stale": false,
+      "behind": 0,
+      "pinnedAt": "2026-12-21T15:14:23Z"
     },
     "ce-commit": {
       "pinnedSha": "5297a9440fa009822ceef8052b9e644e782281e1",
@@ -271,14 +175,14 @@
           "thirdPartyLabel": "from kswisse, not your original source"
         }
       ],
+      "candidatesCheckedAt": "2026-12-21T20:01:14.908Z",
+      "candidateRules": 3,
       "renameLookup": {
         "fromPath": "plugins/compound-engineering/skills/ce-commit",
         "toPath": "skills/ce-commit",
         "checkedAt": "2026-12-21T19:52:21.787Z",
         "sha": "02b72bc8a9adc71e742654347f24c38d998d9922"
-      },
-      "candidatesCheckedAt": "2026-12-21T20:01:14.908Z",
-      "candidateRules": 3
+      }
     },
     "ce-commit-push-pr": {
       "pinnedSha": "0aa6b55a8026728de75aee0ff6ae5a0e006028c5",
@@ -321,14 +225,14 @@
           "thirdPartyLabel": "from kswisse, not your original source"
         }
       ],
+      "candidatesCheckedAt": "2026-12-21T20:01:14.908Z",
+      "candidateRules": 3,
       "renameLookup": {
         "fromPath": "plugins/compound-engineering/skills/ce-commit-push-pr",
         "toPath": "skills/ce-commit-push-pr",
         "checkedAt": "2026-12-21T19:52:21.787Z",
         "sha": "02b72bc8a9adc71e742654347f24c38d998d9922"
-      },
-      "candidatesCheckedAt": "2026-12-21T20:01:14.908Z",
-      "candidateRules": 3
+      }
     },
     "ce-compound": {
       "pinnedSha": "796bea75b74f3b101b53f7cc1c108aece0979e6b",
@@ -360,14 +264,14 @@
           "sameOwner": true
         }
       ],
+      "candidatesCheckedAt": "2026-12-21T20:01:14.908Z",
+      "candidateRules": 3,
       "renameLookup": {
         "fromPath": "plugins/compound-engineering/skills/ce-compound",
         "toPath": "skills/ce-compound",
         "checkedAt": "2026-12-21T19:52:21.787Z",
         "sha": "02b72bc8a9adc71e742654347f24c38d998d9922"
-      },
-      "candidatesCheckedAt": "2026-12-21T20:01:14.908Z",
-      "candidateRules": 3
+      }
     },
     "ce-compound-refresh": {
       "pinnedSha": "3e77a7bd8450fef7270f8b46c0f1865fd7125741",
@@ -410,14 +314,14 @@
           "thirdPartyLabel": "from kswisse, not your original source"
         }
       ],
+      "candidatesCheckedAt": "2026-12-21T20:01:14.908Z",
+      "candidateRules": 3,
       "renameLookup": {
         "fromPath": "plugins/compound-engineering/skills/ce-compound-refresh",
         "toPath": "skills/ce-compound-refresh",
         "checkedAt": "2026-12-21T19:52:21.787Z",
         "sha": "02b72bc8a9adc71e742654347f24c38d998d9922"
-      },
-      "candidatesCheckedAt": "2026-12-21T20:01:14.908Z",
-      "candidateRules": 3
+      }
     },
     "ce-debug": {
       "pinnedSha": "06e2eb00bc1b80e3f0ed54c030237e2b70af2c0b",
@@ -461,14 +365,14 @@
           "thirdPartyLabel": "from kswisse, not your original source"
         }
       ],
+      "candidatesCheckedAt": "2026-12-21T20:01:14.908Z",
+      "candidateRules": 3,
       "renameLookup": {
         "fromPath": "plugins/compound-engineering/skills/ce-debug",
         "toPath": "skills/ce-debug",
         "checkedAt": "2026-12-21T19:52:21.787Z",
         "sha": "02b72bc8a9adc71e742654347f24c38d998d9922"
-      },
-      "candidatesCheckedAt": "2026-12-21T20:01:14.908Z",
-      "candidateRules": 3
+      }
     },
     "ce-demo-reel": {
       "pinnedSha": "08bb5899036e9ca33585b38ce840e2b2bfaacac8",
@@ -477,13 +381,13 @@
       "goneReason": "path_removed",
       "goneDetail": "Removed from EveryInc/compound-engineering-plugin",
       "reattachCandidates": [],
+      "candidatesCheckedAt": "2026-12-21T20:01:14.908Z",
+      "candidateRules": 3,
       "renameLookup": {
         "fromPath": "plugins/compound-engineering/skills/ce-demo-reel",
         "toPath": null,
         "checkedAt": "2026-12-21T19:52:21.787Z"
-      },
-      "candidatesCheckedAt": "2026-12-21T20:01:14.908Z",
-      "candidateRules": 3
+      }
     },
     "ce-doc-review": {
       "pinnedSha": "c9053229f07968de33b9ea7fd77502a822305523",
@@ -527,14 +431,14 @@
           "thirdPartyLabel": "from kswisse, not your original source"
         }
       ],
+      "candidatesCheckedAt": "2026-12-21T20:01:14.908Z",
+      "candidateRules": 3,
       "renameLookup": {
         "fromPath": "plugins/compound-engineering/skills/ce-doc-review",
         "toPath": "skills/ce-doc-review",
         "checkedAt": "2026-12-21T19:52:21.787Z",
         "sha": "02b72bc8a9adc71e742654347f24c38d998d9922"
-      },
-      "candidatesCheckedAt": "2026-12-21T20:01:14.908Z",
-      "candidateRules": 3
+      }
     },
     "ce-frontend-design": {
       "pinnedSha": "06e2eb00bc1b80e3f0ed54c030237e2b70af2c0b",
@@ -543,13 +447,13 @@
       "goneReason": "path_removed",
       "goneDetail": "Removed from EveryInc/compound-engineering-plugin",
       "reattachCandidates": [],
+      "candidatesCheckedAt": "2026-12-21T20:01:14.908Z",
+      "candidateRules": 3,
       "renameLookup": {
         "fromPath": "plugins/compound-engineering/skills/ce-frontend-design",
         "toPath": null,
         "checkedAt": "2026-12-21T19:52:21.787Z"
-      },
-      "candidatesCheckedAt": "2026-12-21T20:01:14.908Z",
-      "candidateRules": 3
+      }
     },
     "ce-ideate": {
       "pinnedSha": "f61d1b33eaba7be6e75902e31e49e022abdca3a0",
@@ -571,14 +475,14 @@
           "sameOwner": true
         }
       ],
+      "candidatesCheckedAt": "2026-12-21T20:01:14.908Z",
+      "candidateRules": 3,
       "renameLookup": {
         "fromPath": "plugins/compound-engineering/skills/ce-ideate",
         "toPath": "skills/ce-ideate",
         "checkedAt": "2026-12-21T19:52:21.787Z",
         "sha": "02b72bc8a9adc71e742654347f24c38d998d9922"
-      },
-      "candidatesCheckedAt": "2026-12-21T20:01:14.908Z",
-      "candidateRules": 3
+      }
     },
     "ce-optimize": {
       "pinnedSha": "4cc6f7a6ea33612aaf2d19f6c3bd5ad80bbc2a5e",
@@ -600,156 +504,30 @@
           "sameOwner": true
         }
       ],
+      "candidatesCheckedAt": "2026-12-21T20:01:14.908Z",
+      "candidateRules": 3,
       "renameLookup": {
         "fromPath": "plugins/compound-engineering/skills/ce-optimize",
         "toPath": "skills/ce-optimize",
         "checkedAt": "2026-12-21T19:52:21.787Z",
         "sha": "02b72bc8a9adc71e742654347f24c38d998d9922"
-      },
-      "candidatesCheckedAt": "2026-12-21T20:01:14.908Z",
-      "candidateRules": 3
+      }
     },
     "ce-plan": {
-      "pinnedSha": "f8f1a207a219ef3a47981a8244562ccabf8c8f0b",
+      "pinnedSha": "033b13e3c335cb399dba9008b508e00cf72e8731",
       "upstreamSha": "033b13e3c335cb399dba9008b508e00cf72e8731",
       "lastChangedAt": "2026-12-21T05:41:33Z",
-      "stale": true,
-      "behind": 581,
-      "pinnedAt": "2026-08-04T20:19:25Z",
-      "filesChanged": 0,
-      "additions": 0,
-      "deletions": 0,
-      "commits": [
-        {
-          "sha": "0f34f50bb6353d0f880ab84d94e88ef4691e6536",
-          "subject": "fix(scratch): hand native tools a Windows path for mktemp dirs on Git Bash (#2189)",
-          "author": "Trevin Chow",
-          "date": "2026-12-21T05:41:33Z"
-        },
-        {
-          "sha": "3f915bda1b76450d05924e63009d451792c8626b",
-          "subject": "fix(scratch): hand native tools a Windows path for the scratch root on Git Bash (#2185)",
-          "author": "Trevin Chow",
-          "date": "2026-12-21T05:13:48Z"
-        },
-        {
-          "sha": "febc3805e2daaaf00bc994b21528555fbeef3c38",
-          "subject": "feat(packs): let a pack extend another pack (#2176)",
-          "author": "Kieran Klaassen",
-          "date": "2026-12-17T08:03:37Z"
-        },
-        {
-          "sha": "0e9ed303187db628389a348f09680e18f0e06a6c",
-          "subject": "fix(instructions): keep instruction-file writes out of other tools' managed blocks (#2159)",
-          "author": "Trevin Chow",
-          "date": "2026-12-13T08:30:58Z"
-        },
-        {
-          "sha": "240407e1ca7e502e65b70b827cf9b7b578a012de",
-          "subject": "fix(ce-plan): recommend open review items before ce-work (#2136)",
-          "author": "Trevin Chow",
-          "date": "2026-12-04T02:50:16Z"
-        },
-        {
-          "sha": "21ea7b13b4168129d596e0ae4ece8b14e22af885",
-          "subject": "feat(afg): add autonomous mode for a repository (#2096)",
-          "author": "Kieran Klaassen",
-          "date": "2026-12-03T22:46:22Z"
-        },
-        {
-          "sha": "ddb524f4aa8ae6ce0b518a1ac1404dc57169e7f8",
-          "subject": "feat(packs): declare packs only under uses: in compound.yaml (#2131)",
-          "author": "Kieran Klaassen",
-          "date": "2026-12-03T22:08:20Z"
-        },
-        {
-          "sha": "24d16b84c33086be01080f3d40672bb39f76acad",
-          "subject": "fix(ce-compound): state CONCEPTS.md relationships inside each entry (#2120)",
-          "author": "Trevin Chow",
-          "date": "2026-11-30T18:49:27Z"
-        },
-        {
-          "sha": "880a6dfc73e04adfac7b3e4af74f7f1b84519602",
-          "subject": "fix(skills): optimize subagent model selection and async collection for Antigravity (#2114)",
-          "author": "Trevin Chow",
-          "date": "2026-11-28T17:23:21Z"
-        },
-        {
-          "sha": "58d1a83d9207c96c9fb4934589b8b5967849dfdb",
-          "subject": "fix(ce-compound): label stale learnings and clear the mark once settled (#2093)",
-          "author": "Trevin Chow",
-          "date": "2026-11-20T19:45:27Z"
-        },
-        {
-          "sha": "74df0e0778819995d19837a918c68966ec9320f1",
-          "subject": "feat(ce-plan,ce-brainstorm): configurable reasoning effort for model elevation (rebase of #1554) (#2054)",
-          "author": "Martin Kessler",
-          "date": "2026-11-11T21:34:32Z"
-        },
-        {
-          "sha": "315bfde626f821e118bd612c86a27e92f9980edb",
-          "subject": "fix(ce-plan): default to one PR and split only for a concrete gate (#2020)",
-          "author": "Trevin Chow",
-          "date": "2026-11-05T22:10:14Z"
-        },
-        {
-          "sha": "1e1c31e7cfc5474bc21fe87310445f33619f3c47",
-          "subject": "fix(ce-doc-review): run routine plans as one lite review and narrow the adversarial trigger (#2003)",
-          "author": "Trevin Chow",
-          "date": "2026-11-05T04:27:28Z"
-        },
-        {
-          "sha": "fad10065909cd195723fc8996600fb80086b8c2c",
-          "subject": "fix(ce-compound): run refresh as a job of one compound skill (#1982)",
-          "author": "Trevin Chow",
-          "date": "2026-11-02T19:12:20Z"
-        },
-        {
-          "sha": "57780d87e5b31a2a71c2c42c2ce5f2d2a5ca6175",
-          "subject": "fix(planning): make yes accept the recommendation and name test limits (#1973)",
-          "author": "Trevin Chow",
-          "date": "2026-11-02T03:54:44Z"
-        }
-      ],
-      "summary": "15 upstream commits since your pin: hand native tools a Windows path for mktemp dirs on Git Bash (#2189); hand native tools a Windows path for the scratch root on Git Bash (#2185); let a pack extend another pack (#2176)."
+      "stale": false,
+      "behind": 0,
+      "pinnedAt": "2026-12-21T15:14:23Z"
     },
     "ce-proof": {
-      "pinnedSha": "1e90e0c8676846b110d33deb65844c2065811ac4",
+      "pinnedSha": "033b13e3c335cb399dba9008b508e00cf72e8731",
       "upstreamSha": "033b13e3c335cb399dba9008b508e00cf72e8731",
       "lastChangedAt": "2026-09-11T22:29:20Z",
-      "stale": true,
-      "behind": 592,
-      "pinnedAt": "2026-08-01T17:04:45Z",
-      "filesChanged": 0,
-      "additions": 0,
-      "deletions": 0,
-      "commits": [
-        {
-          "sha": "f050478dfc2b9621a2a75fbe58b37f2468d3af4a",
-          "subject": "refactor(skills): say conditions in ordinary English (#1682)",
-          "author": "Trevin Chow",
-          "date": "2026-09-11T22:29:20Z"
-        },
-        {
-          "sha": "1a9f16c45e659d3bcb572b9e73c50aabccdc8b86",
-          "subject": "refactor(skills): restate skill bodies and references in plain language (#1671)",
-          "author": "Trevin Chow",
-          "date": "2026-09-11T14:37:04Z"
-        },
-        {
-          "sha": "a200496f5915af56840d51ab5a431f751c847de6",
-          "subject": "fix(ce-proof): 62% smaller SKILL.md, references carry the API and workflows (#1443)",
-          "author": "Trevin Chow",
-          "date": "2026-08-18T17:30:41Z"
-        },
-        {
-          "sha": "4019eb1b5912e7dc02b072132175c7a198ff9bd2",
-          "subject": "fix(ce-proof): sync with current Proof v3 contract (#1390)",
-          "author": "Trevin Chow",
-          "date": "2026-08-15T17:54:48Z"
-        }
-      ],
-      "summary": "4 upstream commits since your pin: say conditions in ordinary English (#1682); restate skill bodies and references in plain language (#1671); 62% smaller SKILL.md, references carry the API and workflows (#1443)."
+      "stale": false,
+      "behind": 0,
+      "pinnedAt": "2026-12-21T15:14:23Z"
     },
     "ce-resolve-pr-feedback": {
       "pinnedSha": "422ffc77d1c8d269b9c7b400ad90d3929f1859f8",
@@ -782,14 +560,14 @@
           "thirdPartyLabel": "from kswisse, not your original source"
         }
       ],
+      "candidatesCheckedAt": "2026-12-21T20:01:14.908Z",
+      "candidateRules": 3,
       "renameLookup": {
         "fromPath": "plugins/compound-engineering/skills/ce-resolve-pr-feedback",
         "toPath": "skills/ce-resolve-pr-feedback",
         "checkedAt": "2026-12-21T19:52:21.787Z",
         "sha": "02b72bc8a9adc71e742654347f24c38d998d9922"
-      },
-      "candidatesCheckedAt": "2026-12-21T20:01:14.908Z",
-      "candidateRules": 3
+      }
     },
     "ce-sessions": {
       "pinnedSha": "2bab351c811eafc254da792375b87c9881030f9f",
@@ -810,14 +588,14 @@
           "thirdPartyLabel": "from zeptiny, not your original source"
         }
       ],
+      "candidatesCheckedAt": "2026-12-21T20:01:14.908Z",
+      "candidateRules": 3,
       "renameLookup": {
         "fromPath": "plugins/compound-engineering/skills/ce-sessions",
         "toPath": null,
         "checkedAt": "2026-12-21T19:52:21.787Z",
         "sha": "02b72bc8a9adc71e742654347f24c38d998d9922"
-      },
-      "candidatesCheckedAt": "2026-12-21T20:01:14.908Z",
-      "candidateRules": 3
+      }
     },
     "ce-simplify-code": {
       "pinnedSha": "26a802551e44d12b837ac5d3e33fc7ffacbbf354",
@@ -850,13 +628,13 @@
           "thirdPartyLabel": "from kswisse, not your original source"
         }
       ],
+      "candidatesCheckedAt": "2026-12-21T20:01:14.908Z",
+      "candidateRules": 3,
       "renameLookup": {
         "fromPath": "plugins/compound-engineering/skills/ce-simplify-code",
         "toPath": null,
         "checkedAt": "2026-12-21T19:52:21.787Z"
-      },
-      "candidatesCheckedAt": "2026-12-21T20:01:14.908Z",
-      "candidateRules": 3
+      }
     },
     "ce-strategy": {
       "pinnedSha": "06e2eb00bc1b80e3f0ed54c030237e2b70af2c0b",
@@ -900,13 +678,13 @@
           "thirdPartyLabel": "from kswisse, not your original source"
         }
       ],
+      "candidatesCheckedAt": "2026-12-21T20:01:14.908Z",
+      "candidateRules": 3,
       "renameLookup": {
         "fromPath": "plugins/compound-engineering/skills/ce-strategy",
         "toPath": null,
         "checkedAt": "2026-12-21T19:52:21.787Z"
-      },
-      "candidatesCheckedAt": "2026-12-21T20:01:14.908Z",
-      "candidateRules": 3
+      }
     },
     "ce-test-browser": {
       "pinnedSha": "06e2eb00bc1b80e3f0ed54c030237e2b70af2c0b",
@@ -950,117 +728,21 @@
           "thirdPartyLabel": "from kswisse, not your original source"
         }
       ],
+      "candidatesCheckedAt": "2026-12-21T20:01:14.908Z",
+      "candidateRules": 3,
       "renameLookup": {
         "fromPath": "plugins/compound-engineering/skills/ce-test-browser",
         "toPath": null,
         "checkedAt": "2026-12-21T19:52:21.787Z"
-      },
-      "candidatesCheckedAt": "2026-12-21T20:01:14.908Z",
-      "candidateRules": 3
+      }
     },
     "ce-work": {
-      "pinnedSha": "6d60b7448b686c023128543cbb904ff9d0bc2d7d",
+      "pinnedSha": "033b13e3c335cb399dba9008b508e00cf72e8731",
       "upstreamSha": "033b13e3c335cb399dba9008b508e00cf72e8731",
       "lastChangedAt": "2026-12-17T08:03:37Z",
-      "stale": true,
-      "behind": 572,
-      "pinnedAt": "2026-08-05T20:24:10Z",
-      "filesChanged": 0,
-      "additions": 0,
-      "deletions": 0,
-      "commits": [
-        {
-          "sha": "febc3805e2daaaf00bc994b21528555fbeef3c38",
-          "subject": "feat(packs): let a pack extend another pack (#2176)",
-          "author": "Kieran Klaassen",
-          "date": "2026-12-17T08:03:37Z"
-        },
-        {
-          "sha": "2f1dbd5dbc951f1f4e6dd9ff4ade2b00c854836f",
-          "subject": "fix(cross-model): bump acpx to 0.25.0 (#2168)",
-          "author": "github-actions[bot]",
-          "date": "2026-12-15T05:53:11Z"
-        },
-        {
-          "sha": "b1c12a3758e9b5c183b6b2f51ce3cdbef73dcbe0",
-          "subject": "fix(ce-work): read the plan a ticket links before building (#2163)",
-          "author": "Trevin Chow",
-          "date": "2026-12-13T08:33:15Z"
-        },
-        {
-          "sha": "5a7d04cfb0e738e2e82e50131199a646c8f9e89f",
-          "subject": "fix(ce-work): accept project review receipts before shipping (#2156)",
-          "author": "Legendary",
-          "date": "2026-12-11T23:26:30Z"
-        },
-        {
-          "sha": "5997fe507454079986685800036b2eefb163b3a5",
-          "subject": "fix(cross-model): prefer native agy acp on the antigravity route (#2148)",
-          "author": "Luke",
-          "date": "2026-12-11T23:25:27Z"
-        },
-        {
-          "sha": "21ea7b13b4168129d596e0ae4ece8b14e22af885",
-          "subject": "feat(afg): add autonomous mode for a repository (#2096)",
-          "author": "Kieran Klaassen",
-          "date": "2026-12-03T22:46:22Z"
-        },
-        {
-          "sha": "ddb524f4aa8ae6ce0b518a1ac1404dc57169e7f8",
-          "subject": "feat(packs): declare packs only under uses: in compound.yaml (#2131)",
-          "author": "Kieran Klaassen",
-          "date": "2026-12-03T22:08:20Z"
-        },
-        {
-          "sha": "74c39403b0cfd07d19668bdf6d72a665774f43f9",
-          "subject": "fix(skills): commit from stdin so parallel sessions stop committing each other's messages (#2101)",
-          "author": "Morgan Touverey Quilling",
-          "date": "2026-11-26T19:26:31Z"
-        },
-        {
-          "sha": "26e86a95683cf459db1fbad7c9c768b52d3ba620",
-          "subject": "fix(verification): prove each guard when a checked property rests on several (#2078)",
-          "author": "Trevin Chow",
-          "date": "2026-11-16T21:52:50Z"
-        },
-        {
-          "sha": "b19fca47e8e09bd4fe2424176f9a3a345b2ea55c",
-          "subject": "feat(ce-work): run fully specified units on cheaper worker models (#2051)",
-          "author": "Trevin Chow",
-          "date": "2026-11-10T23:40:24Z"
-        },
-        {
-          "sha": "fae57f54951fa51d00b150572b29dd87761a8515",
-          "subject": "feat(cross-model): support Pi as a cross-model host and target (#2050)",
-          "author": "Trevin Chow",
-          "date": "2026-11-10T23:07:43Z"
-        },
-        {
-          "sha": "dd0ce6e36222e4d998a1c11eebc90b5e7de4d4ce",
-          "subject": "fix(cross-model): bump acpx to 0.22.0 (#2040)",
-          "author": "github-actions[bot]",
-          "date": "2026-11-09T19:24:06Z"
-        },
-        {
-          "sha": "ea2832e1d315d170fc8c498202372d813205218b",
-          "subject": "fix(skills): subagent briefs keep user limits; setup counts incidents (#2044)",
-          "author": "Trevin Chow",
-          "date": "2026-11-09T19:23:36Z"
-        },
-        {
-          "sha": "b78a859770dc3d9d81431034016250c1dabdcddd",
-          "subject": "fix(ce-work): clean up native fallback workspaces and transport refs (#2038)",
-          "author": "Trevin Chow",
-          "date": "2026-11-09T03:27:08Z"
-        },
-        {
-          "sha": "3dffaada4ac2ff2f08661c1abe1ef3a4e7d1aa8e",
-          "subject": "fix(ce-work): load references only on the path that needs them (#2021)",
-          "author": "Trevin Chow",
-          "date": "2026-11-06T05:25:50Z"
-        }
-      ],
-      "summary": "15 upstream commits since your pin: let a pack extend another pack (#2176); bump acpx to 0.25.0 (#2168); read the plan a ticket links before building (#2163)."
+      "stale": false,
+      "behind": 0,
+      "pinnedAt": "2026-12-21T15:14:23Z"
     },
     "ce-worktree": {
       "pinnedSha": "6d738573e8003cd3e93e3d4d9347c955feca8bd2",
@@ -1103,13 +785,13 @@
           "thirdPartyLabel": "from kswisse, not your original source"
         }
       ],
+      "candidatesCheckedAt": "2026-12-21T20:01:14.908Z",
+      "candidateRules": 3,
       "renameLookup": {
         "fromPath": "plugins/compound-engineering/skills/ce-worktree",
         "toPath": null,
         "checkedAt": "2026-12-21T19:52:21.787Z"
-      },
-      "candidatesCheckedAt": "2026-12-21T20:01:14.908Z",
-      "candidateRules": 3
+      }
     },
     "check-pr": {
       "pinnedSha": "646e2dfad81e5157e97daecc802b68d3d2c4d1e4",
@@ -1131,14 +813,14 @@
           "sameOwner": true
         }
       ],
+      "candidatesCheckedAt": "2026-12-21T20:01:14.908Z",
+      "candidateRules": 3,
       "renameLookup": {
         "fromPath": "check-pr",
         "toPath": "skills/check-pr",
         "checkedAt": "2026-12-21T19:52:21.787Z",
         "sha": "9c164e9196a6170103cdfb8b05318698bdc2c917"
-      },
-      "candidatesCheckedAt": "2026-12-21T20:01:14.908Z",
-      "candidateRules": 3
+      }
     },
     "clean-transcript": {
       "pinnedSha": "6a84f0b941514140a6bc59a8b307c5e677570017",
@@ -1179,14 +861,14 @@
       "goneReason": "path_removed",
       "goneDetail": "Removed from mattpocock/skills",
       "reattachCandidates": [],
+      "candidatesCheckedAt": "2026-12-21T20:01:14.908Z",
+      "candidateRules": 3,
       "renameLookup": {
         "fromPath": "design-an-interface",
         "toPath": null,
         "checkedAt": "2026-12-21T19:52:21.787Z",
         "sha": "3e3ca9b9fa007614c65fab70469127b25841881d"
-      },
-      "candidatesCheckedAt": "2026-12-21T20:01:14.908Z",
-      "candidateRules": 3
+      }
     },
     "diagnose": {
       "pinnedSha": "694fa30311e02c2639942308513555e61ee84a6f",
@@ -1206,14 +888,14 @@
           "sameOwner": true
         }
       ],
+      "candidatesCheckedAt": "2026-12-21T20:01:14.908Z",
+      "candidateRules": 3,
       "renameLookup": {
         "fromPath": "skills/engineering/diagnose",
         "toPath": "skills/engineering/diagnosing-bugs",
         "checkedAt": "2026-12-21T19:52:21.787Z",
         "sha": "221ffca96736afefdc08ca7cf0b3965e9ea83f41"
-      },
-      "candidatesCheckedAt": "2026-12-21T20:01:14.908Z",
-      "candidateRules": 3
+      }
     },
     "domain-model": {
       "pinnedSha": "60aa99c0230fbac087514ba5fca2ae6e519965fe",
@@ -1233,14 +915,14 @@
           "sameOwner": true
         }
       ],
+      "candidatesCheckedAt": "2026-12-21T20:01:14.908Z",
+      "candidateRules": 3,
       "renameLookup": {
         "fromPath": "domain-model",
         "toPath": "skills/engineering/grill-with-docs",
         "checkedAt": "2026-12-21T19:52:21.787Z",
         "sha": "fb847c6aded783c1c4a67ec54bfc588fd44e91ab"
-      },
-      "candidatesCheckedAt": "2026-12-21T20:01:14.908Z",
-      "candidateRules": 3
+      }
     },
     "emil-design-eng": {
       "pinnedSha": "8660acef2380863cd8a6f40febd208e4f396d0d2",
@@ -1438,39 +1120,21 @@
           "sameOwner": true
         }
       ],
+      "candidatesCheckedAt": "2026-12-21T20:01:14.908Z",
+      "candidateRules": 3,
       "renameLookup": {
         "fromPath": "plugins/compound-engineering/skills/lfg",
         "toPath": null,
         "checkedAt": "2026-12-21T19:52:21.787Z"
-      },
-      "candidatesCheckedAt": "2026-12-21T20:01:14.908Z",
-      "candidateRules": 3
+      }
     },
     "mcp-builder": {
-      "pinnedSha": "2c7ec5e78b8e5d43ea02e90bb8826f6b9f147b0c",
+      "pinnedSha": "c82f95bc9d46711013adb11f692bcd915f559ce0",
       "upstreamSha": "c82f95bc9d46711013adb11f692bcd915f559ce0",
       "lastChangedAt": "2026-10-28T19:20:38Z",
-      "stale": true,
-      "behind": 37,
-      "pinnedAt": "2026-04-16T19:12:57Z",
-      "filesChanged": 4,
-      "additions": 0,
-      "deletions": 0,
-      "commits": [
-        {
-          "sha": "ca45fc496a3436251f191354091d557da31c15b5",
-          "subject": "Update mcp-builder skill: teach v2 of the MCP TypeScript SDK (#2087)",
-          "author": "Felix Weinberger",
-          "date": "2026-10-28T19:20:38Z"
-        },
-        {
-          "sha": "b9e19e6f44773509fbdd7001d77ff41a49a486c1",
-          "subject": "Fill in Apache 2.0 copyright notice in claude-api LICENSE.txt (#990)",
-          "author": "Lance Martin",
-          "date": "2026-04-20T21:38:16Z"
-        }
-      ],
-      "summary": "2 upstream commits since your pin, 4 files (+0 / -0 lines): Update mcp-builder skill: teach v2 of the MCP TypeScript SDK (#2087); Fill in Apache 2.0 copyright notice in claude-api LICENSE.txt (#990)."
+      "stale": false,
+      "behind": 0,
+      "pinnedAt": "2026-12-04T17:28:56Z"
     },
     "monologue-notes": {
       "pinnedSha": "6a84f0b941514140a6bc59a8b307c5e677570017",
@@ -1497,52 +1161,20 @@
       "pinnedAt": "2026-12-01T07:28:17Z"
     },
     "open-diagram": {
-      "pinnedSha": "3d281382eeae250069fdd19e6b72546cc2d95834",
+      "pinnedSha": "8a6da6f95bddc03a1753a68db1679c7dceed6a45",
       "upstreamSha": "8a6da6f95bddc03a1753a68db1679c7dceed6a45",
       "lastChangedAt": "2026-12-14T23:05:50Z",
-      "stale": true,
-      "behind": 36,
-      "pinnedAt": "2026-11-25T23:13:59Z",
-      "filesChanged": 1,
-      "additions": 9,
-      "deletions": 9,
-      "skillMdDiff": "@@ -18,12 +18,12 @@ open-diagram turns a short description (JSON, Mermaid, or a Python script) into\n \n Write the plan in a few lines first. Use only facts the user gave. Never invent systems, owners, numbers or statuses; if a fact the picture needs is missing, ask, or write \"Owner: Not yet named\" when owner lines are wanted but no owner was named.\n \n-- **Layout.** `columns` for flows, read left to right (where things come from, what handles them, who uses the result) or top to bottom for layers (in JSON, one column holding every layer: `\"columns\": [[top, ..., bottom]]`). `ring` for cycles, with goals or shared parts in `center`. `panels` with an `x` and `y` for any other shape.\n+- **Layout.** Use `columns` for left-to-right flows. For a vertical flow use `rows` in JSON or `d.rows([[start], [a, b], [finish]])` in Python. Each inner list is one level. Links between levels run down or up and links between neighbors run across. Rows with the same number of panels share column widths. Set `gap` between levels and `col_gap` between neighbors. In Mermaid use `flowchart TD`. `ring` for cycles, with goals or shared parts in `center`. `panels` with an `x` and `y` for any other shape.\n - **Columns.** Three to six columns, each holding one to three panels. Avoid long lines between distant panels: place the two side by side, or route through a lane.\n - **Panels.** One panel per system or team, titled in two to four words. Add a `sub` line only when it adds a fact.\n - **Tiles.** Up to about nine per panel, labels of four words or fewer. Put detail in `sub`.\n - **Statuses.** Only if the user cares about state: `live`, `building`, `trial`, `planned`, `retiring`.\n-- **Lines.** Only the flows that matter. `kind=\"planned\"` for connections still to build. A line that must jump past a column goes through a lane (`\"lane\": \"top\"` in JSON, `via_y` in Python). Lines are curved by default; when the user asks for straight, square or right-angle lines, set `\"routing\": \"orthogonal\"` (JSON) or `Diagram(..., routing=\"orthogonal\")` (Python).\n+- **Lines.** Only the flows that matter. `kind=\"planned\"` for connections still to build. Try `routing=\"avoid\"` to route around intervening boxes. For a return path beside a vertical flow, use `\"lane\": \"left\"` or `\"lane\": \"right\"` in JSON, or `via_x` in Python. A line that must jump past a column goes through a lane (`\"lane\": \"top\"` in JSON, `via_y` in Python). Lines are curved by default; when the user asks for straight, square or right-angle lines, set `\"routing\": \"orthogonal\"` (JSON) or `Diagram(..., routing=\"orthogonal\")` (Python).\n - **Extras.** Steps, owners (`footer=\"Owner: ...\"`), groups and a `Note` only when the user's material supports them.\n \n ## 3. Write it\n@@ -39,7 +39,7 @@ Write the plan in a few lines first. Use only facts the user gave. Never invent\n            {\"from\": \"web\", \"to\": \"ops\", \"lane\": \"top\", \"kind\": \"planned\", \"label\": \"direct\"}]}\n ```\n \n-Top-level keys: `title` (required); one layout of `columns`, `ring` (with optional `center`, `start_angle`) or `panels`; plus `subtitle`, `tag`, `note` (`title`, `lines`), `steps` (`[[1, \"First\"]]`), `steps_label`, `gap`, `row_gap`, `valign`, `groups`, `links`, `statuses`, `theme`, `routing` (`curved` or `orthogonal`), `legend` (`false` hides the key). The key says \"Live\" for parts with no state and \"Data flows today\" for solid lines; for a process, a cycle or a stack, set `\"legend\": false`, or name each line kind in `\"theme\": {\"link_labels\": {\"flow\": \"...\"}}` (this replaces the default names, so list every kind the picture uses). Panel keys: `title` (required), `id`, `sub`, `status`, `step`, `footer`, `tone`, `width`, `x`/`y` (in `panels` only), `tiles` with `cols` and `label`, or `sections`. Link keys: `from`, `to`, `kind`, `label`, `start`, `end` (a side or `auto`), `lane`, `via_x`, `via_y`, `cross_ok`, `dash` (`solid`, `dashed` or `dotted`), `routing`.\n+Top-level keys: `title` (required); one layout of `columns`, `rows`, `ring` (with optional `center`, `start_angle`) or `panels`; plus `subtitle`, `tag`, `note` (`title`, `lines`), `steps` (`[[1, \"First\"]]`), `steps_label`, `gap`, `row_gap`, `col_gap`, `valign`, `groups`, `links`, `statuses`, `theme`, `routing` (`curved`, `orthogonal`, or `avoid`), `legend` (`false` hides the key). The key says \"Live\" for parts with no state and \"Data flows today\" for solid lines; for a process, a cycle or a stack, set `\"legend\": false`, or name each line kind in `\"theme\": {\"link_labels\": {\"flow\": \"...\"}}` (this replaces the default names, so list every kind the picture uses). Panel keys: `title` (required), `id`, `sub`, `status`, `step`, `footer`, `tone`, `width`, `x`/`y` (in `panels` only), `tiles` with `cols` and `label`, or `sections`. Link keys: `from`, `to`, `kind`, `label`, `start`, `end` (a side or `auto`), `lane`, `via_x`, `via_y`, `cross_ok`, `dash` (`solid`, `dashed` or `dotted`), `routing`.\n \n **Python** (keep all words in lists at the top; build in a `build()` that returns the `Diagram`):\n \n@@ -95,11 +95,11 @@ d.enclosure(\"Cloud account\", [work, raw], border=\"solid\", pad=40)\n - A border style says nothing about whether a part is live or planned; use statuses for that. For job orchestration, give the line its own kind with `dash=\"dashed\"` (for example `kind=\"control\"`) and name that kind in `Theme(link_labels=...)`, so the key explains it.\n - For a small icon beside a tile label inside a panel, use `Tile(label, icon=...)`.\n \n-Other blocks: `Card(title, [(name, value), ...], intro=)` for a worked example; `Graph(nodes, links, at)` for a map of things and links, with `at` giving each node a `(column, row)`; `Row(a, b)` to put sections side by side; `Text(...)` for a short paragraph. Placing: `add(block, x, y)`, `right_of(ref, block, align=)`, `below(ref, block)`, `stack([...])`, `columns([[...], ...])`, `ring([...], center=[...])`. Tones: `neutral`, `accent` (soft yellow header), `dark` (charcoal header).\n+Other blocks: `Card(title, [(name, value), ...], intro=)` for a worked example; `Graph(nodes, links, at)` for a map of things and links, with `at` giving each node a `(column, row)`; `Row(a, b)` to put sections side by side; `Text(...)` for a short paragraph. Placing: `add(block, x, y)`, `right_of(ref, block, align=)`, `below(ref, block)`, `stack([...])`, `columns([[...], ...])`, `rows([[...], ...])`, `ring([...], center=[...])`. Tones: `neutral`, `accent` (soft yellow header), `dark` (charcoal header).\n \n ## 4. Run it and fix every named problem\n \n-Run `open-diagram check FILE` (works for `.json`, `.mmd` and `.py`) or run the script; `save()` writes the files, prints a summary, then raises `LayoutError` listing every problem. Fix them all and run again until it says `0 layout problem(s)`. Use the first row whose words the message contains; the more specific rows come first.\n+Run `open-diagram check FILE` (works for `.json`, `.mmd` and `.py`) or run the script; `save()` writes the files, prints a summary, then raises `LayoutError` listing every problem. If the user wants a picture they can zoom and click through, also call `save_html(path)` (or pass `--html` to `open-diagram draw`, or `html: true` to the MCP `draw` tool). Fix them all and run again until it says `0 layout problem(s)`. Use the first row whose words the message contains; the more specific rows come first.\n \n | Message contains | Fix |\n | --- | --- |\n@@ -108,10 +108,10 @@ Run `open-diagram check FILE` (works for `.json`, `.mmd` and `.py`) or run the s\n | `groups ... overlap` | Move one group's blocks so the two shaded areas no longer cross, or put one group wholly inside the other |\n | `graph: the label ... touches` | Spread the nodes in `at`, or shorten the label |\n | `graph: the labels ... touch` | Spread the nodes in `at`, or shorten one of the labels |\n-| `overlap` or `px apart` | Move one block, raise `gap` or `row_gap`, or place it with `right_of()` / `below()` |\n-| `crosses` | Route the line through a lane (`lane`, `via_y` or `via_x`), change `start` and `end` sides, or move a block. Use `cross_ok` only when the line should pass behind |\n-| `label ... sits on` | Shorten the label, or widen the gap between the two columns |\n-| `facing away` | Use `start=\"auto\", end=\"auto\"`, choose other sides, or route the line through a lane |\n+| `overlap` or `px apart` | Move one block, raise `gap`, `col_gap`, or `row_gap`, or place it with `right_of()` / `below()` |\n+| `crosses` | Try `routing=\"avoid\"` or route the line through a lane (`lane`, `via_y` or `via_x`), change `start` and `end` sides, or move a block. Use `cross_ok` only when the line should pass behind |\n+| `label ... sits on` | Shorten the label, or widen the gap between the rows or columns |\n+| `facing away` | Use `rows` for a vertical flow. For other layouts use `start=\"auto\", end=\"auto\"`, choose other sides, or route the line through a lane |\n | `graph: the line ... runs through` | Move a node so the straight line between the pair is clear |\n | `needs N px` | Give the block more width, or shorten the words |\n | `smallest text` | Do not shrink text below the theme minimum; shorten the words instead |",
-      "commits": [
-        {
-          "sha": "65ed081da6fda9fb235b12a55262ac47d16e158e",
-          "subject": "Add top-to-bottom rows, side lanes and optional routing around blocks (#13)",
-          "author": "Luke Deasy",
-          "date": "2026-12-14T23:05:50Z"
-        },
-        {
-          "sha": "7cdf740cad9239ff4b3e185f26cd583b3e2b8b0f",
-          "subject": "Interactive page: drag, zoom, and click a box to light up its lines (#12)",
-          "author": "Luke Deasy",
-          "date": "2026-12-14T18:59:48Z"
-        }
-      ],
-      "summary": "2 upstream commits since your pin, 1 file (+9 / -9 lines): Add top-to-bottom rows, side lanes and optional routing around blocks (#13); Interactive page: drag, zoom, and click a box to light up its lines (#12)."
+      "stale": false,
+      "behind": 0,
+      "pinnedAt": "2026-12-20T16:36:41Z"
     },
     "open-knowledge": {
-      "pinnedSha": "6f2713963010ac24d6cf5c17cfda4876eb73defd",
+      "pinnedSha": "30eb01c901acdff9b117fa1fd65b31cf0d76f186",
       "upstreamSha": "30eb01c901acdff9b117fa1fd65b31cf0d76f186",
       "lastChangedAt": "2026-12-01T07:28:17Z",
-      "stale": true,
-      "behind": 1,
-      "pinnedAt": "2026-10-27T08:44:22Z",
-      "filesChanged": 3,
-      "additions": 13,
-      "deletions": 6,
-      "skillMdDiff": "@@ -129,10 +129,10 @@ Three recurring practices, not tool calls — each a full procedure that ships a\n | Layer | When | Procedure |\n | --- | --- | --- |\n | **ingest** | Preserve a shared URL/PDF/file verbatim, or you fetched a URL to ground a claim (binary sources preserved, not scraped). | `references/ingest-and-sources.md` — ships here, §Grounding depends on it |\n-| **research** | Investigate / compare / synthesize sources → `status: provisional` article + `sources:`. | `/research-with-sources` skill |\n+| **research** | Investigate / compare / synthesize sources → provisional article with `status: draft` + `sources:`. | `/research-with-sources` skill |\n | **consolidate** | A decision was made → canonical source-of-truth with a `supersedes:` chain. | `/consolidate-notes` skill |\n \n-Research and consolidate arrive with `ok seed --pack knowledge-base`. **Without that pack you do not have those procedures** — don't improvise one; do the work as an ordinary grounded `write`, or offer to seed it (`ok seed --pack knowledge-base --dry-run` shows what it would add).\n+`ok seed --pack knowledge-base` installs the research and consolidate skills under the project's `.agents/skills/` when `.agents/` exists, otherwise under an existing supported editor folder. With neither, it scaffolds the content and skips the skills. **If the skill you need is unavailable**, don't improvise its procedure. Use an ordinary grounded `write`, or offer to seed the pack once the folder your agent loads skills from is in place (`ok seed --pack knowledge-base --dry-run` shows the plan).\n \n Don't chain silently: let the user drive ingest → research → consolidate, and a procedure's STOP gates override session-level \"don't stop to ask\" hints. After any turn that changes KB content, check for a `log.md` and follow its contract (`references/cadence-and-logs.md`). Interleave a multi-doc batch so the preview shows narrative progress.\n ",
-      "commits": [
-        {
-          "sha": "30eb01c901acdff9b117fa1fd65b31cf0d76f186",
-          "subject": "Align Knowledge base research and seed guidance (#12256)",
-          "author": "inkeep-eng-bot",
-          "date": "2026-12-01T07:28:17Z"
-        }
-      ],
-      "summary": "1 upstream commit since your pin, 3 files (+13 / -6 lines): Align Knowledge base research and seed guidance (#12256)."
+      "stale": false,
+      "behind": 0,
+      "pinnedAt": "2026-12-01T07:28:17Z"
     },
     "personal-crm": {
       "pinnedSha": "30eb01c901acdff9b117fa1fd65b31cf0d76f186",
@@ -1585,127 +1217,28 @@
       "pinnedAt": "2026-11-22T02:31:58Z"
     },
     "ponytail-help": {
-      "pinnedSha": "ebd8654c2c627f721eb8f9c0d1bd4090a29f9e10",
+      "pinnedSha": "c01848810e995f356b91dfcf5d1d24fa8c5dda67",
       "upstreamSha": "c01848810e995f356b91dfcf5d1d24fa8c5dda67",
       "lastChangedAt": "2026-12-11T23:24:13Z",
-      "stale": true,
-      "behind": 24,
-      "pinnedAt": "2026-11-22T02:31:58Z",
-      "filesChanged": 1,
-      "additions": 2,
-      "deletions": 1,
-      "skillMdDiff": "@@ -29,11 +29,12 @@ Level sticks until changed or session end.\n | **ponytail-audit** | `/ponytail-audit` | The same quality review for the whole repo, ranked. |\n | **ponytail-debt** | `/ponytail-debt` | Harvest `shortcut:` comments into a tracked ledger. |\n | **ponytail-gain** | `/ponytail-gain` | Measured-impact scoreboard: less code, less cost, more speed. |\n+| **ponytail-task-to-pr** | `/ponytail-task-to-pr` | A task in, a reviewed GitHub PR out: code, PR, then review rounds until nothing is left. Runs only when you call it. |\n | **ponytail-help** | `/ponytail-help` | This card. |\n \n In Codex CLI and the IDE extension, invoke skills with `$ponytail:ponytail`,\n `$ponytail:ponytail-review`, or `$ponytail:ponytail-help`. Claude Code and OpenCode use the\n-slash-command forms above (OpenCode ships all six as slash commands).\n+slash-command forms above (OpenCode ships them all as slash commands).\n \n ## Deactivate\n ",
-      "commits": [
-        {
-          "sha": "ebd1742556064e4e87d94a8060ab19626d48bef8",
-          "subject": "feat(skills): add /ponytail-task-to-pr, a task in, a reviewed PR out (#1633)",
-          "author": "DietrichGebert",
-          "date": "2026-12-11T23:24:13Z"
-        }
-      ],
-      "summary": "1 upstream commit since your pin, 1 file (+2 / -1 lines): add /ponytail-task-to-pr, a task in, a reviewed PR out (#1633)."
+      "stale": false,
+      "behind": 0,
+      "pinnedAt": "2026-12-14T17:44:57Z"
     },
     "ponytail-review": {
-      "pinnedSha": "ebd8654c2c627f721eb8f9c0d1bd4090a29f9e10",
+      "pinnedSha": "c01848810e995f356b91dfcf5d1d24fa8c5dda67",
       "upstreamSha": "c01848810e995f356b91dfcf5d1d24fa8c5dda67",
       "lastChangedAt": "2026-12-11T23:23:56Z",
-      "stale": true,
-      "behind": 24,
-      "pinnedAt": "2026-11-22T02:31:58Z",
-      "filesChanged": 1,
-      "additions": 3,
-      "deletions": 1,
-      "skillMdDiff": "@@ -31,7 +31,9 @@ This is a report the user asked for, so give it in full.\n \n 1. **Bug:** wrong result, crash, missed edge case (empty, zero, last item,\n    rounding, time zones), a caller broken by the change, a fix applied in one\n-   caller while the shared function stays broken.\n+   caller while the shared function stays broken. At every limit, try the\n+   values just below and just above it, and check each result against the\n+   rule the code itself follows, not only against the ticket's examples.\n 2. **Risk:** security holes (injection, weak randomness, secrets, missing\n    checks on input from users), data loss (errors swallowed, writes in the\n    wrong order, no transaction).",
-      "commits": [
-        {
-          "sha": "c11c373e058aedea849669b2c5805535ffad368c",
-          "subject": "fix(skills): check the values next to every limit in review (#1634)",
-          "author": "DietrichGebert",
-          "date": "2026-12-11T23:23:56Z"
-        }
-      ],
-      "summary": "1 upstream commit since your pin, 1 file (+3 / -1 lines): check the values next to every limit in review (#1634)."
+      "stale": false,
+      "behind": 0,
+      "pinnedAt": "2026-12-14T17:44:57Z"
     },
     "prototype": {
-      "pinnedSha": "694fa30311e02c2639942308513555e61ee84a6f",
+      "pinnedSha": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
       "upstreamSha": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
       "lastChangedAt": "2026-12-04T15:16:48Z",
-      "stale": true,
-      "behind": 518,
-      "pinnedAt": "2026-06-10T15:01:44Z",
-      "filesChanged": 4,
-      "additions": 66,
-      "deletions": 79,
-      "skillMdDiff": "@@ -1,6 +1,6 @@\n ---\n name: prototype\n-description: Build a throwaway prototype to flesh out a design before committing to it. Routes between two branches — a runnable terminal app for state/business-logic questions, or several radically different UI variations toggleable from one route. Use when the user wants to prototype, sanity-check a data model or state machine, mock up a UI, explore design options, or says \"prototype this\", \"let me play with it\", \"try a few designs\".\n+description: Build a throwaway prototype to answer a design question. Use when the user wants to sanity-check whether a state model or logic feels right, or explore what a UI should look like.\n ---\n \n # Prototype\n@@ -9,22 +9,18 @@ A prototype is **throwaway code that answers a question**. The question decides\n \n ## Pick a branch\n \n-Identify which question is being answered — from the user's prompt, the surrounding code, or by asking if the user is around:\n+Identify which question is being answered, using the user's prompt, the surrounding code, or by asking if the user is around:\n \n-- **\"Does this logic / state model feel right?\"** → [LOGIC.md](LOGIC.md). Build a tiny interactive terminal app that pushes the state machine through cases that are hard to reason about on paper.\n-- **\"What should this look like?\"** → [UI.md](UI.md). Generate several radically different UI variations on a single route, switchable via a URL search param and a floating bottom bar.\n+- **\"Does this logic / state model feel right?\"** → read [LOGIC.md](LOGIC.md).\n+- **\"What should this look like?\"** → read [UI.md](UI.md).\n \n-The two branches produce very different artifacts — getting this wrong wastes the whole prototype. If the question is genuinely ambiguous and the user isn't reachable, default to whichever branch better matches the surrounding code (a backend module → logic; a page or component → UI) and state the assumption at the top of the prototype.\n+The two branches produce very different artifacts, so getting this wrong wastes the whole prototype. If the question is genuinely ambiguous and the user isn't reachable, default to whichever branch better matches the surrounding code (a backend module → logic; a page or component → UI) and state the assumption at the top of the prototype.\n \n ## Rules that apply to both\n \n-1. **Throwaway from day one, and clearly marked as such.** Locate the prototype code close to where it will actually be used (next to the module or page it's prototyping for) so context is obvious — but name it so a casual reader can see it's a prototype, not production. For throwaway UI routes, obey whatever routing convention the project already uses; don't invent a new top-level structure.\n-2. **One command to run.** Whatever the project's existing task runner supports — `pnpm <name>`, `python <path>`, `bun <path>`, etc. The user must be able to start it without thinking.\n-3. **No persistence by default.** State lives in memory. Persistence is the thing the prototype is _checking_, not something it should depend on. If the question explicitly involves a database, hit a scratch DB or a local file with a clear \"PROTOTYPE — wipe me\" name.\n-4. **Skip the polish.** No tests, no error handling beyond what makes the prototype _runnable_, no abstractions. The point is to learn something fast and then delete it.\n+1. **Throwaway from day one, and clearly marked as such.** Locate the prototype code close to where it will actually be used (next to the module or page it's prototyping for) so context is obvious, but name it so a casual reader can see it's a prototype, not production. For throwaway UI routes, obey whatever routing convention the project already uses; don't invent a new top-level structure.\n+2. **Trivial to run.** A UI prototype starts from one command in the project's task runner: `pnpm <name>`, `python <path>`, `bun <path>`, etc. A logic demo is a single HTML file the user double-clicks. Either way, no thinking required to start it.\n+3. **No persistence by default.** State lives in memory. Persistence is the thing the prototype is _checking_, not something it should depend on. If the question explicitly involves a database, hit a scratch DB or a local file with a clear \"PROTOTYPE, wipe me\" name.\n+4. **Skip the polish.** No tests, no error handling beyond what makes the prototype _runnable_, no abstractions. The point is to learn something fast.\n 5. **Surface the state.** After every action (logic) or on every variant switch (UI), print or render the full relevant state so the user can see what changed.\n-6. **Delete or absorb when done.** When the prototype has answered its question, either delete it or fold the validated decision into the real code — don't leave it rotting in the repo.\n-\n-## When done\n-\n-The _answer_ is the only thing worth keeping from a prototype. Capture it somewhere durable (commit message, ADR, issue, or a `NOTES.md` next to the prototype) along with the question it was answering. If the user is around, that capture is a quick conversation; if not, leave the placeholder so they (or you, on the next pass) can fill in the verdict before deleting the prototype.\n+6. **Capture it when done.** Fold any validated decision into the real code, then capture the prototype itself as a **primary source**: commit it to a throwaway branch, out of main, and leave a context pointer to that branch on the implementation issue. Capture the answer too (the verdict and the question it settled) in the issue or a commit. The main branch keeps only the validated decision.",
-      "commits": [
-        {
-          "sha": "328fd0e646d0e2dc2dc3ed9cbee6d88bf99be9c7",
-          "subject": "prototype: cut the branch summaries so the agent reads the branch file (#1545)",
-          "author": "Matt Pocock",
-          "date": "2026-12-04T15:16:48Z"
-        },
-        {
-          "sha": "321658273cb1d20b76026717d027d505790106d4",
-          "subject": "Remove all em-dashes from the repo",
-          "author": "Remote Box Agent",
-          "date": "2026-08-19T10:03:37Z"
-        },
-        {
-          "sha": "6bcbcb09e2f1ed5fa20b4e890c732ecbb58c6b64",
-          "subject": "feat(prototype): logic branch produces a shareable HTML demo",
-          "author": "Matt Pocock",
-          "date": "2026-07-31T17:04:40Z"
-        },
-        {
-          "sha": "697d4ce9742da558fd1ba6697c8e9775e2e302dd",
-          "subject": "feat: add Codex agents/openai.yaml metadata to every skill",
-          "author": "Matt Pocock",
-          "date": "2026-07-13T11:57:18Z"
-        },
-        {
-          "sha": "fa460cbf095a893d14bf41d3db7798cada500259",
-          "subject": "prototype: drop the vestigial \"let it go\"",
-          "author": "Matt Pocock",
-          "date": "2026-07-10T10:35:29Z"
-        },
-        {
-          "sha": "0375c88bfb1c975241a42baba196d2c0425ae66e",
-          "subject": "prototype: collapse the when-done section into rule 6",
-          "author": "Matt Pocock",
-          "date": "2026-07-10T08:49:44Z"
-        },
-        {
-          "sha": "371b9c9c9431c6cffb29a84a383e2afc725109f6",
-          "subject": "prototype: capture the prototype, don't dispose of it",
-          "author": "Matt Pocock",
-          "date": "2026-07-10T08:39:52Z"
-        },
-        {
-          "sha": "cdec9f6eb24dbfe606e3ad9b3eb457ba09210b85",
-          "subject": "prototype: simplify to single primary-source idea; dedup branch files",
-          "author": "Matt Pocock",
-          "date": "2026-07-09T13:57:48Z"
-        },
-        {
-          "sha": "d6274600ab4324239550dcd59eac4eba57ab098a",
-          "subject": "prototype: reframe disposal around primary vs secondary source",
-          "author": "Matt Pocock",
-          "date": "2026-07-09T13:53:43Z"
-        },
-        {
-          "sha": "850873cd73d5f81826ebf512ad35d2b1e113001f",
-          "subject": "feat: implement model-invoked prototype skill and enhance wizard functionality",
-          "author": "Matt Pocock",
-          "date": "2026-06-29T12:51:38Z"
-        },
-        {
-          "sha": "221ffca96736afefdc08ca7cf0b3965e9ea83f41",
-          "subject": "feat: Add new skills and templates for domain modeling, bug diagnosis, and architectural improvement",
-          "author": "Matt Pocock",
-          "date": "2026-06-12T08:25:19Z"
-        }
-      ],
-      "summary": "11 upstream commits since your pin, 4 files (+66 / -79 lines): cut the branch summaries so the agent reads the branch file (#1545); Remove all em-dashes from the repo; logic branch produces a shareable HTML demo."
+      "stale": false,
+      "behind": 0,
+      "pinnedAt": "2026-12-19T08:54:59Z"
     },
     "record-a-decision": {
       "pinnedSha": "30eb01c901acdff9b117fa1fd65b31cf0d76f186",
@@ -1724,25 +1257,12 @@
       "pinnedAt": "2026-12-01T07:28:17Z"
     },
     "retro": {
-      "pinnedSha": "fe3b143d813e0d9f0b22531e4e4c5f239745d643",
+      "pinnedSha": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
       "upstreamSha": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
       "lastChangedAt": "2026-12-04T15:20:15Z",
-      "stale": true,
-      "behind": 45,
-      "pinnedAt": "2026-11-30T22:42:01Z",
-      "filesChanged": 1,
-      "additions": 1,
-      "deletions": 1,
-      "skillMdDiff": "@@ -8,7 +8,7 @@ The user has asked for a **retrospective**. You are suggesting improvements to t\n \n ## Steps\n \n-1. Call the Skill tool with `writing-for-agents` for the writing style guide.\n+1. Call the Skill tool with `writing-for-agents` for the style guide to steering files.\n \n 2. Read the primary sources for the session the user specifies. This may mean searching through session logs on this machine. If the user doesn't specify a session, default to the current one.\n ",
-      "commits": [
-        {
-          "sha": "b6bfc4e8dc8520259ea3f8a396e37a36bc85deb6",
-          "subject": "retro: scope the style guide to steering files (#1547)",
-          "author": "Matt Pocock",
-          "date": "2026-12-04T15:20:15Z"
-        }
-      ],
-      "summary": "1 upstream commit since your pin, 1 file (+1 / -1 lines): scope the style guide to steering files (#1547)."
+      "stale": false,
+      "behind": 0,
+      "pinnedAt": "2026-12-19T08:54:59Z"
     },
     "review-a-design": {
       "pinnedSha": "30eb01c901acdff9b117fa1fd65b31cf0d76f186",
@@ -1753,25 +1273,12 @@
       "pinnedAt": "2026-12-01T07:28:17Z"
     },
     "setup-ts-deep-modules": {
-      "pinnedSha": "fe3b143d813e0d9f0b22531e4e4c5f239745d643",
+      "pinnedSha": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
       "upstreamSha": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
       "lastChangedAt": "2026-12-07T11:11:55Z",
-      "stale": true,
-      "behind": 45,
-      "pinnedAt": "2026-11-30T22:42:01Z",
-      "filesChanged": 2,
-      "additions": 3,
-      "deletions": 2,
-      "skillMdDiff": "@@ -84,7 +84,7 @@ This is the completion criterion for the whole skill: a config that doesn't fail\n 2. Temporarily add a deep import to `tests/example.test.ts` (e.g. `import { thing } from \"../lib/impl\"`). Run `lint:boundaries` again; it must **fail** with `tests-through-entrypoints`.\n 3. Revert the deep import. Run once more, and it must **pass**.\n \n-**Done when:** you have observed a pass, then a fail on the deep import, then a pass again. If step 2 does not fail, the rules are not wired correctly, so fix before finishing.\n+**Done when:** you have observed a pass, then a fail on the deep import, then a pass again. If step 2 does not fail, the rules are not wired correctly, so fix before finishing. If the run reports 0 modules cruised, dependency-cruiser can't parse the project's TypeScript version: `npx depcruise --info` shows the supported range.\n \n ### 7. Document the convention\n ",
-      "commits": [
-        {
-          "sha": "b2fb44151ea2afdfc7a15b5928eff495285e2dc4",
-          "subject": "setup-ts-deep-modules: catch type-only deep imports, explain 0-module runs (#1568)",
-          "author": "Matt Pocock",
-          "date": "2026-12-07T11:11:55Z"
-        }
-      ],
-      "summary": "1 upstream commit since your pin, 2 files (+3 / -2 lines): setup-ts-deep-modules: catch type-only deep imports, explain 0-module runs (#1568)."
+      "stale": false,
+      "behind": 0,
+      "pinnedAt": "2026-12-19T08:54:59Z"
     },
     "socratic-tutor": {
       "pinnedSha": "45a7e47ad18b692e0df94df5619bc38b482f3d51",
@@ -1782,130 +1289,20 @@
       "pinnedAt": "2026-11-30T15:10:45Z"
     },
     "tdd": {
-      "pinnedSha": "694fa30311e02c2639942308513555e61ee84a6f",
+      "pinnedSha": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
       "upstreamSha": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
       "lastChangedAt": "2026-12-11T12:10:06Z",
-      "stale": true,
-      "behind": 518,
-      "pinnedAt": "2026-06-10T15:01:44Z",
-      "filesChanged": 6,
-      "additions": 38,
-      "deletions": 163,
-      "skillMdDiff": "@@ -1,109 +1,39 @@\n ---\n name: tdd\n-description: Test-driven development with red-green-refactor loop. Use when user wants to build features or fix bugs using TDD, mentions \"red-green-refactor\", wants integration tests, or asks for test-first development.\n+description: Test-driven development. Use when the user wants to build features or fix bugs test-first, mentions \"red-green-refactor\", or wants integration tests.\n ---\n \n # Test-Driven Development\n \n-## Philosophy\n+TDD is the red → green loop. This skill is the reference that makes that loop produce tests worth keeping: what a good test is, where tests go, the anti-patterns, and the rules of the loop. Every section applies on every cycle: consult them before and during the loop, not after.\n \n-**Core principle**: Tests should verify behavior through public interfaces, not implementation details. Code can change entirely; tests shouldn't.\n+When exploring the codebase, read `GLOSSARY.md` (if it exists) so test names and interface vocabulary match the project's domain language, and respect ADRs in the area you're touching.\n \n-**Good tests** are integration-style: they exercise real code paths through public APIs. They describe _what_ the system does, not _how_ it does it. A good test reads like a specification - \"user can checkout with valid cart\" tells you exactly what capability exists. These tests survive refactors because they don't care about internal structure.\n+## What a good test is\n \n-**Bad tests** are coupled to implementation. They mock internal collaborators, test private methods, or verify through external means (like querying a database directly instead of using the interface). The warning sign: your test breaks when you refactor, but behavior hasn't changed. If you rename an internal function and tests fail, those tests were testing implementation, not behavior.\n+Tests verify behavior through public interfaces, not implementation details. Code can change entirely; tests shouldn't. A good test reads like a specification: \"user can checkout with valid cart\" tells you exactly what capability exists, and it survives refactors because it doesn't care about internal structure.\n \n See [tests.md](tests.md) for examples and [mocking.md](mocking.md) for mocking guidelines.\n \n-## Anti-Pattern: Horizontal Slices\n+## Seams: where tests go\n \n-**DO NOT write all tests first, then all implementation.** This is \"horizontal slicing\" - treating RED as \"write all tests\" and GREEN as \"write all code.\"\n+A **seam** is the public boundary you test at: the interface where you observe behavior without reaching inside. Tests live at seams, never against internals.\n \n-This produces **crap tests**:\n+**Test only at pre-agreed seams.** Before writing any test, write down the seams under test and confirm them with the user. No test is written at an unconfirmed seam. You can't test everything, so agreeing the seams up front is how testing effort lands on the critical paths and complex logic instead of every edge case.\n \n-- Tests written in bulk test _imagined_ behavior, not _actual_ behavior\n-- You end up testing the _shape_ of things (data structures, function signatures) rather than user-facing behavior\n-- Tests become insensitive to real changes - they pass when behavior breaks, fail when behavior is fine\n-- You outrun your headlights, committing to test structure before understanding the implementation\n+Ask: \"What's the public interface, and which seams should we test?\" Give each proposed seam a one-line note on what it catches and what it misses.\n \n-**Correct approach**: Vertical slices via tracer bullets. One test → one implementation → repeat. Each test responds to what you learned from the previous cycle. Because you just wrote the code, you know exactly what behavior matters and how to verify it.\n+When the shape of that interface is itself in question (how deep the module is, where the seam belongs, what the interface should expose), call the Skill tool with \"codebase-design\" for the vocabulary. It is the shared source of the module, interface, depth, seam, adapter, leverage and locality terms, and it is a reference to consult, not a session to run.\n \n-```\n-WRONG (horizontal):\n-  RED:   test1, test2, test3, test4, test5\n-  GREEN: impl1, impl2, impl3, impl4, impl5\n+## Anti-patterns\n \n-RIGHT (vertical):\n-  RED→GREEN: test1→impl1\n-  RED→GREEN: test2→impl2\n-  RED→GREEN: test3→impl3\n-  ...\n-```\n+- **Implementation-coupled**: mocks internal collaborators, tests private methods, or verifies through a side channel (querying the database instead of using the interface). The tell: the test breaks when you refactor but behavior hasn't changed.\n+- **Tautological**: the assertion recomputes the expected value the way the code does (`expect(add(a, b)).toBe(a + b)`, a snapshot derived by hand the same way, a constant asserted equal to itself), so it passes by construction and can never disagree with the code. Expected values must come from an independent source of truth: a known-good literal, a worked example, the spec.\n+- **Mock drift**: a boundary mock returns, raises or writes something the real dependency never would, so the test passes against behaviour that doesn't exist. Take the mock's behaviour from an independent source of truth too: a recorded response, the dependency's docs or types, a contract test.\n+- **Horizontal slicing**: writing all tests first, then all implementation. Bulk tests verify _imagined_ behavior: you test the _shape_ of things rather than user-facing behavior, the tests go insensitive to real changes, and you commit to test structure before understanding the implementation. Work in **vertical slices** instead: one test → one implementation → repeat, each test a **tracer bullet** that responds to what the last cycle taught you.\n \n-## Workflow\n+## Rules of the loop\n \n-### 1. Planning\n-\n-When exploring the codebase, use the project's domain glossary so that test names and interface vocabulary match the project's language, and respect ADRs in the area you're touching.\n-\n-Before writing any code:\n-\n-- [ ] Confirm with user what interface changes are needed\n-- [ ] Confirm with user which behaviors to test (prioritize)\n-- [ ] Identify opportunities for [deep modules](deep-modules.md) (small interface, deep implementation)\n-- [ ] Design interfaces for [testability](interface-design.md)\n-- [ ] List the behaviors to test (not implementation steps)\n-- [ ] Get user approval on the plan\n-\n-Ask: \"What should the public interface look like? Which behaviors are most important to test?\"\n-\n-**You can't test everything.** Confirm with the user exactly which behaviors matter most. Focus testing effort on critical paths and complex logic, not every possible edge case.\n-\n-### 2. Tracer Bullet\n-\n-Write ONE test that confirms ONE thing about the system:\n-\n-```\n-RED:   Write test for first behavior → test fails\n-GREEN: Write minimal code to pass → test passes\n-```\n-\n-This is your tracer bullet - proves the path works end-to-end.\n-\n-### 3. Incremental Loop\n-\n-For each remaining behavior:\n-\n-```\n-RED:   Write next test → fails\n-GREEN: Minimal code to pass → passes\n-```\n-\n-Rules:\n-\n-- One test at a time\n-- Only enough code to pass current test\n-- Don't anticipate future tests\n-- Keep tests focused on observable behavior\n-\n-### 4. Refactor\n-\n-After all tests pass, look for [refactor candidates](refactoring.md):\n-\n-- [ ] Extract duplication\n-- [ ] Deepen modules (move complexity behind simple interfaces)\n-- [ ] Apply SOLID principles where natural\n-- [ ] Consider what new code reveals about existing code\n-- [ ] Run tests after each refactor step\n-\n-**Never refactor while RED.** Get to GREEN first.\n-\n-## Checklist Per Cycle\n-\n-```\n-[ ] Test describes behavior, not implementation\n-[ ] Test uses public interface only\n-[ ] Test would survive internal refactor\n-[ ] Code is minimal for this test\n-[ ] No speculative features added\n-```\n+- **Red before green.** Write the failing test first, then only enough code to pass it. Don't anticipate future tests or add speculative features.\n+- **One slice at a time.** One seam, one test, one minimal implementation per cycle.\n+- **Refactoring is not part of the loop.** It belongs to the review stage (see the `code-review` skill), not the red → green implementation cycle.",
-      "commits": [
-        {
-          "sha": "5bcbabacf49c8158152a05ce361e0b5b846dd888",
-          "subject": "tdd: mock drift anti-pattern (#1580)",
-          "author": "Matt Pocock",
-          "date": "2026-12-11T12:10:06Z"
-        },
-        {
-          "sha": "3f599139104dfceabc7754eeb91319802f85e042",
-          "subject": "tdd: note what each proposed seam catches and misses (#1192)",
-          "author": "Matt Pocock",
-          "date": "2026-10-07T10:21:08Z"
-        },
-        {
-          "sha": "d80fa0f4ebe0c5714af0adf8670336065233ecc6",
-          "subject": "rename CONTEXT.md/CONTEXT-MAP.md convention to GLOSSARY.md/GLOSSARY-MAP.md",
-          "author": "Claude",
-          "date": "2026-09-17T08:29:58Z"
-        },
-        {
-          "sha": "321658273cb1d20b76026717d027d505790106d4",
-          "subject": "Remove all em-dashes from the repo",
-          "author": "Remote Box Agent",
-          "date": "2026-08-19T10:03:37Z"
-        },
-        {
-          "sha": "fcf0071560d32913c9d4f820e0d7ca467c881619",
-          "subject": "Switch Skill tool phrasing to `with \"name\"`, revert grill-with-docs rewording",
-          "author": "Claude",
-          "date": "2026-08-15T20:46:38Z"
-        },
-        {
-          "sha": "d28dfdc39beadc3142a33359b5cfa4765dcbd0bc",
-          "subject": "Standardize cross-skill invocation on explicit \"call the Skill tool\" phrasing",
-          "author": "Claude",
-          "date": "2026-08-15T20:42:06Z"
-        },
-        {
-          "sha": "8a475c438d90a2f1d7d3710c12658b60dc701a13",
-          "subject": "fix: correct stale claims in the router and the READMEs",
-          "author": "Matt Pocock",
-          "date": "2026-08-05T11:48:02Z"
-        },
-        {
-          "sha": "697d4ce9742da558fd1ba6697c8e9775e2e302dd",
-          "subject": "feat: add Codex agents/openai.yaml metadata to every skill",
-          "author": "Matt Pocock",
-          "date": "2026-07-13T11:57:18Z"
-        },
-        {
-          "sha": "bd453a6742fb8660bf618c298f1e2b80fb9f35e3",
-          "subject": "docs: fix tdd skill reference to code-review skill",
-          "author": "Matt Pocock",
-          "date": "2026-07-03T08:53:34Z"
-        },
-        {
-          "sha": "80e9dcc6857f16cc08b8e5b190393ee7591517e0",
-          "subject": "tdd: drop the refactor stage — red → green, not red → green → refactor",
-          "author": "Matt Pocock",
-          "date": "2026-06-30T08:48:57Z"
-        },
-        {
-          "sha": "e81f97660af0bebfdbf2e23db6a71f7dfcb9a659",
-          "subject": "tdd: reshape into reference-only with pre-agreed seams",
-          "author": "Matt Pocock",
-          "date": "2026-06-30T08:43:49Z"
-        },
-        {
-          "sha": "43ea0884b07a3e67a5a07f025ce92aefa983177b",
-          "subject": "tdd: add tautological-test anti-pattern",
-          "author": "Matt Pocock",
-          "date": "2026-06-29T20:22:50Z"
-        },
-        {
-          "sha": "ee8bae40062cd6b435073368ed0c540f48c35862",
-          "subject": "Reduced description lengths",
-          "author": "Matt Pocock",
-          "date": "2026-06-17T14:15:11Z"
-        },
-        {
-          "sha": "221ffca96736afefdc08ca7cf0b3965e9ea83f41",
-          "subject": "feat: Add new skills and templates for domain modeling, bug diagnosis, and architectural improvement",
-          "author": "Matt Pocock",
-          "date": "2026-06-12T08:25:19Z"
-        }
-      ],
-      "summary": "14 upstream commits since your pin, 6 files (+38 / -163 lines): mock drift anti-pattern (#1580); note what each proposed seam catches and misses (#1192); rename CONTEXT.md/CONTEXT-MAP.md convention to GLOSSARY.md/GLOSSARY-MAP.md."
+      "stale": false,
+      "behind": 0,
+      "pinnedAt": "2026-12-19T08:54:59Z"
     },
     "teach": {
-      "pinnedSha": "fe3b143d813e0d9f0b22531e4e4c5f239745d643",
+      "pinnedSha": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
       "upstreamSha": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
       "lastChangedAt": "2026-12-14T16:36:32Z",
-      "stale": true,
-      "behind": 45,
-      "pinnedAt": "2026-11-30T22:42:01Z",
-      "filesChanged": 3,
-      "additions": 2,
-      "deletions": 36,
-      "skillMdDiff": "@@ -94,6 +94,8 @@ Lessons should be designed around a skill the user is going to learn. The knowle\n \n Knowledge should first be gathered from trusted resources. Use `RESOURCES.md` to keep track of them. Lessons should be littered with citations - links to external resources to back up any claim made. This increases the trustworthiness of the lesson.\n \n+Only cite URLs you have opened this session.\n+\n For acquiring knowledge, difficulty is the enemy. It eats working memory you need for understanding.\n \n ## Skills",
-      "commits": [
-        {
-          "sha": "6227b3e6ec195c38463dce2f11b1ad15a4c7d383",
-          "subject": "teach: only cite URLs opened this session (#1603)",
-          "author": "Matt Pocock",
-          "date": "2026-12-14T16:36:32Z"
-        },
-        {
-          "sha": "3e16bfae7f8810fc16e49adce5e7fe0773c79762",
-          "subject": "teach: remove orphaned GLOSSARY-FORMAT.md (#1565)",
-          "author": "Matt Pocock",
-          "date": "2026-12-06T19:35:34Z"
-        }
-      ],
-      "summary": "2 upstream commits since your pin, 3 files (+2 / -36 lines): only cite URLs opened this session (#1603); remove orphaned GLOSSARY-FORMAT.md (#1565)."
+      "stale": false,
+      "behind": 0,
+      "pinnedAt": "2026-12-19T08:54:59Z"
     },
     "to-issues": {
       "pinnedSha": "694fa30311e02c2639942308513555e61ee84a6f",
@@ -1925,14 +1322,14 @@
           "sameOwner": true
         }
       ],
+      "candidatesCheckedAt": "2026-12-21T20:01:14.908Z",
+      "candidateRules": 3,
       "renameLookup": {
         "fromPath": "skills/engineering/to-issues",
         "toPath": "skills/engineering/to-tickets",
         "checkedAt": "2026-12-21T19:52:21.787Z",
         "sha": "386d4ff719a7c420ad1454232d0436b01f1b8c17"
-      },
-      "candidatesCheckedAt": "2026-12-21T20:01:14.908Z",
-      "candidateRules": 3
+      }
     },
     "to-prd": {
       "pinnedSha": "e3b90b5238f38cdea5996e16861dcae28ef52eda",
@@ -1952,14 +1349,14 @@
           "sameOwner": true
         }
       ],
+      "candidatesCheckedAt": "2026-12-21T20:01:14.908Z",
+      "candidateRules": 3,
       "renameLookup": {
         "fromPath": "skills/engineering/to-prd",
         "toPath": "skills/engineering/to-spec",
         "checkedAt": "2026-12-21T19:52:21.787Z",
         "sha": "386d4ff719a7c420ad1454232d0436b01f1b8c17"
-      },
-      "candidatesCheckedAt": "2026-12-21T20:01:14.908Z",
-      "candidateRules": 3
+      }
     },
     "topic-synthesis": {
       "pinnedSha": "6a84f0b941514140a6bc59a8b307c5e677570017",
@@ -1970,85 +1367,12 @@
       "pinnedAt": "2026-09-17T08:12:43Z"
     },
     "triage": {
-      "pinnedSha": "694fa30311e02c2639942308513555e61ee84a6f",
+      "pinnedSha": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
       "upstreamSha": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
       "lastChangedAt": "2026-09-17T08:29:58Z",
-      "stale": true,
-      "behind": 518,
-      "pinnedAt": "2026-06-10T15:01:44Z",
-      "filesChanged": 4,
-      "additions": 108,
-      "deletions": 51,
-      "skillMdDiff": "@@ -1,12 +1,15 @@\n ---\n name: triage\n-description: Triage issues through a state machine driven by triage roles. Use when user wants to create an issue, triage issues, review incoming bugs or feature requests, prepare issues for an AFK agent, or manage issue workflow.\n+description: Move issues and external PRs through a state machine of triage roles, categorise, verify, grill if needed, and write agent-ready briefs.\n+disable-model-invocation: true\n ---\n \n # Triage\n \n Move issues on the project issue tracker through a small state machine of triage roles.\n \n+If this repo treats external pull requests as a request surface (see the issue-tracker config), triage covers them too: **a PR is an issue with attached code**, using the same roles, same states, and same machine, with a few deltas marked \"for a PR\" below. Resolve a bare `#42` to an issue or PR per the tracker config.\n+\n Every comment or issue posted to the issue tracker during triage **must** start with this disclaimer:\n \n ```\n@@ -15,66 +18,72 @@ Every comment or issue posted to the issue tracker during triage **must** start\n \n ## Reference docs\n \n-- [AGENT-BRIEF.md](AGENT-BRIEF.md) — how to write durable agent briefs\n-- [OUT-OF-SCOPE.md](OUT-OF-SCOPE.md) — how the `.out-of-scope/` knowledge base works\n+- [AGENT-BRIEF.md](AGENT-BRIEF.md): how to write durable agent briefs\n+- [OUT-OF-SCOPE.md](OUT-OF-SCOPE.md): how the `.out-of-scope/` knowledge base works\n \n ## Roles\n \n Two **category** roles:\n \n-- `bug` — something is broken\n-- `enhancement` — new feature or improvement\n+- `bug`: something is broken\n+- `enhancement`: new feature or improvement\n \n Five **state** roles:\n \n-- `needs-triage` — maintainer needs to evaluate\n-- `needs-info` — waiting on reporter for more information\n-- `ready-for-agent` — fully specified, ready for an AFK agent\n-- `ready-for-human` — needs human implementation\n-- `wontfix` — will not be actioned\n+- `needs-triage`: maintainer needs to evaluate\n+- `needs-info`: waiting on reporter for more information\n+- `ready-for-agent`: fully specified, ready for an AFK agent\n+- `ready-for-human`: needs human implementation\n+- `wontfix`: will not be actioned\n+\n+For a PR, the same states read against the attached code: `ready-for-agent` means a brief is attached and an agent should take the next step on the diff; `ready-for-human` means it's ready for a human to merge.\n \n Every triaged issue should carry exactly one category role and one state role. If state roles conflict, flag it and ask the maintainer before doing anything else.\n \n-These are canonical role names — the actual label strings used in the issue tracker may differ. The mapping should have been provided to you - run `/setup-matt-pocock-skills` if not.\n+These are canonical role names. The actual label strings used in the issue tracker may differ. The mapping should have been provided to you. If not, tell the user to run `/setup-matt-pocock-skills`.\n \n-State transitions: an unlabeled issue normally goes to `needs-triage` first; from there it moves to `needs-info`, `ready-for-agent`, `ready-for-human`, or `wontfix`. `needs-info` returns to `needs-triage` once the reporter replies. The maintainer can override at any time — flag transitions that look unusual and ask before proceeding.\n+State transitions: an unlabeled issue normally goes to `needs-triage` first; from there it moves to `needs-info`, `ready-for-agent`, `ready-for-human`, or `wontfix`. `needs-info` returns to `needs-triage` once the reporter replies. The maintainer can override at any time; flag transitions that look unusual and ask before proceeding.\n \n ## Invocation\n \n The maintainer invokes `/triage` and describes what they want in natural language. Interpret the request and act. Examples:\n \n - \"Show me anything that needs my attention\"\n-- \"Let's look at #42\"\n+- \"Let's look at #42\" (issue or PR)\n - \"Move #42 to ready-for-agent\"\n - \"What's ready for agents to pick up?\"\n \n ## Show what needs attention\n \n Query the issue tracker and present three buckets, oldest first:\n \n-1. **Unlabeled** — never triaged.\n-2. **`needs-triage`** — evaluation in progress.\n-3. **`needs-info` with reporter activity since the last triage notes** — needs re-evaluation.\n+1. **Unlabeled**: never triaged.\n+2. **`needs-triage`**: evaluation in progress.\n+3. **`needs-info` with reporter activity since the last triage notes**: needs re-evaluation.\n+\n+When PRs are in scope, include external PRs in these buckets and tag each line `[PR]` or `[issue]`. Discovery surfaces only *external* PRs (the tracker config defines who counts as external), so a collaborator's in-flight PR is not triage work. This filter is discovery-only; an explicitly named PR is always triaged regardless of author.\n \n-Show counts and a one-line summary per issue. Let the maintainer pick.\n+Show counts and a one-line summary per item. Let the maintainer pick.\n \n-## Triage a specific issue\n+## Triage a specific issue or PR\n \n-1. **Gather context.** Read the full issue (body, comments, labels, reporter, dates). Parse any prior triage notes so you don't re-ask resolved questions. Explore the codebase using the project's domain glossary, respecting ADRs in the area. Read `.out-of-scope/*.md` and surface any prior rejection that resembles this issue.\n+1. **Gather context.** Read the full issue or PR (body, comments, labels, author, dates; for a PR, the diff too). Parse any prior triage notes so you don't re-ask resolved questions. Explore the codebase using the project's domain glossary, respecting ADRs in the area. Run two checks against the codebase: (a) **redundancy**: search for an existing implementation of the requested behavior by domain concept (not just the request's wording), and report where you looked. If found, it's an already-implemented `wontfix` (step 5). (b) **prior rejection**: read `.out-of-scope/*.md` and surface any that resembles this request.\n \n-2. **Recommend.** Tell the maintainer your category and state recommendation with reasoning, plus a brief codebase summary relevant to the issue. Wait for direction.\n+2. **Recommend.** Tell the maintainer your category and state recommendation with reasoning, plus a brief codebase summary relevant to the request (including whether it's already implemented). Wait for direction.\n \n-3. **Reproduce (bugs only).** Before any grilling, attempt reproduction: read the reporter's steps, trace the relevant code, run tests or commands. Report what happened — successful repro with code path, failed repro, or insufficient detail (a strong `needs-info` signal). A confirmed repro makes a much stronger agent brief.\n+3. **Verify the claim.** Before any grilling, check that the claim holds up. For a bug, reproduce it from the reporter's steps. For a PR, confirm the diff does what it claims: check it out, run the relevant tests or commands. Report what happened: confirmed (with code path), failed, or insufficient detail (a strong `needs-info` signal). A confirmed verification makes a much stronger agent brief.\n \n-4. **Grill (if needed).** If the issue needs fleshing out, run a `/grill-with-docs` session.\n+4. **Grill (if needed).** If the request needs fleshing out, call the Skill tool twice, for \"grilling\" and \"domain-modeling\", and grill it into shape a round of questions at a time, sharpening domain terms and updating `GLOSSARY.md`/ADRs inline as decisions land.\n \n 5. **Apply the outcome:**\n-   - `ready-for-agent` — post an agent brief comment ([AGENT-BRIEF.md](AGENT-BRIEF.md)).\n-   - `ready-for-human` — same structure as an agent brief, but note why it can't be delegated (judgment calls, external access, design decisions, manual testing).\n-   - `needs-info` — post triage notes (template below).\n-   - `wontfix` (bug) — polite explanation, then close.\n-   - `wontfix` (enhancement) — write to `.out-of-scope/`, link to it from a comment, then close ([OUT-OF-SCOPE.md](OUT-OF-SCOPE.md)).\n-   - `needs-triage` — apply the role. Optional comment if there's partial progress.\n+   - `ready-for-agent`: post an agent brief comment ([AGENT-BRIEF.md](AGENT-BRIEF.md)).\n+   - `ready-for-human`: same structure as an agent brief, but note why it can't be delegated (judgment calls, external access, design decisions, manual testing).\n+   - `needs-info`: post triage notes (template below).\n+   - For `wontfix`, close the issue, with the comment depending on *why*:\n+     - **Already implemented**: the change already exists in the codebase. Point to where it lives; do **not** write to `.out-of-scope/` (that KB is for *rejected* requests, not built ones).\n+     - **Rejected (bug)**: give a polite explanation, then close.\n+     - **Rejected (enhancement)**: write to `.out-of-scope/`, link to it from a comment, then close ([OUT-OF-SCOPE.md](OUT-OF-SCOPE.md)).\n+   - `needs-triage`: apply the role. Optional comment if there's partial progress.\n \n ## Quick state override\n \n@@ -100,4 +109,4 @@ Capture everything resolved during grilling under \"established so far\" so the wo\n \n ## Resuming a previous session\n \n-If prior triage notes exist on the issue, read them, check whether the reporter has answered any outstanding questions, and present an updated picture before continuing. Don't re-ask resolved questions.\n+If prior triage notes exist on the issue or PR, read them, check whether the reporter has answered any outstanding questions, and present an updated picture before continuing. Don't re-ask resolved questions.",
-      "commits": [
-        {
-          "sha": "d80fa0f4ebe0c5714af0adf8670336065233ecc6",
-          "subject": "rename CONTEXT.md/CONTEXT-MAP.md convention to GLOSSARY.md/GLOSSARY-MAP.md",
-          "author": "Claude",
-          "date": "2026-09-17T08:29:58Z"
-        },
-        {
-          "sha": "321658273cb1d20b76026717d027d505790106d4",
-          "subject": "Remove all em-dashes from the repo",
-          "author": "Remote Box Agent",
-          "date": "2026-08-19T10:03:37Z"
-        },
-        {
-          "sha": "6a34259e99bc5fed4f8fe5da61c273dad14edf67",
-          "subject": "Cut the 'it's user-invoked' rationale from the five preconditions",
-          "author": "Remote Box Agent",
-          "date": "2026-08-15T21:22:05Z"
-        },
-        {
-          "sha": "1dab98299c3b81f560026c01b7ebf55ed5d91373",
-          "subject": "Stop skills from calling other user-invoked skills",
-          "author": "Remote Box Agent",
-          "date": "2026-08-15T21:19:23Z"
-        },
-        {
-          "sha": "447ca70872026d5b79d6073a546dac082117fed7",
-          "subject": "Clarify multi-skill steps as multiple Skill tool calls, not one call with two names",
-          "author": "Claude",
-          "date": "2026-08-15T20:48:40Z"
-        },
-        {
-          "sha": "fcf0071560d32913c9d4f820e0d7ca467c881619",
-          "subject": "Switch Skill tool phrasing to `with \"name\"`, revert grill-with-docs rewording",
-          "author": "Claude",
-          "date": "2026-08-15T20:46:38Z"
-        },
-        {
-          "sha": "d28dfdc39beadc3142a33359b5cfa4765dcbd0bc",
-          "subject": "Standardize cross-skill invocation on explicit \"call the Skill tool\" phrasing",
-          "author": "Claude",
-          "date": "2026-08-15T20:42:06Z"
-        },
-        {
-          "sha": "bfdaef8e989a5c81160e74bc5043bd434da49cac",
-          "subject": "docs: describe grilling as round-by-round everywhere",
-          "author": "Matt Pocock",
-          "date": "2026-07-31T17:04:40Z"
-        },
-        {
-          "sha": "697d4ce9742da558fd1ba6697c8e9775e2e302dd",
-          "subject": "feat: add Codex agents/openai.yaml metadata to every skill",
-          "author": "Matt Pocock",
-          "date": "2026-07-13T11:57:18Z"
-        },
-        {
-          "sha": "e00eadb4bb32c3d5a631ead1a5ed5d6a7c5f74e2",
-          "subject": "Added PR's as a triage surface",
-          "author": "Matt Pocock",
-          "date": "2026-06-18T08:41:30Z"
-        },
-        {
-          "sha": "221ffca96736afefdc08ca7cf0b3965e9ea83f41",
-          "subject": "feat: Add new skills and templates for domain modeling, bug diagnosis, and architectural improvement",
-          "author": "Matt Pocock",
-          "date": "2026-06-12T08:25:19Z"
-        }
-      ],
-      "summary": "11 upstream commits since your pin, 4 files (+108 / -51 lines): rename CONTEXT.md/CONTEXT-MAP.md convention to GLOSSARY.md/GLOSSARY-MAP.md; Remove all em-dashes from the repo; Cut the 'it's user-invoked' rationale from the five preconditions."
+      "stale": false,
+      "behind": 0,
+      "pinnedAt": "2026-12-19T08:54:59Z"
     },
     "typesafe-ai": {
       "pinnedSha": "302eea662c54bca6730873fe245bec1d69ebc23d",
@@ -2073,14 +1397,14 @@
       "goneReason": "path_removed",
       "goneDetail": "Removed from mattpocock/skills",
       "reattachCandidates": [],
+      "candidatesCheckedAt": "2026-12-21T20:01:14.908Z",
+      "candidateRules": 3,
       "renameLookup": {
         "fromPath": "ubiquitous-language",
         "toPath": null,
         "checkedAt": "2026-12-21T19:52:21.787Z",
         "sha": "62f43a18177be6ec82da242e59ffbc490a4c22ea"
-      },
-      "candidatesCheckedAt": "2026-12-21T20:01:14.908Z",
-      "candidateRules": 3
+      }
     },
     "unslop": {
       "pinnedSha": "82d2921c52370f23f29086de81ccfb600939c037",
@@ -2091,24 +1415,12 @@
       "pinnedAt": "2026-03-19T07:41:03Z"
     },
     "visual-design-foundations": {
-      "pinnedSha": "ade0c7a211d04fa1354d10359737cace5c6fc5b0",
-      "upstreamSha": "3fde03a06640c3a017915de1bb2150deee300cac",
+      "pinnedSha": "9b7e23a38c2224c4e5d04bcda73b690a529f9e97",
+      "upstreamSha": "9b7e23a38c2224c4e5d04bcda73b690a529f9e97",
       "lastChangedAt": "2026-03-07T15:53:17Z",
-      "stale": true,
-      "behind": 436,
-      "pinnedAt": "2026-02-21T12:47:50Z",
-      "filesChanged": 0,
-      "additions": 0,
-      "deletions": 0,
-      "commits": [
-        {
-          "sha": "47a5dbc3f9c2661c6afb13638f80d4a4d4449040",
-          "subject": "fix(skills): remove phantom resource references and fix CoC links (#447)",
-          "author": "Seth Hobson",
-          "date": "2026-03-07T15:53:17Z"
-        }
-      ],
-      "summary": "1 upstream commit since your pin: remove phantom resource references and fix CoC links (#447)."
+      "stale": false,
+      "behind": 0,
+      "pinnedAt": "2026-12-21T20:42:08Z"
     },
     "voice-inbox": {
       "pinnedSha": "6a84f0b941514140a6bc59a8b307c5e677570017",
@@ -2127,43 +1439,12 @@
       "pinnedAt": "2026-11-30T22:42:01Z"
     },
     "wayfinder": {
-      "pinnedSha": "fe3b143d813e0d9f0b22531e4e4c5f239745d643",
+      "pinnedSha": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
       "upstreamSha": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
       "lastChangedAt": "2026-12-17T09:23:43Z",
-      "stale": true,
-      "behind": 45,
-      "pinnedAt": "2026-11-30T22:42:01Z",
-      "filesChanged": 1,
-      "additions": 4,
-      "deletions": 4,
-      "skillMdDiff": "@@ -74,8 +74,8 @@ The answer isn't part of the body; it's recorded on resolution (see [Work throug\n \n Every ticket is either **HITL** (human in the loop, worked _with_ a human who speaks for themselves) or **AFK**, driven by the agent alone. A HITL ticket only resolves through that live exchange; the agent never stands in for the human's side of it (a grilling agent that answers its own questions has broken this).\n \n-- **Research** (AFK): Reading documentation, third-party APIs, or local resources like knowledge bases to surface a fact a decision waits on. Resolved by a subagent that calls the Skill tool with \"research\". Use when knowledge outside the current working directory is required.\n-- **Prototype** (HITL): Raise the fidelity of the discussion by making a cheap, rough, concrete artifact to react to (an outline, a rough take, a stub, or UI/logic code) by calling the Skill tool with \"prototype\". Links the prototype as an asset. Use when \"how should it look\" or \"how should it behave\" is the key question.\n+- **Research** (AFK): Reading documentation, third-party APIs, or local resources like knowledge bases to surface a fact a decision waits on. Resolved by a subagent that calls the Skill tool with \"research\". It always blocks a grilling ticket where the findings are discussed. Use when knowledge outside the current working directory is required.\n+- **Prototype** (HITL): Call the Skill tool with \"prototype\". Links the prototype as an asset. Use when \"how should it look\" or \"how should it behave\" is the key question.\n - **Grilling** (HITL): Conversation. The default case. Always call the Skill tool twice, for \"grilling\" and \"domain-modeling\".\n - **Task** (HITL or AFK): Manual work that must happen before a _decision_ can be made: nothing to decide, prototype, or research, but the discussion is blocked until it's done. Signing up for a service so its API can be judged, provisioning access, moving data so its shape can be seen. This is the one type that _does_ rather than decides, and it earns its place by unblocking a decision, not by delivering the destination. The agent drives it alone where it can (AFK); otherwise it hands the human a precise checklist (HITL). Resolved when the work is done; the answer records what was done and any resulting facts (credentials location, new URLs, row counts) later tickets depend on.\n \n@@ -120,9 +120,9 @@ User invokes with a loose idea.\n User invokes with a map (URL or number). A ticket is **optional**: without one, you pick the next decision, not the user.\n \n 1. Load the **map**: the low-res view, not every ticket body.\n-2. Choose the ticket. If the user named one, use it. Otherwise take the first frontier ticket in order. **Claim it**: assign it to yourself before any work.\n+2. Choose the ticket. If the user named one, use it. Otherwise take the first frontier ticket in order; if none remain, ask the user how to turn **Not yet specified** into tickets: the map isn't done until it's empty. **Claim it**: assign it to yourself before any work.\n 3. Resolve it as the type its `wayfinder:<type>` label names (see [Ticket Types](#ticket-types)). Read the label, not just the body: the body never states the type. **Zoom as needed**: fetch the full body of any related or closed ticket on demand; call the Skill tool for whichever skills the `## Notes` block names. If in doubt, call the Skill tool twice, for \"grilling\" and \"domain-modeling\".\n-4. Record the resolution: post the answer as a **resolution comment**, **close** the issue, and **append a context pointer** to the map's Decisions-so-far.\n+4. Record the resolution: post the answer as a **resolution comment**, **close** the issue, and **add a context pointer** under the map's `## Decisions so far` heading.\n 5. Add newly-surfaced tickets (create-then-wire); graduate any fog the answer has made specifiable, clearing each graduated patch from **Not yet specified** so it lives only as its new ticket. If the answer reveals that a ticket (this one or another) sits beyond the destination, **rule it out of scope** rather than resolving it on the route. If the decision invalidates other parts of the map, update or delete those tickets.\n \n The user may run unblocked tickets in parallel, so expect other sessions to be editing the tracker concurrently.",
-      "commits": [
-        {
-          "sha": "61703f8f71d668e40369940cc95e0d758d02e67b",
-          "subject": "wayfinder: a map isn't done until Not yet specified is empty (#1621)",
-          "author": "Matt Pocock",
-          "date": "2026-12-17T09:23:43Z"
-        },
-        {
-          "sha": "58a9c78923dc201690c7e39e61d7bde3f393cb5c",
-          "subject": "wayfinder: research tickets always block a grilling ticket (#1620)",
-          "author": "Matt Pocock",
-          "date": "2026-12-17T09:19:54Z"
-        },
-        {
-          "sha": "8497ce434abe59d36dc159ef47d46b4f84912c4f",
-          "subject": "wayfinder: add resolved decisions under the Decisions so far heading (#1585)",
-          "author": "Matt Pocock",
-          "date": "2026-12-12T09:20:57Z"
-        },
-        {
-          "sha": "e007eb33b5fe650cfbadfac8568a49e453a6204a",
-          "subject": "wayfinder: let the prototype skill define prototype tickets (#1549)",
-          "author": "Matt Pocock",
-          "date": "2026-12-04T15:25:41Z"
-        }
-      ],
-      "summary": "4 upstream commits since your pin, 1 file (+4 / -4 lines): a map isn't done until Not yet specified is empty (#1621); research tickets always block a grilling ticket (#1620); add resolved decisions under the Decisions so far heading (#1585)."
+      "stale": false,
+      "behind": 0,
+      "pinnedAt": "2026-12-19T08:54:59Z"
     },
     "webmcp": {
       "pinnedSha": "69fa115f5841d4b55a102b4fd746dbca5cbabc6b",
@@ -2182,30 +1463,12 @@
       "pinnedAt": "2026-09-17T08:12:43Z"
     },
     "wizard": {
-      "pinnedSha": "fe3b143d813e0d9f0b22531e4e4c5f239745d643",
+      "pinnedSha": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
       "upstreamSha": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
       "lastChangedAt": "2026-12-18T14:01:09Z",
-      "stale": true,
-      "behind": 45,
-      "pinnedAt": "2026-11-30T22:42:01Z",
-      "filesChanged": 1,
-      "additions": 29,
-      "deletions": 17,
-      "commits": [
-        {
-          "sha": "349eb107553f051004ac8fb48323ba4e0e804193",
-          "subject": "wizard: re-prompt on an undecodable .env value instead of wiping it (#1504)",
-          "author": "Matt Pocock",
-          "date": "2026-12-18T14:01:09Z"
-        },
-        {
-          "sha": "e4d08bbd9e963d9c2ffabefe892a6b2e7f3d1ed1",
-          "subject": "wizard: survive terminals without dim text (#1540)",
-          "author": "Matt Pocock",
-          "date": "2026-12-04T09:06:56Z"
-        }
-      ],
-      "summary": "2 upstream commits since your pin, 1 file (+29 / -17 lines): re-prompt on an undecodable .env value instead of wiping it (#1504); survive terminals without dim text (#1540)."
+      "stale": false,
+      "behind": 0,
+      "pinnedAt": "2026-12-19T08:54:59Z"
     },
     "write-a-spec": {
       "pinnedSha": "30eb01c901acdff9b117fa1fd65b31cf0d76f186",
