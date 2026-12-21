@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-21T22:12:41.671Z",
+  "generatedAt": "2026-12-21T22:41:54.961Z",
   "skills": {
     "baoyu-article-illustrator": {
       "pinnedSha": "bf1ff076e25f8da4a339eb1c8cf03361fea5ea4c",
@@ -438,21 +438,6 @@
         "toPath": "skills/ce-doc-review",
         "checkedAt": "2026-12-21T19:52:21.787Z",
         "sha": "02b72bc8a9adc71e742654347f24c38d998d9922"
-      }
-    },
-    "ce-frontend-design": {
-      "pinnedSha": "06e2eb00bc1b80e3f0ed54c030237e2b70af2c0b",
-      "upstreamSha": "033b13e3c335cb399dba9008b508e00cf72e8731",
-      "error": "Upstream path missing.",
-      "goneReason": "path_removed",
-      "goneDetail": "Removed from EveryInc/compound-engineering-plugin",
-      "reattachCandidates": [],
-      "candidatesCheckedAt": "2026-12-21T20:01:14.908Z",
-      "candidateRules": 3,
-      "renameLookup": {
-        "fromPath": "plugins/compound-engineering/skills/ce-frontend-design",
-        "toPath": null,
-        "checkedAt": "2026-12-21T19:52:21.787Z"
       }
     },
     "ce-ideate": {
