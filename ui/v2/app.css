@@ -546,6 +546,8 @@ button, input, select { font-family: inherit; font-size: inherit; color: inherit
   display: inline-flex; align-items: center; gap: 8px;
   font-size: 13px; font-weight: 500; color: var(--inhouse-carbon);
 }
+.p-status-row.is-source-gone .p-status-left,
+.p-status-row.is-source-gone .p-status-muted { white-space: nowrap; }
 .p-status-muted { color: var(--inhouse-grey-500); font-weight: 400; }
 
 .p-actions { display: inline-flex; align-items: center; gap: 10px; }
@@ -703,6 +705,13 @@ button, input, select { font-family: inherit; font-size: inherit; color: inherit
 /* Laptop Breakpoint (1280px) */
 @media (max-width: 1360px) {
   :root { --panel-w: 520px; }
+  .p-status-row.is-source-gone {
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    row-gap: 8px;
+  }
+  .p-status-row.is-source-gone .p-status-left { flex: 1 0 100%; }
+  .p-status-row.is-source-gone .p-actions { gap: 8px; }
   .topbar { padding: 0 16px; gap: 10px; }
   .skills-grid { --cols: 28px 250px minmax(180px, 1fr) 120px 84px; }
   .skills-grid.no-loads { --cols: 28px 250px minmax(180px, 1fr) 120px; }

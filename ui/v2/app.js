@@ -629,7 +629,7 @@ function renderPanel() {
   head.append(close);
   scroll.append(head, el('p', skill.description, 'p-desc'));
 
-  const status = el('div', '', 'p-status-row');
+  const status = el('div', '', skill.status === 'source_gone' ? 'p-status-row is-source-gone' : 'p-status-row');
   const left = el('span', '', 'p-status-left');
   left.append(el('span', '', `status-dot ${DOT[skill.status]}`), document.createTextNode(STATUS_LABEL[skill.status]));
   if (skill.status === 'update_available' && skill.daysBehind != null) left.append(el('span', ` · ${skill.daysBehind}d behind`, 'p-status-muted'));
