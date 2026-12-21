@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-21T19:18:17.252Z",
+  "generatedAt": "2026-12-21T19:52:21.787Z",
   "skills": {
     "baoyu-article-illustrator": {
       "pinnedSha": "bf1ff076e25f8da4a339eb1c8cf03361fea5ea4c",
@@ -33,37 +33,46 @@
       "goneDetail": "Removed from mattpocock/skills",
       "reattachCandidates": [
         {
-          "repo": "mattpocock/skills",
-          "path": "skills/engineering/prototype",
-          "ref": "main",
-          "score": 0.5,
+          "repo": "juliusbrussee/caveman",
+          "path": "skills/caveman",
+          "ref": "HEAD",
+          "score": 0.364,
           "confidence": "medium",
-          "matchReason": "same_repo_renamed",
-          "sameRepo": true,
-          "sameOwner": true
+          "matchReason": "skills_sh",
+          "sameRepo": false,
+          "sameOwner": false,
+          "thirdPartyLabel": "fork/copy by juliusbrussee, not the original author"
         },
         {
-          "repo": "mattpocock/skills",
-          "path": "skills/engineering/diagnosing-bugs",
-          "ref": "main",
-          "score": 0.496,
-          "confidence": "medium",
-          "matchReason": "same_repo_renamed",
-          "sameRepo": true,
-          "sameOwner": true
+          "repo": "juliusbrussee/caveman",
+          "path": "skills/caveman-review",
+          "ref": "HEAD",
+          "score": 0.185,
+          "confidence": "low",
+          "matchReason": "skills_sh",
+          "sameRepo": false,
+          "sameOwner": false,
+          "thirdPartyLabel": "fork/copy by juliusbrussee, not the original author"
         },
         {
-          "repo": "mattpocock/skills",
-          "path": "skills/engineering/tdd",
-          "ref": "main",
-          "score": 0.492,
-          "confidence": "medium",
-          "matchReason": "same_repo_renamed",
-          "sameRepo": true,
-          "sameOwner": true
+          "repo": "juliusbrussee/caveman",
+          "path": "skills/caveman-compress",
+          "ref": "HEAD",
+          "score": 0.18,
+          "confidence": "low",
+          "matchReason": "skills_sh",
+          "sameRepo": false,
+          "sameOwner": false,
+          "thirdPartyLabel": "fork/copy by juliusbrussee, not the original author"
         }
       ],
-      "candidatesCheckedAt": "2026-12-21T19:18:17.252Z"
+      "renameLookup": {
+        "fromPath": "skills/productivity/caveman",
+        "toPath": null,
+        "checkedAt": "2026-12-21T19:52:21.787Z"
+      },
+      "candidatesCheckedAt": "2026-12-21T19:52:21.787Z",
+      "candidateRules": 2
     },
     "ce-agent-native-architecture": {
       "pinnedSha": "06e2eb00bc1b80e3f0ed54c030237e2b70af2c0b",
@@ -73,37 +82,24 @@
       "goneDetail": "Removed from EveryInc/compound-engineering-plugin",
       "reattachCandidates": [
         {
-          "repo": "EveryInc/compound-engineering-plugin",
-          "path": "skills/ce-debug",
-          "ref": "main",
-          "score": 0.544,
-          "confidence": "medium",
-          "matchReason": "same_repo_renamed",
-          "sameRepo": true,
-          "sameOwner": true
-        },
-        {
-          "repo": "EveryInc/compound-engineering-plugin",
-          "path": "skills/ce-brainstorm",
-          "ref": "main",
-          "score": 0.543,
-          "confidence": "medium",
-          "matchReason": "same_repo_renamed",
-          "sameRepo": true,
-          "sameOwner": true
-        },
-        {
-          "repo": "EveryInc/compound-engineering-plugin",
-          "path": "skills/ce-ideate",
-          "ref": "main",
-          "score": 0.542,
-          "confidence": "medium",
-          "matchReason": "same_repo_renamed",
-          "sameRepo": true,
-          "sameOwner": true
+          "repo": "vercel-labs/agent-browser",
+          "path": "skills/agent-browser",
+          "ref": "HEAD",
+          "score": 0.098,
+          "confidence": "low",
+          "matchReason": "skills_sh",
+          "sameRepo": false,
+          "sameOwner": false,
+          "thirdPartyLabel": "fork/copy by vercel-labs, not the original author"
         }
       ],
-      "candidatesCheckedAt": "2026-12-21T19:18:17.252Z"
+      "renameLookup": {
+        "fromPath": "plugins/compound-engineering/skills/ce-agent-native-architecture",
+        "toPath": null,
+        "checkedAt": "2026-12-21T19:52:21.787Z"
+      },
+      "candidatesCheckedAt": "2026-12-21T19:52:21.787Z",
+      "candidateRules": 2
     },
     "ce-agent-native-audit": {
       "pinnedSha": "06e2eb00bc1b80e3f0ed54c030237e2b70af2c0b",
@@ -113,37 +109,24 @@
       "goneDetail": "Removed from EveryInc/compound-engineering-plugin",
       "reattachCandidates": [
         {
-          "repo": "EveryInc/compound-engineering-plugin",
-          "path": "skills/ce-doc-review",
-          "ref": "main",
-          "score": 0.541,
-          "confidence": "medium",
-          "matchReason": "same_repo_renamed",
-          "sameRepo": true,
-          "sameOwner": true
-        },
-        {
-          "repo": "EveryInc/compound-engineering-plugin",
-          "path": "skills/ce-commit",
-          "ref": "main",
-          "score": 0.539,
-          "confidence": "medium",
-          "matchReason": "same_repo_renamed",
-          "sameRepo": true,
-          "sameOwner": true
-        },
-        {
-          "repo": "EveryInc/compound-engineering-plugin",
-          "path": "skills/ce-handoff",
-          "ref": "main",
-          "score": 0.538,
-          "confidence": "medium",
-          "matchReason": "same_repo_renamed",
-          "sameRepo": true,
-          "sameOwner": true
+          "repo": "microsoft/azure-skills",
+          "path": "skills/entra-agent-id",
+          "ref": "HEAD",
+          "score": 0.074,
+          "confidence": "low",
+          "matchReason": "skills_sh",
+          "sameRepo": false,
+          "sameOwner": false,
+          "thirdPartyLabel": "fork/copy by microsoft, not the original author"
         }
       ],
-      "candidatesCheckedAt": "2026-12-21T19:18:17.252Z"
+      "renameLookup": {
+        "fromPath": "plugins/compound-engineering/skills/ce-agent-native-audit",
+        "toPath": null,
+        "checkedAt": "2026-12-21T19:52:21.787Z"
+      },
+      "candidatesCheckedAt": "2026-12-21T19:52:21.787Z",
+      "candidateRules": 2
     },
     "ce-brainstorm": {
       "pinnedSha": "f61d1b33eaba7be6e75902e31e49e022abdca3a0",
@@ -160,12 +143,19 @@
           "ref": "main",
           "score": 0.807,
           "confidence": "high",
-          "matchReason": "repo_renamed",
+          "matchReason": "same_repo_renamed",
           "sameRepo": true,
           "sameOwner": true
         }
       ],
-      "candidatesCheckedAt": "2026-12-21T19:18:17.252Z"
+      "renameLookup": {
+        "fromPath": "plugins/compound-engineering/skills/ce-brainstorm",
+        "toPath": "skills/ce-brainstorm",
+        "checkedAt": "2026-12-21T19:52:21.787Z",
+        "sha": "02b72bc8a9adc71e742654347f24c38d998d9922"
+      },
+      "candidatesCheckedAt": "2026-12-21T19:52:21.787Z",
+      "candidateRules": 2
     },
     "ce-clean-gone-branches": {
       "pinnedSha": "06e2eb00bc1b80e3f0ed54c030237e2b70af2c0b",
@@ -173,39 +163,14 @@
       "error": "Upstream path missing.",
       "goneReason": "path_removed",
       "goneDetail": "Removed from EveryInc/compound-engineering-plugin",
-      "reattachCandidates": [
-        {
-          "repo": "EveryInc/compound-engineering-plugin",
-          "path": "skills/ce-ideate",
-          "ref": "main",
-          "score": 0.569,
-          "confidence": "high",
-          "matchReason": "same_repo_renamed",
-          "sameRepo": true,
-          "sameOwner": true
-        },
-        {
-          "repo": "EveryInc/compound-engineering-plugin",
-          "path": "skills/ce-help",
-          "ref": "main",
-          "score": 0.564,
-          "confidence": "high",
-          "matchReason": "same_repo_renamed",
-          "sameRepo": true,
-          "sameOwner": true
-        },
-        {
-          "repo": "EveryInc/compound-engineering-plugin",
-          "path": "skills/ce-brainstorm",
-          "ref": "main",
-          "score": 0.563,
-          "confidence": "high",
-          "matchReason": "same_repo_renamed",
-          "sameRepo": true,
-          "sameOwner": true
-        }
-      ],
-      "candidatesCheckedAt": "2026-12-21T19:18:17.252Z"
+      "reattachCandidates": [],
+      "renameLookup": {
+        "fromPath": "plugins/compound-engineering/skills/ce-clean-gone-branches",
+        "toPath": null,
+        "checkedAt": "2026-12-21T19:52:21.787Z"
+      },
+      "candidatesCheckedAt": "2026-12-21T19:52:21.787Z",
+      "candidateRules": 2
     },
     "ce-code-review": {
       "pinnedSha": "75695be60f690b5970cee422453808103f6f10c0",
@@ -326,17 +291,17 @@
           "ref": "main",
           "score": 0.881,
           "confidence": "high",
-          "matchReason": "repo_renamed",
+          "matchReason": "same_repo_renamed",
           "sameRepo": true,
           "sameOwner": true
         },
         {
-          "repo": "everyinc/compound-engineering-plugin",
+          "repo": "EveryInc/compound-engineering-plugin",
           "path": "skills/ce-commit-push-pr",
-          "ref": "HEAD",
+          "ref": "main",
           "score": 0.653,
           "confidence": "high",
-          "matchReason": "repo_renamed",
+          "matchReason": "same_repo_similar_name",
           "sameRepo": true,
           "sameOwner": true
         },
@@ -352,7 +317,14 @@
           "thirdPartyLabel": "fork/copy by kswisse, not the original author"
         }
       ],
-      "candidatesCheckedAt": "2026-12-21T19:18:17.252Z"
+      "renameLookup": {
+        "fromPath": "plugins/compound-engineering/skills/ce-commit",
+        "toPath": "skills/ce-commit",
+        "checkedAt": "2026-12-21T19:52:21.787Z",
+        "sha": "02b72bc8a9adc71e742654347f24c38d998d9922"
+      },
+      "candidatesCheckedAt": "2026-12-21T19:52:21.787Z",
+      "candidateRules": 2
     },
     "ce-commit-push-pr": {
       "pinnedSha": "0aa6b55a8026728de75aee0ff6ae5a0e006028c5",
@@ -369,17 +341,17 @@
           "ref": "main",
           "score": 0.831,
           "confidence": "high",
-          "matchReason": "repo_renamed",
+          "matchReason": "same_repo_renamed",
           "sameRepo": true,
           "sameOwner": true
         },
         {
-          "repo": "everyinc/compound-engineering-plugin",
-          "path": "skills/lfg",
-          "ref": "HEAD",
-          "score": 0.548,
-          "confidence": "medium",
-          "matchReason": "repo_renamed",
+          "repo": "EveryInc/compound-engineering-plugin",
+          "path": "skills/ce-commit",
+          "ref": "main",
+          "score": 0.683,
+          "confidence": "high",
+          "matchReason": "same_repo_similar_name",
           "sameRepo": true,
           "sameOwner": true
         },
@@ -395,7 +367,14 @@
           "thirdPartyLabel": "fork/copy by kswisse, not the original author"
         }
       ],
-      "candidatesCheckedAt": "2026-12-21T19:18:17.252Z"
+      "renameLookup": {
+        "fromPath": "plugins/compound-engineering/skills/ce-commit-push-pr",
+        "toPath": "skills/ce-commit-push-pr",
+        "checkedAt": "2026-12-21T19:52:21.787Z",
+        "sha": "02b72bc8a9adc71e742654347f24c38d998d9922"
+      },
+      "candidatesCheckedAt": "2026-12-21T19:52:21.787Z",
+      "candidateRules": 2
     },
     "ce-compound": {
       "pinnedSha": "796bea75b74f3b101b53f7cc1c108aece0979e6b",
@@ -412,22 +391,29 @@
           "ref": "main",
           "score": 0.761,
           "confidence": "high",
-          "matchReason": "repo_renamed",
+          "matchReason": "same_repo_renamed",
           "sameRepo": true,
           "sameOwner": true
         },
         {
-          "repo": "everyinc/compound-engineering-plugin",
+          "repo": "EveryInc/compound-engineering-plugin",
           "path": "skills/ce-compound-refresh",
-          "ref": "HEAD",
+          "ref": "main",
           "score": 0.642,
           "confidence": "high",
-          "matchReason": "repo_renamed",
+          "matchReason": "same_repo_similar_name",
           "sameRepo": true,
           "sameOwner": true
         }
       ],
-      "candidatesCheckedAt": "2026-12-21T19:18:17.252Z"
+      "renameLookup": {
+        "fromPath": "plugins/compound-engineering/skills/ce-compound",
+        "toPath": "skills/ce-compound",
+        "checkedAt": "2026-12-21T19:52:21.787Z",
+        "sha": "02b72bc8a9adc71e742654347f24c38d998d9922"
+      },
+      "candidatesCheckedAt": "2026-12-21T19:52:21.787Z",
+      "candidateRules": 2
     },
     "ce-compound-refresh": {
       "pinnedSha": "3e77a7bd8450fef7270f8b46c0f1865fd7125741",
@@ -444,7 +430,17 @@
           "ref": "main",
           "score": 0.744,
           "confidence": "high",
-          "matchReason": "repo_renamed",
+          "matchReason": "same_repo_renamed",
+          "sameRepo": true,
+          "sameOwner": true
+        },
+        {
+          "repo": "EveryInc/compound-engineering-plugin",
+          "path": "skills/ce-compound",
+          "ref": "main",
+          "score": 0.701,
+          "confidence": "high",
+          "matchReason": "same_repo_similar_name",
           "sameRepo": true,
           "sameOwner": true
         },
@@ -458,20 +454,16 @@
           "sameRepo": false,
           "sameOwner": false,
           "thirdPartyLabel": "fork/copy by kswisse, not the original author"
-        },
-        {
-          "repo": "kieranklaassen/compound-engineering-plugin",
-          "path": "skills/ce-compound-refresh",
-          "ref": "HEAD",
-          "score": 0.294,
-          "confidence": "low",
-          "matchReason": "skills_sh",
-          "sameRepo": false,
-          "sameOwner": false,
-          "thirdPartyLabel": "fork/copy by kieranklaassen, not the original author"
         }
       ],
-      "candidatesCheckedAt": "2026-12-21T19:18:17.252Z"
+      "renameLookup": {
+        "fromPath": "plugins/compound-engineering/skills/ce-compound-refresh",
+        "toPath": "skills/ce-compound-refresh",
+        "checkedAt": "2026-12-21T19:52:21.787Z",
+        "sha": "02b72bc8a9adc71e742654347f24c38d998d9922"
+      },
+      "candidatesCheckedAt": "2026-12-21T19:52:21.787Z",
+      "candidateRules": 2
     },
     "ce-debug": {
       "pinnedSha": "06e2eb00bc1b80e3f0ed54c030237e2b70af2c0b",
@@ -488,32 +480,41 @@
           "ref": "main",
           "score": 0.823,
           "confidence": "high",
-          "matchReason": "repo_renamed",
+          "matchReason": "same_repo_renamed",
           "sameRepo": true,
           "sameOwner": true
         },
         {
-          "repo": "everyinc/compound-engineering-plugin",
-          "path": "skills/ce-optimize",
+          "repo": "kieranklaassen/compound-engineering-plugin",
+          "path": "skills/ce-debug",
           "ref": "HEAD",
-          "score": 0.601,
-          "confidence": "high",
-          "matchReason": "repo_renamed",
-          "sameRepo": true,
-          "sameOwner": true
+          "score": 0.373,
+          "confidence": "medium",
+          "matchReason": "skills_sh",
+          "sameRepo": false,
+          "sameOwner": false,
+          "thirdPartyLabel": "fork/copy by kieranklaassen, not the original author"
         },
         {
-          "repo": "everyinc/compound-engineering-plugin",
-          "path": "skills/ce-work",
+          "repo": "kswisse/opencode-skill-pack",
+          "path": "skills/ce-debug",
           "ref": "HEAD",
-          "score": 0.6,
-          "confidence": "high",
-          "matchReason": "repo_renamed",
-          "sameRepo": true,
-          "sameOwner": true
+          "score": 0.373,
+          "confidence": "medium",
+          "matchReason": "skills_sh",
+          "sameRepo": false,
+          "sameOwner": false,
+          "thirdPartyLabel": "fork/copy by kswisse, not the original author"
         }
       ],
-      "candidatesCheckedAt": "2026-12-21T19:18:17.252Z"
+      "renameLookup": {
+        "fromPath": "plugins/compound-engineering/skills/ce-debug",
+        "toPath": "skills/ce-debug",
+        "checkedAt": "2026-12-21T19:52:21.787Z",
+        "sha": "02b72bc8a9adc71e742654347f24c38d998d9922"
+      },
+      "candidatesCheckedAt": "2026-12-21T19:52:21.787Z",
+      "candidateRules": 2
     },
     "ce-demo-reel": {
       "pinnedSha": "08bb5899036e9ca33585b38ce840e2b2bfaacac8",
@@ -523,37 +524,24 @@
       "goneDetail": "Removed from EveryInc/compound-engineering-plugin",
       "reattachCandidates": [
         {
-          "repo": "EveryInc/compound-engineering-plugin",
-          "path": "skills/ce-debug",
-          "ref": "main",
-          "score": 0.6,
-          "confidence": "high",
-          "matchReason": "same_repo_renamed",
-          "sameRepo": true,
-          "sameOwner": true
-        },
-        {
-          "repo": "EveryInc/compound-engineering-plugin",
-          "path": "skills/ce-plan",
-          "ref": "main",
-          "score": 0.588,
-          "confidence": "high",
-          "matchReason": "same_repo_renamed",
-          "sameRepo": true,
-          "sameOwner": true
-        },
-        {
-          "repo": "EveryInc/compound-engineering-plugin",
-          "path": "skills/ce-help",
-          "ref": "main",
-          "score": 0.587,
-          "confidence": "high",
-          "matchReason": "same_repo_renamed",
-          "sameRepo": true,
-          "sameOwner": true
+          "repo": "goggledefogger/skills-town",
+          "path": "skills/walkthrough-video",
+          "ref": "HEAD",
+          "score": 0.08,
+          "confidence": "low",
+          "matchReason": "skills_sh",
+          "sameRepo": false,
+          "sameOwner": false,
+          "thirdPartyLabel": "fork/copy by goggledefogger, not the original author"
         }
       ],
-      "candidatesCheckedAt": "2026-12-21T19:18:17.252Z"
+      "renameLookup": {
+        "fromPath": "plugins/compound-engineering/skills/ce-demo-reel",
+        "toPath": null,
+        "checkedAt": "2026-12-21T19:52:21.787Z"
+      },
+      "candidatesCheckedAt": "2026-12-21T19:52:21.787Z",
+      "candidateRules": 2
     },
     "ce-doc-review": {
       "pinnedSha": "c9053229f07968de33b9ea7fd77502a822305523",
@@ -570,17 +558,7 @@
           "ref": "main",
           "score": 0.844,
           "confidence": "high",
-          "matchReason": "repo_renamed",
-          "sameRepo": true,
-          "sameOwner": true
-        },
-        {
-          "repo": "everyinc/compound-engineering-plugin",
-          "path": "skills/ce-pov",
-          "ref": "HEAD",
-          "score": 0.587,
-          "confidence": "high",
-          "matchReason": "repo_renamed",
+          "matchReason": "same_repo_renamed",
           "sameRepo": true,
           "sameOwner": true
         },
@@ -594,9 +572,27 @@
           "sameRepo": false,
           "sameOwner": false,
           "thirdPartyLabel": "fork/copy by zeptiny, not the original author"
+        },
+        {
+          "repo": "kswisse/opencode-skill-pack",
+          "path": "skills/ce-doc-review",
+          "ref": "HEAD",
+          "score": 0.395,
+          "confidence": "medium",
+          "matchReason": "skills_sh",
+          "sameRepo": false,
+          "sameOwner": false,
+          "thirdPartyLabel": "fork/copy by kswisse, not the original author"
         }
       ],
-      "candidatesCheckedAt": "2026-12-21T19:18:17.252Z"
+      "renameLookup": {
+        "fromPath": "plugins/compound-engineering/skills/ce-doc-review",
+        "toPath": "skills/ce-doc-review",
+        "checkedAt": "2026-12-21T19:52:21.787Z",
+        "sha": "02b72bc8a9adc71e742654347f24c38d998d9922"
+      },
+      "candidatesCheckedAt": "2026-12-21T19:52:21.787Z",
+      "candidateRules": 2
     },
     "ce-frontend-design": {
       "pinnedSha": "06e2eb00bc1b80e3f0ed54c030237e2b70af2c0b",
@@ -606,37 +602,24 @@
       "goneDetail": "Removed from EveryInc/compound-engineering-plugin",
       "reattachCandidates": [
         {
-          "repo": "EveryInc/compound-engineering-plugin",
-          "path": "skills/ce-debug",
-          "ref": "main",
-          "score": 0.569,
-          "confidence": "high",
-          "matchReason": "same_repo_renamed",
-          "sameRepo": true,
-          "sameOwner": true
-        },
-        {
-          "repo": "EveryInc/compound-engineering-plugin",
-          "path": "skills/ce-ideate",
-          "ref": "main",
-          "score": 0.568,
-          "confidence": "high",
-          "matchReason": "same_repo_renamed",
-          "sameRepo": true,
-          "sameOwner": true
-        },
-        {
-          "repo": "EveryInc/compound-engineering-plugin",
-          "path": "skills/ce-plan",
-          "ref": "main",
-          "score": 0.565,
-          "confidence": "high",
-          "matchReason": "same_repo_renamed",
-          "sameRepo": true,
-          "sameOwner": true
+          "repo": "anthropics/skills",
+          "path": "skills/frontend-design",
+          "ref": "HEAD",
+          "score": 0.239,
+          "confidence": "low",
+          "matchReason": "skills_sh",
+          "sameRepo": false,
+          "sameOwner": false,
+          "thirdPartyLabel": "fork/copy by anthropics, not the original author"
         }
       ],
-      "candidatesCheckedAt": "2026-12-21T19:18:17.252Z"
+      "renameLookup": {
+        "fromPath": "plugins/compound-engineering/skills/ce-frontend-design",
+        "toPath": null,
+        "checkedAt": "2026-12-21T19:52:21.787Z"
+      },
+      "candidatesCheckedAt": "2026-12-21T19:52:21.787Z",
+      "candidateRules": 2
     },
     "ce-ideate": {
       "pinnedSha": "f61d1b33eaba7be6e75902e31e49e022abdca3a0",
@@ -653,12 +636,19 @@
           "ref": "main",
           "score": 0.812,
           "confidence": "high",
-          "matchReason": "repo_renamed",
+          "matchReason": "same_repo_renamed",
           "sameRepo": true,
           "sameOwner": true
         }
       ],
-      "candidatesCheckedAt": "2026-12-21T19:18:17.252Z"
+      "renameLookup": {
+        "fromPath": "plugins/compound-engineering/skills/ce-ideate",
+        "toPath": "skills/ce-ideate",
+        "checkedAt": "2026-12-21T19:52:21.787Z",
+        "sha": "02b72bc8a9adc71e742654347f24c38d998d9922"
+      },
+      "candidatesCheckedAt": "2026-12-21T19:52:21.787Z",
+      "candidateRules": 2
     },
     "ce-optimize": {
       "pinnedSha": "4cc6f7a6ea33612aaf2d19f6c3bd5ad80bbc2a5e",
@@ -675,7 +665,7 @@
           "ref": "main",
           "score": 0.777,
           "confidence": "high",
-          "matchReason": "repo_renamed",
+          "matchReason": "same_repo_renamed",
           "sameRepo": true,
           "sameOwner": true
         },
@@ -702,7 +692,14 @@
           "thirdPartyLabel": "fork/copy by kieranklaassen, not the original author"
         }
       ],
-      "candidatesCheckedAt": "2026-12-21T19:18:17.252Z"
+      "renameLookup": {
+        "fromPath": "plugins/compound-engineering/skills/ce-optimize",
+        "toPath": "skills/ce-optimize",
+        "checkedAt": "2026-12-21T19:52:21.787Z",
+        "sha": "02b72bc8a9adc71e742654347f24c38d998d9922"
+      },
+      "candidatesCheckedAt": "2026-12-21T19:52:21.787Z",
+      "candidateRules": 2
     },
     "ce-plan": {
       "pinnedSha": "f8f1a207a219ef3a47981a8244562ccabf8c8f0b",
@@ -861,17 +858,7 @@
           "ref": "main",
           "score": 0.794,
           "confidence": "high",
-          "matchReason": "repo_renamed",
-          "sameRepo": true,
-          "sameOwner": true
-        },
-        {
-          "repo": "everyinc/compound-engineering-plugin",
-          "path": "skills/ce-code-review",
-          "ref": "HEAD",
-          "score": 0.565,
-          "confidence": "high",
-          "matchReason": "repo_renamed",
+          "matchReason": "same_repo_renamed",
           "sameRepo": true,
           "sameOwner": true
         },
@@ -885,9 +872,27 @@
           "sameRepo": false,
           "sameOwner": false,
           "thirdPartyLabel": "fork/copy by kswisse, not the original author"
+        },
+        {
+          "repo": "kieranklaassen/compound-engineering-plugin",
+          "path": "skills/ce-resolve-pr-feedback",
+          "ref": "HEAD",
+          "score": 0.344,
+          "confidence": "low",
+          "matchReason": "skills_sh",
+          "sameRepo": false,
+          "sameOwner": false,
+          "thirdPartyLabel": "fork/copy by kieranklaassen, not the original author"
         }
       ],
-      "candidatesCheckedAt": "2026-12-21T19:18:17.252Z"
+      "renameLookup": {
+        "fromPath": "plugins/compound-engineering/skills/ce-resolve-pr-feedback",
+        "toPath": "skills/ce-resolve-pr-feedback",
+        "checkedAt": "2026-12-21T19:52:21.787Z",
+        "sha": "02b72bc8a9adc71e742654347f24c38d998d9922"
+      },
+      "candidatesCheckedAt": "2026-12-21T19:52:21.787Z",
+      "candidateRules": 2
     },
     "ce-sessions": {
       "pinnedSha": "2bab351c811eafc254da792375b87c9881030f9f",
@@ -897,37 +902,25 @@
       "goneDetail": "Removed from EveryInc/compound-engineering-plugin",
       "reattachCandidates": [
         {
-          "repo": "EveryInc/compound-engineering-plugin",
-          "path": "skills/ce-handoff",
-          "ref": "main",
-          "score": 0.611,
-          "confidence": "high",
-          "matchReason": "same_repo_renamed",
-          "sameRepo": true,
-          "sameOwner": true
-        },
-        {
-          "repo": "EveryInc/compound-engineering-plugin",
-          "path": "skills/ce-help",
-          "ref": "main",
-          "score": 0.61,
-          "confidence": "high",
-          "matchReason": "same_repo_renamed",
-          "sameRepo": true,
-          "sameOwner": true
-        },
-        {
-          "repo": "EveryInc/compound-engineering-plugin",
-          "path": "skills/ce-ideate",
-          "ref": "main",
-          "score": 0.609,
-          "confidence": "high",
-          "matchReason": "same_repo_renamed",
-          "sameRepo": true,
-          "sameOwner": true
+          "repo": "zeptiny/opencode-setup",
+          "path": "skills/ce-sessions",
+          "ref": "HEAD",
+          "score": 0.463,
+          "confidence": "medium",
+          "matchReason": "skills_sh",
+          "sameRepo": false,
+          "sameOwner": false,
+          "thirdPartyLabel": "fork/copy by zeptiny, not the original author"
         }
       ],
-      "candidatesCheckedAt": "2026-12-21T19:18:17.252Z"
+      "renameLookup": {
+        "fromPath": "plugins/compound-engineering/skills/ce-sessions",
+        "toPath": null,
+        "checkedAt": "2026-12-21T19:52:21.787Z",
+        "sha": "02b72bc8a9adc71e742654347f24c38d998d9922"
+      },
+      "candidatesCheckedAt": "2026-12-21T19:52:21.787Z",
+      "candidateRules": 2
     },
     "ce-simplify-code": {
       "pinnedSha": "26a802551e44d12b837ac5d3e33fc7ffacbbf354",
@@ -944,7 +937,7 @@
           "ref": "main",
           "score": 0.827,
           "confidence": "high",
-          "matchReason": "repo_renamed",
+          "matchReason": "same_repo_moved",
           "sameRepo": true,
           "sameOwner": true
         },
@@ -971,7 +964,13 @@
           "thirdPartyLabel": "fork/copy by xonika9, not the original author"
         }
       ],
-      "candidatesCheckedAt": "2026-12-21T19:18:17.252Z"
+      "renameLookup": {
+        "fromPath": "plugins/compound-engineering/skills/ce-simplify-code",
+        "toPath": null,
+        "checkedAt": "2026-12-21T19:52:21.787Z"
+      },
+      "candidatesCheckedAt": "2026-12-21T19:52:21.787Z",
+      "candidateRules": 2
     },
     "ce-strategy": {
       "pinnedSha": "06e2eb00bc1b80e3f0ed54c030237e2b70af2c0b",
@@ -988,7 +987,7 @@
           "ref": "main",
           "score": 0.847,
           "confidence": "high",
-          "matchReason": "repo_renamed",
+          "matchReason": "same_repo_moved",
           "sameRepo": true,
           "sameOwner": true
         },
@@ -1015,7 +1014,13 @@
           "thirdPartyLabel": "fork/copy by kswisse, not the original author"
         }
       ],
-      "candidatesCheckedAt": "2026-12-21T19:18:17.252Z"
+      "renameLookup": {
+        "fromPath": "plugins/compound-engineering/skills/ce-strategy",
+        "toPath": null,
+        "checkedAt": "2026-12-21T19:52:21.787Z"
+      },
+      "candidatesCheckedAt": "2026-12-21T19:52:21.787Z",
+      "candidateRules": 2
     },
     "ce-test-browser": {
       "pinnedSha": "06e2eb00bc1b80e3f0ed54c030237e2b70af2c0b",
@@ -1032,7 +1037,7 @@
           "ref": "main",
           "score": 0.889,
           "confidence": "high",
-          "matchReason": "repo_renamed",
+          "matchReason": "same_repo_moved",
           "sameRepo": true,
           "sameOwner": true
         },
@@ -1059,7 +1064,13 @@
           "thirdPartyLabel": "fork/copy by kswisse, not the original author"
         }
       ],
-      "candidatesCheckedAt": "2026-12-21T19:18:17.252Z"
+      "renameLookup": {
+        "fromPath": "plugins/compound-engineering/skills/ce-test-browser",
+        "toPath": null,
+        "checkedAt": "2026-12-21T19:52:21.787Z"
+      },
+      "candidatesCheckedAt": "2026-12-21T19:52:21.787Z",
+      "candidateRules": 2
     },
     "ce-work": {
       "pinnedSha": "6d60b7448b686c023128543cbb904ff9d0bc2d7d",
@@ -1180,7 +1191,17 @@
           "ref": "main",
           "score": 0.822,
           "confidence": "high",
-          "matchReason": "repo_renamed",
+          "matchReason": "same_repo_moved",
+          "sameRepo": true,
+          "sameOwner": true
+        },
+        {
+          "repo": "EveryInc/compound-engineering-plugin",
+          "path": "skills/ce-work",
+          "ref": "main",
+          "score": 0.604,
+          "confidence": "high",
+          "matchReason": "same_repo_similar_name",
           "sameRepo": true,
           "sameOwner": true
         },
@@ -1194,20 +1215,15 @@
           "sameRepo": false,
           "sameOwner": false,
           "thirdPartyLabel": "fork/copy by kswisse, not the original author"
-        },
-        {
-          "repo": "kevinold/multi-worker-pm-skill",
-          "path": "skills/multi-worker-pm",
-          "ref": "HEAD",
-          "score": 0.067,
-          "confidence": "low",
-          "matchReason": "skills_sh",
-          "sameRepo": false,
-          "sameOwner": false,
-          "thirdPartyLabel": "fork/copy by kevinold, not the original author"
         }
       ],
-      "candidatesCheckedAt": "2026-12-21T19:18:17.252Z"
+      "renameLookup": {
+        "fromPath": "plugins/compound-engineering/skills/ce-worktree",
+        "toPath": null,
+        "checkedAt": "2026-12-21T19:52:21.787Z"
+      },
+      "candidatesCheckedAt": "2026-12-21T19:52:21.787Z",
+      "candidateRules": 2
     },
     "check-pr": {
       "pinnedSha": "646e2dfad81e5157e97daecc802b68d3d2c4d1e4",
@@ -1224,7 +1240,7 @@
           "ref": "main",
           "score": 1.15,
           "confidence": "high",
-          "matchReason": "repo_renamed",
+          "matchReason": "same_repo_renamed",
           "sameRepo": true,
           "sameOwner": true
         },
@@ -1240,7 +1256,14 @@
           "thirdPartyLabel": "fork/copy by sumsub, not the original author"
         }
       ],
-      "candidatesCheckedAt": "2026-12-21T19:18:17.252Z"
+      "renameLookup": {
+        "fromPath": "check-pr",
+        "toPath": "skills/check-pr",
+        "checkedAt": "2026-12-21T19:52:21.787Z",
+        "sha": "9c164e9196a6170103cdfb8b05318698bdc2c917"
+      },
+      "candidatesCheckedAt": "2026-12-21T19:52:21.787Z",
+      "candidateRules": 2
     },
     "clean-transcript": {
       "pinnedSha": "6a84f0b941514140a6bc59a8b307c5e677570017",
@@ -1280,39 +1303,15 @@
       "error": "Upstream path missing.",
       "goneReason": "path_removed",
       "goneDetail": "Removed from mattpocock/skills",
-      "reattachCandidates": [
-        {
-          "repo": "mattpocock/skills",
-          "path": "skills/engineering/codebase-design",
-          "ref": "main",
-          "score": 0.591,
-          "confidence": "high",
-          "matchReason": "same_repo_renamed",
-          "sameRepo": true,
-          "sameOwner": true
-        },
-        {
-          "repo": "mattpocock/skills",
-          "path": "skills/engineering/tdd",
-          "ref": "main",
-          "score": 0.522,
-          "confidence": "medium",
-          "matchReason": "same_repo_renamed",
-          "sameRepo": true,
-          "sameOwner": true
-        },
-        {
-          "repo": "mattpocock/skills",
-          "path": "skills/engineering/prototype",
-          "ref": "main",
-          "score": 0.513,
-          "confidence": "medium",
-          "matchReason": "same_repo_renamed",
-          "sameRepo": true,
-          "sameOwner": true
-        }
-      ],
-      "candidatesCheckedAt": "2026-12-21T19:18:17.252Z"
+      "reattachCandidates": [],
+      "renameLookup": {
+        "fromPath": "design-an-interface",
+        "toPath": null,
+        "checkedAt": "2026-12-21T19:52:21.787Z",
+        "sha": "3e3ca9b9fa007614c65fab70469127b25841881d"
+      },
+      "candidatesCheckedAt": "2026-12-21T19:52:21.787Z",
+      "candidateRules": 2
     },
     "diagnose": {
       "pinnedSha": "694fa30311e02c2639942308513555e61ee84a6f",
@@ -1332,27 +1331,36 @@
           "sameOwner": true
         },
         {
-          "repo": "mattpocock/skills",
-          "path": "skills/engineering/tdd",
-          "ref": "main",
-          "score": 0.516,
-          "confidence": "medium",
-          "matchReason": "same_repo_renamed",
-          "sameRepo": true,
-          "sameOwner": true
+          "repo": "github/awesome-copilot",
+          "path": "skills/azure-resource-health-diagnose",
+          "ref": "HEAD",
+          "score": 0.103,
+          "confidence": "low",
+          "matchReason": "skills_sh",
+          "sameRepo": false,
+          "sameOwner": false,
+          "thirdPartyLabel": "fork/copy by github, not the original author"
         },
         {
-          "repo": "mattpocock/skills",
-          "path": "skills/engineering/code-review",
-          "ref": "main",
-          "score": 0.508,
-          "confidence": "medium",
-          "matchReason": "same_repo_renamed",
-          "sameRepo": true,
-          "sameOwner": true
+          "repo": "coreyhaines31/marketingskills",
+          "path": "skills/seo-audit",
+          "ref": "HEAD",
+          "score": 0.051,
+          "confidence": "low",
+          "matchReason": "skills_sh",
+          "sameRepo": false,
+          "sameOwner": false,
+          "thirdPartyLabel": "fork/copy by coreyhaines31, not the original author"
         }
       ],
-      "candidatesCheckedAt": "2026-12-21T19:18:17.252Z"
+      "renameLookup": {
+        "fromPath": "skills/engineering/diagnose",
+        "toPath": "skills/engineering/diagnosing-bugs",
+        "checkedAt": "2026-12-21T19:52:21.787Z",
+        "sha": "221ffca96736afefdc08ca7cf0b3965e9ea83f41"
+      },
+      "candidatesCheckedAt": "2026-12-21T19:52:21.787Z",
+      "candidateRules": 2
     },
     "domain-model": {
       "pinnedSha": "60aa99c0230fbac087514ba5fca2ae6e519965fe",
@@ -1367,32 +1375,41 @@
           "ref": "main",
           "score": 0.745,
           "confidence": "high",
-          "matchReason": "same_repo_renamed",
+          "matchReason": "same_repo_similar_name",
           "sameRepo": true,
           "sameOwner": true
         },
         {
-          "repo": "mattpocock/skills",
-          "path": "skills/engineering/tdd",
-          "ref": "main",
-          "score": 0.523,
-          "confidence": "medium",
-          "matchReason": "same_repo_renamed",
-          "sameRepo": true,
-          "sameOwner": true
+          "repo": "schneidenbach/skills",
+          "path": "skills/domain-modeling",
+          "ref": "HEAD",
+          "score": 0.306,
+          "confidence": "low",
+          "matchReason": "skills_sh",
+          "sameRepo": false,
+          "sameOwner": false,
+          "thirdPartyLabel": "fork/copy by schneidenbach, not the original author"
         },
         {
-          "repo": "mattpocock/skills",
-          "path": "skills/engineering/prototype",
-          "ref": "main",
-          "score": 0.515,
-          "confidence": "medium",
-          "matchReason": "same_repo_renamed",
-          "sameRepo": true,
-          "sameOwner": true
+          "repo": "wshaddix/dotnet-skills",
+          "path": "skills/dotnet-domain-modeling",
+          "ref": "HEAD",
+          "score": 0.093,
+          "confidence": "low",
+          "matchReason": "skills_sh",
+          "sameRepo": false,
+          "sameOwner": false,
+          "thirdPartyLabel": "fork/copy by wshaddix, not the original author"
         }
       ],
-      "candidatesCheckedAt": "2026-12-21T19:18:17.252Z"
+      "renameLookup": {
+        "fromPath": "domain-model",
+        "toPath": "skills/engineering/grill-with-docs",
+        "checkedAt": "2026-12-21T19:52:21.787Z",
+        "sha": "fb847c6aded783c1c4a67ec54bfc588fd44e91ab"
+      },
+      "candidatesCheckedAt": "2026-12-21T19:52:21.787Z",
+      "candidateRules": 2
     },
     "emil-design-eng": {
       "pinnedSha": "8660acef2380863cd8a6f40febd208e4f396d0d2",
@@ -1585,7 +1602,7 @@
           "ref": "main",
           "score": 0.824,
           "confidence": "high",
-          "matchReason": "repo_renamed",
+          "matchReason": "same_repo_moved",
           "sameRepo": true,
           "sameOwner": true
         },
@@ -1612,7 +1629,13 @@
           "thirdPartyLabel": "fork/copy by chrislacey89, not the original author"
         }
       ],
-      "candidatesCheckedAt": "2026-12-21T19:18:17.252Z"
+      "renameLookup": {
+        "fromPath": "plugins/compound-engineering/skills/lfg",
+        "toPath": null,
+        "checkedAt": "2026-12-21T19:52:21.787Z"
+      },
+      "candidatesCheckedAt": "2026-12-21T19:52:21.787Z",
+      "candidateRules": 2
     },
     "mcp-builder": {
       "pinnedSha": "2c7ec5e78b8e5d43ea02e90bb8826f6b9f147b0c",
@@ -2093,27 +2116,36 @@
           "sameOwner": true
         },
         {
-          "repo": "mattpocock/skills",
-          "path": "skills/engineering/to-spec",
-          "ref": "main",
-          "score": 0.648,
-          "confidence": "high",
-          "matchReason": "same_repo_renamed",
-          "sameRepo": true,
-          "sameOwner": true
+          "repo": "smallnest/goal-workflow",
+          "path": "skills/to-issues",
+          "ref": "HEAD",
+          "score": 0.349,
+          "confidence": "low",
+          "matchReason": "skills_sh",
+          "sameRepo": false,
+          "sameOwner": false,
+          "thirdPartyLabel": "fork/copy by smallnest, not the original author"
         },
         {
-          "repo": "mattpocock/skills",
-          "path": "skills/engineering/tdd",
-          "ref": "main",
-          "score": 0.526,
-          "confidence": "medium",
-          "matchReason": "same_repo_renamed",
-          "sameRepo": true,
-          "sameOwner": true
+          "repo": "ashexplained/roblox-skills",
+          "path": "roblox-to-issues",
+          "ref": "HEAD",
+          "score": 0.296,
+          "confidence": "low",
+          "matchReason": "skills_sh",
+          "sameRepo": false,
+          "sameOwner": false,
+          "thirdPartyLabel": "fork/copy by ashexplained, not the original author"
         }
       ],
-      "candidatesCheckedAt": "2026-12-21T19:18:17.252Z"
+      "renameLookup": {
+        "fromPath": "skills/engineering/to-issues",
+        "toPath": "skills/engineering/to-tickets",
+        "checkedAt": "2026-12-21T19:52:21.787Z",
+        "sha": "386d4ff719a7c420ad1454232d0436b01f1b8c17"
+      },
+      "candidatesCheckedAt": "2026-12-21T19:52:21.787Z",
+      "candidateRules": 2
     },
     "to-prd": {
       "pinnedSha": "e3b90b5238f38cdea5996e16861dcae28ef52eda",
@@ -2133,27 +2165,25 @@
           "sameOwner": true
         },
         {
-          "repo": "mattpocock/skills",
-          "path": "skills/engineering/to-tickets",
-          "ref": "main",
-          "score": 0.627,
-          "confidence": "high",
-          "matchReason": "same_repo_renamed",
-          "sameRepo": true,
-          "sameOwner": true
-        },
-        {
-          "repo": "mattpocock/skills",
-          "path": "skills/engineering/tdd",
-          "ref": "main",
-          "score": 0.527,
-          "confidence": "medium",
-          "matchReason": "same_repo_renamed",
-          "sameRepo": true,
-          "sameOwner": true
+          "repo": "ashexplained/roblox-skills",
+          "path": "roblox-to-prd",
+          "ref": "HEAD",
+          "score": 0.28,
+          "confidence": "low",
+          "matchReason": "skills_sh",
+          "sameRepo": false,
+          "sameOwner": false,
+          "thirdPartyLabel": "fork/copy by ashexplained, not the original author"
         }
       ],
-      "candidatesCheckedAt": "2026-12-21T19:18:17.252Z"
+      "renameLookup": {
+        "fromPath": "skills/engineering/to-prd",
+        "toPath": "skills/engineering/to-spec",
+        "checkedAt": "2026-12-21T19:52:21.787Z",
+        "sha": "386d4ff719a7c420ad1454232d0436b01f1b8c17"
+      },
+      "candidatesCheckedAt": "2026-12-21T19:52:21.787Z",
+      "candidateRules": 2
     },
     "topic-synthesis": {
       "pinnedSha": "6a84f0b941514140a6bc59a8b307c5e677570017",
@@ -2268,37 +2298,25 @@
       "goneDetail": "Removed from mattpocock/skills",
       "reattachCandidates": [
         {
-          "repo": "mattpocock/skills",
-          "path": "skills/engineering/domain-modeling",
-          "ref": "main",
-          "score": 0.549,
-          "confidence": "medium",
-          "matchReason": "same_repo_renamed",
-          "sameRepo": true,
-          "sameOwner": true
-        },
-        {
-          "repo": "mattpocock/skills",
-          "path": "skills/engineering/tdd",
-          "ref": "main",
-          "score": 0.525,
-          "confidence": "medium",
-          "matchReason": "same_repo_renamed",
-          "sameRepo": true,
-          "sameOwner": true
-        },
-        {
-          "repo": "mattpocock/skills",
-          "path": "skills/engineering/prototype",
-          "ref": "main",
-          "score": 0.521,
-          "confidence": "medium",
-          "matchReason": "same_repo_renamed",
-          "sameRepo": true,
-          "sameOwner": true
+          "repo": "wondelai/skills",
+          "path": "domain-driven-design",
+          "ref": "HEAD",
+          "score": 0.062,
+          "confidence": "low",
+          "matchReason": "skills_sh",
+          "sameRepo": false,
+          "sameOwner": false,
+          "thirdPartyLabel": "fork/copy by wondelai, not the original author"
         }
       ],
-      "candidatesCheckedAt": "2026-12-21T19:18:17.252Z"
+      "renameLookup": {
+        "fromPath": "ubiquitous-language",
+        "toPath": null,
+        "checkedAt": "2026-12-21T19:52:21.787Z",
+        "sha": "62f43a18177be6ec82da242e59ffbc490a4c22ea"
+      },
+      "candidatesCheckedAt": "2026-12-21T19:52:21.787Z",
+      "candidateRules": 2
     },
     "unslop": {
       "pinnedSha": "82d2921c52370f23f29086de81ccfb600939c037",
