@@ -169,10 +169,10 @@
   },
   "ce-strategy": {
     "repo": "EveryInc/compound-engineering-plugin",
-    "path": "plugins/compound-engineering/skills/ce-strategy",
+    "path": "skills/ce-strategy",
     "ref": "main",
-    "sha": "06e2eb00bc1b80e3f0ed54c030237e2b70af2c0b",
-    "importedAt": "2026-08-05T12:54:41.817Z"
+    "sha": "033b13e3c335cb399dba9008b508e00cf72e8731",
+    "importedAt": "2026-12-21T22:32:32.067Z"
   },
   "ce-test-browser": {
     "repo": "EveryInc/compound-engineering-plugin",
