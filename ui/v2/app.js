@@ -1,5 +1,6 @@
 import { renderSkillMarkdown } from './markdown.js';
 import { mountAddView } from './add.js';
+import { hasDiffStats, recentCommitSubjects, whyCareHeadline } from './whycare.js';
 
 const STATUS_ORDER = ['update_available', 'source_gone', 'up_to_date', 'local_only'];
 const STATUS_LABEL = {
@@ -78,6 +79,10 @@ function formatBytes(size) {
   if (size < 1024) return `${size} B`;
   if (size < 1048576) return `${(size / 1024).toFixed(1)} KB`;
   return `${(size / 1048576).toFixed(1)} MB`;
+}
+
+function hasLoadData() {
+  return (state.data?.skills || []).some((skill) => skill.loads30d > 0);
 }
 
 function loadsLabel(skill) {
@@ -260,6 +265,9 @@ function renderHead() {
   box.type = 'checkbox';
   box.setAttribute('aria-label', 'Select all');
   const vis = visibleSkills();
+  const showLoads = hasLoadData();
+  grid.classList.toggle('no-loads', !showLoads);
+  if (!showLoads && state.sortKey === 'loads') state.sortKey = 'status';
   box.checked = vis.length > 0 && vis.every((skill) => state.selected.has(skill.id));
   box.addEventListener('change', () => {
     if (box.checked) for (const skill of vis) state.selected.add(skill.id);
@@ -271,8 +279,11 @@ function renderHead() {
   const name = el('div', '', 'col-name'); name.setAttribute('role', 'columnheader'); name.append(sortHeader('Name', 'name'));
   const desc = el('div', '', 'col-desc'); desc.setAttribute('role', 'columnheader'); desc.textContent = 'Description';
   const cat = el('div', '', 'col-cat'); cat.setAttribute('role', 'columnheader'); cat.append(sortHeader('Category', 'category'));
-  const loads = el('div', '', 'col-loads'); loads.setAttribute('role', 'columnheader'); loads.append(sortHeader('30d loads', 'loads'));
-  head.append(name, desc, cat, loads);
+  head.append(name, desc, cat);
+  if (showLoads) {
+    const loads = el('div', '', 'col-loads'); loads.setAttribute('role', 'columnheader'); loads.append(sortHeader('30d loads', 'loads'));
+    head.append(loads);
+  }
 }
 
 function categoryCell(skill) {
@@ -384,6 +395,7 @@ function renderList() {
   const rows = $('skill-rows');
   rows.replaceChildren();
   const vis = visibleSkills();
+  const showLoads = hasLoadData();
   if (!vis.length) {
     rows.append(el('div', state.data ? 'No skills match these filters.' : 'Loading skills...', 'empty-row'));
   }
@@ -414,8 +426,11 @@ function renderList() {
     if (skill.daysBehind != null) name.append(el('span', `${skill.daysBehind}d`, 'behind-meta'));
     const desc = el('div', skill.description, 'cell-desc');
     desc.title = skill.description;
-    const loads = el('div', loadsLabel(skill), `cell-loads${loadsLabel(skill) === '--' ? ' loads-empty' : ''}`);
-    row.append(name, desc, categoryCell(skill), loads);
+    row.append(name, desc, categoryCell(skill));
+    if (showLoads) {
+      const loads = el('div', loadsLabel(skill), `cell-loads${loadsLabel(skill) === '--' ? ' loads-empty' : ''}`);
+      row.append(loads);
+    }
     row.addEventListener('click', () => openSkill(skill.id));
     row.addEventListener('focus', () => { state.focusId = skill.id; });
     rows.append(row);
@@ -539,14 +554,32 @@ function closePanel() {
   renderList();
 }
 
-function whyCareText(skill) {
-  if (skill.status === 'source_gone') {
-    const path = skill.source?.path || skill.folder;
-    const repo = skill.source?.repo || 'the upstream repository';
-    return `${path} was removed or renamed in ${repo}. Your pinned copy continues to be served until you keep it as local.`;
+function whyCareGoneText(skill) {
+  const path = skill.source?.path || skill.folder;
+  const repo = skill.source?.repo || 'the upstream repository';
+  return `${path} was removed or renamed in ${repo}. Your pinned copy continues to be served until you keep it as local.`;
+}
+
+function appendWhyCareSummary(care, skill) {
+  const commits = skill.staleness?.commits || [];
+  if (!commits.length) {
+    care.append(el('p', 'An upstream update is available. A plain-language summary has not been generated yet. Open the commits and diff to review the change.', 'why-care-text'));
+    return;
   }
-  if (skill.staleness?.summary) return skill.staleness.summary;
-  return 'An upstream update is available. A plain-language summary has not been generated yet. Open the commits and diff to review the change.';
+  let headline = whyCareHeadline(commits);
+  if (hasDiffStats(skill.staleness)) {
+    const files = skill.staleness.filesChanged ?? 0;
+    const add = skill.staleness.additions ?? 0;
+    const del = skill.staleness.deletions ?? 0;
+    headline = `${headline}, ${files} file${files === 1 ? '' : 's'} (+${add} / -${del} lines)`;
+  }
+  care.append(el('p', headline, 'why-care-text'));
+  const subjects = recentCommitSubjects(commits);
+  if (subjects.length) {
+    const list = el('ul', '', 'why-care-subjects');
+    for (const subject of subjects) list.append(el('li', subject));
+    care.append(list);
+  }
 }
 
 function renderPanel() {
@@ -585,16 +618,21 @@ function renderPanel() {
 
   if (skill.status === 'update_available' || skill.status === 'source_gone') {
     const care = el('div', '', `why-care${skill.status === 'source_gone' ? ' is-gone' : ''}`);
-    care.append(el('p', whyCareText(skill), 'why-care-text'));
+    if (skill.status === 'source_gone') care.append(el('p', whyCareGoneText(skill), 'why-care-text'));
+    else appendWhyCareSummary(care, skill);
     if (skill.status === 'update_available') {
       const commits = skill.staleness?.commits || [];
       const details = document.createElement('details');
       details.className = 'why-care-details';
-      const files = skill.staleness?.filesChanged;
-      const add = skill.staleness?.additions;
-      const del = skill.staleness?.deletions;
-      const stats = files != null ? ` (+${add ?? 0} / -${del ?? 0}, ${files} file${files === 1 ? '' : 's'})` : '';
-      details.append(el('summary', `See ${commits.length} commit${commits.length === 1 ? '' : 's'} · diff${stats}`));
+      const see = `See ${commits.length} commit${commits.length === 1 ? '' : 's'}`;
+      let label = see;
+      if (hasDiffStats(skill.staleness)) {
+        const files = skill.staleness?.filesChanged ?? 0;
+        const add = skill.staleness?.additions ?? 0;
+        const del = skill.staleness?.deletions ?? 0;
+        label = `${see} · diff (+${add} / -${del}, ${files} file${files === 1 ? '' : 's'})`;
+      }
+      details.append(el('summary', label));
       if (commits.length) {
         const list = el('ul', '', 'commit-list');
         for (const commit of commits) {
@@ -743,7 +781,12 @@ function fillConfirm(target, skills, title) {
     const to = skill.staleness?.upstreamSha ? skill.staleness.upstreamSha.slice(0, 7) : 'latest';
     item.append(el('span', skill.name, 'popover-skill'), el('span', `${from} → ${to}`, 'popover-sha'));
     const delta = el('span', '', 'popover-delta');
-    if (skill.staleness?.additions != null) delta.append(el('span', `+${skill.staleness.additions}`, 'stat-add'), document.createTextNode(' '), el('span', `-${skill.staleness.deletions ?? 0}`, 'stat-del'));
+    if (hasDiffStats(skill.staleness)) {
+      delta.append(el('span', `+${skill.staleness.additions ?? 0}`, 'stat-add'), document.createTextNode(' '), el('span', `-${skill.staleness.deletions ?? 0}`, 'stat-del'));
+    } else {
+      delta.classList.add('popover-delta-empty');
+      delta.textContent = '–';
+    }
     item.append(delta);
     list.append(item);
   }

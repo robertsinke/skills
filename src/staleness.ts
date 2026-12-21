@@ -71,11 +71,24 @@ export function capSkillMdDiff(patch: string): { text: string; truncated: boolea
   return { text, truncated };
 }
 
+const COMMIT_PREFIX = /^[a-z]+(\([^)]*\))?!?:\s*/i;
+
+export function stripCommitPrefix(subject: string): string {
+  return subject.replace(COMMIT_PREFIX, '');
+}
+
+function hasDiffStats(filesChanged: number, additions: number, deletions: number): boolean {
+  return filesChanged > 0 || additions > 0 || deletions > 0;
+}
+
 export function whyCareSummary(commits: readonly StalenessCommit[], filesChanged: number, additions: number, deletions: number): string {
   const commitWord = commits.length === 1 ? 'commit' : 'commits';
-  const fileWord = filesChanged === 1 ? 'file' : 'files';
-  const head = `${commits.length} ${commitWord} touched ${filesChanged} ${fileWord} (+${additions} / -${deletions} lines)`;
-  const subjects = commits.map((c) => c.subject).filter(Boolean).slice(0, 3);
+  const subjects = commits.map((c) => stripCommitPrefix(c.subject)).filter(Boolean).slice(0, 3);
+  let head = `${commits.length} upstream ${commitWord} since your pin`;
+  if (hasDiffStats(filesChanged, additions, deletions)) {
+    const fileWord = filesChanged === 1 ? 'file' : 'files';
+    head = `${head}, ${filesChanged} ${fileWord} (+${additions} / -${deletions} lines)`;
+  }
   return subjects.length ? `${head}: ${subjects.join('; ')}.` : `${head}.`;
 }
 
