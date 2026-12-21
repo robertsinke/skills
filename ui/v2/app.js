@@ -3,8 +3,8 @@ import { mountAddView } from './add.js';
 import { hasDiffStats, recentCommitSubjects, whyCareHeadline } from './whycare.js';
 import { confirmMatchesSkillId, removeExplainText, removePrBody, removeSkillId } from './remove.js';
 import { autoReattachedNote, candidateQuietLine, focusPickedReattachRadio, gonePanelNote, goneReasonLabel, goneStatusText, isReattachRadioMoveKey, isReattachRadioPickKey, nextReattachRadioIndex, REATTACH_RADIO_GROUP_LABEL, reattachExplainText, reattachPrBody, reattachRadioChecked, reattachRadioTabIndex, visibleReattachCandidates } from './reattach.js';
-import { actionableUpdates, bulkFailureState, bulkReattachExplain, bulkReattachRows, bulkUpdateExplain, combinedDiffSummary, combinedDiffSummaryText, guardSkill, highMatchReattachSkills, optedInBulkReattachItems, runBulkReattach, runBulkUpdate } from './bulk.js';
-import { applyPrList, checkRunLabel, formatCheckDuration, mergeButtonState, openPrForSkill, openTrackedPrs, pendingPrRowLabel, PR_POLL_MS, prMergeableHint, prStateLabel, skillHasOpenPr, trackedPrForSkill } from './pr.js';
+import { actionableUpdates, bulkFailureState, bulkReattachExplain, bulkReattachRepoGroups, bulkReattachRows, bulkReattachSharedRepo, bulkReattachSubmitLabel, bulkUpdateExplain, combinedDiffSummary, combinedDiffSummaryText, guardSkill, highMatchReattachSkills, optedInBulkReattachItems, runBulkReattach, runBulkUpdate } from './bulk.js';
+import { applyPrList, canMergePr, checkRunLabel, formatCheckDuration, formatFailedCheckSummary, mergedPrStatusLine, openPrForSkill, openPrStatusLine, pendingPrRowLabel, PR_POLL_MS, prLooksMerged, prStateLabel, skillHasOpenPr, trackedPrForSkill } from './pr.js';
 
 const STATUS_ORDER = ['update_available', 'source_gone', 'up_to_date', 'local_only'];
 const STATUS_LABEL = {
@@ -13,7 +13,7 @@ const STATUS_LABEL = {
   up_to_date: 'Up to date',
   local_only: 'Standalone',
   needs_attention: 'Needs attention',
-  open_prs: 'Open PRs',
+  open_prs: 'Pending PR',
 };
 const DOT = {
   update_available: 'dot-update',
@@ -225,7 +225,7 @@ function renderTokens() {
   const c = counts();
   if (state.statusFilter !== 'all') {
     const n = state.statusFilter === 'needs_attention' ? c.needs_attention : c[state.statusFilter];
-    const label = state.statusFilter === 'needs_attention' ? `Needs attention · ${n}` : (state.statusFilter === 'open_prs' ? `Open PRs · ${n}` : STATUS_LABEL[state.statusFilter]);
+    const label = state.statusFilter === 'needs_attention' ? `Needs attention · ${n}` : (state.statusFilter === 'open_prs' ? `Pending PR · ${n}` : STATUS_LABEL[state.statusFilter]);
     box.append(token(label, () => { state.statusFilter = 'all'; render(); }, DOT[state.statusFilter]));
   }
   if (state.categoryFilter) box.append(token(state.categoryFilter, () => { state.categoryFilter = ''; render(); }));
@@ -245,7 +245,7 @@ function renderFilterPopover() {
     ['source_gone', 'Source gone', c.source_gone, 'dot-gone'],
     ['up_to_date', 'Up to date', c.up_to_date, 'dot-ok'],
     ['local_only', 'Standalone', c.local_only, 'dot-local'],
-    ['open_prs', 'Open PRs', c.open_prs, ''],
+    ['open_prs', 'Pending PR', c.open_prs, ''],
   ];
   for (const [key, label, count, dot] of options) {
     const btn = el('button', '', `fp-opt${state.statusFilter === key ? ' is-selected' : ''}`);
@@ -430,26 +430,7 @@ async function saveCategory(skill, category, create) {
   }
 }
 
-function renderOpenPrsBar() {
-  const bar = $('open-prs-bar');
-  const open = openTrackedPrs(state.prs);
-  bar.replaceChildren();
-  bar.hidden = open.length === 0;
-  if (!open.length) return;
-  bar.append(el('span', `${open.length} open PR${open.length === 1 ? '' : 's'}`));
-  for (const pr of open) {
-    const chip = el('button', `PR #${pr.number}`, 'open-pr-chip');
-    chip.type = 'button';
-    chip.addEventListener('click', () => {
-      const skill = (state.data?.skills || []).find((item) => skillHasOpenPr(item, [pr]));
-      if (skill) openSkill(skill.id);
-    });
-    bar.append(chip);
-  }
-}
-
 function renderList() {
-  renderOpenPrsBar();
   renderHead();
   const rows = $('skill-rows');
   rows.replaceChildren();
@@ -694,22 +675,31 @@ function renderPanel() {
   head.append(close);
   scroll.append(head, el('p', skill.description, 'p-desc'));
 
-  const status = el('div', '', skill.status === 'source_gone' ? 'p-status-row is-source-gone' : 'p-status-row');
+  const tracked = trackedPrForSkill(skill, state.prs);
+  const openPr = openPrForSkill(skill, state.prs);
+  const mergedLine = mergedPrStatusLine(skill, tracked, state.merge);
+  const openLine = mergedLine ? '' : (openPr ? openPrStatusLine(openPr) : '');
+  const prBusy = !!(openLine || mergedLine);
+  const status = el('div', '', skill.status === 'source_gone' && !prBusy ? 'p-status-row is-source-gone' : 'p-status-row');
   const left = el('span', '', 'p-status-left');
-  left.append(el('span', '', `status-dot ${DOT[skill.status]}`), document.createTextNode(STATUS_LABEL[skill.status]));
-  if (skill.status === 'update_available' && skill.daysBehind != null) left.append(el('span', ` · ${skill.daysBehind}d behind`, 'p-status-muted'));
-  if (skill.status === 'source_gone') left.append(el('span', ` · ${goneStatusText(skill, knownCandidates(skill))}`, 'p-status-muted'));
-  if (skill.status === 'local_only') left.append(el('span', ' · No upstream source', 'p-status-muted'));
-  if (skill.status === 'up_to_date' && skill.source?.pinnedAt) {
-    const days = Math.max(0, Math.floor((Date.now() - Date.parse(skill.source.pinnedAt)) / 86400000));
-    left.append(el('span', ` · pinned ${days} days ago`, 'p-status-muted'));
+  if (prBusy) {
+    left.append(el('span', '', `status-dot ${DOT[skill.status]}`), document.createTextNode(openLine || mergedLine));
+  } else {
+    left.append(el('span', '', `status-dot ${DOT[skill.status]}`), document.createTextNode(STATUS_LABEL[skill.status]));
+    if (skill.status === 'update_available' && skill.daysBehind != null) left.append(el('span', ` · ${skill.daysBehind}d behind`, 'p-status-muted'));
+    if (skill.status === 'source_gone') left.append(el('span', ` · ${goneStatusText(skill, knownCandidates(skill))}`, 'p-status-muted'));
+    if (skill.status === 'local_only') left.append(el('span', ' · No upstream source', 'p-status-muted'));
+    if (skill.status === 'up_to_date' && skill.source?.pinnedAt) {
+      const days = Math.max(0, Math.floor((Date.now() - Date.parse(skill.source.pinnedAt)) / 86400000));
+      left.append(el('span', ` · pinned ${days} days ago`, 'p-status-muted'));
+    }
   }
   status.append(left);
-  if (skill.status === 'update_available') {
+  if (!prBusy && skill.status === 'update_available') {
     const btn = el('button', 'Update', 'btn btn-primary'); btn.type = 'button';
     btn.addEventListener('click', () => updateSkills([skill]));
     status.append(btn);
-  } else if (skill.status === 'source_gone') {
+  } else if (!prBusy && skill.status === 'source_gone') {
     const actions = el('div', '', 'p-actions');
     const btn = el('button', 'Keep as standalone', 'btn btn-secondary'); btn.type = 'button';
     btn.addEventListener('click', () => keepLocal([skill]));
@@ -727,8 +717,9 @@ function renderPanel() {
   const autoNote = autoReattachedNote(skill);
   if (autoNote) scroll.append(el('p', autoNote, 'auto-reattach-note'));
 
-  const tracked = trackedPrForSkill(skill, state.prs);
-  if (tracked) scroll.append(renderPrTrack(skill, tracked));
+  if (tracked && !(prLooksMerged(tracked, state.merge) && (skill.status === 'up_to_date' || skill.status === 'local_only'))) {
+    scroll.append(renderPrTrack(skill, tracked));
+  }
 
   if (skill.status === 'source_gone') {
     scroll.append(el('p', whyCareGoneText(skill), 'gone-note'));
@@ -776,7 +767,7 @@ function renderPanel() {
     scroll.append(care);
   }
 
-  if (skill.status === 'source_gone') {
+  if (skill.status === 'source_gone' && !prBusy) {
     const reattachSection = renderReattachSection(skill);
     if (reattachSection) scroll.append(reattachSection);
   }
@@ -866,6 +857,18 @@ function renderPanel() {
 function renderPrTrack(skill, pr) {
   const section = el('section', '', 'pr-track');
   section.setAttribute('aria-label', `Pull request ${pr.number}`);
+  const merged = prLooksMerged(pr, state.merge);
+  if (merged) {
+    const line = el('p', '', 'pr-track-merged');
+    const link = el('a', `PR #${pr.number}`, 'pr-track-link');
+    link.href = pr.url;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    line.append(link, document.createTextNode(' merged'));
+    section.append(line);
+    return section;
+  }
+
   const head = el('div', '', 'pr-track-head');
   const title = el('div', '', 'pr-track-title');
   const link = el('a', `PR #${pr.number}`, 'pr-track-link');
@@ -873,8 +876,6 @@ function renderPrTrack(skill, pr) {
   link.target = '_blank';
   link.rel = 'noopener noreferrer';
   title.append(link, el('span', prStateLabel(pr), 'pr-track-state'));
-  const hint = prMergeableHint(pr);
-  if (hint) title.append(el('span', hint, 'pr-track-hint'));
   head.append(title);
   section.append(head);
 
@@ -882,8 +883,9 @@ function renderPrTrack(skill, pr) {
   if (runs.length) {
     const list = el('ul', '', 'pr-check-list');
     for (const run of runs) {
-      const item = el('li', '', 'pr-check-row');
       const bucket = checkRunLabel(run);
+      const item = el('li', '', `pr-check-row${bucket === 'fail' ? ' is-fail' : ''}`);
+      item.tabIndex = 0;
       item.append(el('span', '', `pr-check-dot is-${bucket}`));
       item.append(el('span', run.name || 'check', 'pr-check-name'));
       item.append(el('span', bucket, 'pr-check-meta'));
@@ -895,36 +897,42 @@ function renderPrTrack(skill, pr) {
         logs.rel = 'noopener noreferrer';
         item.append(logs);
       } else item.append(el('span', ''));
-      if (bucket === 'fail' && run.summary) item.append(el('p', run.summary, 'pr-check-summary'));
+      if (bucket === 'fail' && run.summary) {
+        const summary = el('div', '', 'pr-check-fail');
+        summary.append(el('p', formatFailedCheckSummary(run.summary, { skillId: skill.folder || skill.id, pr }), 'pr-check-summary'));
+        if (pr.url) {
+          const fix = el('a', 'Fix on GitHub', 'pr-check-fix');
+          fix.href = pr.url;
+          fix.target = '_blank';
+          fix.rel = 'noopener noreferrer';
+          summary.append(fix);
+        }
+        item.append(summary);
+      }
       list.append(item);
     }
     section.append(list);
   }
 
-  const gate = mergeButtonState(pr);
-  const mergeRow = el('div', '', 'pr-merge-row');
   const current = state.merge && state.merge.number === pr.number ? state.merge : null;
-  if (current?.status === 'done') {
-    const note = current.sha
-      ? `Merged · Refreshing status... ${String(current.sha).slice(0, 7)}`
-      : 'Merged · Refreshing status...';
-    mergeRow.append(el('span', note, 'pr-merge-note'));
-  } else {
-    if (!gate.enabled && gate.hint) mergeRow.append(el('span', gate.hint, 'pr-merge-hint'));
+  if (canMergePr(pr) || current?.status === 'saving' || current?.status === 'error') {
+    const mergeRow = el('div', '', 'pr-merge-row');
     if (current?.status === 'error' && current.error) mergeRow.append(el('span', current.error, 'pr-merge-hint'));
-    const merge = el('button', current?.status === 'saving' ? 'Merging...' : 'Squash and merge', 'btn btn-primary');
-    merge.type = 'button';
-    merge.id = 'pr-merge-btn';
-    merge.disabled = !gate.enabled || current?.status === 'saving' || !canWriteSkills();
-    merge.addEventListener('click', () => submitMerge(pr));
-    mergeRow.append(merge);
+    if (canMergePr(pr) || current?.status === 'saving') {
+      const merge = el('button', current?.status === 'saving' ? 'Merging...' : 'Merge', 'btn btn-primary');
+      merge.type = 'button';
+      merge.id = 'pr-merge-btn';
+      merge.disabled = current?.status === 'saving' || !canWriteSkills();
+      merge.addEventListener('click', () => submitMerge(pr));
+      mergeRow.append(merge);
+    }
+    section.append(mergeRow);
   }
-  section.append(mergeRow);
   return section;
 }
 
 async function submitMerge(pr) {
-  if (!pr || !mergeButtonState(pr).enabled || state.merge?.status === 'saving') return;
+  if (!pr || !canMergePr(pr) || state.merge?.status === 'saving') return;
   state.merge = { number: pr.number, status: 'saving' };
   renderPanel();
   try {
@@ -1329,7 +1337,7 @@ async function submitBulkReattach(rows, checkedIds, submit, errorBox) {
   } catch (error) {
     const failure = bulkFailureState(error);
     submit.disabled = false;
-    submit.textContent = 'Open 1 reattach PR';
+    submit.textContent = bulkReattachSubmitLabel(checkedIds.size);
     if (errorBox) {
       errorBox.hidden = false;
       errorBox.replaceChildren(document.createTextNode(failure.prefix));
@@ -1346,19 +1354,22 @@ async function submitBulkReattach(rows, checkedIds, submit, errorBox) {
 function fillReattachConfirm(target, rows, title, submitId) {
   target.replaceChildren();
   const checked = new Set(rows.filter((row) => row.checked).map((row) => row.id));
+  const sharedRepo = bulkReattachSharedRepo(rows);
+  const groups = bulkReattachRepoGroups(rows);
   const head = el('div', '', 'popover-head');
-  head.append(el('h3', title), el('p', bulkReattachExplain(checked.size || rows.length)));
-  const visibleCount = 8;
-  const shell = el('div', '', `popover-list-shell${rows.length > visibleCount ? ' has-more' : ''}`);
-  const list = el('ul', '', 'popover-list');
-  const go = el('button', 'Open 1 reattach PR', 'btn btn-primary'); go.type = 'button';
+  const list = el('ul', '', 'bulk-reattach-list');
+  const go = el('button', bulkReattachSubmitLabel(checked.size), 'btn btn-primary'); go.type = 'button';
   if (submitId) go.id = submitId;
   const sync = () => {
+    const bits = [el('h3', title), el('p', bulkReattachExplain(checked.size))];
+    if (sharedRepo) bits.push(el('p', `From ${sharedRepo}`, 'bulk-reattach-from'));
+    head.replaceChildren(...bits);
     go.disabled = checked.size === 0 || state.bulkBusy;
-    head.replaceChildren(el('h3', title), el('p', bulkReattachExplain(checked.size)));
+    go.textContent = bulkReattachSubmitLabel(checked.size);
   };
-  for (const row of rows) {
-    const item = el('li', '', 'popover-reattach-item');
+  const appendRow = (row) => {
+    const item = el('li', '', 'bulk-reattach-row');
+    item.title = row.title || row.newSource || '';
     const box = document.createElement('input');
     box.type = 'checkbox';
     box.checked = checked.has(row.id);
@@ -1367,20 +1378,20 @@ function fillReattachConfirm(target, rows, title, submitId) {
       if (box.checked) checked.add(row.id); else checked.delete(row.id);
       sync();
     });
-    const body = el('div', '', 'popover-reattach-body');
-    body.append(el('span', row.id, 'popover-skill'));
-    body.append(el('span', `${row.oldSource} → ${row.newSource}`, 'popover-reattach-move'));
-    body.append(el('span', row.evidence, 'popover-reattach-evidence'));
-    item.append(box, body);
+    item.append(box, el('span', row.id, 'bulk-reattach-skill'), el('span', row.reason || row.evidence, 'bulk-reattach-reason'));
     list.append(item);
+  };
+  if (sharedRepo || groups.length <= 1) {
+    for (const row of rows) appendRow(row);
+  } else {
+    for (const group of groups) {
+      if (group.repo) list.append(el('li', group.repo, 'bulk-reattach-repo'));
+      for (const row of group.rows) appendRow(row);
+    }
   }
-  shell.append(list);
-  const more = rows.length > visibleCount ? el('p', `+${rows.length - visibleCount} more`, 'popover-more') : null;
   const errorBox = el('div', '', 'bulk-reattach-error');
   errorBox.hidden = true;
-  target.append(head, shell);
-  if (more) target.append(more);
-  target.append(errorBox);
+  target.append(head, list, errorBox);
   const foot = el('div', '', 'popover-foot');
   const cancel = el('button', 'Cancel', 'btn btn-secondary'); cancel.type = 'button';
   cancel.addEventListener('click', closePopovers);

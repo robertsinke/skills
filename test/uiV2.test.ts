@@ -320,6 +320,16 @@ describe('renderSkillMarkdown XSS sanitizer', () => {
     expect(html).toContain('href="mailto:hi@example.com"');
     expect(html).not.toContain('name: demo');
   });
+
+  it('renders a first heading that sits inside a custom HTML wrapper after frontmatter', () => {
+    const html = renderSkillMarkdown('---\nname: ce-agent-native-architecture\ndescription: x\n---\n\n<overview>\n## Agent-Native Architecture\n\nAgent-native applications treat agents as first-class citizens.\n</overview>\n', []);
+    expect(html).toContain('<h2>Agent-Native Architecture</h2>');
+    expect(html).not.toContain('## Agent-Native Architecture');
+    const bare = renderSkillMarkdown('## Agent-Native Architecture\n\nBody\n', []);
+    expect(bare).toContain('<h2>Agent-Native Architecture</h2>');
+    const tight = renderSkillMarkdown('---\nname: demo\ndescription: x\n---\n## Agent-Native Architecture\n', []);
+    expect(tight).toContain('<h2>Agent-Native Architecture</h2>');
+  });
 });
 
 describe('remove confirm helper', () => {
