@@ -4,7 +4,7 @@ import { hasDiffStats, recentCommitSubjects, whyCareHeadline } from './whycare.j
 import { confirmMatchesSkillId, removeExplainText, removePrBody, removeSkillId } from './remove.js';
 import { autoReattachedNote, candidateQuietLine, focusPickedReattachRadio, gonePanelNote, goneReasonLabel, goneStatusText, isReattachRadioMoveKey, isReattachRadioPickKey, nextReattachRadioIndex, REATTACH_RADIO_GROUP_LABEL, reattachExplainText, reattachPrBody, reattachRadioChecked, reattachRadioTabIndex, visibleReattachCandidates } from './reattach.js';
 import { actionableUpdates, bulkFailureState, bulkReattachExplain, bulkReattachRepoGroups, bulkReattachRows, bulkReattachSharedRepo, bulkReattachSubmitLabel, bulkUpdateExplain, combinedDiffSummary, combinedDiffSummaryText, guardSkill, highMatchReattachSkills, optedInBulkReattachItems, runBulkReattach, runBulkUpdate } from './bulk.js';
-import { applyPrList, canMergePr, checkRunLabel, formatCheckDuration, formatFailedCheckSummary, mergedPrStatusLine, openPrForSkill, openPrStatusLine, PR_POLL_MS, prLooksMerged, prStateLabel, skillHasOpenPr, skillRowPrSubtitle, skillStatusDotClass, trackedPrForSkill } from './pr.js';
+import { applyPrList, canMergePr, checkRunLabel, formatCheckDuration, formatFailedCheckSummary, mergedPrStatusLine, openPrForSkill, openPrStatusLine, PR_POLL_MS, prLooksMerged, prStateLabel, skillHasOpenPr, skillRowPrSubtitle, skillRowShowsGoneReason, skillStatusDotClass, trackedPrForSkill } from './pr.js';
 
 const STATUS_ORDER = ['update_available', 'source_gone', 'up_to_date', 'local_only'];
 const STATUS_LABEL = {
@@ -450,7 +450,7 @@ function renderList() {
     const tracked = trackedPrForSkill(skill, state.prs);
     const mergedLine = mergedPrStatusLine(shown, tracked, state.merge);
     const prSubtitle = skillRowPrSubtitle(shown, state.prs, state.merge);
-    const rowDot = skillStatusDotClass(shown, state.prs, state.merge) || DOT[rowStatus];
+    const rowDot = mergedLine ? 'dot-ok' : (skillStatusDotClass(shown, state.prs, state.merge) || DOT[rowStatus]);
     const row = el('div', '', `skill-row${state.openId === skill.id ? ' is-selected' : ''}${state.focusId === skill.id ? ' is-focused' : ''}${rowStatus === 'update_available' ? ' is-updatable' : ''}`);
     row.setAttribute('role', 'row');
     row.tabIndex = 0;
@@ -472,18 +472,12 @@ function renderList() {
     nameLine.append(el('span', '', `status-dot ${rowDot}`), el('span', skill.name, 'name-text'));
     if (skill.daysBehind != null) nameLine.append(el('span', `${skill.daysBehind}d`, 'behind-meta'));
     name.append(nameLine);
-    if (mergedLine) {
+    if (prSubtitle) {
       name.append(el('span', prSubtitle, 'pending-pr-badge'));
       row.classList.add('has-pending-pr');
-    } else {
-      if (skill.status === 'source_gone') {
-        name.append(el('span', goneReasonLabel(skill.staleness?.goneReason), 'gone-reason-badge'));
-        row.classList.add('has-gone-reason');
-      }
-      if (prSubtitle) {
-        name.append(el('span', prSubtitle, 'pending-pr-badge'));
-        row.classList.add('has-pending-pr');
-      }
+    } else if (skillRowShowsGoneReason(shown, state.prs, state.merge)) {
+      name.append(el('span', goneReasonLabel(skill.staleness?.goneReason), 'gone-reason-badge'));
+      row.classList.add('has-gone-reason');
     }
     const desc = el('div', skill.description, 'cell-desc');
     desc.title = skill.description;
@@ -686,7 +680,7 @@ function renderPanel() {
   const mergedLine = mergedPrStatusLine(skill, tracked, state.merge);
   const openLine = mergedLine ? '' : (openPr ? openPrStatusLine(openPr) : '');
   const prBusy = !!(openLine || mergedLine);
-  const statusDot = skillStatusDotClass(skill, state.prs, state.merge) || DOT[skill.status];
+  const statusDot = mergedLine ? 'dot-ok' : (skillStatusDotClass(skill, state.prs, state.merge) || DOT[skill.status]);
   const status = el('div', '', skill.status === 'source_gone' && !prBusy ? 'p-status-row is-source-gone' : 'p-status-row');
   const left = el('span', '', 'p-status-left');
   if (prBusy) {

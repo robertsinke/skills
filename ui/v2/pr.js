@@ -79,12 +79,24 @@ export function isUpdatePr(pr) {
   return pr?.kind === 'update' || pr?.kind === 'bulk_update';
 }
 
+export function prChecksPhase(pr) {
+  const checks = pr?.checks;
+  if (!checks || typeof checks !== 'object') return 'running';
+  if ((checks.failed ?? 0) > 0) return 'failed';
+  if ((checks.pending ?? 0) > 0) return 'running';
+  if (checks.requiredPassed === true || ((checks.passed ?? 0) > 0 && (checks.failed ?? 0) === 0 && (checks.pending ?? 0) === 0)) {
+    return 'passed';
+  }
+  return 'running';
+}
+
 export function openPrStatusLine(pr) {
   const number = pr?.number;
   if (!Number.isInteger(number) || number < 1 || pr?.state !== 'open') return '';
-  if (isReattachPr(pr)) return `Reattaching · PR #${number}`;
-  if (isUpdatePr(pr)) return `Updating · PR #${number}`;
-  return `Pending PR #${number}`;
+  const phase = prChecksPhase(pr);
+  if (isReattachPr(pr)) return `Reattaching · checks ${phase}`;
+  if (isUpdatePr(pr)) return `Updating · checks ${phase}`;
+  return `Pending PR #${number} · checks ${phase}`;
 }
 
 export function prLooksMerged(pr, mergeState) {
@@ -172,6 +184,8 @@ const STATUS_DOT = {
 export function skillStatusDotClass(skill, prs, mergeState) {
   const tracked = trackedPrForSkill(skill, prs);
   if (mergedPrStatusLine(skill, tracked, mergeState)) return 'dot-ok';
+  const open = openPrForSkill(skill, prs);
+  if (open && prChecksPhase(open) === 'failed') return 'dot-gone';
   if (skillHasOpenPr(skill, prs)) return 'dot-update';
   return STATUS_DOT[skill?.status] || '';
 }
@@ -181,10 +195,15 @@ export function skillRowPrSubtitle(skill, prs, mergeState) {
   const merged = mergedPrStatusLine(skill, tracked, mergeState);
   if (merged) return merged;
   const open = openPrForSkill(skill, prs);
-  if (open) return pendingPrRowLabel(open);
+  if (open) return openPrStatusLine(open);
   const pending = Array.isArray(skill?.pendingPrs) ? skill.pendingPrs[0] : 0;
   if (Number.isInteger(pending) && pending > 0) return `Pending PR #${pending}`;
   return '';
+}
+
+export function skillRowShowsGoneReason(skill, prs, mergeState) {
+  if (skill?.status !== 'source_gone') return false;
+  return !skillRowPrSubtitle(skill, prs, mergeState);
 }
 
 export function openTrackedPrs(prs) {
