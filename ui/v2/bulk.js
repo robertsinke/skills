@@ -55,6 +55,96 @@ export function combinedDiffSummary(skills) {
   return { count: list.length, filesChanged, additions, deletions, withStats, rows };
 }
 
+export const BULK_FETCH_TIMEOUT_MS = 20000;
+export const BULK_POLL_INTERVAL_MS = 2000;
+export const BULK_MAX_POLLS = 40;
+
+export class BulkUpdateError extends Error {
+  constructor(message, code, status) {
+    super(message);
+    this.name = 'BulkUpdateError';
+    this.code = code;
+    this.status = status;
+  }
+}
+
+/** Same id the server uses: sha256 of the sorted unique skill ids, first 20 hex chars. */
+export async function bulkJobId(ids) {
+  const seen = new Set();
+  const unique = [];
+  for (const id of Array.isArray(ids) ? ids : []) {
+    if (typeof id !== 'string' || !id || seen.has(id)) continue;
+    seen.add(id);
+    unique.push(id);
+  }
+  unique.sort();
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(unique.join('\n')));
+  return [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, '0')).join('').slice(0, 20);
+}
+
+export function bulkFailureState(error) {
+  const timedOut = error?.code === 'timeout';
+  const message = timedOut ? 'Timed out opening the pull request' : (error?.message || 'PR failed');
+  return { status: 'error', message, retry: true, prefix: `${message} · ` };
+}
+
+async function bulkRequest(fetchImpl, path, body, timeoutMs) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+  try {
+    const response = await fetchImpl(path, body === undefined
+      ? { signal: ctrl.signal }
+      : { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body), signal: ctrl.signal });
+    let data = null;
+    try { data = await response.json(); } catch { /* empty body */ }
+    if (!response.ok) throw new BulkUpdateError(data?.message || `Request failed (${response.status})`, 'http', response.status);
+    return data;
+  } catch (error) {
+    if (error instanceof BulkUpdateError) throw error;
+    if (error?.name === 'AbortError') throw new BulkUpdateError('The request timed out.', 'timeout');
+    throw error;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/**
+ * Open one bulk update PR. POST returns a job. Poll until it finishes.
+ * A timed out POST still checks the job, and the last poll looks up an open PR for the branch.
+ */
+export async function runBulkUpdate(ids, options = {}) {
+  const fetchImpl = options.fetchImpl || fetch;
+  const timeoutMs = options.timeoutMs ?? BULK_FETCH_TIMEOUT_MS;
+  const intervalMs = options.intervalMs ?? BULK_POLL_INTERVAL_MS;
+  const maxPolls = options.maxPolls ?? BULK_MAX_POLLS;
+  const sleep = options.sleep || ((ms) => new Promise((resolve) => setTimeout(resolve, ms)));
+  const jobId = await bulkJobId(ids);
+  try {
+    await bulkRequest(fetchImpl, '/api/github/updates/bulk/pr', bulkUpdatePrBody(ids), timeoutMs);
+  } catch (error) {
+    if (error instanceof BulkUpdateError && error.code === 'http') throw error;
+  }
+  for (let i = 0; i < maxPolls; i++) {
+    try {
+      const job = await bulkRequest(fetchImpl, `/api/github/jobs/${jobId}`, undefined, timeoutMs);
+      if (job?.status === 'done' && job.url) return job;
+      if (job?.status === 'error') throw new BulkUpdateError(job.message || 'PR failed', 'error');
+    } catch (error) {
+      if (error instanceof BulkUpdateError && error.code === 'error') throw error;
+      if (error instanceof BulkUpdateError && error.code === 'http' && error.status !== 404) throw error;
+    }
+    if (i < maxPolls - 1) await sleep(intervalMs);
+  }
+  try {
+    const found = await bulkRequest(fetchImpl, `/api/github/jobs/${jobId}?lookup=1`, undefined, timeoutMs);
+    if (found?.url) return found;
+    if (found?.status === 'error') throw new BulkUpdateError(found.message || 'PR failed', 'error');
+  } catch (error) {
+    if (error instanceof BulkUpdateError && (error.code === 'error' || (error.code === 'http' && error.status !== 404))) throw error;
+  }
+  throw new BulkUpdateError('Timed out opening the pull request.', 'timeout');
+}
+
 export function combinedDiffSummaryText(summary) {
   const count = summary?.count ?? 0;
   const noun = count === 1 ? 'skill' : 'skills';

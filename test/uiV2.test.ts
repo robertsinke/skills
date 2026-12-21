@@ -152,7 +152,7 @@ describe('v2 UI serving', () => {
     expect(appJs.text).toContain("from './remove.js'");
     expect(appJs.text).toContain("from './reattach.js'");
     expect(appJs.text).toContain("from './bulk.js'");
-    expect(appJs.text).toContain("api('/api/github/updates/bulk/pr'");
+    expect(appJs.text).toContain('runBulkUpdate(');
     expect(appJs.text).toContain("api('/api/github/updates/pr'");
     expect(appJs.text).not.toContain('select-all-updates-btn');
     expect(appJs.text).toContain('bulk-confirm-submit');
@@ -193,6 +193,10 @@ describe('v2 UI serving', () => {
     expect(css.text).toContain('.btn-remove-confirm');
     expect(css.text).toContain('#8C4F37');
     expect(css.text).toContain('.gone-note');
+    expect(appJs.text).toContain('p-status-row is-source-gone');
+    expect(css.text).toContain('.p-status-row.is-source-gone .p-status-left,\n.p-status-row.is-source-gone .p-status-muted { white-space: nowrap; }');
+    expect(css.text).toContain('.p-status-row.is-source-gone {\n    flex-wrap: wrap;\n    justify-content: flex-start;\n    row-gap: 8px;\n  }');
+    expect(css.text).toContain('.p-status-row.is-source-gone .p-actions { gap: 8px; }');
     expect(css.text).toContain('color: #6E7180');
     expect(css.text).toContain('.skill-row:hover .cell-check');
     expect(css.text).toContain('.skill-row:focus-within .cell-check');

@@ -3,7 +3,7 @@ import { mountAddView } from './add.js';
 import { hasDiffStats, recentCommitSubjects, whyCareHeadline } from './whycare.js';
 import { confirmMatchesSkillId, removeExplainText, removePrBody, removeSkillId } from './remove.js';
 import { candidateQuietLine, focusPickedReattachRadio, gonePanelNote, goneReasonLabel, goneStatusText, isReattachRadioMoveKey, isReattachRadioPickKey, nextReattachRadioIndex, REATTACH_RADIO_GROUP_LABEL, reattachExplainText, reattachPrBody, reattachRadioChecked, reattachRadioTabIndex, visibleReattachCandidates } from './reattach.js';
-import { bulkUpdateExplain, bulkUpdatePrBody, combinedDiffSummary, combinedDiffSummaryText } from './bulk.js';
+import { bulkFailureState, bulkUpdateExplain, combinedDiffSummary, combinedDiffSummaryText, runBulkUpdate } from './bulk.js';
 
 const STATUS_ORDER = ['update_available', 'source_gone', 'up_to_date', 'local_only'];
 const STATUS_LABEL = {
@@ -629,7 +629,7 @@ function renderPanel() {
   head.append(close);
   scroll.append(head, el('p', skill.description, 'p-desc'));
 
-  const status = el('div', '', 'p-status-row');
+  const status = el('div', '', skill.status === 'source_gone' ? 'p-status-row is-source-gone' : 'p-status-row');
   const left = el('span', '', 'p-status-left');
   left.append(el('span', '', `status-dot ${DOT[skill.status]}`), document.createTextNode(STATUS_LABEL[skill.status]));
   if (skill.status === 'update_available' && skill.daysBehind != null) left.append(el('span', ` · ${skill.daysBehind}d behind`, 'p-status-muted'));
@@ -1129,22 +1129,23 @@ async function submitBulkUpdate(skills, submit, errorBox) {
   submit.textContent = 'Opening PR…';
   if (errorBox) { errorBox.hidden = true; errorBox.replaceChildren(); }
   try {
-    const result = await api('/api/github/updates/bulk/pr', bulkUpdatePrBody(stale.map((skill) => skill.folder)));
+    const result = await runBulkUpdate(stale.map((skill) => skill.folder));
     closePopovers();
     toast(`PR #${result.number} opened`, result.url, `PR #${result.number}`);
     state.selected.clear();
     render();
-  } catch {
+  } catch (error) {
+    const failure = bulkFailureState(error);
     submit.disabled = false;
     submit.textContent = 'Open 1 update PR';
     if (errorBox) {
       errorBox.hidden = false;
-      errorBox.replaceChildren(document.createTextNode('PR failed · '));
+      errorBox.replaceChildren(document.createTextNode(failure.prefix));
       const retry = el('button', 'Retry'); retry.type = 'button';
       retry.addEventListener('click', () => submitBulkUpdate(stale, submit, errorBox));
       errorBox.append(retry);
     }
-    toast('PR failed · Retry');
+    toast(`${failure.message} · Retry`);
   } finally {
     state.bulkBusy = false;
   }
