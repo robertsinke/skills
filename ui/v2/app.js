@@ -1002,7 +1002,8 @@ $('confirm-overlay').addEventListener('click', (event) => { if (event.target ===
 document.addEventListener('keydown', (event) => {
   if (event.key === '/' && !event.metaKey && !event.ctrlKey && !event.altKey && !['INPUT', 'TEXTAREA'].includes(document.activeElement?.tagName)) {
     event.preventDefault();
-    $('skill-search').focus();
+    if (routeFromHash().view === 'add') document.getElementById('add-input')?.focus();
+    else $('skill-search').focus();
     return;
   }
   if (event.key === 'Escape') {

@@ -94,6 +94,18 @@ describe('v2 UI serving', () => {
     const appJs = await raw(app, { method: 'GET', path: '/v2/app.js', auth: false });
     expect(appJs.text).toContain("from './markdown.js'");
     expect(appJs.text).toContain("from './add.js'");
+    const addJs = await raw(app, { method: 'GET', path: '/v2/add.js', auth: false });
+    expect(addJs.text).toContain("from './addIntent.js'");
+    expect(addJs.text).toContain("from './addHelpers.js'");
+    expect(addJs.text).toContain("id = 'add-input'");
+    expect(addJs.text).toContain("id = 'add-results'");
+    expect(addJs.text).toContain("id = 'add-panel'");
+    expect(addJs.text).toContain("id = 'add-pr-bar'");
+    expect(addJs.text).toContain("id = 'add-pr-btn'");
+    expect(addJs.text).toContain("id = 'add-drop-overlay'");
+    expect(addJs.text).toContain('add-example');
+    expect(addJs.text).not.toMatch(/style="/);
+    expect(addJs.text).not.toMatch(/\son[a-z]+=/i);
     expect(appJs.text).toContain("from './whycare.js'");
     expect(appJs.text).toContain("from './remove.js'");
     expect(appJs.text).toContain("api('/api/github/remove/pr'");
@@ -152,6 +164,8 @@ describe('v2 UI serving', () => {
       ['/v2/app.css', 'text/css'],
       ['/v2/app.js', 'text/javascript'],
       ['/v2/add.js', 'text/javascript'],
+      ['/v2/addIntent.js', 'text/javascript'],
+      ['/v2/addHelpers.js', 'text/javascript'],
       ['/v2/markdown.js', 'text/javascript'],
       ['/v2/whycare.js', 'text/javascript'],
       ['/v2/remove.js', 'text/javascript'],

@@ -20,14 +20,14 @@ describe('read-only UI', () => {
     const add = await raw(app, { method: 'GET', path: '/v2/add.js?v=abc', auth: false });
     expect(add.status).toBe(200);
     expect(add.headers.get('cache-control')).toContain('no-store');
-    expect(add.text).toContain("['upload', 'Upload']");
+    expect(add.text).toContain("id = 'add-input'");
+    expect(add.text).toContain('or drop a ');
+    expect(add.text).toContain('/api/upload/preview');
     const pageJs = await raw(app, { method: 'GET', path: '/v2/app.js', auth: false });
     expect(pageJs.text).toContain('Needs update');
     expect(pageJs.text).toContain('Local only');
     expect(pageJs.text).toContain('No successful scan');
     expect(pageJs.text).toContain('Source gone');
-    expect(add.text.indexOf("['github'")).toBeLessThan(add.text.indexOf("['skillssh'"));
-    expect(add.text.indexOf("['skillssh'")).toBeLessThan(add.text.indexOf("['upload'"));
     const legacy = await raw(app, { method: 'GET', path: '/legacy', auth: false });
     expect(legacy.text).toMatch(/src="\/add\.js\?v=[0-9a-f]{12}"/);
     expect(legacy.text).toMatch(/href="\/app\.css\?v=[0-9a-f]{12}"/);
