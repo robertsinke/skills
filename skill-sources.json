@@ -407,10 +407,10 @@
   },
   "lfg": {
     "repo": "EveryInc/compound-engineering-plugin",
-    "path": "plugins/compound-engineering/skills/lfg",
+    "path": "skills/lfg",
     "ref": "main",
-    "sha": "4cc6f7a6ea33612aaf2d19f6c3bd5ad80bbc2a5e",
-    "importedAt": "2026-08-05T12:54:41.861Z"
+    "sha": "033b13e3c335cb399dba9008b508e00cf72e8731",
+    "importedAt": "2026-12-21T22:31:21.589Z"
   },
   "mcp-builder": {
     "repo": "anthropics/skills",
