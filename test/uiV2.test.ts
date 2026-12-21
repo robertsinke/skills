@@ -152,6 +152,7 @@ describe('v2 UI serving', () => {
     expect(appJs.text).toContain("from './remove.js'");
     expect(appJs.text).toContain("from './reattach.js'");
     expect(appJs.text).toContain("from './bulk.js'");
+    expect(appJs.text).toContain("from './pr.js'");
     expect(appJs.text).toContain('runBulkUpdate(');
     expect(appJs.text).toContain("api('/api/github/updates/pr'");
     expect(appJs.text).not.toContain('select-all-updates-btn');
@@ -257,6 +258,7 @@ describe('v2 UI serving', () => {
       ['/v2/remove.js', 'text/javascript'],
       ['/v2/reattach.js', 'text/javascript'],
       ['/v2/bulk.js', 'text/javascript'],
+      ['/v2/pr.js', 'text/javascript'],
       ['/v2/inhouse-emblem.svg', 'image/svg+xml'],
       ['/v2/vendor/marked.esm.js', 'text/javascript'],
       ['/v2/vendor/purify.es.mjs', 'text/javascript'],

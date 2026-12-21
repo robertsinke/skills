@@ -41,6 +41,10 @@
           <button type="button" class="update-all-link" id="update-all-btn"></button>
           <div class="confirm-popover confirm-bulk" id="update-all-popover" role="dialog" aria-label="Confirm update all skills" hidden></div>
         </span>
+        <span class="popover-anchor" id="reattach-all-anchor" hidden>
+          <button type="button" class="update-all-link" id="reattach-all-btn"></button>
+          <div class="confirm-popover confirm-bulk" id="reattach-all-popover" role="dialog" aria-label="Confirm reattach all high matches" hidden></div>
+        </span>
         <button type="button" class="icon-btn" id="refresh-btn" aria-label="Refresh staleness check">
           <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 8a5.5 5.5 0 1 1-1.4-3.7" fill="none" stroke="currentColor"/><path d="M13.5 2.5v2.8h-2.8" fill="none" stroke="currentColor"/></svg>
         </button>
@@ -50,6 +54,7 @@
       <div class="bulk-bar-left"><span class="bulk-count" id="bulk-count"></span><span id="bulk-names"></span></div>
       <div class="bulk-bar-actions">
         <button type="button" class="btn-on-dark-solid" id="bulk-update">Update selected</button>
+        <button type="button" class="btn-on-dark-solid" id="bulk-reattach" hidden>Reattach selected</button>
         <button type="button" class="btn-on-dark" id="bulk-keep">Keep selected as standalone</button>
         <button type="button" class="btn-on-dark" id="bulk-category">Change category</button>
         <button type="button" class="btn-on-dark" id="bulk-clear">Clear</button>
@@ -57,6 +62,7 @@
     </div>
     <main class="workspace" id="workspace">
       <section class="list-pane" id="view-skills" aria-label="Skills list">
+        <div class="open-prs-bar" id="open-prs-bar" hidden></div>
         <div class="skills-grid" id="skills-grid" role="table" aria-label="Skills catalog">
           <div class="grid-head" role="row" id="grid-head"></div>
           <div role="rowgroup" id="skill-rows"></div>

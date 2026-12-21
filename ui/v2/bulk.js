@@ -1,4 +1,6 @@
 import { hasDiffStats } from './whycare.js';
+import { bestReattachCandidate, bulkReattachEvidence, sourcePathLabel, visibleReattachCandidates } from './reattach.js';
+import { openPrForSkill } from './pr.js';
 
 export function bulkUpdateExplain(count) {
   const n = Number.isInteger(count) && count > 0 ? count : 0;
@@ -191,4 +193,145 @@ export function combinedDiffSummaryText(summary) {
   const files = summary.filesChanged ?? 0;
   const fileWord = files === 1 ? 'file' : 'files';
   return `${count} ${noun} · ${files} ${fileWord} changed (+${summary.additions ?? 0} / −${summary.deletions ?? 0})`;
+}
+
+export function bulkReattachExplain(count) {
+  const n = Number.isInteger(count) && count > 0 ? count : 0;
+  const noun = n === 1 ? 'skill' : 'skills';
+  return `Opens 1 pull request reattaching ${n} ${noun} to a new source so everything deploys in one merge.`;
+}
+
+export function bulkReattachPrBody(items) {
+  const list = Array.isArray(items) ? items : [];
+  return {
+    items: list.filter((item) => item && typeof item.id === 'string' && item.id && item.repo && typeof item.path === 'string').map((item) => ({
+      id: item.id,
+      repo: item.repo,
+      path: item.path,
+      ...(item.ref ? { ref: item.ref } : {}),
+      ...(item.sha ? { sha: item.sha } : {}),
+      ...(item.confidence ? { confidence: item.confidence } : {}),
+      ...(item.matchReason ? { matchReason: item.matchReason } : {}),
+    })),
+  };
+}
+
+function skillCandidates(skill, candidatesById) {
+  const folder = skill?.folder || skill?.id;
+  const cached = folder && candidatesById ? candidatesById[folder] : null;
+  const list = Array.isArray(cached) ? cached : (skill?.staleness?.reattachCandidates || []);
+  return visibleReattachCandidates(list, skill?.source?.repo, skill?.staleness?.suggestedRepo);
+}
+
+function skillCoveredByOpenPr(skill, prs) {
+  if (openPrForSkill(skill, prs)) return true;
+  return Array.isArray(skill?.pendingPrs) && skill.pendingPrs.length > 0;
+}
+
+/** High-confidence source-gone skills that are not already covered by an open PR. */
+export function highMatchReattachSkills(skills, options = {}) {
+  const prs = options.prs || [];
+  const candidatesById = options.candidatesById || {};
+  return (Array.isArray(skills) ? skills : []).filter((skill) => {
+    if (skill?.status !== 'source_gone') return false;
+    if (skillCoveredByOpenPr(skill, prs)) return false;
+    const candidate = bestReattachCandidate(skillCandidates(skill, candidatesById));
+    return candidate?.confidence === 'high';
+  });
+}
+
+/**
+ * Build bulk reattach dialog rows.
+ * High matches start checked. Medium matches start unchecked.
+ * Skills with no suggestion are excluded. Reattach all high matches excludes medium rows.
+ */
+export function bulkReattachRows(skills, options = {}) {
+  const mode = options.mode === 'all-high' ? 'all-high' : 'selected';
+  const prs = options.prs || [];
+  const candidatesById = options.candidatesById || {};
+  const rows = [];
+  for (const skill of Array.isArray(skills) ? skills : []) {
+    if (skill?.status !== 'source_gone') continue;
+    if (mode === 'all-high' && skillCoveredByOpenPr(skill, prs)) continue;
+    const candidate = bestReattachCandidate(skillCandidates(skill, candidatesById));
+    if (!candidate) continue;
+    if (candidate.confidence !== 'high' && candidate.confidence !== 'medium') continue;
+    if (mode === 'all-high' && candidate.confidence !== 'high') continue;
+    const id = skill.folder || skill.id;
+    rows.push({
+      id,
+      skillId: skill.id || id,
+      oldSource: sourcePathLabel(skill.source?.repo, skill.source?.path),
+      newSource: sourcePathLabel(candidate.repo, candidate.path),
+      confidence: candidate.confidence,
+      evidence: bulkReattachEvidence(candidate),
+      checked: candidate.confidence === 'high',
+      optIn: candidate.confidence === 'medium',
+      candidate,
+    });
+  }
+  return rows;
+}
+
+export function optedInBulkReattachItems(rows, checkedIds) {
+  const selected = checkedIds instanceof Set ? checkedIds : new Set(Array.isArray(checkedIds) ? checkedIds : []);
+  return (Array.isArray(rows) ? rows : [])
+    .filter((row) => selected.has(row.id))
+    .map((row) => ({
+      id: row.id,
+      repo: row.candidate.repo,
+      path: row.candidate.path,
+      ref: row.candidate.ref,
+      ...(row.candidate.sha ? { sha: row.candidate.sha } : {}),
+      confidence: row.confidence,
+      matchReason: row.candidate.matchReason,
+    }));
+}
+
+/** Same id the server uses for a bulk reattach job. */
+export async function bulkReattachJobId(items) {
+  const seen = new Set();
+  const lines = [];
+  for (const item of Array.isArray(items) ? items : []) {
+    if (!item || typeof item.id !== 'string' || !item.id || seen.has(item.id)) continue;
+    seen.add(item.id);
+    lines.push(`${item.id} ${item.repo} ${item.path}`);
+  }
+  lines.sort();
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(['reattach', ...lines].join('\n')));
+  return [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, '0')).join('').slice(0, 20);
+}
+
+export async function runBulkReattach(items, options = {}) {
+  const fetchImpl = options.fetchImpl || fetch;
+  const timeoutMs = options.timeoutMs ?? BULK_FETCH_TIMEOUT_MS;
+  const intervalMs = options.intervalMs ?? BULK_POLL_INTERVAL_MS;
+  const maxPolls = options.maxPolls ?? BULK_MAX_POLLS;
+  const sleep = options.sleep || ((ms) => new Promise((resolve) => setTimeout(resolve, ms)));
+  const body = bulkReattachPrBody(items);
+  const jobId = await bulkReattachJobId(body.items);
+  try {
+    await bulkRequest(fetchImpl, '/api/github/reattach/bulk/pr', body, timeoutMs);
+  } catch (error) {
+    if (error instanceof BulkUpdateError && error.code === 'http') throw error;
+  }
+  for (let i = 0; i < maxPolls; i++) {
+    try {
+      const job = await bulkRequest(fetchImpl, `/api/github/jobs/${jobId}`, undefined, timeoutMs);
+      if (job?.status === 'done' && job.url) return job;
+      if (job?.status === 'error') throw new BulkUpdateError(job.message || 'PR failed', 'error');
+    } catch (error) {
+      if (error instanceof BulkUpdateError && error.code === 'error') throw error;
+      if (error instanceof BulkUpdateError && error.code === 'http' && error.status !== 404) throw error;
+    }
+    if (i < maxPolls - 1) await sleep(intervalMs);
+  }
+  try {
+    const found = await bulkRequest(fetchImpl, `/api/github/jobs/${jobId}?lookup=1`, undefined, timeoutMs);
+    if (found?.url) return found;
+    if (found?.status === 'error') throw new BulkUpdateError(found.message || 'PR failed', 'error');
+  } catch (error) {
+    if (error instanceof BulkUpdateError && (error.code === 'error' || (error.code === 'http' && error.status !== 404))) throw error;
+  }
+  throw new BulkUpdateError('Timed out opening the pull request.', 'timeout');
 }
