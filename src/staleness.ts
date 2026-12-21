@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { GitHub, findSkillDirs } from './github.js';
 import type { Source } from './manage.js';
-import { CANDIDATE_RULES_VERSION, createReattachSearchContext, searchReattachResult, type CompactReattachCandidate, type RenameLookupRecord } from './reattach.js';
+import { CANDIDATE_RULES_VERSION, createReattachSearchContext, keepVisibleCandidates, searchReattachResult, type CompactReattachCandidate, type RenameLookupRecord } from './reattach.js';
 import { HttpError } from './skillssh.js';
 import { folderBlobs, sameFiles } from './updates.js';
 
@@ -284,7 +284,7 @@ function reuseCandidates(prev: StalenessEntry | undefined, pinnedSha: string, no
   if (prev.candidateRules !== CANDIDATE_RULES_VERSION) return undefined;
   const checked = Date.parse(prev.candidatesCheckedAt);
   if (!Number.isFinite(checked) || now.getTime() - checked >= CANDIDATE_TTL_MS) return undefined;
-  return prev.reattachCandidates.slice(0, 3);
+  return keepVisibleCandidates(prev.reattachCandidates).slice(0, 3);
 }
 
 /** Compare folder contents, not just repository commits. Each source failure is isolated. */
@@ -384,7 +384,7 @@ export async function computeStaleness(gh: GitHub, sources: Record<string, Sourc
               context: search,
               nowIso: now.toISOString(),
             });
-            entry.reattachCandidates = found.candidates.slice(0, 3);
+            entry.reattachCandidates = keepVisibleCandidates(found.candidates).slice(0, 3);
             if (found.renameLookup) entry.renameLookup = found.renameLookup;
           } catch {
             entry.reattachCandidates = [];

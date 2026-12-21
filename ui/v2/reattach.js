@@ -13,7 +13,7 @@ export function ownerOf(repo) {
 }
 
 export function thirdPartyLabel(owner) {
-  return `fork/copy by ${owner}, not the original author`;
+  return `from ${owner}, not your original source`;
 }
 
 export function candidateIsThirdParty(candidate, sourceRepo, renamedRepo) {
@@ -34,22 +34,28 @@ export function onlyThirdPartyCopies(candidates, sourceRepo, renamedRepo) {
   return list.length > 0 && list.every((item) => candidateIsThirdParty(item, sourceRepo, renamedRepo));
 }
 
-export function goneReasonLabel(reason, opts) {
-  if (reason === 'path_removed' && opts?.onlyThirdParty) return 'Removed by original author';
+export function isHiddenLowThirdParty(candidate, sourceRepo, renamedRepo) {
+  return !!candidate && candidate.confidence === 'low' && candidateIsThirdParty(candidate, sourceRepo, renamedRepo);
+}
+
+export function visibleReattachCandidates(candidates, sourceRepo, renamedRepo) {
+  const list = Array.isArray(candidates) ? candidates : [];
+  return list.filter((item) => item && !isHiddenLowThirdParty(item, sourceRepo, renamedRepo));
+}
+
+export function goneReasonLabel(reason) {
   return LABELS[reason] || 'Source gone';
 }
 
-export function goneStatusText(skill, candidates) {
-  const reason = skill?.staleness?.goneReason;
-  const onlyThirdParty = reason === 'path_removed' && onlyThirdPartyCopies(candidates, skill?.source?.repo, skill?.staleness?.suggestedRepo);
-  return goneReasonLabel(reason, { onlyThirdParty });
+export function goneStatusText(skill) {
+  return goneReasonLabel(skill?.staleness?.goneReason);
 }
 
 export function gonePanelNote(skill, candidates) {
   const reason = skill?.staleness?.goneReason;
   const onlyThirdParty = reason === 'path_removed' && onlyThirdPartyCopies(candidates, skill?.source?.repo, skill?.staleness?.suggestedRepo);
   if (onlyThirdParty) {
-    return 'The original author removed this skill. Any suggestions below are third-party copies, not from the original author.';
+    return 'This skill was removed from the original source. Any suggestions below are from other owners, not your original source.';
   }
   if (typeof skill?.staleness?.goneDetail === 'string' && skill.staleness.goneDetail) return skill.staleness.goneDetail;
   const path = skill?.source?.path || skill?.folder || 'This path';

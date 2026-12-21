@@ -9,6 +9,7 @@ import {
   confidenceFor,
   fetchRawSkillMd,
   folderNamesAreCloseVariants,
+  keepVisibleCandidates,
   lookupReattachCandidates,
   resetReattachCache,
   scoreReattachCandidate,
@@ -95,7 +96,42 @@ describe('reattach scoring', () => {
     expect(fork!.confidence).toBe('medium');
     expect(fork!.thirdParty).toBe(true);
     expect(fork!.sameOwner).toBe(false);
-    expect(fork!.authorNote).toBe('fork/copy by royalaid, not the original author');
+    expect(fork!.authorNote).toBe('from royalaid, not your original source');
+  });
+
+  it('hides a low-confidence third-party candidate', async () => {
+    const weakMd = '---\nname: alpha\ndescription: Unrelated notes.\n---\n# Other\nCompletely different words about gardening.\n';
+    const scored = scoreReattachCandidate({
+      skillId: 'alpha',
+      sourceRepo: 'o/r',
+      localMd,
+      candidateRepo: 'other/skills',
+      candidatePath: 'notes',
+      candidateMd: weakMd,
+    });
+    expect(scored.sameOwner).toBe(false);
+    expect(confidenceFor({ sameOwner: false, sameRepo: false, identical: false, score: scored.score })).toBe('low');
+
+    const fetcher: typeof fetch = async (input) => {
+      const url = String(input);
+      if (url.includes('skills.sh')) return json({ skills: [{ id: 'other/skills/alpha', source: 'other/skills', skillId: 'alpha', name: 'alpha', installs: 1 }] });
+      if (url.includes('raw.githubusercontent.com/other/skills')) return new Response(weakMd);
+      if (/\/repos\/o\/r$/.test(url)) return json({ full_name: 'o/r', default_branch: 'main' });
+      if (url.includes('/commits/main')) return json({ sha: sha('b') });
+      if (url.includes('/git/trees/')) return json({ tree: [{ path: 'other/SKILL.md', type: 'blob' }] });
+      if (url.includes('raw.githubusercontent.com/o/r')) return new Response('---\nname: other\ndescription: Other.\n---\n# Other\n');
+      return json({}, 404);
+    };
+    const found = await searchReattachCandidates({
+      skillId: 'alpha',
+      folder: 'alpha',
+      source,
+      localMd,
+      gh: new GitHub(fetcher, 'tok'),
+      doFetch: fetcher,
+    });
+    expect(found.find((item) => item.repo === 'other/skills')).toBeUndefined();
+    expect(keepVisibleCandidates([{ confidence: 'low' as const, sameOwner: false, repo: 'other/skills' }])).toEqual([]);
   });
 });
 
@@ -171,13 +207,12 @@ describe('tight reattach candidate rules', () => {
             { filename: 'skills/engineering/to-tickets/SKILL.md', status: 'added' },
           ] });
           if (item.id === 'domain-model') return json({ sha: sha('c'), files: [
-            { filename: 'skills/domain-model/SKILL.md', previous_filename: 'domain-model/SKILL.md', status: 'renamed' },
+            { filename: 'domain-model/SKILL.md', status: 'removed' },
           ] });
           return json({ sha: sha('c'), files: [
             { filename: `${item.next}/SKILL.md`, previous_filename: `${item.path}/SKILL.md`, status: 'renamed' },
           ] });
         }
-        if (url.includes('/commits?path=skills%2Fdomain-model') || url.includes('/commits?path=skills/domain-model')) return json([]);
         return json({}, 404);
       };
       const found = await searchReattachCandidates({
@@ -190,7 +225,13 @@ describe('tight reattach candidate rules', () => {
       });
       expect(found.map((row) => row.path), item.id).toEqual([item.next]);
       expect(found[0]!.matchReason, item.id).toBe(item.reason);
-      if (item.renamed) expect(found[0]!.matchReason).toBe('same_repo_renamed');
+      if (item.renamed) {
+        expect(found[0]!.matchReason).toBe('same_repo_renamed');
+        expect(found[0]!.confidence, item.id).toBe('high');
+      } else {
+        expect(found[0]!.confidence, item.id).toBe('medium');
+        expect(found[0]!.matchReason).toBe('same_repo_similar_name');
+      }
     }
   });
 
@@ -215,7 +256,39 @@ describe('tight reattach candidate rules', () => {
       doFetch: fetcher,
     });
     expect(found).toHaveLength(1);
-    expect(found[0]).toMatchObject({ repo: 'EveryInc/compound-engineering-plugin', path: 'skills/ce-brainstorm', matchReason: 'same_repo_moved', sameOwner: true });
+    expect(found[0]).toMatchObject({ repo: 'EveryInc/compound-engineering-plugin', path: 'skills/ce-brainstorm', matchReason: 'same_repo_moved', sameOwner: true, confidence: 'high' });
+  });
+
+  it('shows a medium third-party caveman copy with the source label', async () => {
+    const fetcher: typeof fetch = async (input) => {
+      const url = String(input);
+      if (url.includes('skills.sh')) return json({ skills: [{ id: 'royalaid/skills/caveman', source: 'royalaid/skills', skillId: 'caveman', name: 'caveman', installs: 4 }] });
+      if (url.includes('raw.githubusercontent.com/royalaid/skills')) return new Response(cavemanMd);
+      if (url.includes('raw.githubusercontent.com/mattpocock/skills/') && url.includes('/prototype/')) return new Response(protoMd);
+      if (/\/repos\/mattpocock\/skills$/.test(url)) return json({ full_name: 'mattpocock/skills', default_branch: 'main' });
+      if (url.includes('/commits/main')) return json({ sha: sha('b') });
+      if (url.includes('/git/trees/')) return json({ tree: [
+        { path: 'skills/engineering/prototype/SKILL.md', type: 'blob' },
+      ] });
+      if (url.includes('/commits?path=')) return json([{ sha: sha('c') }]);
+      if (url.includes(`/commits/${sha('c')}`)) return json({ sha: sha('c'), files: [{ filename: 'skills/productivity/caveman/SKILL.md', status: 'removed' }] });
+      return json({}, 404);
+    };
+    const found = await searchReattachCandidates({
+      skillId: 'caveman',
+      folder: 'caveman',
+      source: { repo: 'mattpocock/skills', path: 'skills/productivity/caveman', ref: 'main', sha: sha('a'), importedAt: '2026-01-01T00:00:00.000Z' },
+      localMd: cavemanMd,
+      gh: new GitHub(fetcher, 'tok'),
+      doFetch: fetcher,
+    });
+    expect(found).toHaveLength(1);
+    expect(found[0]).toMatchObject({
+      repo: 'royalaid/skills',
+      confidence: 'medium',
+      sameOwner: false,
+      thirdPartyLabel: 'from royalaid, not your original source',
+    });
   });
 });
 

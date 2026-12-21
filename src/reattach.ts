@@ -60,7 +60,7 @@ const BODY_SIMILARITY_MIN = 0.75;
 const RENAME_COMMIT_LIST = 8;
 const RENAME_COMMIT_DETAILS = 4;
 const RENAME_CHAIN_HOPS = 4;
-export const CANDIDATE_RULES_VERSION = 2;
+export const CANDIDATE_RULES_VERSION = 3;
 const REPO_RE = /^[A-Za-z0-9_-][A-Za-z0-9_.-]*\/(?!\.{1,2}$)[A-Za-z0-9_.-]+$/;
 
 export interface RenameLookupRecord {
@@ -130,7 +130,7 @@ export function isSameOwner(candidateRepo: string, sourceRepo: string, renamedRe
 }
 
 export function thirdPartyNote(candidateRepo: string): string {
-  return `fork/copy by ${ownerOf(candidateRepo)}, not the original author`;
+  return `from ${ownerOf(candidateRepo)}, not your original source`;
 }
 
 function tokens(text: string): Set<string> {
@@ -408,15 +408,33 @@ export function scoreReattachCandidate(input: ScoreInput): { score: number; same
   return { score: Math.round(score * 1000) / 1000, sameRepo, sameOwner, identical };
 }
 
-export function confidenceFor(opts: { sameOwner: boolean; sameRepo: boolean; identical: boolean; score: number }): ReattachConfidence {
+export function hasRenameEvidence(opts: { historyRename?: boolean; sameNameMove?: boolean; repoRenamed?: boolean }): boolean {
+  return !!(opts.historyRename || opts.sameNameMove || opts.repoRenamed);
+}
+
+export function confidenceFor(opts: { sameOwner: boolean; sameRepo: boolean; identical: boolean; score: number; renameEvidence?: boolean }): ReattachConfidence {
+  let confidence: ReattachConfidence;
   if (!opts.sameOwner) {
-    if (opts.identical || opts.score >= 0.35) return 'medium';
-    return 'low';
+    confidence = (opts.identical || opts.score >= 0.35) ? 'medium' : 'low';
+  } else if (opts.sameRepo && (opts.identical || opts.score >= 0.55)) {
+    confidence = 'high';
+  } else if (opts.identical || opts.score >= 0.70) {
+    confidence = 'high';
+  } else if (opts.score >= 0.40) {
+    confidence = 'medium';
+  } else {
+    confidence = 'low';
   }
-  if (opts.sameRepo && (opts.identical || opts.score >= 0.55)) return 'high';
-  if (opts.identical || opts.score >= 0.70) return 'high';
-  if (opts.score >= 0.40) return 'medium';
-  return 'low';
+  if (confidence === 'high' && opts.renameEvidence === false) return 'medium';
+  return confidence;
+}
+
+export function isHiddenLowThirdParty(candidate: { confidence: ReattachConfidence; sameOwner: boolean }): boolean {
+  return candidate.confidence === 'low' && !candidate.sameOwner;
+}
+
+export function keepVisibleCandidates<T extends { confidence: ReattachConfidence; sameOwner: boolean }>(candidates: readonly T[]): T[] {
+  return candidates.filter((item) => !isHiddenLowThirdParty(item));
 }
 
 export function compareCandidates(a: ReattachCandidate, b: ReattachCandidate): number {
@@ -559,15 +577,22 @@ function buildCandidate(opts: {
   const moved = scored.sameRepo
     && opts.hit.path !== opts.source.path
     && (skillNamesMatch(folderOf(opts.hit.path), folderOf(opts.source.path) || opts.skillId) || skillNamesMatch(folderOf(opts.hit.path), opts.skillId));
+  const repoRenamed = !!opts.renamedRepo && sameText(opts.hit.repo, opts.renamedRepo) && !sameText(opts.source.repo, opts.renamedRepo);
   const matchReason = scored.sameOwner
     ? matchReasonForEvidence({
       evidence,
       sameRepo: scored.sameRepo,
-      renamedRepo: !!opts.renamedRepo && sameText(opts.hit.repo, opts.renamedRepo) && !sameText(opts.source.repo, opts.renamedRepo),
+      renamedRepo: repoRenamed,
       moved: !!moved && !evidence.historyRename,
     })
     : (opts.hit.matchReason === 'skills_sh' || !scored.sameOwner ? 'skills_sh' : opts.hit.matchReason);
-  const confidence = confidenceFor({ sameOwner: scored.sameOwner, sameRepo: scored.sameRepo, identical: scored.identical, score: scored.score });
+  const confidence = confidenceFor({
+    sameOwner: scored.sameOwner,
+    sameRepo: scored.sameRepo,
+    identical: scored.identical,
+    score: scored.score,
+    renameEvidence: hasRenameEvidence({ historyRename: evidence.historyRename, sameNameMove: !!moved, repoRenamed }),
+  });
   const encoder = new TextEncoder();
   const rawDiff = unifiedDiff('SKILL.md', encoder.encode(opts.localMd), encoder.encode(opts.hit.md)) ?? '';
   const capped = capDiffPreview(rawDiff);
@@ -745,8 +770,8 @@ export async function searchReattachCandidates(opts: {
   nowIso?: string;
 }): Promise<CompactReattachCandidate[]> {
   const { hits, renamedRepo, historyPath } = await discoverHits(opts);
-  return hits
-    .map((hit) => buildCandidate({ skillId: opts.skillId, source: opts.source, ...(renamedRepo ? { renamedRepo } : {}), localMd: opts.localMd, hit, historyPath }))
+  return keepVisibleCandidates(hits
+    .map((hit) => buildCandidate({ skillId: opts.skillId, source: opts.source, ...(renamedRepo ? { renamedRepo } : {}), localMd: opts.localMd, hit, historyPath })))
     .sort(compareCandidates)
     .slice(0, 5)
     .map(compactCandidate);
@@ -765,8 +790,8 @@ export async function searchReattachResult(opts: {
 }): Promise<{ candidates: CompactReattachCandidate[]; renameLookup?: RenameLookupRecord }> {
   const discovered = await discoverHits(opts);
   return {
-    candidates: discovered.hits
-      .map((hit) => buildCandidate({ skillId: opts.skillId, source: opts.source, ...(discovered.renamedRepo ? { renamedRepo: discovered.renamedRepo } : {}), localMd: opts.localMd, hit, historyPath: discovered.historyPath }))
+    candidates: keepVisibleCandidates(discovered.hits
+      .map((hit) => buildCandidate({ skillId: opts.skillId, source: opts.source, ...(discovered.renamedRepo ? { renamedRepo: discovered.renamedRepo } : {}), localMd: opts.localMd, hit, historyPath: discovered.historyPath })))
       .sort(compareCandidates)
       .slice(0, 5)
       .map(compactCandidate),
@@ -858,7 +883,7 @@ export async function lookupReattachCandidates(opts: {
       historyOnlyAllowed: false,
     }));
     const historyOnlyAllowed = !qualifiedWithoutHistory.some((item) => item.candidate.sameOwner);
-    candidates = hydrated
+    candidates = keepVisibleCandidates(hydrated
       .filter(({ candidate, md }) => candidateAllowed({
         skillId: opts.skillId,
         source: opts.source,
@@ -868,12 +893,12 @@ export async function lookupReattachCandidates(opts: {
         historyPath,
         historyOnlyAllowed,
       }))
-      .map((item) => item.candidate)
+      .map((item) => item.candidate))
       .sort(compareCandidates);
   } else {
     const discovered = await discoverHits(opts);
-    candidates = discovered.hits
-      .map((hit) => buildCandidate({ skillId: opts.skillId, source: opts.source, ...(discovered.renamedRepo ? { renamedRepo: discovered.renamedRepo } : {}), localMd: opts.localMd, hit, historyPath: discovered.historyPath }))
+    candidates = keepVisibleCandidates(discovered.hits
+      .map((hit) => buildCandidate({ skillId: opts.skillId, source: opts.source, ...(discovered.renamedRepo ? { renamedRepo: discovered.renamedRepo } : {}), localMd: opts.localMd, hit, historyPath: discovered.historyPath })))
       .sort(compareCandidates)
       .slice(0, 5);
   }
