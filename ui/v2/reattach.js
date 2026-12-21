@@ -60,7 +60,7 @@ export function gonePanelNote(skill, candidates) {
   if (typeof skill?.staleness?.goneDetail === 'string' && skill.staleness.goneDetail) return skill.staleness.goneDetail;
   const path = skill?.source?.path || skill?.folder || 'This path';
   const repo = skill?.source?.repo || 'the upstream repository';
-  return `${path} was removed or renamed in ${repo}. Your pinned copy continues to be served until you keep it as local.`;
+  return `${path} was removed or renamed in ${repo}. Your pinned copy continues to be served until you keep it as standalone.`;
 }
 
 export function confidenceLabel(confidence) {

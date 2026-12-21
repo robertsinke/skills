@@ -25,7 +25,9 @@ describe('read-only UI', () => {
     expect(add.text).not.toContain("['upload', 'Upload']");
     const pageJs = await raw(app, { method: 'GET', path: '/v2/app.js', auth: false });
     expect(pageJs.text).toContain('Needs update');
-    expect(pageJs.text).toContain('Local only');
+    expect(pageJs.text).toContain('Standalone');
+    expect(pageJs.text).toContain('Keep as standalone');
+    expect(page.text).toContain('Keep selected as standalone');
     expect(pageJs.text).toContain('No successful scan');
     expect(pageJs.text).toContain('Source gone');
     const legacy = await raw(app, { method: 'GET', path: '/legacy', auth: false });
@@ -37,7 +39,8 @@ describe('read-only UI', () => {
     expect(legacyAdd.text).toContain("['upload', 'Upload']");
     const legacyJs = await raw(app, { method: 'GET', path: '/app.js', auth: false });
     expect(legacyJs.text).toContain('Needs update');
-    expect(legacyJs.text).toContain('Local only');
+    expect(legacyJs.text).toContain('Standalone');
+    expect(legacyJs.text).toContain('Standalone, no upstream source recorded');
     expect(legacyJs.text).toContain('No successful scan');
     expect(legacyJs.text).toContain('Source gone');
     expect(legacyJs.text).toContain('Check for updates');

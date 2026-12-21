@@ -59,7 +59,7 @@ async function openSkill(skill) {
 }
 function scanText(scan) {
   if (!scan) return 'No scan';
-  const label = scan.localOnly || scan.updateStatus === 'local_only' ? 'Local only'
+  const label = scan.localOnly || scan.updateStatus === 'local_only' ? 'Standalone'
     : scan.updateStatus === 'update_available' ? 'Needs update'
     : scan.updateStatus === 'source_gone' ? 'Source gone'
     : scan.updateStatus === 'error' ? 'Scan error'
@@ -119,7 +119,7 @@ async function manageSkill(skill, current) {
       const detail = recorded.lastCheckError || recorded.detail;
       actions.append(element('span', detail ? `${scanText(recorded)} — ${detail}` : scanText(recorded), 'meta'));
     }
-    if (source.localOnly) actions.append(element('span', 'Local only, no upstream source recorded', 'meta'));
+    if (source.localOnly) actions.append(element('span', 'Standalone, no upstream source recorded', 'meta'));
     else {
       const check = element('button', 'Check for updates', 'btn'); check.type = 'button';
       check.addEventListener('click', async () => {

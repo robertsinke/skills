@@ -27,7 +27,7 @@ Three ways. All of them end in a pull request. Nothing is published until that p
 2. **Website, upload.** The same page takes a `.zip` or `.skill` archive, a skill folder, or a single `.md` file. A lone `.md` file needs frontmatter `name` and `description` and is stored as `SKILL.md`. The server shows a preview, then opens a pull request. Uploaded bytes are stored, not run.
 3. **Pull request.** Add `skills/<id>/SKILL.md`, add `<id>: {category: ..., tags: [...]}` to `catalog.ts.yaml` in place (do not regenerate the file), and run `npm test` and `npm run check:catalog`.
 
-Limits for an import or upload: 200 files and 5 MiB per skill, at most 20 skills in one GitHub import. An upload body may be 10 MiB. Ids match `^[a-z0-9][a-z0-9-]{0,63}$` and must not already exist. Absolute paths, `..`, `.git`, `__MACOSX`, `.DS_Store`, `node_modules` and symlinks are dropped. Encrypted and zip64 archives are refused. An upload does not write `skill-sources.json`, so that skill is local-only.
+Limits for an import or upload: 200 files and 5 MiB per skill, at most 20 skills in one GitHub import. An upload body may be 10 MiB. Ids match `^[a-z0-9][a-z0-9-]{0,63}$` and must not already exist. Absolute paths, `..`, `.git`, `__MACOSX`, `.DS_Store`, `node_modules` and symlinks are dropped. Encrypted and zip64 archives are refused. An upload does not write `skill-sources.json`, so that skill is standalone.
 
 | Endpoint | Role |
 | --- | --- |
@@ -44,7 +44,7 @@ Search, preview and status are reads. The two `/pr` routes need a Cloudflare Acc
 
 Select a skill on <https://skills.inhouse.works/>.
 
-- **Check for updates** compares the recorded upstream commit with the current ref and shows diffs. **Open update PR** replaces the skill files at the selected commit. A skill with no `skill-sources.json` entry is local-only and has no upstream check.
+- **Check for updates** compares the recorded upstream commit with the current ref and shows diffs. **Open update PR** replaces the skill files at the selected commit. A skill with no `skill-sources.json` entry is standalone and has no upstream check.
 - **Edit** changes `SKILL.md`, category or tags.
 - **Remove** asks you to type the skill id. The pull request deletes the folder, the catalog entry and the `skill-sources.json` entry.
 
@@ -52,7 +52,7 @@ Each action opens a pull request on a `skills-ui/...` branch.
 
 | Endpoint | Role |
 | --- | --- |
-| `GET /api/skills/:id/source` | Recorded source, or local-only |
+| `GET /api/skills/:id/source` | Recorded source, or standalone |
 | `GET /api/usage?days=30` | Per-skill MCP load and file-read counts for the last N UTC days (1..365) |
 | `POST /api/github/updates/check` | Compare with upstream |
 | `POST /api/github/edit/pr` | Open an edit pull request |
