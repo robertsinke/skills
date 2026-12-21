@@ -14,6 +14,7 @@ const {
   bulkReattachSubmitLabel,
   bulkReattachSharedRepo,
   bulkReattachRepoGroups,
+  bulkReattachExplain,
 } = await import(bulkHref) as {
   bulkReattachRows: (skills: unknown[], options?: Record<string, unknown>) => Array<{
     id: string;
@@ -33,6 +34,7 @@ const {
   bulkReattachSubmitLabel: (count: number) => string;
   bulkReattachSharedRepo: (rows: unknown[]) => string;
   bulkReattachRepoGroups: (rows: unknown[]) => Array<{ repo: string; rows: unknown[] }>;
+  bulkReattachExplain: (count: number) => string;
 };
 
 const {
@@ -45,6 +47,8 @@ const {
   mergedPrStatusLine,
   formatFailedCheckSummary,
   AUTO_REATTACH_NOTE,
+  skillStatusDotClass,
+  skillRowPrSubtitle,
 } = await import(prHref) as {
   autoReattachedNote: (skill: unknown) => string;
   formatCheckDuration: (seconds: number | null) => string;
@@ -55,6 +59,8 @@ const {
   mergedPrStatusLine: (skill: unknown, pr: unknown, mergeState?: unknown) => string;
   formatFailedCheckSummary: (summary: string, options?: { skillId?: string; pr?: unknown }) => string;
   AUTO_REATTACH_NOTE: string;
+  skillStatusDotClass: (skill: unknown, prs?: unknown[], mergeState?: unknown) => string;
+  skillRowPrSubtitle: (skill: unknown, prs?: unknown[], mergeState?: unknown) => string;
 };
 
 const { bulkReattachEvidence, bulkReattachQuietReason } = await import(reattachHref) as {
@@ -135,6 +141,10 @@ describe('bulk reattach row building', () => {
     expect(bulkReattachSubmitLabel(1)).toBe('Open 1 PR for 1 skill');
     expect(bulkReattachSubmitLabel(10)).toBe('Open 1 PR for 10 skills');
     expect(bulkReattachSubmitLabel(0)).toBe('Open 1 PR for 0 skills');
+    expect(bulkReattachExplain(1)).toBe('Opens 1 pull request reattaching 1 skill to its new source so everything deploys in one merge.');
+    expect(bulkReattachExplain(10)).toBe('Opens 1 pull request reattaching 10 skills to their new sources so everything deploys in one merge.');
+    expect(bulkReattachExplain(1)).not.toMatch(/—/);
+    expect(bulkReattachExplain(10)).not.toContain('a new source');
     const same = bulkReattachRows([highGone, mediumGone], { mode: 'selected' });
     expect(bulkReattachSharedRepo(same)).toBe('EveryInc/plugin');
     const other = {
@@ -182,6 +192,28 @@ describe('PR status and failed check copy', () => {
     expect(mergedPrStatusLine({ status: 'source_gone' }, { number: 142, state: 'merged', kind: 'reattach' })).toBe('Reattached · deploying');
     expect(mergedPrStatusLine({ status: 'source_gone' }, { number: 142, state: 'open', kind: 'reattach' }, { status: 'done', number: 142 })).toBe('Reattached · deploying');
     expect(mergedPrStatusLine({ status: 'up_to_date' }, { number: 142, state: 'merged', kind: 'reattach' })).toBe('');
+    expect(mergedPrStatusLine({ status: 'update_available' }, { number: 9, state: 'merged', kind: 'update' })).toBe('Updated · deploying');
+  });
+
+  it('uses blue dots for open reattach and update PRs, and green dots after merge', () => {
+    const gone = { id: 'alpha', folder: 'alpha', status: 'source_gone' };
+    const stale = { id: 'beta', folder: 'beta', status: 'update_available' };
+    const reattachOpen = { number: 142, state: 'open', kind: 'reattach', skillIds: ['alpha'] };
+    const updateOpen = { number: 9, state: 'open', kind: 'update', skillIds: ['beta'] };
+    const reattachMerged = { number: 142, state: 'merged', kind: 'reattach', skillIds: ['alpha'] };
+    const updateMerged = { number: 9, state: 'merged', kind: 'update', skillIds: ['beta'] };
+    expect(skillStatusDotClass(gone, [reattachOpen])).toBe('dot-update');
+    expect(skillStatusDotClass(stale, [updateOpen])).toBe('dot-update');
+    expect(skillStatusDotClass(gone, [reattachMerged])).toBe('dot-ok');
+    expect(skillStatusDotClass(stale, [updateMerged])).toBe('dot-ok');
+    expect(skillStatusDotClass(gone, [{ ...reattachOpen, state: 'open' }], { status: 'done', number: 142 })).toBe('dot-ok');
+    expect(skillStatusDotClass(gone)).toBe('dot-gone');
+    expect(skillStatusDotClass(stale)).toBe('dot-update');
+    expect(skillStatusDotClass({ status: 'up_to_date' })).toBe('dot-ok');
+    expect(skillRowPrSubtitle(gone, [reattachOpen])).toBe('Pending PR #142');
+    expect(skillRowPrSubtitle(gone, [reattachMerged])).toBe('Reattached · deploying');
+    expect(skillRowPrSubtitle(stale, [updateMerged])).toBe('Updated · deploying');
+    expect(skillRowPrSubtitle(gone)).toBe('');
   });
 
   it('prefixes failed check summaries with the skill id', () => {
@@ -227,6 +259,8 @@ describe('PR tracking labels', () => {
     expect(appJs).toContain('Fix on GitHub');
     expect(appJs).toContain('openPrStatusLine');
     expect(appJs).toContain('mergedPrStatusLine');
+    expect(appJs).toContain('skillStatusDotClass');
+    expect(appJs).toContain('skillRowPrSubtitle');
     expect(readFileSync(resolve('ui/v2/pr.js'), 'utf8')).toContain('Reattaching · PR #');
     expect(readFileSync(resolve('ui/v2/pr.js'), 'utf8')).toContain('Reattached · deploying');
     expect(appJs).toContain("document.createTextNode(' merged')");
@@ -235,13 +269,18 @@ describe('PR tracking labels', () => {
     expect(appJs).not.toContain('popover-reattach-move');
     expect(appJs).toContain("EventSource('/api/github/prs/events')");
     expect(appJs).toContain('/api/github/prs');
-    expect(appJs).toContain('Pending PR #');
+    expect(readFileSync(resolve('ui/v2/pr.js'), 'utf8')).toContain('Pending PR #');
     expect(appJs).toContain('autoReattachedNote(skill)');
     expect(readFileSync(resolve('ui/v2/reattach.js'), 'utf8')).toContain('Reattached automatically, moved in repo');
     expect(readFileSync(resolve('ui/v2/pr.js'), 'utf8')).toContain('Reattached automatically, moved in repo');
     expect(readFileSync(resolve('ui/v2/bulk.js'), 'utf8')).toContain('Open 1 PR for 1 skill');
     expect(css).toContain('.pending-pr-badge');
     expect(css).toContain('.bulk-reattach-list');
+    expect(css).toContain('.bulk-reattach-foot');
+    expect(css).toContain('border-top: 1px solid #D3D6E0');
+    expect(appJs).toContain('bulk-reattach-foot');
+    expect(readFileSync(resolve('ui/v2/bulk.js'), 'utf8')).toContain('to their new sources');
+    expect(readFileSync(resolve('ui/v2/bulk.js'), 'utf8')).toContain('to its new source');
     expect(css).toContain('max-height: 320px');
     expect(css).toContain('.pr-check-dot.is-fail { background: #AE6A50; }');
     expect(css).toContain('.pr-check-row:hover .pr-check-logs');

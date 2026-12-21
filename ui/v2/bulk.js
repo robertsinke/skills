@@ -197,8 +197,8 @@ export function combinedDiffSummaryText(summary) {
 
 export function bulkReattachExplain(count) {
   const n = Number.isInteger(count) && count > 0 ? count : 0;
-  const noun = n === 1 ? 'skill' : 'skills';
-  return `Opens 1 pull request reattaching ${n} ${noun} to a new source so everything deploys in one merge.`;
+  if (n === 1) return 'Opens 1 pull request reattaching 1 skill to its new source so everything deploys in one merge.';
+  return `Opens 1 pull request reattaching ${n} skills to their new sources so everything deploys in one merge.`;
 }
 
 export function bulkReattachSubmitLabel(count) {

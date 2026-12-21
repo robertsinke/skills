@@ -779,6 +779,7 @@ button, input, select { font-family: inherit; font-size: inherit; color: inherit
 .popover-delta-empty { color: #6E7180; font-weight: 400; }
 .popover-more { margin: 8px 0 0 0; font-size: 12px; color: var(--inhouse-grey-500); }
 .popover-foot { margin-top: 12px; display: flex; justify-content: flex-end; gap: 8px; }
+.bulk-reattach-foot { margin-top: 12px; padding-top: 12px; border-top: 1px solid #D3D6E0; }
 .confirm-overlay {
   position: fixed; inset: 0; background: rgba(36, 36, 36, 0.18);
   display: grid; place-items: center; z-index: 50;
