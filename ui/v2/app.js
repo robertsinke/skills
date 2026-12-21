@@ -3,7 +3,7 @@ import { mountAddView } from './add.js';
 import { hasDiffStats, recentCommitSubjects, whyCareHeadline } from './whycare.js';
 import { confirmMatchesSkillId, removeExplainText, removePrBody, removeSkillId } from './remove.js';
 import { candidateQuietLine, focusPickedReattachRadio, gonePanelNote, goneReasonLabel, goneStatusText, isReattachRadioMoveKey, isReattachRadioPickKey, nextReattachRadioIndex, REATTACH_RADIO_GROUP_LABEL, reattachExplainText, reattachPrBody, reattachRadioChecked, reattachRadioTabIndex, visibleReattachCandidates } from './reattach.js';
-import { bulkFailureState, bulkUpdateExplain, combinedDiffSummary, combinedDiffSummaryText, runBulkUpdate } from './bulk.js';
+import { actionableUpdates, bulkFailureState, bulkUpdateExplain, combinedDiffSummary, combinedDiffSummaryText, guardSkill, runBulkUpdate } from './bulk.js';
 
 const STATUS_ORDER = ['update_available', 'source_gone', 'up_to_date', 'local_only'];
 const STATUS_LABEL = {
@@ -100,9 +100,10 @@ function loadsLabel(skill) {
 }
 
 function matchesStatus(skill) {
+  const shown = guardSkill(skill);
   if (state.statusFilter === 'all') return true;
-  if (state.statusFilter === 'needs_attention') return skill.status === 'update_available' || skill.status === 'source_gone';
-  return skill.status === state.statusFilter;
+  if (state.statusFilter === 'needs_attention') return shown.status === 'update_available' || shown.status === 'source_gone';
+  return shown.status === state.statusFilter;
 }
 
 function visibleSkills() {
@@ -129,8 +130,9 @@ function counts() {
   const skills = state.data?.skills || [];
   const by = { update_available: 0, source_gone: 0, up_to_date: 0, local_only: 0, total: skills.length, needs_attention: 0 };
   for (const skill of skills) {
-    by[skill.status] += 1;
-    if (skill.status === 'update_available' || skill.status === 'source_gone') by.needs_attention += 1;
+    const status = guardSkill(skill).status;
+    by[status] += 1;
+    if (status === 'update_available' || status === 'source_gone') by.needs_attention += 1;
   }
   return by;
 }
@@ -414,7 +416,8 @@ function renderList() {
       rows.append(el('div', '', 'status-run-gap'));
     }
     lastStatus = skill.status;
-    const row = el('div', '', `skill-row${state.openId === skill.id ? ' is-selected' : ''}${state.focusId === skill.id ? ' is-focused' : ''}${skill.status === 'update_available' ? ' is-updatable' : ''}`);
+    const rowStatus = guardSkill(skill).status;
+    const row = el('div', '', `skill-row${state.openId === skill.id ? ' is-selected' : ''}${state.focusId === skill.id ? ' is-focused' : ''}${rowStatus === 'update_available' ? ' is-updatable' : ''}`);
     row.setAttribute('role', 'row');
     row.tabIndex = 0;
     row.dataset.id = skill.id;
@@ -432,7 +435,7 @@ function renderList() {
     row.append(check);
     const name = el('div', '', 'cell-name');
     const nameLine = el('div', '', 'cell-name-line');
-    nameLine.append(el('span', '', `status-dot ${DOT[skill.status]}`), el('span', skill.name, 'name-text'));
+    nameLine.append(el('span', '', `status-dot ${DOT[rowStatus]}`), el('span', skill.name, 'name-text'));
     if (skill.daysBehind != null) nameLine.append(el('span', `${skill.daysBehind}d`, 'behind-meta'));
     name.append(nameLine);
     if (skill.status === 'source_gone') {
@@ -488,7 +491,7 @@ function renderBulk() {
   if (!picked.length) return;
   $('bulk-count').textContent = `${picked.length} selected`;
   $('bulk-names').textContent = picked.map((skill) => skill.name).slice(0, 4).join(', ') + (picked.length > 4 ? ', ...' : '');
-  const stale = picked.filter((skill) => skill.status === 'update_available');
+  const stale = actionableUpdates(picked);
   const gone = picked.filter((skill) => skill.status === 'source_gone');
   $('bulk-update').hidden = stale.length === 0;
   $('bulk-update').textContent = `Update selected (${stale.length})`;
@@ -597,7 +600,10 @@ function whyCareGoneText(skill) {
 function appendWhyCareSummary(care, skill) {
   const commits = skill.staleness?.commits || [];
   if (!commits.length) {
-    care.append(el('p', 'An upstream update is available. A plain-language summary has not been generated yet. Open the commits and diff to review the change.', 'why-care-text'));
+    const waiting = skill.staleness?.diffPending
+      ? 'Diff stats are waiting for the next staleness refresh.'
+      : 'An upstream update is available. A plain-language summary has not been generated yet. Open the commits and diff to review the change.';
+    care.append(el('p', waiting, 'why-care-text'));
     return;
   }
   let headline = whyCareHeadline(commits);
@@ -617,7 +623,7 @@ function appendWhyCareSummary(care, skill) {
 }
 
 function renderPanel() {
-  const skill = (state.data?.skills || []).find((item) => item.id === state.openId);
+  const skill = guardSkill((state.data?.skills || []).find((item) => item.id === state.openId));
   const detail = state.detail;
   const panel = $('detail-panel');
   if (!skill || !detail) return;
@@ -1108,7 +1114,7 @@ async function loadFile(id, path) {
 }
 
 async function updateSkills(skills) {
-  const stale = skills.filter((skill) => skill.status === 'update_available');
+  const stale = actionableUpdates(skills);
   if (!stale.length) return;
   for (const skill of stale) {
     try {
@@ -1122,7 +1128,7 @@ async function updateSkills(skills) {
 }
 
 async function submitBulkUpdate(skills, submit, errorBox) {
-  const stale = skills.filter((skill) => skill.status === 'update_available');
+  const stale = actionableUpdates(skills);
   if (!stale.length || state.bulkBusy) return;
   state.bulkBusy = true;
   submit.disabled = true;
@@ -1212,6 +1218,7 @@ async function loadAll() {
       api('/api/usage?days=30').catch(() => null),
       api('/api/github/status').catch(() => null),
     ]);
+    if (Array.isArray(data?.skills)) data.skills = data.skills.map(guardSkill);
     state.data = data;
     state.scans = scans;
     state.usage = usage;
@@ -1233,14 +1240,14 @@ $('filter-btn').addEventListener('click', () => {
   $('filter-btn').setAttribute('aria-expanded', String(open));
 });
 $('update-all-btn').addEventListener('click', () => {
-  const skills = (state.data?.skills || []).filter((skill) => skill.status === 'update_available');
+  const skills = actionableUpdates(state.data?.skills || []);
   fillConfirm($('update-all-popover'), skills, `Update ${skills.length} skill${skills.length === 1 ? '' : 's'}`);
   $('update-all-popover').hidden = false;
 });
 $('refresh-btn').addEventListener('click', () => loadAll());
 $('bulk-clear').addEventListener('click', () => { state.selected.clear(); render(); });
 $('bulk-update').addEventListener('click', () => {
-  const skills = selectedSkills().filter((skill) => skill.status === 'update_available');
+  const skills = actionableUpdates(selectedSkills());
   fillConfirm($('bulk-confirm'), skills, `Update ${skills.length} selected skill${skills.length === 1 ? '' : 's'}`, 'bulk-confirm-submit');
   $('confirm-overlay').hidden = false;
 });

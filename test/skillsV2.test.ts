@@ -56,6 +56,9 @@ describe('v2 status helpers', () => {
     expect(statusFor(sources.alpha, { pinnedSha: sha('a'), stale: true })).toBe('update_available');
     expect(statusFor(sources.alpha, { pinnedSha: sha('a'), stale: false })).toBe('up_to_date');
     expect(statusFor(sources.alpha, undefined)).toBe('up_to_date');
+    expect(statusFor({ ...sources.alpha, sha: sha('e') }, { pinnedSha: sha('a'), upstreamSha: sha('e'), stale: true, filesChanged: 2, additions: 9, deletions: 9 })).toBe('up_to_date');
+    expect(statusFor({ ...sources.alpha, sha: sha('f') }, { pinnedSha: sha('a'), upstreamSha: sha('e'), stale: true })).toBe('update_available');
+    expect(statusFor(sources.alpha, { pinnedSha: sha('a'), upstreamSha: sha('a'), stale: true, additions: 9, deletions: 9 })).toBe('up_to_date');
     expect(daysBehind('2026-12-11T17:00:00.000Z', new Date('2026-12-21T17:00:00.000Z'))).toBe(10);
     expect(daysBehind('2026-12-22T00:00:00.000Z', new Date('2026-12-21T00:00:00.000Z'))).toBe(0);
   });
@@ -98,6 +101,57 @@ describe('GET /api/v2/skills', () => {
     expect(result.body.counts).toMatchObject({ update_available: 1, source_gone: 1, local_only: 3, total: 7 });
     expect(result.body.counts.up_to_date).toBe(2);
     expect(result.body.skills.some((s: { id: string }) => s.id === 'hidden')).toBe(false);
+  });
+
+  it('treats a staleness row from an older pin as up to date when the current pin is already upstream', async () => {
+    const current = sha('e');
+    const app = await boot({
+      sources: { ...sources, alpha: { ...sources.alpha, sha: current } },
+      report: {
+        generatedAt: '2026-12-21T21:20:00.000Z',
+        skills: {
+          alpha: {
+            pinnedSha: sha('a'),
+            upstreamSha: current,
+            stale: true,
+            behind: 4,
+            pinnedAt: '2026-12-01T00:00:00.000Z',
+            summary: 'old diff',
+            filesChanged: 2,
+            additions: 9,
+            deletions: 9,
+            commits: [{ sha: sha('c'), subject: 'Old', author: 'Ada', date: '2026-12-01T00:00:00Z' }],
+            skillMdDiff: '@@ -1 +1 @@',
+          },
+        },
+      },
+    });
+    const body = (await raw(app, { method: 'GET', path: '/api/v2/skills', auth: false })).body;
+    const alpha = body.skills.find((s: { id: string }) => s.id === 'alpha');
+    expect(alpha.status).toBe('up_to_date');
+    expect(alpha.daysBehind).toBeNull();
+    expect(alpha.behind).toBeNull();
+    expect(alpha.staleness).toEqual({ upstreamSha: current });
+    expect(alpha.staleness.additions).toBeUndefined();
+    expect(body.counts.update_available).toBe(0);
+  });
+
+  it('keeps an update when the pin moved but is still behind, without the old diff', async () => {
+    const app = await boot({
+      sources: { ...sources, alpha: { ...sources.alpha, sha: sha('f') } },
+      report: {
+        generatedAt: '2026-12-21T21:20:00.000Z',
+        skills: {
+          alpha: { pinnedSha: sha('a'), upstreamSha: sha('e'), stale: true, behind: 4, filesChanged: 2, additions: 9, deletions: 9, summary: 'old diff', commits: [{ sha: sha('c'), subject: 'Old', author: 'Ada', date: '2026-12-01T00:00:00Z' }] },
+        },
+      },
+    });
+    const body = (await raw(app, { method: 'GET', path: '/api/v2/skills', auth: false })).body;
+    const alpha = body.skills.find((s: { id: string }) => s.id === 'alpha');
+    expect(alpha.status).toBe('update_available');
+    expect(alpha.behind).toBeNull();
+    expect(alpha.staleness).toEqual({ upstreamSha: sha('e'), diffPending: true });
+    expect(body.counts.update_available).toBe(1);
   });
 
   it('handles a missing staleness report and old reports without why-care fields', async () => {
