@@ -2,7 +2,7 @@ import { renderSkillMarkdown } from './markdown.js';
 import { mountAddView } from './add.js';
 import { hasDiffStats, recentCommitSubjects, whyCareHeadline } from './whycare.js';
 import { confirmMatchesSkillId, removeExplainText, removePrBody, removeSkillId } from './remove.js';
-import { candidateIsThirdParty, candidateQuietLine, gonePanelNote, goneReasonLabel, goneStatusText, onlyThirdPartyCopies, reattachExplainText, reattachPrBody, thirdPartyLabel } from './reattach.js';
+import { candidateIsThirdParty, candidateQuietLine, gonePanelNote, goneReasonLabel, goneStatusText, isReattachRadioMoveKey, isReattachRadioPickKey, nextReattachRadioIndex, onlyThirdPartyCopies, REATTACH_RADIO_GROUP_LABEL, reattachExplainText, reattachPrBody, reattachRadioChecked, reattachRadioTabIndex, thirdPartyLabel } from './reattach.js';
 import { bulkUpdateExplain, bulkUpdatePrBody, combinedDiffSummary, combinedDiffSummaryText } from './bulk.js';
 
 const STATUS_ORDER = ['update_available', 'source_gone', 'up_to_date', 'local_only'];
@@ -49,6 +49,7 @@ const state = {
   reattach: null,
   reattachById: {},
   reattachTarget: {},
+  reattachRadioFocus: false,
   addMounted: false,
   bulkBusy: false,
 };
@@ -780,6 +781,7 @@ function renderPanel() {
   scroll.append(details);
   panel.replaceChildren(scroll, renderRemoveFooter(skill));
   restoreRemoveFocus();
+  restoreReattachRadioFocus();
   if (skill.status === 'source_gone') loadReattachCandidates(skill);
 }
 
@@ -802,35 +804,56 @@ function renderReattachSection(skill) {
     section.append(el('p', 'No replacement source was found.', 'muted'));
   }
   const selected = selectedReattachCandidate(skill, candidates);
-  for (const candidate of candidates) {
+  const group = el('div', '', 'reattach-radios');
+  group.id = 'reattach-radios';
+  group.setAttribute('role', 'radiogroup');
+  group.setAttribute('aria-label', REATTACH_RADIO_GROUP_LABEL);
+  candidates.forEach((candidate, index) => {
     const isTarget = selected && candidateKey(candidate) === candidateKey(selected);
     const card = el('div', '', `reattach-candidate${isTarget ? ' is-target' : ''}`);
-    card.tabIndex = 0;
-    card.setAttribute('role', 'button');
-    card.setAttribute('aria-pressed', String(!!isTarget));
+    card.tabIndex = reattachRadioTabIndex(!!isTarget);
+    card.setAttribute('role', 'radio');
+    card.setAttribute('aria-checked', reattachRadioChecked(!!isTarget));
     card.setAttribute('aria-label', `Use ${candidate.repo}${candidate.path ? `/${candidate.path}` : ''} as the reattach target`);
-    const selectTarget = () => {
+    const selectTarget = (restoreFocus) => {
       state.reattachTarget[skill.folder] = candidateKey(candidate);
+      state.reattachRadioFocus = !!restoreFocus;
+      renderPanel();
+    };
+    const pickByIndex = (nextIndex, restoreFocus) => {
+      const next = candidates[nextIndex];
+      if (!next) return;
+      state.reattachTarget[skill.folder] = candidateKey(next);
+      state.reattachRadioFocus = !!restoreFocus;
       renderPanel();
     };
     card.addEventListener('click', (event) => {
       if (event.target.closest('details, summary, a')) return;
-      selectTarget();
+      selectTarget(false);
     });
     card.addEventListener('keydown', (event) => {
-      if (event.key === 'Enter' || event.key === ' ') {
+      if (event.target.closest('details, summary, a, button')) return;
+      if (isReattachRadioMoveKey(event.key)) {
         event.preventDefault();
-        selectTarget();
+        pickByIndex(nextReattachRadioIndex(index, event.key, candidates.length), true);
+        return;
+      }
+      if (isReattachRadioPickKey(event.key)) {
+        event.preventDefault();
+        selectTarget(true);
       }
     });
+    const radio = el('span', '', 'reattach-radio');
+    radio.setAttribute('aria-hidden', 'true');
+    const body = el('div', '', 'reattach-candidate-body');
     const top = el('div', '', 'reattach-candidate-top');
     const loc = el('div', '', 'reattach-loc');
     loc.append(el('span', candidate.repo, 'meta-mono'), el('span', candidate.path || '/', 'meta-mono'));
     top.append(loc);
-    card.append(top);
-    card.append(el('p', candidateQuietLine(candidate, skill.source?.repo, skill.staleness?.suggestedRepo), 'reattach-meta'));
+    body.append(top);
+    body.append(el('p', candidateQuietLine(candidate, skill.source?.repo, skill.staleness?.suggestedRepo), 'reattach-meta'));
     if (candidateIsThirdParty(candidate, skill.source?.repo, skill.staleness?.suggestedRepo)) {
-      card.append(el('p', candidate.authorNote || candidate.thirdPartyLabel || thirdPartyLabel((candidate.repo || '').split('/')[0]), 'reattach-third-party'));
+      body.append(el('p', candidate.authorNote || candidate.thirdPartyLabel || thirdPartyLabel((candidate.repo || '').split('/')[0]), 'reattach-third-party'));
     }
     if (candidate.diffPreview) {
       const details = document.createElement('details');
@@ -838,10 +861,14 @@ function renderReattachSection(skill) {
       details.append(el('summary', 'Preview diff'));
       details.append(renderDiff(candidate.diffPreview));
       if (candidate.diffTruncated) details.append(el('p', 'Diff truncated.', 'muted'));
-      card.append(details);
+      details.addEventListener('click', (event) => event.stopPropagation());
+      details.addEventListener('keydown', (event) => event.stopPropagation());
+      body.append(details);
     }
-    section.append(card);
-  }
+    card.append(radio, body);
+    group.append(card);
+  });
+  if (candidates.length) section.append(group);
   if (state.reattach && state.reattach.id === skill.folder && state.reattach.confirm) {
     section.append(renderReattachConfirm(skill));
   }
@@ -1040,6 +1067,13 @@ function renderRemoveConfirm(skillId) {
   foot.append(cancel, confirm);
   card.append(foot);
   return card;
+}
+
+function restoreReattachRadioFocus() {
+  if (!state.reattachRadioFocus) return;
+  state.reattachRadioFocus = false;
+  const picked = document.querySelector('#reattach-radios [role="radio"][aria-checked="true"]');
+  if (picked) picked.focus();
 }
 
 function restoreRemoveFocus() {
