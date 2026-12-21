@@ -25,6 +25,12 @@ export interface SkillV2Staleness {
   commits?: StalenessEntry['commits'];
   skillMdDiff?: string;
   diffTruncated?: boolean;
+  goneReason?: StalenessEntry['goneReason'];
+  goneDetail?: string;
+  suggestedPath?: string;
+  suggestedRepo?: string;
+  reattachCandidates?: StalenessEntry['reattachCandidates'];
+  candidatesCheckedAt?: string;
 }
 
 export interface SkillV2 {
@@ -86,6 +92,12 @@ function stalenessView(entry: StalenessEntry | undefined): SkillV2Staleness | nu
   if (entry.commits !== undefined) view.commits = entry.commits;
   if (entry.skillMdDiff !== undefined) view.skillMdDiff = entry.skillMdDiff;
   if (entry.diffTruncated !== undefined) view.diffTruncated = entry.diffTruncated;
+  if (entry.goneReason !== undefined) view.goneReason = entry.goneReason;
+  if (entry.goneDetail !== undefined) view.goneDetail = entry.goneDetail;
+  if (entry.suggestedPath !== undefined) view.suggestedPath = entry.suggestedPath;
+  if (entry.suggestedRepo !== undefined) view.suggestedRepo = entry.suggestedRepo;
+  if (entry.reattachCandidates !== undefined) view.reattachCandidates = entry.reattachCandidates;
+  if (entry.candidatesCheckedAt !== undefined) view.candidatesCheckedAt = entry.candidatesCheckedAt;
   return view;
 }
 

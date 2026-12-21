@@ -1,6 +1,19 @@
-import { GitHub } from './github.js';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { GitHub, findSkillDirs } from './github.js';
 import type { Source } from './manage.js';
+import { createReattachSearchContext, searchReattachCandidates, type CompactReattachCandidate } from './reattach.js';
+import { HttpError } from './skillssh.js';
 import { folderBlobs, sameFiles } from './updates.js';
+
+export type GoneReason =
+  | 'repo_deleted_or_private'
+  | 'repo_renamed'
+  | 'branch_gone'
+  | 'path_moved'
+  | 'path_renamed'
+  | 'path_removed'
+  | 'upstream_error';
 
 export interface StalenessCommit {
   sha: string;
@@ -24,7 +37,21 @@ export interface StalenessEntry {
   commits?: StalenessCommit[];
   skillMdDiff?: string;
   diffTruncated?: boolean;
+  goneReason?: GoneReason;
+  goneDetail?: string;
+  suggestedPath?: string;
+  suggestedRepo?: string;
+  reattachCandidates?: CompactReattachCandidate[];
+  candidatesCheckedAt?: string;
 }
+
+export interface ComputeStalenessOptions {
+  previousReport?: StalenessReport | null;
+  localSkillsDir?: string;
+  doFetch?: typeof fetch;
+}
+
+const CANDIDATE_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 export interface StalenessReport { generatedAt: string; skills: Record<string, StalenessEntry> }
 
 const DIFF_CHAR_CAP = 12_000;
@@ -137,29 +164,173 @@ async function fillWhyCare(gh: GitHub, source: Source, entry: StalenessEntry, co
   entry.summary = whyCareSummary(commits, entry.filesChanged, entry.additions, entry.deletions);
 }
 
+interface RepoInfo { fullName: string; defaultBranch: string }
+type RepoLookup = { ok: true; info: RepoInfo } | { ok: false; missing: boolean; message: string };
+
+const folderName = (path: string): string => {
+  const parts = path.split('/').filter(Boolean);
+  return (parts.at(-1) ?? path).toLowerCase();
+};
+
+const sameRepoName = (a: string, b: string): boolean => a.toLowerCase() === b.toLowerCase();
+
+function isTransient(error: unknown): boolean {
+  if (error instanceof HttpError) return error.status === 429 || error.status >= 500;
+  const message = error instanceof Error ? error.message : '';
+  return /truncated|did not answer|rate limit|HTTP 5/i.test(message);
+}
+
+function applyGone(entry: StalenessEntry, gone: { goneReason: GoneReason; goneDetail: string; suggestedRepo?: string; suggestedPath?: string }): void {
+  entry.goneReason = gone.goneReason;
+  entry.goneDetail = gone.goneDetail;
+  if (gone.suggestedRepo) entry.suggestedRepo = gone.suggestedRepo;
+  if (gone.suggestedPath) entry.suggestedPath = gone.suggestedPath;
+}
+
+function findMovedPath(items: readonly { path: string; type: string }[], skillId: string, sourcePath: string): string | undefined {
+  const wanted = new Set([folderName(sourcePath), skillId.toLowerCase()].filter(Boolean));
+  const dirs = findSkillDirs(items as { path: string; type: string }[], '');
+  const matches = dirs.filter((dir) => dir !== sourcePath && wanted.has(folderName(dir) || dir.toLowerCase()));
+  if (!matches.length) return undefined;
+  matches.sort((a, b) => a.length - b.length || (a < b ? -1 : a > b ? 1 : 0));
+  return matches[0];
+}
+
+async function lookupRepo(gh: GitHub, repo: string): Promise<RepoLookup> {
+  try {
+    const data = await gh.api<{ full_name?: string; default_branch?: string }>(`/repos/${repo}`, `Repository ${repo}`);
+    const fullName = typeof data.full_name === 'string' && data.full_name.includes('/') ? data.full_name : repo;
+    return { ok: true, info: { fullName, defaultBranch: typeof data.default_branch === 'string' && data.default_branch ? data.default_branch : 'HEAD' } };
+  } catch (error) {
+    if (error instanceof HttpError && error.status === 404) return { ok: false, missing: true, message: error.message };
+    return { ok: false, missing: false, message: error instanceof Error ? error.message : 'Upstream request failed.' };
+  }
+}
+
+async function classifyGone(opts: {
+  gh: GitHub;
+  id: string;
+  source: Source;
+  error: unknown;
+  currentTree?: { items: { path: string; type: string }[]; truncated: boolean };
+  lookupRepo: (repo: string) => Promise<RepoLookup>;
+  head: (repo: string, ref: string) => Promise<string>;
+  tree: (repo: string, sha: string) => Promise<{ items: { path: string; type: string }[]; truncated: boolean }>;
+}): Promise<{ goneReason: GoneReason; goneDetail: string; suggestedRepo?: string; suggestedPath?: string }> {
+  const { gh, id, source } = opts;
+  if (isTransient(opts.error) && !(opts.error instanceof Error && opts.error.message === 'Upstream path missing.')) {
+    return { goneReason: 'upstream_error', goneDetail: `Could not check ${source.repo} right now` };
+  }
+  const repo = await opts.lookupRepo(source.repo);
+  if (!repo.ok && repo.missing) {
+    return { goneReason: 'repo_deleted_or_private', goneDetail: `Repository ${source.repo} was deleted or is private` };
+  }
+  if (!repo.ok) {
+    return { goneReason: 'upstream_error', goneDetail: `Could not check ${source.repo} right now` };
+  }
+  const liveRepo = repo.info.fullName;
+  const renamed = !sameRepoName(liveRepo, source.repo);
+  const ref = source.ref === 'HEAD' ? repo.info.defaultBranch : source.ref;
+  let sha: string;
+  try {
+    sha = await opts.head(liveRepo, ref);
+  } catch (error) {
+    if (error instanceof HttpError && error.status === 404) {
+      if (renamed) {
+        return { goneReason: 'repo_renamed', goneDetail: `Repository ${source.repo} was renamed to ${liveRepo}`, suggestedRepo: liveRepo };
+      }
+      return { goneReason: 'branch_gone', goneDetail: `Branch ${source.ref} is gone from ${source.repo}` };
+    }
+    return { goneReason: 'upstream_error', goneDetail: `Could not check ${liveRepo} right now` };
+  }
+  let currentTree = opts.currentTree;
+  if (!currentTree || renamed) {
+    try { currentTree = await opts.tree(liveRepo, sha); }
+    catch (error) {
+      if (isTransient(error)) return { goneReason: 'upstream_error', goneDetail: `Could not check ${liveRepo} right now` };
+      if (renamed) return { goneReason: 'repo_renamed', goneDetail: `Repository ${source.repo} was renamed to ${liveRepo}`, suggestedRepo: liveRepo };
+      return { goneReason: 'upstream_error', goneDetail: `Could not check ${liveRepo} right now` };
+    }
+  }
+  if (currentTree.truncated) return { goneReason: 'upstream_error', goneDetail: `Could not check ${liveRepo} right now` };
+  const moved = findMovedPath(currentTree.items, id, source.path);
+  if (moved) {
+    const detail = `Moved to ${moved} in ${liveRepo}`;
+    if (renamed) return { goneReason: 'repo_renamed', goneDetail: `Repository ${source.repo} was renamed to ${liveRepo}. ${detail}`, suggestedRepo: liveRepo, suggestedPath: moved };
+    return { goneReason: 'path_moved', goneDetail: detail, suggestedRepo: liveRepo, suggestedPath: moved };
+  }
+  if (renamed) {
+    const stillThere = folderBlobs(currentTree.items as { path: string; type: string; mode?: string; sha?: string }[], source.path);
+    return {
+      goneReason: 'repo_renamed',
+      goneDetail: `Repository ${source.repo} was renamed to ${liveRepo}`,
+      suggestedRepo: liveRepo,
+      ...(stillThere ? { suggestedPath: source.path } : {}),
+    };
+  }
+  void gh;
+  return { goneReason: 'path_removed', goneDetail: `Removed from ${source.repo}` };
+}
+
+function readLocalSkillMd(dir: string | undefined, id: string): string {
+  if (!dir) return '';
+  try { return readFileSync(join(dir, id, 'SKILL.md'), 'utf8'); } catch { return ''; }
+}
+
+function reuseCandidates(prev: StalenessEntry | undefined, pinnedSha: string, now: Date): CompactReattachCandidate[] | undefined {
+  if (!prev || prev.pinnedSha !== pinnedSha || !Array.isArray(prev.reattachCandidates) || typeof prev.candidatesCheckedAt !== 'string') return undefined;
+  const checked = Date.parse(prev.candidatesCheckedAt);
+  if (!Number.isFinite(checked) || now.getTime() - checked >= CANDIDATE_TTL_MS) return undefined;
+  return prev.reattachCandidates.slice(0, 3);
+}
+
 /** Compare folder contents, not just repository commits. Each source failure is isolated. */
-export async function computeStaleness(gh: GitHub, sources: Record<string, Source>, now = new Date()): Promise<StalenessReport> {
+export async function computeStaleness(gh: GitHub, sources: Record<string, Source>, now = new Date(), opts: ComputeStalenessOptions = {}): Promise<StalenessReport> {
   const heads = new Map<string, Promise<string>>();
   const trees = new Map<string, ReturnType<GitHub['tree']>>();
+  const repos = new Map<string, Promise<RepoLookup>>();
   const tree = (owner: string, repo: string, sha: string) => {
     const key = `${owner}/${repo}@${sha}`;
     let result = trees.get(key);
     if (!result) { result = gh.tree(owner, repo, sha); trees.set(key, result); }
     return result;
   };
+  const treeByRepo = (full: string, sha: string) => {
+    const [owner, repo] = full.split('/') as [string, string];
+    return tree(owner, repo, sha);
+  };
+  const head = (full: string, ref: string) => {
+    const key = `${full}@${ref}`;
+    let result = heads.get(key);
+    if (!result) {
+      const [owner, repo] = full.split('/') as [string, string];
+      result = gh.commitSha(owner, repo, ref === 'HEAD' ? undefined : ref);
+      heads.set(key, result);
+    }
+    return result;
+  };
+  const repoLookup = (repo: string) => {
+    const key = repo.toLowerCase();
+    let result = repos.get(key);
+    if (!result) { result = lookupRepo(gh, repo); repos.set(key, result); }
+    return result;
+  };
   const skills: Record<string, StalenessEntry> = {};
+  const search = opts.localSkillsDir ? createReattachSearchContext(gh, opts.doFetch ?? fetch) : undefined;
   for (const [id, source] of Object.entries(sources)) {
     const entry: StalenessEntry = { pinnedSha: source.sha };
     skills[id] = entry;
+    let currentTree: { items: { path: string; type: string; mode?: string; sha?: string }[]; truncated: boolean } | undefined;
     try {
       const [owner, repo] = source.repo.split('/') as [string, string];
       const key = `${source.repo}@${source.ref}`;
-      let head = heads.get(key);
-      if (!head) { head = gh.commitSha(owner, repo, source.ref === 'HEAD' ? undefined : source.ref); heads.set(key, head); }
-      entry.upstreamSha = await head;
-      const [currentTree, pinnedTree] = await Promise.all([tree(owner, repo, entry.upstreamSha), tree(owner, repo, source.sha)]);
-      if (currentTree.truncated || pinnedTree.truncated) throw new Error('GitHub truncated the repository tree.');
-      const current = folderBlobs(currentTree.items, source.path);
+      let pending = heads.get(key);
+      if (!pending) { pending = gh.commitSha(owner, repo, source.ref === 'HEAD' ? undefined : source.ref); heads.set(key, pending); }
+      entry.upstreamSha = await pending;
+      const [freshTree, pinnedTree] = await Promise.all([tree(owner, repo, entry.upstreamSha), tree(owner, repo, source.sha)]);
+      currentTree = freshTree;
+      if (freshTree.truncated || pinnedTree.truncated) throw new Error('GitHub truncated the repository tree.');
+      const current = folderBlobs(freshTree.items, source.path);
       const pinned = folderBlobs(pinnedTree.items, source.path);
       if (!current) throw new Error('Upstream path missing.');
       if (!pinned) throw new Error('Path missing at pinned commit.');
@@ -180,6 +351,40 @@ export async function computeStaleness(gh: GitHub, sources: Record<string, Sourc
     } catch (error) {
       delete entry.stale;
       entry.error = error instanceof Error ? error.message : 'Upstream request failed.';
+      try {
+        applyGone(entry, await classifyGone({
+          gh, id, source, error, currentTree,
+          lookupRepo: repoLookup,
+          head,
+          tree: treeByRepo,
+        }));
+      } catch {
+        applyGone(entry, { goneReason: 'upstream_error', goneDetail: `Could not check ${source.repo} right now` });
+      }
+      if (search) {
+        const reused = reuseCandidates(opts.previousReport?.skills[id], source.sha, now);
+        if (reused) {
+          entry.reattachCandidates = reused;
+          entry.candidatesCheckedAt = opts.previousReport!.skills[id]!.candidatesCheckedAt;
+        } else {
+          try {
+            const found = await searchReattachCandidates({
+              skillId: id,
+              folder: id,
+              source,
+              localMd: readLocalSkillMd(opts.localSkillsDir, id),
+              gh,
+              doFetch: opts.doFetch ?? fetch,
+              report: { generatedAt: now.toISOString(), skills: { [id]: entry } },
+              context: search,
+            });
+            entry.reattachCandidates = found.slice(0, 3);
+          } catch {
+            entry.reattachCandidates = [];
+          }
+          entry.candidatesCheckedAt = now.toISOString();
+        }
+      }
     }
   }
   return { generatedAt: now.toISOString(), skills };

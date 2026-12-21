@@ -19,6 +19,11 @@ let confirmMatchesSkillId: (typed: unknown, skillId: unknown) => boolean;
 let removeSkillId: (skill: { id?: string; folder?: string } | null | undefined) => string;
 let removePrBody: (skillId: string, typed: string) => { id: string; confirm: string };
 let removeExplainText: (skillId: string) => string;
+let goneReasonLabel: (reason: string | undefined, opts?: { onlyThirdParty?: boolean }) => string;
+let goneStatusText: (skill: unknown, candidates?: unknown[]) => string;
+let thirdPartyLabel: (owner: string) => string;
+let reattachExplainText: (repo: string, path: string, ref: string) => string;
+let onlyThirdPartyCopies: (candidates: unknown[], sourceRepo?: string) => boolean;
 
 beforeAll(async () => {
   const dom = new JSDOM('<!doctype html><html><body></body></html>');
@@ -50,6 +55,14 @@ beforeAll(async () => {
     removeSkillId: (skill: { id?: string; folder?: string } | null | undefined) => string;
     removePrBody: (skillId: string, typed: string) => { id: string; confirm: string };
     removeExplainText: (skillId: string) => string;
+  });
+  const reattachHref = new URL('../ui/v2/reattach.js', import.meta.url).href;
+  ({ goneReasonLabel, goneStatusText, thirdPartyLabel, reattachExplainText, onlyThirdPartyCopies } = await import(reattachHref) as {
+    goneReasonLabel: (reason: string | undefined, opts?: { onlyThirdParty?: boolean }) => string;
+    goneStatusText: (skill: unknown, candidates?: unknown[]) => string;
+    thirdPartyLabel: (owner: string) => string;
+    reattachExplainText: (repo: string, path: string, ref: string) => string;
+    onlyThirdPartyCopies: (candidates: unknown[], sourceRepo?: string) => boolean;
   });
   app = await startFixtureApp();
 });
@@ -96,6 +109,11 @@ describe('v2 UI serving', () => {
     expect(appJs.text).toContain("from './add.js'");
     expect(appJs.text).toContain("from './whycare.js'");
     expect(appJs.text).toContain("from './remove.js'");
+    expect(appJs.text).toContain("from './reattach.js'");
+    expect(appJs.text).toContain('gone-reason-badge');
+    expect(appJs.text).toContain('reattach-section');
+    expect(appJs.text).toContain('reattach-open-btn');
+    expect(appJs.text).toContain('reattach-confirm-btn');
     expect(appJs.text).toContain("api('/api/github/remove/pr'");
     expect(appJs.text).toContain('Remove skill…');
     expect(appJs.text).toContain('Open remove PR');
@@ -155,6 +173,7 @@ describe('v2 UI serving', () => {
       ['/v2/markdown.js', 'text/javascript'],
       ['/v2/whycare.js', 'text/javascript'],
       ['/v2/remove.js', 'text/javascript'],
+      ['/v2/reattach.js', 'text/javascript'],
       ['/v2/inhouse-emblem.svg', 'image/svg+xml'],
       ['/v2/vendor/marked.esm.js', 'text/javascript'],
       ['/v2/vendor/purify.es.mjs', 'text/javascript'],
@@ -257,5 +276,29 @@ describe('why-care summary helper', () => {
     expect(whyCareSummaryText(commits, 0, 0, 0)).toBe('4 upstream commits since your pin: Keep the pin; Add note; Bump marked (#2185).');
     expect(whyCareSummaryText(commits, 0, 0, 0)).not.toMatch(/0 files|\+0 \/ -0/);
     expect(whyCareSummaryText([{ subject: 'One' }], 1, 3, 0)).toContain('1 file (+3 / -0 lines)');
+  });
+});
+
+describe('reattach helper labels', () => {
+  it('maps gone reasons to plain words and flags third-party copies', () => {
+    expect(goneReasonLabel('path_moved')).toBe('Moved in repo');
+    expect(goneReasonLabel('path_renamed')).toBe('Renamed in repo');
+    expect(goneReasonLabel('path_removed')).toBe('Removed upstream');
+    expect(goneReasonLabel('path_removed', { onlyThirdParty: true })).toBe('Removed by original author');
+    expect(goneReasonLabel('repo_deleted_or_private')).toBe('Repo deleted');
+    expect(goneReasonLabel('repo_renamed')).toBe('Repo renamed');
+    expect(goneReasonLabel('branch_gone')).toBe('Branch gone');
+    expect(thirdPartyLabel('royalaid')).toBe('fork/copy by royalaid, not the original author');
+    expect(reattachExplainText('EveryInc/plugin', 'skills/ce-brainstorm', 'main')).toBe('Opens a pull request updating skill-sources.json to EveryInc/plugin/skills/ce-brainstorm (main). Nothing changes until merged.');
+    expect(reattachExplainText('EveryInc/plugin', 'skills/ce-brainstorm', 'main')).not.toMatch(/—/);
+    const forks = [{ repo: 'royalaid/plugin', sameOwner: false, thirdParty: true }];
+    expect(onlyThirdPartyCopies(forks, 'EveryInc/plugin')).toBe(true);
+    expect(goneStatusText({ staleness: { goneReason: 'path_removed' }, source: { repo: 'EveryInc/plugin' } }, forks)).toBe('Removed by original author');
+    const js = readFileSync(resolve('ui/v2/reattach.js'), 'utf8');
+    const appJs = readFileSync(resolve('ui/v2/app.js'), 'utf8');
+    expect(js).not.toContain('—');
+    expect(appJs).toContain('reattach-candidate');
+    expect(js).not.toMatch(/innerHTML/);
+    expect(appJs).toContain('textContent');
   });
 });

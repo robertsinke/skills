@@ -1,0 +1,92 @@
+const LABELS = {
+  path_moved: 'Moved in repo',
+  path_renamed: 'Renamed in repo',
+  path_removed: 'Removed upstream',
+  repo_deleted_or_private: 'Repo deleted',
+  repo_renamed: 'Repo renamed',
+  branch_gone: 'Branch gone',
+  upstream_error: 'Could not check upstream',
+};
+
+export function ownerOf(repo) {
+  return String(repo || '').split('/')[0] || '';
+}
+
+export function thirdPartyLabel(owner) {
+  return `fork/copy by ${owner}, not the original author`;
+}
+
+export function candidateIsThirdParty(candidate, sourceRepo, renamedRepo) {
+  if (!candidate || typeof candidate !== 'object') return false;
+  if (candidate.thirdParty === true) return true;
+  if (typeof candidate.thirdPartyLabel === 'string' && candidate.thirdPartyLabel) return true;
+  if (candidate.sameOwner === false) return true;
+  const owner = ownerOf(candidate.repo).toLowerCase();
+  const sourceOwner = ownerOf(sourceRepo).toLowerCase();
+  const renamedOwner = ownerOf(renamedRepo).toLowerCase();
+  if (owner && sourceOwner && owner === sourceOwner) return false;
+  if (owner && renamedOwner && owner === renamedOwner) return false;
+  return !!owner;
+}
+
+export function onlyThirdPartyCopies(candidates, sourceRepo, renamedRepo) {
+  const list = Array.isArray(candidates) ? candidates : [];
+  return list.length > 0 && list.every((item) => candidateIsThirdParty(item, sourceRepo, renamedRepo));
+}
+
+export function goneReasonLabel(reason, opts) {
+  if (reason === 'path_removed' && opts?.onlyThirdParty) return 'Removed by original author';
+  return LABELS[reason] || 'Source gone';
+}
+
+export function goneStatusText(skill, candidates) {
+  const reason = skill?.staleness?.goneReason;
+  const onlyThirdParty = reason === 'path_removed' && onlyThirdPartyCopies(candidates, skill?.source?.repo, skill?.staleness?.suggestedRepo);
+  return goneReasonLabel(reason, { onlyThirdParty });
+}
+
+export function gonePanelNote(skill, candidates) {
+  const reason = skill?.staleness?.goneReason;
+  const onlyThirdParty = reason === 'path_removed' && onlyThirdPartyCopies(candidates, skill?.source?.repo, skill?.staleness?.suggestedRepo);
+  if (onlyThirdParty) {
+    return 'The original author removed this skill. Any suggestions below are third-party copies, not from the original author.';
+  }
+  if (typeof skill?.staleness?.goneDetail === 'string' && skill.staleness.goneDetail) return skill.staleness.goneDetail;
+  const path = skill?.source?.path || skill?.folder || 'This path';
+  const repo = skill?.source?.repo || 'the upstream repository';
+  return `${path} was removed or renamed in ${repo}. Your pinned copy continues to be served until you keep it as local.`;
+}
+
+export function confidenceLabel(confidence) {
+  if (confidence === 'high') return 'High';
+  if (confidence === 'medium') return 'Medium';
+  return 'Low';
+}
+
+export function matchReasonLabel(reason) {
+  if (reason === 'same_repo_moved') return 'Moved in the same repo';
+  if (reason === 'same_repo_renamed') return 'Renamed in the same repo';
+  if (reason === 'repo_renamed') return 'Found in the renamed repo';
+  if (reason === 'skills_sh') return 'Found via skills.sh';
+  return reason || 'Possible match';
+}
+
+export function similarityText(candidate) {
+  if (candidate?.identical) return 'Identical';
+  const score = typeof candidate?.score === 'number' ? candidate.score : 0;
+  return `${Math.round(Math.max(0, Math.min(1, score)) * 100)}% similar`;
+}
+
+export function reattachExplainText(repo, path, ref) {
+  const target = path ? `${repo}/${path}` : repo;
+  return `Opens a pull request updating skill-sources.json to ${target} (${ref || 'HEAD'}). Nothing changes until merged.`;
+}
+
+export function bestReattachCandidate(candidates) {
+  const list = Array.isArray(candidates) ? candidates : [];
+  return list.find((item) => item && (item.confidence === 'high' || item.confidence === 'medium')) || null;
+}
+
+export function reattachPrBody(id, candidate) {
+  return { id, repo: candidate.repo, path: candidate.path, ref: candidate.ref };
+}

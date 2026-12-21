@@ -1,0 +1,239 @@
+import { cpSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { afterEach, describe, expect, it } from 'vitest';
+import { startApp, type App } from '../src/app.js';
+import { GitHub } from '../src/github.js';
+import {
+  capDiffPreview,
+  confidenceFor,
+  fetchRawSkillMd,
+  lookupReattachCandidates,
+  resetReattachCache,
+  scoreReattachCandidate,
+} from '../src/reattach.js';
+import { raw } from './helpers.js';
+import { cfg, FIXTURE_CATALOG, FIXTURE_SKILLS } from './helpers.js';
+
+const sha = (ch: string) => ch.repeat(40);
+const json = (data: unknown, status = 200) => new Response(JSON.stringify(data), { status, headers: { 'content-type': 'application/json' } });
+const localMd = '---\nname: alpha\ndescription: Plain skill used by tests.\n---\n# Alpha\nHello.\n';
+const source = { repo: 'o/r', path: 'skills/alpha', ref: 'main', sha: sha('a'), importedAt: '2026-01-01T00:00:00.000Z' };
+
+function headerValue(headers: HeadersInit | undefined, name: string): string | undefined {
+  if (!headers) return undefined;
+  if (headers instanceof Headers) return headers.get(name) ?? undefined;
+  if (Array.isArray(headers)) return headers.find(([k]) => k.toLowerCase() === name.toLowerCase())?.[1];
+  const key = Object.keys(headers).find((k) => k.toLowerCase() === name.toLowerCase());
+  return key ? (headers as Record<string, string>)[key] : undefined;
+}
+
+afterEach(() => { resetReattachCache(); });
+
+describe('reattach scoring', () => {
+  it('lets a same-repo move outrank a stale third-party fork', () => {
+    const moved = scoreReattachCandidate({
+      skillId: 'ce-brainstorm',
+      sourceRepo: 'EveryInc/compound-engineering-plugin',
+      localMd: '---\nname: ce-brainstorm\ndescription: Brainstorm.\n---\n# Local\n',
+      candidateRepo: 'EveryInc/compound-engineering-plugin',
+      candidatePath: 'skills/ce-brainstorm',
+      candidateMd: '---\nname: ce-brainstorm\ndescription: Brainstorm.\n---\n# Moved\n',
+    });
+    const fork = scoreReattachCandidate({
+      skillId: 'ce-brainstorm',
+      sourceRepo: 'EveryInc/compound-engineering-plugin',
+      localMd: '---\nname: ce-brainstorm\ndescription: Brainstorm.\n---\n# Local\n',
+      candidateRepo: 'royalaid/compound-engineering-plugin',
+      candidatePath: 'skills/ce-brainstorm',
+      candidateMd: '---\nname: ce-brainstorm\ndescription: Brainstorm.\n---\n# Local\n',
+    });
+    expect(moved.sameRepo).toBe(true);
+    expect(fork.sameRepo).toBe(false);
+    expect(moved.score).toBeGreaterThan(fork.score);
+  });
+
+  it('caps a different-owner identical copy at medium and flags it as third-party', async () => {
+    const identical = localMd;
+    const scored = scoreReattachCandidate({
+      skillId: 'alpha',
+      sourceRepo: 'o/r',
+      localMd: identical,
+      candidateRepo: 'royalaid/skills',
+      candidatePath: 'skills/alpha',
+      candidateMd: identical,
+    });
+    expect(scored.identical).toBe(true);
+    expect(scored.sameOwner).toBe(false);
+    expect(confidenceFor({ sameOwner: false, sameRepo: false, identical: true, score: scored.score })).toBe('medium');
+    expect(confidenceFor({ sameOwner: false, sameRepo: false, identical: true, score: 1 })).not.toBe('high');
+
+    const fetcher: typeof fetch = async (input) => {
+      const url = String(input);
+      if (url.includes('skills.sh')) return json({ skills: [{ id: 'royalaid/skills/alpha', source: 'royalaid/skills', skillId: 'alpha', name: 'alpha', installs: 9 }] });
+      if (url.includes('raw.githubusercontent.com/royalaid/skills')) return new Response(identical);
+      if (/\/repos\/o\/r$/.test(url)) return json({ full_name: 'o/r', default_branch: 'main' });
+      if (url.includes('/commits/main')) return json({ sha: sha('b') });
+      if (url.includes('/git/trees/')) return json({ tree: [{ path: 'other/SKILL.md', type: 'blob' }] });
+      if (url.includes('raw.githubusercontent.com/o/r')) return new Response('---\nname: other\ndescription: Other.\n---\n# Other\n');
+      return json({}, 404);
+    };
+    const result = await lookupReattachCandidates({
+      skillId: 'alpha',
+      folder: 'alpha',
+      source,
+      localMd: identical,
+      gh: new GitHub(fetcher, 'secret-token'),
+      doFetch: fetcher,
+    });
+    const fork = result.candidates.find((item) => item.repo === 'royalaid/skills');
+    expect(fork).toBeTruthy();
+    expect(fork!.identical).toBe(true);
+    expect(fork!.confidence).toBe('medium');
+    expect(fork!.thirdParty).toBe(true);
+    expect(fork!.sameOwner).toBe(false);
+    expect(fork!.authorNote).toBe('fork/copy by royalaid, not the original author');
+  });
+});
+
+describe('reattach lookup cache, diffs, and raw fetches', () => {
+  it('caps diff previews at 8000 chars and 120 lines', () => {
+    const long = Array.from({ length: 140 }, (_, i) => `+line ${i} ${'x'.repeat(80)}`).join('\n');
+    const capped = capDiffPreview(long);
+    expect(capped.truncated).toBe(true);
+    expect(capped.text.split('\n').length).toBeLessThanOrEqual(120);
+    expect(capDiffPreview('y'.repeat(8001)).text.length).toBeLessThanOrEqual(8000);
+  });
+
+  it('does not send a GitHub token to raw.githubusercontent.com', async () => {
+    const seen: Array<{ url: string; authorization?: string }> = [];
+    const fetcher: typeof fetch = async (input, init) => {
+      const url = String(input);
+      seen.push({ url, authorization: headerValue(init?.headers, 'authorization') });
+      if (url.includes('raw.githubusercontent.com')) return new Response(localMd);
+      return json({}, 404);
+    };
+    await fetchRawSkillMd(fetcher, 'o/r', 'main', 'skills/alpha');
+    expect(seen).toHaveLength(1);
+    expect(seen[0]!.url).toContain('raw.githubusercontent.com');
+    expect(seen[0]!.authorization).toBeUndefined();
+  });
+
+  it('caches candidate lookups for an hour so repeats cost zero GitHub requests', async () => {
+    let calls = 0;
+    const fetcher: typeof fetch = async (input) => {
+      calls++;
+      const url = String(input);
+      if (url.includes('skills.sh')) return json({ skills: [] });
+      if (url.includes('raw.githubusercontent.com')) return new Response(localMd);
+      if (/\/repos\/o\/r$/.test(url)) return json({ full_name: 'o/r', default_branch: 'main' });
+      if (url.includes('/commits/main')) return json({ sha: sha('b') });
+      if (url.includes('/git/trees/')) return json({ tree: [{ path: 'alpha/SKILL.md', type: 'blob' }] });
+      return json({}, 404);
+    };
+    const opts = { skillId: 'alpha', folder: 'alpha', source, localMd, gh: new GitHub(fetcher, 'tok'), doFetch: fetcher, now: 1_000 };
+    const first = await lookupReattachCandidates(opts);
+    const afterFirst = calls;
+    expect(afterFirst).toBeGreaterThan(0);
+    const second = await lookupReattachCandidates({ ...opts, now: 1_000 + 30 * 60_000 });
+    expect(calls).toBe(afterFirst);
+    expect(second).toEqual(first);
+  });
+
+  it('hydrates precomputed staleness candidates with raw SKILL.md diffs and skips live discovery', async () => {
+    const calls: string[] = [];
+    const fetcher: typeof fetch = async (input) => {
+      const url = String(input); calls.push(url);
+      if (url.includes('raw.githubusercontent.com')) return new Response(localMd);
+      return json({ message: 'should not discover' }, 500);
+    };
+    const result = await lookupReattachCandidates({
+      skillId: 'alpha',
+      folder: 'alpha',
+      source,
+      localMd,
+      gh: new GitHub(fetcher, 'tok'),
+      doFetch: fetcher,
+      report: {
+        generatedAt: '2026-12-01T00:00:00.000Z',
+        skills: {
+          alpha: {
+            pinnedSha: sha('a'),
+            error: 'Upstream path missing.',
+            goneReason: 'path_moved',
+            goneDetail: 'Moved to alpha in o/r',
+            reattachCandidates: [{ repo: 'o/r', path: 'alpha', ref: 'main', score: 0.9, confidence: 'high', matchReason: 'same_repo_moved', sameRepo: true, sameOwner: true }],
+          },
+        },
+      },
+    });
+    expect(result.candidates).toHaveLength(1);
+    expect(result.candidates[0]).toMatchObject({ repo: 'o/r', path: 'alpha', identical: true, confidence: 'high' });
+    expect(result.candidates[0]!.diffPreview).toContain('SKILL.md');
+    expect(calls.every((url) => url.includes('raw.githubusercontent.com'))).toBe(true);
+    expect(calls.some((url) => url.includes('api.github.com') || url.includes('skills.sh'))).toBe(false);
+  });
+});
+
+describe('GET /api/skills/:id/reattach/candidates and POST /api/github/reattach/pr', () => {
+  const apps: App[] = [];
+  afterEach(async () => { while (apps.length) await apps.pop()?.close(); });
+
+  async function boot(fetcher: typeof fetch, token?: string): Promise<App> {
+    const dir = mkdtempSync(join(tmpdir(), 'reattach-'));
+    const catalogFile = join(dir, 'catalog.yaml');
+    cpSync(FIXTURE_CATALOG, catalogFile);
+    writeFileSync(join(dir, 'skill-sources.json'), JSON.stringify({
+      alpha: source,
+    }));
+    const app = await startApp(cfg({ catalogFile, skillsDir: FIXTURE_SKILLS, githubRepo: 'o/r', ...(token ? { githubToken: token } : {}) }), () => {}, { fetch: fetcher });
+    apps.push(app);
+    return app;
+  }
+
+  it('returns 404 when the skill or source record is missing', async () => {
+    const app = await boot(async () => json({}, 404));
+    expect((await raw(app, { method: 'GET', path: '/api/skills/nested/reattach/candidates', auth: false })).status).toBe(404);
+    expect((await raw(app, { method: 'GET', path: '/api/skills/nope/reattach/candidates', auth: false })).status).toBe(404);
+  });
+
+  it('validates reattach PR bodies and opens a PR that only updates skill-sources.json', async () => {
+    const writes: { path: string; body: any }[] = [];
+    const baseSha = sha('c');
+    const newSha = sha('b');
+    const fetcher: typeof fetch = async (input, init) => {
+      const url = new URL(String(input));
+      if (init?.method === 'POST') {
+        const body = JSON.parse(String(init.body)); writes.push({ path: url.pathname, body });
+        if (url.pathname.endsWith('/pulls')) return json({ html_url: 'https://github.com/o/r/pull/9', number: 9 });
+        return json({ sha: sha('d') });
+      }
+      if (url.pathname.endsWith('/git/ref/heads/main')) return json({ object: { sha: baseSha } });
+      if (url.pathname.endsWith(`/git/commits/${baseSha}`)) return json({ tree: { sha: sha('e') } });
+      if (url.pathname.endsWith('/contents/skill-sources.json')) return json({ encoding: 'base64', content: Buffer.from(JSON.stringify({ alpha: source })).toString('base64') });
+      if (/\/repos\/new\/skills$/.test(url.pathname)) return json({ full_name: 'new/skills', default_branch: 'main' });
+      if (url.pathname.endsWith('/commits/main')) return json({ sha: newSha });
+      if (url.pathname.endsWith(`/git/trees/${newSha}`)) return json({ tree: [{ path: 'pkg/alpha/SKILL.md', type: 'blob' }] });
+      if (url.pathname.includes('/contents/staleness.json')) return json({}, 404);
+      return json({ message: 'unexpected' }, 500);
+    };
+    const app = await boot(fetcher, 'test');
+    const mail = { 'cf-access-authenticated-user-email': 'test@example.com' };
+    const post = (body: unknown, headers: Record<string, string> = mail) => raw(app, { method: 'POST', path: '/api/github/reattach/pr', body, headers, auth: false });
+    expect((await post({ id: 'alpha', repo: 'new/skills', path: 'pkg/alpha' }, {})).status).toBe(401);
+    expect((await post({ id: 'alpha', repo: 'bad repo', path: 'pkg/alpha' })).status).toBe(400);
+    expect((await post({ id: 'alpha', repo: 'new/skills', path: '../x' })).status).toBe(400);
+    expect((await post({ id: 'alpha', repo: 'new/skills', path: '/abs' })).status).toBe(400);
+    expect((await post({ id: 'nested', repo: 'new/skills', path: 'pkg/alpha' })).status).toBe(404);
+    writes.length = 0;
+    const ok = await post({ id: 'alpha', repo: 'new/skills', path: 'pkg/alpha', ref: 'main' });
+    expect(ok.status).toBe(200);
+    expect(ok.body.branch).toMatch(/^skills-ui\/reattach-skill-alpha-/);
+    const tree = writes.find((item) => item.path.endsWith('/git/trees'))!.body.tree;
+    expect(tree).toHaveLength(1);
+    expect(tree[0].path).toBe('skill-sources.json');
+    const next = JSON.parse(tree[0].content).alpha;
+    expect(next).toMatchObject({ repo: 'new/skills', path: 'pkg/alpha', ref: 'main', sha: newSha });
+    expect(writes.find((item) => item.path.endsWith('/pulls'))!.body.title).toBe('Reattach skill source: alpha');
+  });
+});

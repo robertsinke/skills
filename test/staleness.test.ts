@@ -1,3 +1,6 @@
+import { mkdtempSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { GitHub } from '../src/github.js';
 import { capSkillMdDiff, computeStaleness, createStalenessReader, whyCareSummary } from '../src/staleness.js';
@@ -16,12 +19,15 @@ describe('staleness', () => {
       if (url.includes('/git/trees/')) return json({ tree: [{ path: 'skill/SKILL.md', type: 'blob', mode: '100644', sha: url.includes(head) ? 'new' : 'old' }] });
       if (url.includes('/commits?')) return json([{ commit: { committer: { date: '2026-01-02T00:00:00Z' } } }]);
       if (url.includes('/compare/')) return json({ status: 'ahead', ahead_by: 3 });
+      if (/\/repos\/o\/r$/.test(url)) return json({ full_name: 'o/r', default_branch: 'main' });
       return json({}, 404);
     };
     const result = await computeStaleness(new GitHub(fetcher, undefined), { stale: source, also: source, missing: { ...source, path: 'gone' }, ref: { ...source, ref: 'missing' } }, new Date('2026-12-01T00:00:00Z'));
     expect(result.skills.stale).toMatchObject({ pinnedSha: old, upstreamSha: head, stale: true, behind: 3, lastChangedAt: '2026-01-02T00:00:00Z' });
     expect(result.skills.missing?.error).toContain('path missing');
+    expect(result.skills.missing?.goneReason).toBe('path_removed');
     expect(result.skills.ref?.error).toBeTruthy();
+    expect(result.skills.ref?.goneReason).toBe('branch_gone');
     expect(calls.filter(url => url.includes('/git/trees/'))).toHaveLength(2);
   });
   it('caches reports and failures for ten minutes', async () => {
@@ -85,5 +91,159 @@ describe('staleness', () => {
     expect(whyCareSummary([{ sha: old, subject: 'One', author: 'Ada', date: 'd' }], 1, 3, 0)).toBe('1 upstream commit since your pin, 1 file (+3 / -0 lines): One.');
     expect(whyCareSummary([{ sha: old, subject: 'fix(scratch): Keep pin', author: 'Ada', date: 'd' }, { sha: head, subject: 'feat: Add note (#2185)', author: 'Ada', date: 'd' }], 0, 0, 0)).toBe('2 upstream commits since your pin: Keep pin; Add note (#2185).');
     expect(whyCareSummary([{ sha: old, subject: 'chore(deps)!: Bump', author: 'Ada', date: 'd' }], 0, 0, 0)).not.toMatch(/0 files|\+0 \/ -0/);
+  });
+});
+
+describe('gone-reason classification', () => {
+  const gone = { repo: 'o/r', path: 'skills/ce-brainstorm', ref: 'main', sha: old, importedAt: '2026-01-01' };
+
+  it('classifies a deleted or private repository', async () => {
+    const fetcher: typeof fetch = async (input) => {
+      const url = String(input);
+      if (url.includes('/commits/')) return json({}, 404);
+      if (/\/repos\/o\/r$/.test(url)) return json({}, 404);
+      return json({}, 404);
+    };
+    const result = await computeStaleness(new GitHub(fetcher, undefined), { gone }, new Date('2026-12-01T00:00:00Z'));
+    expect(result.skills.gone).toMatchObject({ goneReason: 'repo_deleted_or_private' });
+    expect(result.skills.gone?.goneDetail).toMatch(/deleted or is private/);
+  });
+
+  it('classifies a renamed repository', async () => {
+    const fetcher: typeof fetch = async (input) => {
+      const url = String(input);
+      if (/\/repos\/o\/r$/.test(url)) return json({ full_name: 'o/renamed', default_branch: 'main' });
+      if (url.includes('/repos/o/renamed/commits/main')) return json({ sha: head });
+      if (url.includes('/repos/o/r/commits/main')) return json({}, 404);
+      if (url.includes('/git/trees/')) return json({ tree: [{ path: 'skills/ce-brainstorm/SKILL.md', type: 'blob', mode: '100644', sha: 'x' }] });
+      return json({}, 404);
+    };
+    const result = await computeStaleness(new GitHub(fetcher, undefined), { gone }, new Date('2026-12-01T00:00:00Z'));
+    expect(result.skills.gone).toMatchObject({ goneReason: 'repo_renamed', suggestedRepo: 'o/renamed', suggestedPath: 'skills/ce-brainstorm' });
+  });
+
+  it('classifies a missing branch when the repository exists', async () => {
+    const fetcher: typeof fetch = async (input) => {
+      const url = String(input);
+      if (/\/repos\/o\/r$/.test(url)) return json({ full_name: 'o/r', default_branch: 'main' });
+      if (url.includes('/commits/main')) return json({}, 404);
+      return json({}, 404);
+    };
+    const result = await computeStaleness(new GitHub(fetcher, undefined), { gone }, new Date('2026-12-01T00:00:00Z'));
+    expect(result.skills.gone).toMatchObject({ goneReason: 'branch_gone' });
+  });
+
+  it('classifies a moved path and records the suggested location', async () => {
+    const fetcher: typeof fetch = async (input) => {
+      const url = String(input);
+      if (url.includes('/commits/main')) return json({ sha: head });
+      if (url.includes('/git/trees/')) return json({ tree: [
+        { path: 'ce-brainstorm/SKILL.md', type: 'blob', mode: '100644', sha: url.includes(head) ? 'new' : 'old' },
+      ] });
+      if (/\/repos\/o\/r$/.test(url)) return json({ full_name: 'o/r', default_branch: 'main' });
+      return json({}, 404);
+    };
+    const result = await computeStaleness(new GitHub(fetcher, undefined), { gone }, new Date('2026-12-01T00:00:00Z'));
+    expect(result.skills.gone).toMatchObject({ goneReason: 'path_moved', suggestedRepo: 'o/r', suggestedPath: 'ce-brainstorm' });
+    expect(result.skills.gone?.goneDetail).toBe('Moved to ce-brainstorm in o/r');
+  });
+
+  it('classifies a removed path when no matching folder remains', async () => {
+    const fetcher: typeof fetch = async (input) => {
+      const url = String(input);
+      if (url.includes('/commits/main')) return json({ sha: head });
+      if (url.includes('/git/trees/')) return json({ tree: [{ path: 'other/SKILL.md', type: 'blob', mode: '100644', sha: 'z' }] });
+      if (/\/repos\/o\/r$/.test(url)) return json({ full_name: 'o/r', default_branch: 'main' });
+      return json({}, 404);
+    };
+    const result = await computeStaleness(new GitHub(fetcher, undefined), { gone }, new Date('2026-12-01T00:00:00Z'));
+    expect(result.skills.gone).toMatchObject({ goneReason: 'path_removed' });
+  });
+});
+
+describe('reattach candidate reuse across staleness runs', () => {
+  const gone = { repo: 'o/r', path: 'skills/ce-brainstorm', ref: 'main', sha: old, importedAt: '2026-01-01' };
+  const localMd = '---\nname: ce-brainstorm\ndescription: Brainstorm ideas.\n---\n# Brainstorm\n';
+
+  function skillsDir(): string {
+    const dir = mkdtempSync(join(tmpdir(), 'staleness-skills-'));
+    mkdirSync(join(dir, 'gone'));
+    writeFileSync(join(dir, 'gone', 'SKILL.md'), localMd);
+    return dir;
+  }
+
+  function trackingFetch(calls: string[]): typeof fetch {
+    return async (input, init) => {
+      const url = String(input); calls.push(url);
+      if (url.includes('skills.sh')) return json({ skills: [] });
+      if (url.includes('raw.githubusercontent.com')) return new Response(localMd);
+      if (url.includes('/commits/main')) return json({ sha: head });
+      if (url.includes('/git/trees/')) return json({ tree: [{ path: 'ce-brainstorm/SKILL.md', type: 'blob', mode: '100644', sha: 'n' }] });
+      if (/\/repos\/o\/r$/.test(url)) return json({ full_name: 'o/r', default_branch: 'main' });
+      void init;
+      return json({}, 404);
+    };
+  }
+
+  it('reuses cached candidates younger than 7 days for the same pinned sha', async () => {
+    const dir = skillsDir();
+    const firstCalls: string[] = [];
+    const first = await computeStaleness(new GitHub(trackingFetch(firstCalls), undefined), { gone }, new Date('2026-12-01T00:00:00Z'), { localSkillsDir: dir, doFetch: trackingFetch(firstCalls) });
+    expect(first.skills.gone?.reattachCandidates?.length).toBeGreaterThan(0);
+    expect(first.skills.gone?.candidatesCheckedAt).toBe('2026-12-01T00:00:00.000Z');
+    expect(firstCalls.some((url) => url.includes('skills.sh') || url.includes('raw.githubusercontent.com'))).toBe(true);
+
+    const secondCalls: string[] = [];
+    const second = await computeStaleness(new GitHub(trackingFetch(secondCalls), undefined), { gone }, new Date('2026-12-05T00:00:00Z'), {
+      localSkillsDir: dir,
+      previousReport: first,
+      doFetch: trackingFetch(secondCalls),
+    });
+    expect(second.skills.gone?.reattachCandidates).toEqual(first.skills.gone?.reattachCandidates);
+    expect(second.skills.gone?.candidatesCheckedAt).toBe(first.skills.gone?.candidatesCheckedAt);
+    expect(secondCalls.some((url) => url.includes('skills.sh') || url.includes('raw.githubusercontent.com'))).toBe(false);
+  });
+
+  it('refreshes candidates when they are older than 7 days or the skill is newly orphaned', async () => {
+    const dir = skillsDir();
+    const stalePrev = {
+      generatedAt: '2026-11-20T00:00:00.000Z',
+      skills: {
+        gone: {
+          pinnedSha: old,
+          error: 'Upstream path missing.',
+          goneReason: 'path_moved' as const,
+          reattachCandidates: [{ repo: 'o/r', path: 'ce-brainstorm', ref: 'main', score: 0.9, confidence: 'high' as const, matchReason: 'same_repo_moved', sameRepo: true, sameOwner: true }],
+          candidatesCheckedAt: '2026-11-20T00:00:00.000Z',
+        },
+      },
+    };
+    const refreshCalls: string[] = [];
+    const refreshed = await computeStaleness(new GitHub(trackingFetch(refreshCalls), undefined), { gone }, new Date('2026-12-01T00:00:00Z'), {
+      localSkillsDir: dir,
+      previousReport: stalePrev,
+      doFetch: trackingFetch(refreshCalls),
+    });
+    expect(refreshed.skills.gone?.candidatesCheckedAt).toBe('2026-12-01T00:00:00.000Z');
+    expect(refreshCalls.some((url) => url.includes('raw.githubusercontent.com') || url.includes('/git/trees/'))).toBe(true);
+
+    const freshCalls: string[] = [];
+    const newly = await computeStaleness(new GitHub(trackingFetch(freshCalls), undefined), { gone }, new Date('2026-12-01T00:00:00Z'), {
+      localSkillsDir: dir,
+      previousReport: { generatedAt: '2026-11-30T00:00:00.000Z', skills: { gone: { pinnedSha: old, stale: false, behind: 0 } } },
+      doFetch: trackingFetch(freshCalls),
+    });
+    expect(newly.skills.gone?.candidatesCheckedAt).toBe('2026-12-01T00:00:00.000Z');
+    expect(freshCalls.some((url) => url.includes('raw.githubusercontent.com'))).toBe(true);
+  });
+
+  it('fetches the previous staleness report in the scheduled workflow', () => {
+    const workflow = readFileSync('.github/workflows/staleness.yml', 'utf8');
+    expect(workflow).toContain('prev-staleness.json');
+    expect(workflow).toContain('ref=status');
+    expect(workflow).toContain("cron: '30 5 * * *'");
+    const script = readFileSync('scripts/staleness.ts', 'utf8');
+    expect(script).toContain('prev-staleness.json');
+    expect(script).toContain('localSkillsDir');
   });
 });

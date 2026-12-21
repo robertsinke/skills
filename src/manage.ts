@@ -191,6 +191,64 @@ export async function editPr(ctx: PrContext, id: string, body: unknown, categori
   return publish(ctx, base, `Edit skill: ${id}`, entries, `Edits ${id} via ${via(ctx)}.`);
 }
 
+const REPO_RE = /^[A-Za-z0-9_-][A-Za-z0-9_.-]*\/(?!\.{1,2}$)[A-Za-z0-9_.-]+$/;
+const REF_RE_BAD = /[\x00-\x20~^:?*\[\\]/;
+
+function requireRepo(value: unknown): string {
+  if (typeof value !== 'string' || !REPO_RE.test(value)) throw new HttpError(400, 'Invalid repository.');
+  return value;
+}
+
+function requireSourcePath(value: unknown): string {
+  if (typeof value !== 'string') throw new HttpError(400, 'Invalid source path.');
+  if (value === '') return '';
+  if (value !== value.trim() || value.startsWith('/') || value.includes('\\') || value.includes('\0')) throw new HttpError(400, 'Invalid source path.');
+  if (value.split('/').some((part) => part === '' || part === '.' || part === '..' || part === '.git')) throw new HttpError(400, 'Invalid source path.');
+  return value;
+}
+
+function requireSourceRef(value: unknown): string | undefined {
+  if (value === undefined || value === null || value === '') return undefined;
+  if (typeof value !== 'string' || !value || value.length > 255 || REF_RE_BAD.test(value) || value.includes('..')) throw new HttpError(400, 'Invalid source ref.');
+  return value;
+}
+
+/** Point a skill at a new upstream source. Updates only skill-sources.json. */
+export async function reattachPr(ctx: PrContext, body: unknown): Promise<PrResult> {
+  const id = idFrom(body);
+  const repo = requireRepo(object(body).repo);
+  const path = requireSourcePath(object(body).path);
+  const requestedRef = requireSourceRef(object(body).ref);
+  const base = await baseState(ctx);
+  const sources = await sourcesAt(ctx, base.sha);
+  if (!Object.hasOwn(sources, id)) throw new HttpError(404, 'No upstream source recorded for this skill.');
+  let liveRepo = repo;
+  let defaultBranch = 'HEAD';
+  try {
+    const info = await ctx.gh.api<{ full_name?: string; default_branch?: string }>(`/repos/${repo}`, `Repository ${repo}`);
+    if (typeof info.full_name === 'string' && REPO_RE.test(info.full_name)) liveRepo = info.full_name;
+    if (typeof info.default_branch === 'string' && info.default_branch) defaultBranch = info.default_branch;
+  } catch (error) {
+    if (error instanceof HttpError && error.status === 404) throw new HttpError(404, 'Repository was not found on GitHub.');
+    throw error;
+  }
+  const ref = requestedRef ?? defaultBranch;
+  const [owner, name] = liveRepo.split('/') as [string, string];
+  let sha: string;
+  try {
+    sha = await ctx.gh.commitSha(owner, name, ref === 'HEAD' ? undefined : ref);
+  } catch (error) {
+    if (error instanceof HttpError && error.status === 404) throw new HttpError(404, 'Branch or ref was not found on GitHub.');
+    throw error;
+  }
+  const tree = await ctx.gh.tree(owner, name, sha);
+  if (tree.truncated) throw new HttpError(400, 'GitHub truncated the upstream tree.');
+  const mdPath = path ? `${path}/SKILL.md` : 'SKILL.md';
+  if (!tree.items.some((item) => item.type === 'blob' && item.path === mdPath)) throw new HttpError(404, 'SKILL.md was not found at that path.');
+  sources[id] = { repo: liveRepo, path, ref, sha, importedAt: new Date().toISOString() };
+  return publish(ctx, base, `Reattach skill source: ${id}`, [blob('skill-sources.json', sorted(sources))], `Reattaches ${id} to ${liveRepo}/${path} (${ref}) via ${via(ctx)}. Updates skill-sources.json only.`, `reattach-skill-${id}`);
+}
+
 /** Keep the skill folder and catalog entry, and drop only the upstream source record. */
 export async function detachPr(ctx: PrContext, id: string): Promise<PrResult> {
   const base = await baseState(ctx);

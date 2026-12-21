@@ -840,6 +840,43 @@ details.details-native summary { color: var(--inhouse-grey-500); display: flex; 
 details.why-care-details summary::-webkit-details-marker,
 details.details-native summary::-webkit-details-marker { display: none; }
 .gone-card { padding: 10px 12px; background: var(--bg-warn); border-radius: var(--radius-md); margin-bottom: 10px; font-size: 12.5px; }
+.gone-reason-badge {
+  font-size: 11.5px; font-weight: 400; color: var(--inhouse-grey-500);
+  flex-shrink: 0; letter-spacing: 0;
+}
+.reattach-section { margin: -8px 0 24px 0; }
+.reattach-heading {
+  margin: 0 0 10px 0; font-size: 12px; font-weight: 500;
+  color: var(--inhouse-grey-500); letter-spacing: 0.01em;
+}
+.reattach-candidate {
+  border: 1px solid var(--border-subtle); border-radius: var(--radius-md);
+  padding: 10px 12px; margin-bottom: 8px; background: var(--inhouse-white);
+}
+.reattach-candidate-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.reattach-loc { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.reattach-loc .meta-mono { font-family: var(--font-mono); font-size: 12px; color: var(--inhouse-grey-500); }
+.reattach-meta { margin: 6px 0 0 0; font-size: 12px; color: var(--inhouse-grey-500); }
+.reattach-third-party { margin: 6px 0 0 0; font-size: 12px; color: #AE6A50; }
+.confidence-pill {
+  font-size: 11px; font-weight: 500; padding: 1px 7px; border-radius: 3px;
+  border: 1px solid var(--border-subtle); color: var(--inhouse-grey-500); flex-shrink: 0;
+}
+.confidence-pill.is-high { color: var(--inhouse-blue); border-color: rgba(36, 99, 235, 0.24); background: var(--bg-info); }
+.confidence-pill.is-medium { color: #AE6A50; border-color: rgba(174, 106, 80, 0.28); background: var(--bg-warn); }
+.reattach-diff { margin-top: 8px; }
+.reattach-diff summary { cursor: pointer; font-size: 12px; font-weight: 500; color: var(--inhouse-blue); }
+.reattach-open-btn { margin-top: 8px; }
+.reattach-confirm {
+  margin-top: 10px; padding: 12px; border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md); background: var(--bg-subtle);
+}
+.reattach-confirm-copy { margin: 0 0 10px 0; font-size: 12.5px; line-height: 1.5; color: var(--inhouse-carbon); }
+.reattach-confirm-foot { display: flex; justify-content: flex-end; gap: 8px; }
+.reattach-confirm-error { margin: 0 0 10px 0; font-size: 12.5px; color: #8C4F37; }
+.reattach-confirm-retry { background: none; border: 0; padding: 0; color: var(--inhouse-blue); cursor: pointer; font-size: 12.5px; }
+.reattach-confirm-error-text { display: block; margin-top: 4px; color: var(--inhouse-grey-500); }
+.reattach-confirm-success { margin: 0; font-size: 12.5px; }
 
 /* ==========================================================================
    v5 Add skills: one input, unified results list, shared side panel
