@@ -58,8 +58,8 @@ function rawPath(path: string): Promise<{ status: number; type: string | undefin
 afterAll(async () => { await app.close(); });
 
 describe('v2 UI serving', () => {
-  it('serves /v2 HTML with strict CSP, no-store headers, hashed assets, and no inline handlers', async () => {
-    for (const path of ['/v2', '/v2/']) {
+  it('serves / and /v2 HTML with strict CSP, no-store headers, hashed assets, and no inline handlers', async () => {
+    for (const path of ['/', '/v2', '/v2/']) {
       const page = await raw(app, { method: 'GET', path, auth: false });
       expect(page.status, path).toBe(200);
       expect(page.headers.get('content-type')).toContain('text/html');
@@ -71,6 +71,7 @@ describe('v2 UI serving', () => {
       expect(page.headers.get('x-content-type-options')).toBe('nosniff');
       expect(page.text).toMatch(/src="\/v2\/app\.js\?v=[0-9a-f]{12}"/);
       expect(page.text).toMatch(/href="\/v2\/app\.css\?v=[0-9a-f]{12}"/);
+      expect(page.text).toContain('src="/v2/inhouse-emblem.svg"');
       expect(page.text).not.toMatch(/<script(?![^>]*\bsrc=)/i);
       expect(page.text).not.toMatch(/\son[a-z]+=/i);
       expect(page.text).not.toMatch(/\sstyle="/i);
@@ -78,19 +79,51 @@ describe('v2 UI serving', () => {
     }
   });
 
-  it('leaves the existing UI at / unchanged', async () => {
-    const page = await raw(app, { method: 'GET', path: '/', auth: false });
-    expect(page.status).toBe(200);
-    expect(page.headers.get('content-security-policy')).toBeNull();
-    expect(page.text).toContain('href="/app.css?v=');
-    expect(page.text).toContain('src="/app.js?v=');
-    expect(page.text).toContain('id="nav-skills"');
+  it('keeps v2 module imports and fetches absolute or module-relative so / and /v2 both work', async () => {
+    const appJs = await raw(app, { method: 'GET', path: '/v2/app.js', auth: false });
+    expect(appJs.text).toContain("from './markdown.js'");
+    expect(appJs.text).toContain("from './add.js'");
+    expect(appJs.text).toContain("from './whycare.js'");
+    expect(appJs.text).toContain("api('/api/v2/skills')");
+    const markdownJs = await raw(app, { method: 'GET', path: '/v2/markdown.js', auth: false });
+    expect(markdownJs.text).toContain("from './vendor/marked.esm.js'");
+    expect(markdownJs.text).toContain("from './vendor/purify.es.mjs'");
+    const css = await raw(app, { method: 'GET', path: '/v2/app.css', auth: false });
+    expect(css.text).toContain("url('/v2/fonts/Geist-Regular.woff2')");
+  });
+
+  it('serves the previous UI at /legacy with hashed assets, no-store, and nosniff', async () => {
+    for (const path of ['/legacy', '/legacy/']) {
+      const page = await raw(app, { method: 'GET', path, auth: false });
+      expect(page.status, path).toBe(200);
+      expect(page.headers.get('content-type')).toContain('text/html');
+      expect(page.headers.get('cache-control')).toBe('no-store, no-cache, must-revalidate');
+      expect(page.headers.get('cdn-cache-control')).toBe('no-store');
+      expect(page.headers.get('x-content-type-options')).toBe('nosniff');
+      expect(page.text).toContain('href="/app.css?v=');
+      expect(page.text).toContain('src="/app.js?v=');
+      expect(page.text).toContain('src="/add.js?v=');
+      expect(page.text).toContain('id="nav-skills"');
+      expect(page.text).not.toMatch(/<script(?![^>]*\bsrc=)/i);
+    }
     const disk = readFileSync(resolve('ui/index.html'), 'utf8');
     expect(disk).toContain('src="/app.js"');
     expect(disk).toContain('href="/app.css"');
+    for (const path of ['/app.js', '/add.js', '/app.css']) {
+      const asset = await raw(app, { method: 'GET', path, auth: false });
+      expect(asset.status, path).toBe(200);
+      expect(asset.headers.get('cache-control'), path).toContain('no-store');
+      expect(asset.headers.get('x-content-type-options'), path).toBe('nosniff');
+    }
     const js = await raw(app, { method: 'GET', path: '/app.js', auth: false });
     expect(js.text).toContain('Needs update');
     expect(js.text).toContain('Check for updates');
+  });
+
+  it('leaves /mcp gated and unchanged', async () => {
+    const denied = await raw(app, { method: 'GET', path: '/mcp', auth: false });
+    expect(denied.status).toBe(401);
+    expect(denied.body).toEqual({ error: 'unauthorized', error_description: 'Missing or invalid Bearer token' });
   });
 
   it('serves every /v2 asset with the expected content type', async () => {

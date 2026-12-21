@@ -8,27 +8,41 @@ afterAll(async () => { await app.close(); });
 
 describe('read-only UI', () => {
   it('serves the page and assets without a key', async () => {
-    for (const path of ['/', '/app.js', '/app.css']) {
+    for (const path of ['/', '/v2/app.js', '/v2/app.css', '/legacy', '/app.js', '/app.css']) {
       expect((await raw(app, { method: 'GET', path, auth: false })).status, path).toBe(200);
     }
   });
   it('never lets a cache keep an old UI: no-store headers and hashed asset URLs that carry the Upload tab', async () => {
     const page = await raw(app, { method: 'GET', path: '/', auth: false });
     expect(page.headers.get('cache-control')).toContain('no-store');
-    expect(page.text).toMatch(/src="\/add\.js\?v=[0-9a-f]{12}"/);
-    expect(page.text).toMatch(/href="\/app\.css\?v=[0-9a-f]{12}"/);
-    const add = await raw(app, { method: 'GET', path: '/add.js?v=abc', auth: false });
+    expect(page.text).toMatch(/src="\/v2\/app\.js\?v=[0-9a-f]{12}"/);
+    expect(page.text).toMatch(/href="\/v2\/app\.css\?v=[0-9a-f]{12}"/);
+    const add = await raw(app, { method: 'GET', path: '/v2/add.js?v=abc', auth: false });
     expect(add.status).toBe(200);
     expect(add.headers.get('cache-control')).toContain('no-store');
     expect(add.text).toContain("['upload', 'Upload']");
-    const pageJs = await raw(app, { method: 'GET', path: '/app.js', auth: false });
+    const pageJs = await raw(app, { method: 'GET', path: '/v2/app.js', auth: false });
     expect(pageJs.text).toContain('Needs update');
     expect(pageJs.text).toContain('Local only');
     expect(pageJs.text).toContain('No successful scan');
     expect(pageJs.text).toContain('Source gone');
-    expect(pageJs.text).toContain('Check for updates');
     expect(add.text.indexOf("['github'")).toBeLessThan(add.text.indexOf("['skillssh'"));
     expect(add.text.indexOf("['skillssh'")).toBeLessThan(add.text.indexOf("['upload'"));
+    const legacy = await raw(app, { method: 'GET', path: '/legacy', auth: false });
+    expect(legacy.text).toMatch(/src="\/add\.js\?v=[0-9a-f]{12}"/);
+    expect(legacy.text).toMatch(/href="\/app\.css\?v=[0-9a-f]{12}"/);
+    const legacyAdd = await raw(app, { method: 'GET', path: '/add.js?v=abc', auth: false });
+    expect(legacyAdd.status).toBe(200);
+    expect(legacyAdd.headers.get('cache-control')).toContain('no-store');
+    expect(legacyAdd.text).toContain("['upload', 'Upload']");
+    const legacyJs = await raw(app, { method: 'GET', path: '/app.js', auth: false });
+    expect(legacyJs.text).toContain('Needs update');
+    expect(legacyJs.text).toContain('Local only');
+    expect(legacyJs.text).toContain('No successful scan');
+    expect(legacyJs.text).toContain('Source gone');
+    expect(legacyJs.text).toContain('Check for updates');
+    expect(legacyAdd.text.indexOf("['github'")).toBeLessThan(legacyAdd.text.indexOf("['skillssh'"));
+    expect(legacyAdd.text.indexOf("['skillssh'")).toBeLessThan(legacyAdd.text.indexOf("['upload'"));
   });
   it('lists only served skills with their metadata', async () => {
     const result = await raw(app, { method: 'GET', path: '/api/skills', auth: false });
