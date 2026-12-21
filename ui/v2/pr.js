@@ -161,6 +161,32 @@ export function skillHasOpenPr(skill, prs) {
   return Array.isArray(skill?.pendingPrs) && skill.pendingPrs.length > 0;
 }
 
+const STATUS_DOT = {
+  update_available: 'dot-update',
+  source_gone: 'dot-gone',
+  up_to_date: 'dot-ok',
+  local_only: 'dot-local',
+  needs_attention: 'dot-update',
+};
+
+export function skillStatusDotClass(skill, prs, mergeState) {
+  const tracked = trackedPrForSkill(skill, prs);
+  if (mergedPrStatusLine(skill, tracked, mergeState)) return 'dot-ok';
+  if (skillHasOpenPr(skill, prs)) return 'dot-update';
+  return STATUS_DOT[skill?.status] || '';
+}
+
+export function skillRowPrSubtitle(skill, prs, mergeState) {
+  const tracked = trackedPrForSkill(skill, prs);
+  const merged = mergedPrStatusLine(skill, tracked, mergeState);
+  if (merged) return merged;
+  const open = openPrForSkill(skill, prs);
+  if (open) return pendingPrRowLabel(open);
+  const pending = Array.isArray(skill?.pendingPrs) ? skill.pendingPrs[0] : 0;
+  if (Number.isInteger(pending) && pending > 0) return `Pending PR #${pending}`;
+  return '';
+}
+
 export function openTrackedPrs(prs) {
   return (Array.isArray(prs) ? prs : []).filter((pr) => pr?.state === 'open');
 }
