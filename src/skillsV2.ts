@@ -25,6 +25,8 @@ export interface SkillV2Staleness {
   commits?: StalenessEntry['commits'];
   skillMdDiff?: string;
   diffTruncated?: boolean;
+  /** Diff stats were computed for an older pin and are not shown. */
+  diffPending?: boolean;
   goneReason?: StalenessEntry['goneReason'];
   goneDetail?: string;
   suggestedPath?: string;
@@ -65,10 +67,29 @@ export function daysBehind(from: string, now: Date): number {
   return Math.max(0, Math.floor((now.getTime() - start) / DAY_MS));
 }
 
+/** Full shas, or a shared prefix of at least 7 characters (the label the UI shows). */
+export function sameCommit(a: string | undefined, b: string | undefined): boolean {
+  if (!a || !b) return false;
+  const left = a.trim().toLowerCase();
+  const right = b.trim().toLowerCase();
+  if (!left || !right) return false;
+  if (left === right) return true;
+  const n = Math.min(left.length, right.length);
+  return n >= 7 && left.slice(0, n) === right.slice(0, n);
+}
+
+function pinTrusted(source: Source, entry: StalenessEntry | undefined): boolean {
+  return !!entry && sameCommit(entry.pinnedSha, source.sha);
+}
+
 export function statusFor(source: Source | undefined, entry: StalenessEntry | undefined): SkillStatus {
   if (!source) return 'local_only';
-  if (entry?.error) return 'source_gone';
-  if (entry?.stale === true) return 'update_available';
+  if (!entry) return 'up_to_date';
+  const trusted = pinTrusted(source, entry);
+  if (trusted && entry.error) return 'source_gone';
+  if (entry.upstreamSha && sameCommit(source.sha, entry.upstreamSha)) return 'up_to_date';
+  if (!trusted) return entry.upstreamSha ? 'update_available' : 'up_to_date';
+  if (entry.stale === true) return 'update_available';
   return 'up_to_date';
 }
 
@@ -79,11 +100,18 @@ function asSource(value: unknown): Source | undefined {
   return { repo: s.repo, path: s.path, ref: s.ref, sha: s.sha, importedAt: s.importedAt };
 }
 
-function stalenessView(entry: StalenessEntry | undefined): SkillV2Staleness | null {
+type DiffMode = 'full' | 'pending' | 'current';
+
+function stalenessView(entry: StalenessEntry | undefined, mode: DiffMode): SkillV2Staleness | null {
   if (!entry) return null;
   const view: SkillV2Staleness = {};
   if (entry.upstreamSha !== undefined) view.upstreamSha = entry.upstreamSha;
   if (entry.lastChangedAt !== undefined) view.lastChangedAt = entry.lastChangedAt;
+  if (mode === 'pending') {
+    view.diffPending = true;
+    return view;
+  }
+  if (mode === 'current') return view;
   if (entry.error !== undefined) view.error = entry.error;
   if (entry.summary !== undefined) view.summary = entry.summary;
   if (entry.filesChanged !== undefined) view.filesChanged = entry.filesChanged;
@@ -101,6 +129,13 @@ function stalenessView(entry: StalenessEntry | undefined): SkillV2Staleness | nu
   return view;
 }
 
+function diffMode(source: Source | undefined, entry: StalenessEntry | undefined, status: SkillStatus): DiffMode {
+  if (!source || !entry) return 'full';
+  if (!pinTrusted(source, entry)) return status === 'update_available' ? 'pending' : 'current';
+  if (status === 'up_to_date' && entry.upstreamSha && sameCommit(source.sha, entry.upstreamSha)) return 'current';
+  return 'full';
+}
+
 export function buildSkillsV2(opts: {
   catalog: Catalog;
   descriptions: Map<string, string>;
@@ -116,11 +151,13 @@ export function buildSkillsV2(opts: {
     const source = asSource(opts.sources[entry.folder]);
     const stale = opts.report?.skills[entry.folder];
     const status = statusFor(source, stale);
+    const trusted = source && stale ? pinTrusted(source, stale) : false;
+    const mode = diffMode(source, stale, status);
     counts[status]++;
     counts.total++;
-    const pinnedAt = stale?.pinnedAt;
+    const pinnedAt = trusted ? stale?.pinnedAt : undefined;
     const behindFrom = (typeof pinnedAt === 'string' && pinnedAt) ? pinnedAt : source?.importedAt;
-    const days = (status === 'update_available' || status === 'source_gone') && behindFrom ? daysBehind(behindFrom, now) : null;
+    const days = trusted && (status === 'update_available' || status === 'source_gone') && behindFrom ? daysBehind(behindFrom, now) : null;
     const loads30d = opts.usage.skills[entry.name]?.loads ?? 0;
     skills.push({
       id: entry.name,
@@ -131,9 +168,9 @@ export function buildSkillsV2(opts: {
       folder: entry.folder,
       status,
       daysBehind: days,
-      behind: typeof stale?.behind === 'number' ? stale.behind : null,
+      behind: trusted && typeof stale?.behind === 'number' ? stale.behind : null,
       source: source ? { ...source, ...(pinnedAt !== undefined ? { pinnedAt } : {}) } : null,
-      staleness: source ? stalenessView(stale) : null,
+      staleness: source ? stalenessView(stale, mode) : null,
       loads30d,
     });
   }

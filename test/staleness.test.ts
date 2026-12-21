@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { GitHub } from '../src/github.js';
-import { capSkillMdDiff, computeStaleness, createStalenessReader, whyCareSummary } from '../src/staleness.js';
+import { STALENESS_CACHE_MS, capSkillMdDiff, computeStaleness, createStalenessReader, whyCareSummary } from '../src/staleness.js';
 
 const old = 'a'.repeat(40), head = 'b'.repeat(40);
 const source = { repo: 'o/r', path: 'skill', ref: 'main', sha: old, importedAt: '2026-01-01' };
@@ -30,13 +30,24 @@ describe('staleness', () => {
     expect(result.skills.ref?.goneReason).toBe('branch_gone');
     expect(calls.filter(url => url.includes('/git/trees/'))).toHaveLength(2);
   });
-  it('caches reports and failures for ten minutes', async () => {
+  it('caches reports and failures for five minutes and refetches when pins change', async () => {
     let time = 0, calls = 0;
-    const fetcher: typeof fetch = async () => { calls++; return calls === 1 ? json({}, 404) : json({ content: Buffer.from(JSON.stringify({ generatedAt: 'today', skills: {} })).toString('base64') }); };
+    const fetcher: typeof fetch = async () => {
+      calls++;
+      if (calls === 1) return json({}, 404);
+      const generatedAt = calls === 2 ? 'today' : 'after-pin';
+      return json({ content: Buffer.from(JSON.stringify({ generatedAt, skills: {} })).toString('base64') });
+    };
     const read = createStalenessReader(fetcher, 'o/r', undefined, () => time);
-    expect(await read()).toBeNull(); expect(await read()).toBeNull(); expect(calls).toBe(1);
-    time = 600_000;
-    expect(await read()).toMatchObject({ generatedAt: 'today' }); expect(calls).toBe(2);
+    const pin = { alpha: 'a'.repeat(40) };
+    expect(await read(pin)).toBeNull(); expect(await read(pin)).toBeNull(); expect(calls).toBe(1);
+    time = STALENESS_CACHE_MS - 1;
+    expect(await read(pin)).toBeNull(); expect(calls).toBe(1);
+    time = 60_000;
+    expect(await read({ alpha: 'b'.repeat(40) })).toMatchObject({ generatedAt: 'today' }); expect(calls).toBe(2);
+    time = 60_000 + STALENESS_CACHE_MS;
+    expect(await read({ alpha: 'b'.repeat(40) })).toMatchObject({ generatedAt: 'after-pin' }); expect(calls).toBe(3);
+    expect(STALENESS_CACHE_MS).toBe(5 * 60_000);
   });
   it('reads old and new staleness.json payloads', async () => {
     const reports = [
@@ -259,6 +270,11 @@ describe('reattach candidate reuse across staleness runs', () => {
     expect(workflow).toContain('prev-staleness.json');
     expect(workflow).toContain('ref=status');
     expect(workflow).toContain("cron: '30 5 * * *'");
+    expect(workflow).toContain('workflow_dispatch');
+    expect(workflow).toContain('group: skill-staleness');
+    expect(workflow).toContain('skill-sources.json');
+    expect(workflow).toContain("branches:");
+    expect(workflow).toMatch(/push:[\s\S]*skills\/\*\*/);
     const script = readFileSync('scripts/staleness.ts', 'utf8');
     expect(script).toContain('prev-staleness.json');
     expect(script).toContain('localSkillsDir');

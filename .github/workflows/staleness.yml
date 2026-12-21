@@ -1,5 +1,11 @@
 name: Skill staleness
 on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'skills/**'
+      - skill-sources.json
   schedule:
     - cron: '30 5 * * *'
   workflow_dispatch:

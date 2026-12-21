@@ -11,7 +11,7 @@ import { checkUpdates, detachPr, editPr, getSource, idFrom, reattachPr, removePr
 import { lookupReattachCandidates } from './reattach.js';
 import { buildSkillsV2 } from './skillsV2.js';
 import { MAX_UPLOAD_BODY, previewUpload, uploadPr } from './upload.js';
-import type { StalenessReport } from './staleness.js';
+import { sourcePins, type StalenessReport } from './staleness.js';
 import { scanForUi } from './scanStatus.js';
 import { prefetchSkillDescriptions } from './skillDescriptions.js';
 import { HttpError, clampLimit, searchSkillsSh } from './skillssh.js';
@@ -76,7 +76,7 @@ const requireSameSite = (req: IncomingMessage): void => {
  * Add-skills API. Reads (search, preview, status) rely on Cloudflare Access in front of the host.
  * The write endpoint additionally requires the Access identity header or the Bearer key.
  */
-export async function handleApi(req: IncomingMessage, res: ServerResponse, path: string, cfg: Config, library: Library, doFetch: typeof fetch, readStaleness: () => Promise<StalenessReport | null>, usage: UsageTracker): Promise<void> {
+export async function handleApi(req: IncomingMessage, res: ServerResponse, path: string, cfg: Config, library: Library, doFetch: typeof fetch, readStaleness: (pins?: Record<string, string>) => Promise<StalenessReport | null>, usage: UsageTracker): Promise<void> {
   const send = (status: number, data: unknown): void => {
     res.writeHead(status, { 'content-type': JSON_TYPE, 'x-content-type-options': 'nosniff', 'cache-control': 'no-store' }).end(JSON.stringify(data));
   };
@@ -92,9 +92,9 @@ export async function handleApi(req: IncomingMessage, res: ServerResponse, path:
       return send(200, { query: url.searchParams.get('q') ?? '', count: skills.length, skills });
     }
     if (path === '/api/staleness' && req.method === 'GET') {
-      const report = await readStaleness();
-      if (!report) return send(200, { generatedAt: null, skills: {}, message: 'Staleness data is unavailable.' });
       const sources = diskSources(cfg.catalogFile);
+      const report = await readStaleness(sourcePins(sources));
+      if (!report) return send(200, { generatedAt: null, skills: {}, message: 'Staleness data is unavailable.' });
       const skills: StalenessReport['skills'] = {};
       let incomplete = false;
       for (const entry of library.catalog.served) {
@@ -116,11 +116,12 @@ export async function handleApi(req: IncomingMessage, res: ServerResponse, path:
     if (path === '/api/v2/skills' && req.method === 'GET') {
       const listed = await library.listSkills();
       const descriptions = new Map(listed.map((item) => [item.id, item.description]));
+      const sources = diskSources(cfg.catalogFile);
       return send(200, buildSkillsV2({
         catalog: library.catalog,
         descriptions,
-        sources: diskSources(cfg.catalogFile),
-        report: await readStaleness(),
+        sources,
+        report: await readStaleness(sourcePins(sources)),
         usage: usage.report(30),
       }));
     }
@@ -158,7 +159,7 @@ export async function handleApi(req: IncomingMessage, res: ServerResponse, path:
         localMd,
         gh,
         doFetch,
-        report: await readStaleness(),
+        report: await readStaleness(sourcePins(sources)),
       }));
     }
     if (path.startsWith('/api/upload/') && req.method === 'POST') {

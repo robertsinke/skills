@@ -54,6 +54,8 @@ export interface ComputeStalenessOptions {
 }
 
 const CANDIDATE_TTL_MS = 7 * 24 * 60 * 60 * 1000;
+/** How long a fetched staleness.json stays in memory. Was 10 minutes. */
+export const STALENESS_CACHE_MS = 5 * 60_000;
 export interface StalenessReport { generatedAt: string; skills: Record<string, StalenessEntry> }
 
 const DIFF_CHAR_CAP = 12_000;
@@ -405,13 +407,33 @@ function isStalenessReport(data: unknown): data is StalenessReport {
   return Object.values(report.skills).every((entry) => entry !== null && typeof entry === 'object' && !Array.isArray(entry));
 }
 
+/** Stable fingerprint of skill id to current pin. A change drops the in-memory report. */
+export function stalenessPinKey(pins: Record<string, string> | undefined): string {
+  if (!pins) return '';
+  return Object.keys(pins).sort().map((id) => `${id}\n${pins[id]}`).join('\n');
+}
+
+export function sourcePins(sources: Record<string, unknown> | undefined): Record<string, string> {
+  const pins: Record<string, string> = {};
+  if (!sources) return pins;
+  for (const [id, value] of Object.entries(sources)) {
+    if (!value || typeof value !== 'object' || Array.isArray(value)) continue;
+    const sha = (value as { sha?: unknown }).sha;
+    if (typeof sha === 'string' && sha) pins[id] = sha;
+  }
+  return pins;
+}
+
 /** Cache failures as well as successes to avoid repeated requests during an outage. */
 export function createStalenessReader(doFetch: typeof fetch, repo: string, token?: string, now = Date.now) {
   let cached: Promise<StalenessReport | null> | undefined;
   let expires = 0;
-  return (): Promise<StalenessReport | null> => {
-    if (cached && now() < expires) return cached;
-    expires = now() + 10 * 60_000;
+  let pinKey = '';
+  return (pins?: Record<string, string>): Promise<StalenessReport | null> => {
+    const nextKey = stalenessPinKey(pins);
+    if (cached && now() < expires && nextKey === pinKey) return cached;
+    pinKey = nextKey;
+    expires = now() + STALENESS_CACHE_MS;
     cached = (async () => {
       try {
         const gh = new GitHub(doFetch, token);

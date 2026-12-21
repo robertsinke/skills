@@ -5,6 +5,7 @@ export function stripCommitPrefix(subject) {
 }
 
 export function hasDiffStats(staleness) {
+  if (staleness?.diffPending) return false;
   const files = staleness?.filesChanged;
   const additions = staleness?.additions;
   const deletions = staleness?.deletions;

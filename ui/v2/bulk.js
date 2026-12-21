@@ -10,6 +10,45 @@ export function bulkUpdatePrBody(ids) {
   return { ids: Array.isArray(ids) ? ids.filter((id) => typeof id === 'string' && id) : [] };
 }
 
+/** True when the current pin and the upstream sha are the same commit, including a 7-character label. */
+export function pinsMatch(from, to) {
+  if (typeof from !== 'string' || typeof to !== 'string') return false;
+  const left = from.trim().toLowerCase();
+  const right = to.trim().toLowerCase();
+  if (!left || !right) return false;
+  if (left === right) return true;
+  const n = Math.min(left.length, right.length);
+  return n >= 7 && left.slice(0, n) === right.slice(0, n);
+}
+
+function withoutStaleDiff(staleness) {
+  if (!staleness || typeof staleness !== 'object') return staleness;
+  const next = { ...staleness };
+  delete next.summary;
+  delete next.filesChanged;
+  delete next.additions;
+  delete next.deletions;
+  delete next.commits;
+  delete next.skillMdDiff;
+  delete next.diffTruncated;
+  return next;
+}
+
+/** Drop a same-sha "update" and hide diff stats that belong to an older pin. */
+export function guardSkill(skill) {
+  if (!skill || typeof skill !== 'object') return skill;
+  const same = skill.status === 'update_available' && pinsMatch(skill.source?.sha, skill.staleness?.upstreamSha);
+  if (!same && !skill.staleness?.diffPending) return skill;
+  const staleness = skill.staleness ? withoutStaleDiff(skill.staleness) : skill.staleness;
+  if (!same) return { ...skill, staleness };
+  return { ...skill, status: 'up_to_date', daysBehind: null, behind: null, staleness };
+}
+
+/** Skills that can go into Update all or a bulk update pull request. */
+export function actionableUpdates(skills) {
+  return (Array.isArray(skills) ? skills : []).map(guardSkill).filter((skill) => skill.status === 'update_available');
+}
+
 export function skillPinLabel(skill) {
   const from = skill?.source?.sha ? String(skill.source.sha).slice(0, 7) : 'unknown';
   const to = skill?.staleness?.upstreamSha ? String(skill.staleness.upstreamSha).slice(0, 7) : 'latest';

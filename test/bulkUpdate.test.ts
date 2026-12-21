@@ -315,6 +315,45 @@ describe('POST /api/github/updates/bulk/pr', () => {
 describe('bulk update client', () => {
   const bulkHref = new URL('../ui/v2/bulk.js', import.meta.url).href;
 
+  it('excludes a same-sha row from bulk updates and drops stale diff stats', async () => {
+    const { actionableUpdates, guardSkill, pinsMatch, combinedDiffSummary } = await import(bulkHref) as {
+      actionableUpdates: (skills: unknown[]) => { id: string; status: string; staleness?: { additions?: number; diffPending?: boolean } }[];
+      guardSkill: (skill: unknown) => { status: string; staleness?: { additions?: number; upstreamSha?: string; diffPending?: boolean } };
+      pinsMatch: (from: string, to: string) => boolean;
+      combinedDiffSummary: (skills: unknown[]) => { count: number; additions: number; rows: { pin: string; delta: string }[] };
+    };
+    const current = `${'033b13e'}${'3'.repeat(33)}`;
+    expect(pinsMatch(current, current)).toBe(true);
+    expect(pinsMatch('033b13e', current)).toBe(true);
+    expect(pinsMatch(current, 'e'.repeat(40))).toBe(false);
+    const same = {
+      id: 'ce-code-review',
+      folder: 'ce-code-review',
+      status: 'update_available',
+      source: { sha: current },
+      staleness: { upstreamSha: current, filesChanged: 2, additions: 9, deletions: 9, summary: 'old' },
+    };
+    const behind = {
+      id: 'ce-plan',
+      folder: 'ce-plan',
+      status: 'update_available',
+      source: { sha: 'f'.repeat(40) },
+      staleness: { upstreamSha: 'e'.repeat(40), diffPending: true, filesChanged: 2, additions: 9, deletions: 9 },
+    };
+    expect(guardSkill(same)).toMatchObject({ status: 'up_to_date', daysBehind: null, staleness: { upstreamSha: current } });
+    expect(guardSkill(same).staleness?.additions).toBeUndefined();
+    const updates = actionableUpdates([same, behind]);
+    expect(updates.map((skill) => skill.id)).toEqual(['ce-plan']);
+    expect(updates[0]?.staleness?.additions).toBeUndefined();
+    expect(updates[0]?.staleness?.diffPending).toBe(true);
+    const summary = combinedDiffSummary(updates);
+    expect(summary.count).toBe(1);
+    expect(summary.additions).toBe(0);
+    expect(summary.rows[0]?.delta).toBe('');
+    expect(summary.rows[0]?.pin.startsWith('fffffff')).toBe(true);
+    expect(summary.rows[0]?.pin.endsWith('eeeeeee')).toBe(true);
+  });
+
   it('uses the same job id as the server', async () => {
     const { bulkJobId: clientJobId } = await import(bulkHref) as { bulkJobId: (ids: string[]) => Promise<string> };
     expect(await clientJobId(['bulky', 'alpha', 'alpha'])).toBe(bulkJobId(['alpha', 'bulky']));
