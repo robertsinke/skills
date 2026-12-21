@@ -46,8 +46,10 @@ export function mountAddView(root) {
 
   function renderTabs() {
     for (const [key, tab] of Object.entries(tabButtons)) {
-      tab.classList.toggle('is-active', state.tab === key);
-      tab.setAttribute('aria-selected', String(state.tab === key));
+      const selected = state.tab === key;
+      tab.classList.toggle('is-active', selected);
+      tab.setAttribute('aria-selected', String(selected));
+      tab.tabIndex = selected ? 0 : -1;
     }
     githubPane.hidden = state.tab !== 'github';
     skillsshPane.hidden = state.tab !== 'skillssh';
@@ -383,14 +385,33 @@ export function mountAddView(root) {
   const head = make('div', '', 'add-head');
   head.append(make('h1', 'Add skills', 'add-title'), make('p', 'Import from GitHub, search skills.sh, or upload a local archive. Every addition opens a pull request; nothing publishes until merged.', 'add-sub'));
   const banner = make('div'); banner.id = 'write-note';
-  const tabs = make('div', '', 'sub-tabs'); tabs.setAttribute('role', 'tablist');
+  const tabs = make('div', '', 'sub-tabs'); tabs.setAttribute('role', 'tablist'); tabs.setAttribute('aria-label', 'Add skills source');
   tabButtons = {};
+  const tabOrder = ['github', 'skillssh', 'upload'];
   for (const [key, label] of [['github', 'From GitHub'], ['skillssh', 'skills.sh'], ['upload', 'Upload']]) {
-    const tab = make('button', label, 'panel-tab'); tab.type = 'button'; tab.setAttribute('role', 'tab');
+    const tab = make('button', label); tab.type = 'button'; tab.setAttribute('role', 'tab');
+    tab.id = `add-tab-${key}`;
+    tab.setAttribute('aria-controls', `add-panel-${key}`);
     tab.addEventListener('click', () => { state.tab = key; renderTabs(); });
+    tab.addEventListener('keydown', (event) => {
+      const index = tabOrder.indexOf(state.tab);
+      let next = index;
+      if (event.key === 'ArrowRight' || event.key === 'ArrowDown') next = (index + 1) % tabOrder.length;
+      else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') next = (index - 1 + tabOrder.length) % tabOrder.length;
+      else if (event.key === 'Home') next = 0;
+      else if (event.key === 'End') next = tabOrder.length - 1;
+      else return;
+      event.preventDefault();
+      state.tab = tabOrder[next];
+      renderTabs();
+      tabButtons[state.tab].focus();
+    });
     tabButtons[key] = tab; tabs.append(tab);
   }
   githubPane = make('div'); skillsshPane = make('div'); uploadPane = buildUpload();
+  githubPane.id = 'add-panel-github'; githubPane.setAttribute('role', 'tabpanel'); githubPane.setAttribute('aria-labelledby', 'add-tab-github');
+  skillsshPane.id = 'add-panel-skillssh'; skillsshPane.setAttribute('role', 'tabpanel'); skillsshPane.setAttribute('aria-labelledby', 'add-tab-skillssh');
+  uploadPane.id = 'add-panel-upload'; uploadPane.setAttribute('role', 'tabpanel'); uploadPane.setAttribute('aria-labelledby', 'add-tab-upload');
   const form = make('form', '', 'input-bar');
   githubInput = document.createElement('input'); githubInput.className = 'text-input'; githubInput.type = 'text'; githubInput.placeholder = 'owner/repo or https://github.com/owner/repo/tree/main/skills'; githubInput.autocomplete = 'off'; githubInput.spellcheck = false; githubInput.setAttribute('aria-label', 'GitHub repository or folder URL');
   const go = make('button', 'Fetch and preview', 'btn btn-primary'); go.type = 'submit';

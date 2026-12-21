@@ -145,12 +145,22 @@ const v2Assets: Record<string, { file: string; type: string }> = {
   '/v2/app.js': { file: 'v2/app.js', type: 'text/javascript; charset=utf-8' },
   '/v2/add.js': { file: 'v2/add.js', type: 'text/javascript; charset=utf-8' },
   '/v2/markdown.js': { file: 'v2/markdown.js', type: 'text/javascript; charset=utf-8' },
+  '/v2/whycare.js': { file: 'v2/whycare.js', type: 'text/javascript; charset=utf-8' },
   '/v2/app.css': { file: 'v2/app.css', type: 'text/css; charset=utf-8' },
   '/v2/inhouse-emblem.svg': { file: 'v2/inhouse-emblem.svg', type: 'image/svg+xml; charset=utf-8' },
 };
-const V2_CSP = "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'";
+const V2_CSP = "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'";
 const v2Headers = { 'content-security-policy': V2_CSP };
 const notFound = { status: 404, type: 'text/plain; charset=utf-8', body: 'Not Found' };
+const V2_FONTS = new Set([
+  'InstrumentSerif-Regular.woff2',
+  'InstrumentSerif-Italic.woff2',
+  'Geist-Regular.woff2',
+  'Geist-Medium.woff2',
+  'Geist-SemiBold.woff2',
+  'GeistMono-Regular.woff2',
+  'GeistMono-Medium.woff2',
+]);
 
 function v2VendorAsset(path: string): { file: string; type: string } | undefined {
   const match = /^\/v2\/vendor\/([A-Za-z0-9._-]+\.(?:js|mjs))$/.exec(path);
@@ -158,13 +168,28 @@ function v2VendorAsset(path: string): { file: string; type: string } | undefined
   return { file: `v2/vendor/${match[1]}`, type: 'text/javascript; charset=utf-8' };
 }
 
+function v2FontFile(path: string): string | undefined {
+  const match = /^\/v2\/fonts\/([A-Za-z0-9._-]+\.woff2)$/.exec(path);
+  if (!match || !V2_FONTS.has(match[1]!)) return undefined;
+  return match[1];
+}
+
 async function hashUiFile(rel: string): Promise<string> {
   const content = await readFile(fileURLToPath(new URL(`../ui/${rel}`, import.meta.url)));
   return createHash('sha256').update(content).digest('hex').slice(0, 12);
 }
 
-async function serveUi(method: string | undefined, path: string, library: Library): Promise<{ status: number; type: string; body: string; headers?: Record<string, string> }> {
+async function serveUi(method: string | undefined, path: string, library: Library): Promise<{ status: number; type: string; body: string | Buffer; headers?: Record<string, string> }> {
   if (method !== 'GET') return notFound;
+  const font = v2FontFile(path);
+  if (font) {
+    try {
+      const body = await readFile(fileURLToPath(new URL(`../ui/fonts/${font}`, import.meta.url)));
+      return { status: 200, type: 'font/woff2', body, headers: v2Headers };
+    } catch {
+      return notFound;
+    }
+  }
   const v2 = Object.hasOwn(v2Assets, path) ? v2Assets[path] : v2VendorAsset(path);
   if (v2) {
     let body = await readFile(fileURLToPath(new URL(`../ui/${v2.file}`, import.meta.url)), 'utf8');

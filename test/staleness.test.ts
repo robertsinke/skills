@@ -76,12 +76,14 @@ describe('staleness', () => {
     expect(entry.commits![0]!.subject).toHaveLength(140);
     expect(entry.commits![0]!.author).toHaveLength(60);
     expect(entry.commits!.map(c => c.subject)).toEqual(['S'.repeat(140), 'Second change']);
-    expect(entry.summary).toBe('2 commits touched 2 files (+6 / -1 lines): ' + `${'S'.repeat(140)}; Second change.`);
+    expect(entry.summary).toBe('2 upstream commits since your pin, 2 files (+6 / -1 lines): ' + `${'S'.repeat(140)}; Second change.`);
     expect(entry.summary).not.toMatch(/[—–]/);
   });
   it('caps diffs and builds a deterministic summary', () => {
     expect(capSkillMdDiff('a\nb')).toEqual({ text: 'a\nb', truncated: false });
     expect(capSkillMdDiff('x'.repeat(12_001)).truncated).toBe(true);
-    expect(whyCareSummary([{ sha: old, subject: 'One', author: 'Ada', date: 'd' }], 1, 3, 0)).toBe('1 commit touched 1 file (+3 / -0 lines): One.');
+    expect(whyCareSummary([{ sha: old, subject: 'One', author: 'Ada', date: 'd' }], 1, 3, 0)).toBe('1 upstream commit since your pin, 1 file (+3 / -0 lines): One.');
+    expect(whyCareSummary([{ sha: old, subject: 'fix(scratch): Keep pin', author: 'Ada', date: 'd' }, { sha: head, subject: 'feat: Add note (#2185)', author: 'Ada', date: 'd' }], 0, 0, 0)).toBe('2 upstream commits since your pin: Keep pin; Add note (#2185).');
+    expect(whyCareSummary([{ sha: old, subject: 'chore(deps)!: Bump', author: 'Ada', date: 'd' }], 0, 0, 0)).not.toMatch(/0 files|\+0 \/ -0/);
   });
 });

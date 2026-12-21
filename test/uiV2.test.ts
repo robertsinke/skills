@@ -1,14 +1,20 @@
 import { readFileSync } from 'node:fs';
+import { request } from 'node:http';
 import { resolve } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { JSDOM } from 'jsdom';
 import type { App } from '../src/app.js';
 import { raw, startFixtureApp } from './helpers.js';
 
-const CSP = "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'";
+const CSP = "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'";
 
 let app: App;
 let renderSkillMarkdown: (markdown: string, allowedFiles?: string[]) => string;
+let stripCommitPrefix: (subject: string) => string;
+let whyCareHeadline: (commits: Array<{ subject?: string }>) => string;
+let recentCommitSubjects: (commits: Array<{ subject?: string }>, limit?: number) => string[];
+let hasDiffStats: (staleness: { filesChanged?: number; additions?: number; deletions?: number } | null | undefined) => boolean;
+let whyCareSummaryText: (commits: Array<{ subject?: string }>, filesChanged?: number, additions?: number, deletions?: number) => string;
 
 beforeAll(async () => {
   const dom = new JSDOM('<!doctype html><html><body></body></html>');
@@ -26,8 +32,29 @@ beforeAll(async () => {
   });
   const markdownHref = new URL('../ui/v2/markdown.js', import.meta.url).href;
   ({ renderSkillMarkdown } = await import(markdownHref) as { renderSkillMarkdown: (markdown: string, allowedFiles?: string[]) => string });
+  const whyCareHref = new URL('../ui/v2/whycare.js', import.meta.url).href;
+  ({ stripCommitPrefix, whyCareHeadline, recentCommitSubjects, hasDiffStats, whyCareSummaryText } = await import(whyCareHref) as {
+    stripCommitPrefix: (subject: string) => string;
+    whyCareHeadline: (commits: Array<{ subject?: string }>) => string;
+    recentCommitSubjects: (commits: Array<{ subject?: string }>, limit?: number) => string[];
+    hasDiffStats: (staleness: { filesChanged?: number; additions?: number; deletions?: number } | null | undefined) => boolean;
+    whyCareSummaryText: (commits: Array<{ subject?: string }>, filesChanged?: number, additions?: number, deletions?: number) => string;
+  });
   app = await startFixtureApp();
 });
+
+function rawPath(path: string): Promise<{ status: number; type: string | undefined; body: Buffer }> {
+  const url = new URL(app.url);
+  return new Promise((resolve, reject) => {
+    const req = request({ hostname: url.hostname, port: url.port, path, method: 'GET' }, (res) => {
+      const chunks: Buffer[] = [];
+      res.on('data', (chunk) => chunks.push(chunk as Buffer));
+      res.on('end', () => resolve({ status: res.statusCode ?? 0, type: res.headers['content-type'], body: Buffer.concat(chunks) }));
+    });
+    req.on('error', reject);
+    req.end();
+  });
+}
 afterAll(async () => { await app.close(); });
 
 describe('v2 UI serving', () => {
@@ -37,6 +64,7 @@ describe('v2 UI serving', () => {
       expect(page.status, path).toBe(200);
       expect(page.headers.get('content-type')).toContain('text/html');
       expect(page.headers.get('content-security-policy')).toBe(CSP);
+      expect(page.headers.get('content-security-policy')).toContain("font-src 'self'");
       expect(page.headers.get('content-security-policy')).not.toContain('unsafe-inline');
       expect(page.headers.get('cache-control')).toBe('no-store, no-cache, must-revalidate');
       expect(page.headers.get('cdn-cache-control')).toBe('no-store');
@@ -71,6 +99,7 @@ describe('v2 UI serving', () => {
       ['/v2/app.js', 'text/javascript'],
       ['/v2/add.js', 'text/javascript'],
       ['/v2/markdown.js', 'text/javascript'],
+      ['/v2/whycare.js', 'text/javascript'],
       ['/v2/inhouse-emblem.svg', 'image/svg+xml'],
       ['/v2/vendor/marked.esm.js', 'text/javascript'],
       ['/v2/vendor/purify.es.mjs', 'text/javascript'],
@@ -81,6 +110,23 @@ describe('v2 UI serving', () => {
       expect(result.headers.get('content-type'), path).toContain(type);
       expect(result.headers.get('content-security-policy'), path).toBe(CSP);
       expect(result.text.length, path).toBeGreaterThan(20);
+    }
+  });
+
+  it('serves whitelisted /v2 fonts and rejects traversal or unknown files', async () => {
+    const font = await rawPath('/v2/fonts/Geist-Regular.woff2');
+    expect(font.status).toBe(200);
+    expect(font.type).toContain('font/woff2');
+    expect(font.body.subarray(0, 4).toString()).toBe('wOF2');
+    const page = await raw(app, { method: 'GET', path: '/v2/fonts/InstrumentSerif-Regular.woff2', auth: false });
+    expect(page.status).toBe(200);
+    expect(page.headers.get('content-type')).toContain('font/woff2');
+    expect(page.headers.get('content-security-policy')).toBe(CSP);
+    expect(page.headers.get('x-content-type-options')).toBe('nosniff');
+    for (const path of ['/v2/fonts/../package.json', '/v2/fonts/%2e%2e/package.json', '/v2/fonts/Unknown.woff2', '/v2/fonts/OFL-Geist.txt']) {
+      const blocked = await rawPath(path);
+      expect(blocked.status, path).toBe(404);
+      expect(blocked.body.toString(), path).not.toContain('skills-mcp-ts');
     }
   });
 });
@@ -114,5 +160,28 @@ describe('renderSkillMarkdown XSS sanitizer', () => {
     expect(html).toMatch(/<a[^>]*href="https:\/\/example.com\/docs"[^>]*target="_blank"[^>]*rel="noopener noreferrer"/);
     expect(html).toContain('href="mailto:hi@example.com"');
     expect(html).not.toContain('name: demo');
+  });
+});
+
+describe('why-care summary helper', () => {
+  it('strips conventional-commit prefixes and builds the pin summary', () => {
+    expect(stripCommitPrefix('fix(scratch): Keep the pin')).toBe('Keep the pin');
+    expect(stripCommitPrefix('feat: Add note')).toBe('Add note');
+    expect(stripCommitPrefix('chore(deps)!: Bump marked (#2185)')).toBe('Bump marked (#2185)');
+    expect(stripCommitPrefix('Plain subject')).toBe('Plain subject');
+    const commits = [
+      { subject: 'fix(scratch): Keep the pin' },
+      { subject: 'feat: Add note' },
+      { subject: 'chore(deps)!: Bump marked (#2185)' },
+      { subject: 'docs: Later' },
+    ];
+    expect(whyCareHeadline(commits)).toBe('4 upstream commits since your pin');
+    expect(recentCommitSubjects(commits)).toEqual(['Keep the pin', 'Add note', 'Bump marked (#2185)']);
+    expect(hasDiffStats({ filesChanged: 0, additions: 0, deletions: 0 })).toBe(false);
+    expect(hasDiffStats({})).toBe(false);
+    expect(hasDiffStats({ filesChanged: 2, additions: 6, deletions: 1 })).toBe(true);
+    expect(whyCareSummaryText(commits, 0, 0, 0)).toBe('4 upstream commits since your pin: Keep the pin; Add note; Bump marked (#2185).');
+    expect(whyCareSummaryText(commits, 0, 0, 0)).not.toMatch(/0 files|\+0 \/ -0/);
+    expect(whyCareSummaryText([{ subject: 'One' }], 1, 3, 0)).toContain('1 file (+3 / -0 lines)');
   });
 });
