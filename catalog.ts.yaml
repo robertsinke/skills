@@ -22,7 +22,6 @@ skills:
   be-delusional: {category: engineering, tags: []}
   beautiful-shadows: {category: design, tags: [frontend]}
   brandkit: {category: design, tags: []}
-  caveman: {category: modes, tags: []}
   ce-agent-native-architecture: {category: engineering, tags: [pack:ce, agents]}
   ce-agent-native-audit: {category: engineering, tags: [pack:ce, agents, audit, user-invoked]}
   ce-brainstorm: {category: product, tags: [pack:ce]}
@@ -33,15 +32,12 @@ skills:
   ce-compound: {category: knowledge, tags: [pack:ce, learnings, engineering]}
   ce-compound-refresh: {category: knowledge, tags: [pack:ce, learnings, engineering]}
   ce-debug: {category: engineering, tags: [pack:ce, debugging]}
-  ce-demo-reel: {category: shipping, tags: [pack:ce, pr]}
   ce-doc-review: {category: product, tags: [pack:ce, review]}
-  ce-frontend-design: {category: design, tags: [pack:ce, engineering, frontend]}
   ce-ideate: {category: product, tags: [pack:ce]}
   ce-optimize: {category: engineering, tags: [pack:ce]}
   ce-plan: {category: product, tags: [pack:ce, planning]}
   ce-proof: {category: communication, tags: [pack:ce, human-review, requires:proof]}
   ce-resolve-pr-feedback: {category: shipping, tags: [pack:ce, pr, review]}
-  ce-sessions: {category: agents, tags: [pack:ce, memory]}
   ce-simplify-code: {category: engineering, tags: [pack:ce]}
   ce-strategy: {category: product, tags: [pack:ce]}
   ce-test-browser: {category: shipping, tags: [pack:ce, testing]}
@@ -144,7 +140,6 @@ skills:
   triage: {category: product, tags: [issues]}
   typesafe-ai: {category: engineering, tags: [ai, sdk]}
   ub-mode: {category: modes, tags: [engineering]}
-  ubiquitous-language: {category: product, tags: [domain-language, user-invoked]}
   unslop: {category: engineering, tags: []}
   visual-design-foundations: {category: design, tags: []}
   voice-inbox: {category: operations, tags: [pack:monologue]}
