@@ -20,13 +20,6 @@
     "sha": "beb16b0d0f4dae9a6f5cb04ea41e97b93a54ab8e",
     "importedAt": "2026-12-03T13:33:45.445Z"
   },
-  "caveman": {
-    "repo": "mattpocock/skills",
-    "path": "skills/productivity/caveman",
-    "ref": "main",
-    "sha": "694fa30311e02c2639942308513555e61ee84a6f",
-    "importedAt": "2026-08-05T12:54:41.694Z"
-  },
   "ce-agent-native-architecture": {
     "repo": "EveryInc/compound-engineering-plugin",
     "path": "plugins/compound-engineering/skills/ce-agent-native-architecture",

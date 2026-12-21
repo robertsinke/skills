@@ -22,7 +22,6 @@ skills:
   be-delusional: {category: engineering, tags: []}
   beautiful-shadows: {category: design, tags: [frontend]}
   brandkit: {category: design, tags: []}
-  caveman: {category: modes, tags: []}
   ce-agent-native-architecture: {category: engineering, tags: [pack:ce, agents]}
   ce-agent-native-audit: {category: engineering, tags: [pack:ce, agents, audit, user-invoked]}
   ce-brainstorm: {category: product, tags: [pack:ce]}
