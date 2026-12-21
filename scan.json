@@ -1,593 +1,593 @@
 {
   "version": 1,
-  "scannedAt": "2026-12-20T11:51:44.995Z",
+  "scannedAt": "2026-12-21T14:42:23.825Z",
   "tokenSource": "SKILLS_UPDATE_TOKEN",
   "prError": null,
   "skills": {
     "baoyu-article-illustrator": {
-      "lastCheckedAt": "2026-12-20T11:51:44.995Z",
+      "lastCheckedAt": "2026-12-21T14:42:23.825Z",
       "updateStatus": "up_to_date",
       "lastCheckError": null,
       "detail": null
     },
     "be-delusional": {
-      "lastCheckedAt": "2026-12-20T11:51:44.995Z",
+      "lastCheckedAt": "2026-12-21T14:42:23.825Z",
       "updateStatus": "up_to_date",
       "lastCheckError": null,
       "detail": "pin moved but upstream files are unchanged for be-delusional"
     },
     "brandkit": {
-      "lastCheckedAt": "2026-12-20T11:51:44.995Z",
+      "lastCheckedAt": "2026-12-21T14:42:23.825Z",
       "updateStatus": "up_to_date",
       "lastCheckError": null,
       "detail": null
     },
     "caveman": {
-      "lastCheckedAt": "2026-12-20T11:51:44.995Z",
+      "lastCheckedAt": "2026-12-21T14:42:23.825Z",
       "updateStatus": "source_gone",
       "lastCheckError": "caveman: upstream path missing (skills/productivity/caveman at 6634aff)",
       "detail": null
     },
     "ce-agent-native-architecture": {
-      "lastCheckedAt": "2026-12-20T11:51:44.995Z",
+      "lastCheckedAt": "2026-12-21T14:42:23.825Z",
       "updateStatus": "source_gone",
-      "lastCheckError": "ce-agent-native-architecture: upstream path missing (plugins/compound-engineering/skills/ce-agent-native-architecture at 2797c4f)",
+      "lastCheckError": "ce-agent-native-architecture: upstream path missing (plugins/compound-engineering/skills/ce-agent-native-architecture at 0f34f50)",
       "detail": null
     },
     "ce-agent-native-audit": {
-      "lastCheckedAt": "2026-12-20T11:51:44.995Z",
+      "lastCheckedAt": "2026-12-21T14:42:23.825Z",
       "updateStatus": "source_gone",
-      "lastCheckError": "ce-agent-native-audit: upstream path missing (plugins/compound-engineering/skills/ce-agent-native-audit at 2797c4f)",
+      "lastCheckError": "ce-agent-native-audit: upstream path missing (plugins/compound-engineering/skills/ce-agent-native-audit at 0f34f50)",
       "detail": null
     },
     "ce-brainstorm": {
-      "lastCheckedAt": "2026-12-20T11:51:44.995Z",
+      "lastCheckedAt": "2026-12-21T14:42:23.825Z",
       "updateStatus": "source_gone",
-      "lastCheckError": "ce-brainstorm: upstream path missing (plugins/compound-engineering/skills/ce-brainstorm at 2797c4f)",
+      "lastCheckError": "ce-brainstorm: upstream path missing (plugins/compound-engineering/skills/ce-brainstorm at 0f34f50)",
       "detail": null
     },
     "ce-clean-gone-branches": {
-      "lastCheckedAt": "2026-12-20T11:51:44.995Z",
+      "lastCheckedAt": "2026-12-21T14:42:23.825Z",
       "updateStatus": "source_gone",
-      "lastCheckError": "ce-clean-gone-branches: upstream path missing (plugins/compound-engineering/skills/ce-clean-gone-branches at 2797c4f)",
+      "lastCheckError": "ce-clean-gone-branches: upstream path missing (plugins/compound-engineering/skills/ce-clean-gone-branches at 0f34f50)",
       "detail": null
     },
     "ce-code-review": {
-      "lastCheckedAt": "2026-12-20T11:51:44.995Z",
+      "lastCheckedAt": "2026-12-21T14:42:23.825Z",
       "updateStatus": "source_gone",
-      "lastCheckError": "ce-agent-native-architecture: upstream path missing (plugins/compound-engineering/skills/ce-agent-native-architecture at 2797c4f); ce-agent-native-audit: upstream path missing (plugins/compound-engineering/skills/ce-agent-native-audit at 2797c4f); ce-brainstorm: upstream path missing (plugins/compound-engineering/skills/ce-brainstorm at 2797c4f); ce-clean-gone-branches: upstream path missing (plugins/compound-engineering/skills/ce-clean-gone-branches at 2797c4f); ce-commit: upstream path missing (plugins/compound-engineering/skills/ce-commit at 2797c4f); ce-commit-push-pr: upstream path missing (plugins/compound-engineering/skills/ce-commit-push-pr at 2797c4f); ce-compound: upstream path missing (plugins/compound-engineering/skills/ce-compound at 2797c4f); ce-compound-refresh: upstream path missing (plugins/compound-engineering/skills/ce-compound-refresh at 2797c4f); ce-debug: upstream path missing (plugins/compound-engineering/skills/ce-debug at 2797c4f); ce-demo-reel: upstream path missing (plugins/compound-engineering/skills/ce-demo-reel at 2797c4f); ce-doc-review: upstream path missing (plugins/compound-engineering/skills/ce-doc-review at 2797c4f); ce-frontend-design: upstream path missing (plugins/compound-engineering/skills/ce-frontend-design at 2797c4f); ce-ideate: upstream path missing (plugins/compound-engineering/skills/ce-ideate at 2797c4f); ce-optimize: upstream path missing (plugins/compound-engineering/skills/ce-optimize at 2797c4f); ce-resolve-pr-feedback: upstream path missing (plugins/compound-engineering/skills/ce-resolve-pr-feedback at 2797c4f); ce-sessions: upstream path missing (plugins/compound-engineering/skills/ce-sessions at 2797c4f); ce-simplify-code: upstream path missing (plugins/compound-engineering/skills/ce-simplify-code at 2797c4f); ce-strategy: upstream path missing (plugins/compound-engineering/skills/ce-strategy at 2797c4f); ce-test-browser: upstream path missing (plugins/compound-engineering/skills/ce-test-browser at 2797c4f); ce-worktree: upstream path missing (plugins/compound-engineering/skills/ce-worktree at 2797c4f); lfg: upstream path missing (plugins/compound-engineering/skills/lfg at 2797c4f)",
+      "lastCheckError": "ce-agent-native-architecture: upstream path missing (plugins/compound-engineering/skills/ce-agent-native-architecture at 0f34f50); ce-agent-native-audit: upstream path missing (plugins/compound-engineering/skills/ce-agent-native-audit at 0f34f50); ce-brainstorm: upstream path missing (plugins/compound-engineering/skills/ce-brainstorm at 0f34f50); ce-clean-gone-branches: upstream path missing (plugins/compound-engineering/skills/ce-clean-gone-branches at 0f34f50); ce-commit: upstream path missing (plugins/compound-engineering/skills/ce-commit at 0f34f50); ce-commit-push-pr: upstream path missing (plugins/compound-engineering/skills/ce-commit-push-pr at 0f34f50); ce-compound: upstream path missing (plugins/compound-engineering/skills/ce-compound at 0f34f50); ce-compound-refresh: upstream path missing (plugins/compound-engineering/skills/ce-compound-refresh at 0f34f50); ce-debug: upstream path missing (plugins/compound-engineering/skills/ce-debug at 0f34f50); ce-demo-reel: upstream path missing (plugins/compound-engineering/skills/ce-demo-reel at 0f34f50); ce-doc-review: upstream path missing (plugins/compound-engineering/skills/ce-doc-review at 0f34f50); ce-frontend-design: upstream path missing (plugins/compound-engineering/skills/ce-frontend-design at 0f34f50); ce-ideate: upstream path missing (plugins/compound-engineering/skills/ce-ideate at 0f34f50); ce-optimize: upstream path missing (plugins/compound-engineering/skills/ce-optimize at 0f34f50); ce-resolve-pr-feedback: upstream path missing (plugins/compound-engineering/skills/ce-resolve-pr-feedback at 0f34f50); ce-sessions: upstream path missing (plugins/compound-engineering/skills/ce-sessions at 0f34f50); ce-simplify-code: upstream path missing (plugins/compound-engineering/skills/ce-simplify-code at 0f34f50); ce-strategy: upstream path missing (plugins/compound-engineering/skills/ce-strategy at 0f34f50); ce-test-browser: upstream path missing (plugins/compound-engineering/skills/ce-test-browser at 0f34f50); ce-worktree: upstream path missing (plugins/compound-engineering/skills/ce-worktree at 0f34f50); lfg: upstream path missing (plugins/compound-engineering/skills/lfg at 0f34f50)",
       "detail": null
     },
     "ce-commit": {
-      "lastCheckedAt": "2026-12-20T11:51:44.995Z",
+      "lastCheckedAt": "2026-12-21T14:42:23.825Z",
       "updateStatus": "source_gone",
-      "lastCheckError": "ce-commit: upstream path missing (plugins/compound-engineering/skills/ce-commit at 2797c4f)",
+      "lastCheckError": "ce-commit: upstream path missing (plugins/compound-engineering/skills/ce-commit at 0f34f50)",
       "detail": null
     },
     "ce-commit-push-pr": {
-      "lastCheckedAt": "2026-12-20T11:51:44.995Z",
+      "lastCheckedAt": "2026-12-21T14:42:23.825Z",
       "updateStatus": "source_gone",
-      "lastCheckError": "ce-commit-push-pr: upstream path missing (plugins/compound-engineering/skills/ce-commit-push-pr at 2797c4f)",
+      "lastCheckError": "ce-commit-push-pr: upstream path missing (plugins/compound-engineering/skills/ce-commit-push-pr at 0f34f50)",
       "detail": null
     },
     "ce-compound": {
-      "lastCheckedAt": "2026-12-20T11:51:44.995Z",
+      "lastCheckedAt": "2026-12-21T14:42:23.825Z",
       "updateStatus": "source_gone",
-      "lastCheckError": "ce-compound: upstream path missing (plugins/compound-engineering/skills/ce-compound at 2797c4f)",
+      "lastCheckError": "ce-compound: upstream path missing (plugins/compound-engineering/skills/ce-compound at 0f34f50)",
       "detail": null
     },
     "ce-compound-refresh": {
-      "lastCheckedAt": "2026-12-20T11:51:44.995Z",
+      "lastCheckedAt": "2026-12-21T14:42:23.825Z",
       "updateStatus": "source_gone",
-      "lastCheckError": "ce-compound-refresh: upstream path missing (plugins/compound-engineering/skills/ce-compound-refresh at 2797c4f)",
+      "lastCheckError": "ce-compound-refresh: upstream path missing (plugins/compound-engineering/skills/ce-compound-refresh at 0f34f50)",
       "detail": null
     },
     "ce-debug": {
-      "lastCheckedAt": "2026-12-20T11:51:44.995Z",
+      "lastCheckedAt": "2026-12-21T14:42:23.825Z",
       "updateStatus": "source_gone",
-      "lastCheckError": "ce-debug: upstream path missing (plugins/compound-engineering/skills/ce-debug at 2797c4f)",
+      "lastCheckError": "ce-debug: upstream path missing (plugins/compound-engineering/skills/ce-debug at 0f34f50)",
       "detail": null
     },
     "ce-demo-reel": {
-      "lastCheckedAt": "2026-12-20T11:51:44.995Z",
+      "lastCheckedAt": "2026-12-21T14:42:23.825Z",
       "updateStatus": "source_gone",
-      "lastCheckError": "ce-demo-reel: upstream path missing (plugins/compound-engineering/skills/ce-demo-reel at 2797c4f)",
+      "lastCheckError": "ce-demo-reel: upstream path missing (plugins/compound-engineering/skills/ce-demo-reel at 0f34f50)",
       "detail": null
     },
     "ce-doc-review": {
-      "lastCheckedAt": "2026-12-20T11:51:44.995Z",
+      "lastCheckedAt": "2026-12-21T14:42:23.825Z",
       "updateStatus": "source_gone",
-      "lastCheckError": "ce-doc-review: upstream path missing (plugins/compound-engineering/skills/ce-doc-review at 2797c4f)",
+      "lastCheckError": "ce-doc-review: upstream path missing (plugins/compound-engineering/skills/ce-doc-review at 0f34f50)",
       "detail": null
     },
     "ce-frontend-design": {
-      "lastCheckedAt": "2026-12-20T11:51:44.995Z",
+      "lastCheckedAt": "2026-12-21T14:42:23.825Z",
       "updateStatus": "source_gone",
-      "lastCheckError": "ce-frontend-design: upstream path missing (plugins/compound-engineering/skills/ce-frontend-design at 2797c4f)",
+      "lastCheckError": "ce-frontend-design: upstream path missing (plugins/compound-engineering/skills/ce-frontend-design at 0f34f50)",
       "detail": null
     },
     "ce-ideate": {
-      "lastCheckedAt": "2026-12-20T11:51:44.995Z",
+      "lastCheckedAt": "2026-12-21T14:42:23.825Z",
       "updateStatus": "source_gone",
-      "lastCheckError": "ce-ideate: upstream path missing (plugins/compound-engineering/skills/ce-ideate at 2797c4f)",
+      "lastCheckError": "ce-ideate: upstream path missing (plugins/compound-engineering/skills/ce-ideate at 0f34f50)",
       "detail": null
     },
     "ce-optimize": {
-      "lastCheckedAt": "2026-12-20T11:51:44.995Z",
+      "lastCheckedAt": "2026-12-21T14:42:23.825Z",
       "updateStatus": "source_gone",
-      "lastCheckError": "ce-optimize: upstream path missing (plugins/compound-engineering/skills/ce-optimize at 2797c4f)",
+      "lastCheckError": "ce-optimize: upstream path missing (plugins/compound-engineering/skills/ce-optimize at 0f34f50)",
       "detail": null
     },
     "ce-plan": {
-      "lastCheckedAt": "2026-12-20T11:51:44.995Z",
+      "lastCheckedAt": "2026-12-21T14:42:23.825Z",
       "updateStatus": "source_gone",
-      "lastCheckError": "ce-agent-native-architecture: upstream path missing (plugins/compound-engineering/skills/ce-agent-native-architecture at 2797c4f); ce-agent-native-audit: upstream path missing (plugins/compound-engineering/skills/ce-agent-native-audit at 2797c4f); ce-brainstorm: upstream path missing (plugins/compound-engineering/skills/ce-brainstorm at 2797c4f); ce-clean-gone-branches: upstream path missing (plugins/compound-engineering/skills/ce-clean-gone-branches at 2797c4f); ce-commit: upstream path missing (plugins/compound-engineering/skills/ce-commit at 2797c4f); ce-commit-push-pr: upstream path missing (plugins/compound-engineering/skills/ce-commit-push-pr at 2797c4f); ce-compound: upstream path missing (plugins/compound-engineering/skills/ce-compound at 2797c4f); ce-compound-refresh: upstream path missing (plugins/compound-engineering/skills/ce-compound-refresh at 2797c4f); ce-debug: upstream path missing (plugins/compound-engineering/skills/ce-debug at 2797c4f); ce-demo-reel: upstream path missing (plugins/compound-engineering/skills/ce-demo-reel at 2797c4f); ce-doc-review: upstream path missing (plugins/compound-engineering/skills/ce-doc-review at 2797c4f); ce-frontend-design: upstream path missing (plugins/compound-engineering/skills/ce-frontend-design at 2797c4f); ce-ideate: upstream path missing (plugins/compound-engineering/skills/ce-ideate at 2797c4f); ce-optimize: upstream path missing (plugins/compound-engineering/skills/ce-optimize at 2797c4f); ce-resolve-pr-feedback: upstream path missing (plugins/compound-engineering/skills/ce-resolve-pr-feedback at 2797c4f); ce-sessions: upstream path missing (plugins/compound-engineering/skills/ce-sessions at 2797c4f); ce-simplify-code: upstream path missing (plugins/compound-engineering/skills/ce-simplify-code at 2797c4f); ce-strategy: upstream path missing (plugins/compound-engineering/skills/ce-strategy at 2797c4f); ce-test-browser: upstream path missing (plugins/compound-engineering/skills/ce-test-browser at 2797c4f); ce-worktree: upstream path missing (plugins/compound-engineering/skills/ce-worktree at 2797c4f); lfg: upstream path missing (plugins/compound-engineering/skills/lfg at 2797c4f)",
+      "lastCheckError": "ce-agent-native-architecture: upstream path missing (plugins/compound-engineering/skills/ce-agent-native-architecture at 0f34f50); ce-agent-native-audit: upstream path missing (plugins/compound-engineering/skills/ce-agent-native-audit at 0f34f50); ce-brainstorm: upstream path missing (plugins/compound-engineering/skills/ce-brainstorm at 0f34f50); ce-clean-gone-branches: upstream path missing (plugins/compound-engineering/skills/ce-clean-gone-branches at 0f34f50); ce-commit: upstream path missing (plugins/compound-engineering/skills/ce-commit at 0f34f50); ce-commit-push-pr: upstream path missing (plugins/compound-engineering/skills/ce-commit-push-pr at 0f34f50); ce-compound: upstream path missing (plugins/compound-engineering/skills/ce-compound at 0f34f50); ce-compound-refresh: upstream path missing (plugins/compound-engineering/skills/ce-compound-refresh at 0f34f50); ce-debug: upstream path missing (plugins/compound-engineering/skills/ce-debug at 0f34f50); ce-demo-reel: upstream path missing (plugins/compound-engineering/skills/ce-demo-reel at 0f34f50); ce-doc-review: upstream path missing (plugins/compound-engineering/skills/ce-doc-review at 0f34f50); ce-frontend-design: upstream path missing (plugins/compound-engineering/skills/ce-frontend-design at 0f34f50); ce-ideate: upstream path missing (plugins/compound-engineering/skills/ce-ideate at 0f34f50); ce-optimize: upstream path missing (plugins/compound-engineering/skills/ce-optimize at 0f34f50); ce-resolve-pr-feedback: upstream path missing (plugins/compound-engineering/skills/ce-resolve-pr-feedback at 0f34f50); ce-sessions: upstream path missing (plugins/compound-engineering/skills/ce-sessions at 0f34f50); ce-simplify-code: upstream path missing (plugins/compound-engineering/skills/ce-simplify-code at 0f34f50); ce-strategy: upstream path missing (plugins/compound-engineering/skills/ce-strategy at 0f34f50); ce-test-browser: upstream path missing (plugins/compound-engineering/skills/ce-test-browser at 0f34f50); ce-worktree: upstream path missing (plugins/compound-engineering/skills/ce-worktree at 0f34f50); lfg: upstream path missing (plugins/compound-engineering/skills/lfg at 0f34f50)",
       "detail": null
     },
     "ce-proof": {
-      "lastCheckedAt": "2026-12-20T11:51:44.995Z",
+      "lastCheckedAt": "2026-12-21T14:42:23.825Z",
       "updateStatus": "source_gone",
-      "lastCheckError": "ce-agent-native-architecture: upstream path missing (plugins/compound-engineering/skills/ce-agent-native-architecture at 2797c4f); ce-agent-native-audit: upstream path missing (plugins/compound-engineering/skills/ce-agent-native-audit at 2797c4f); ce-brainstorm: upstream path missing (plugins/compound-engineering/skills/ce-brainstorm at 2797c4f); ce-clean-gone-branches: upstream path missing (plugins/compound-engineering/skills/ce-clean-gone-branches at 2797c4f); ce-commit: upstream path missing (plugins/compound-engineering/skills/ce-commit at 2797c4f); ce-commit-push-pr: upstream path missing (plugins/compound-engineering/skills/ce-commit-push-pr at 2797c4f); ce-compound: upstream path missing (plugins/compound-engineering/skills/ce-compound at 2797c4f); ce-compound-refresh: upstream path missing (plugins/compound-engineering/skills/ce-compound-refresh at 2797c4f); ce-debug: upstream path missing (plugins/compound-engineering/skills/ce-debug at 2797c4f); ce-demo-reel: upstream path missing (plugins/compound-engineering/skills/ce-demo-reel at 2797c4f); ce-doc-review: upstream path missing (plugins/compound-engineering/skills/ce-doc-review at 2797c4f); ce-frontend-design: upstream path missing (plugins/compound-engineering/skills/ce-frontend-design at 2797c4f); ce-ideate: upstream path missing (plugins/compound-engineering/skills/ce-ideate at 2797c4f); ce-optimize: upstream path missing (plugins/compound-engineering/skills/ce-optimize at 2797c4f); ce-resolve-pr-feedback: upstream path missing (plugins/compound-engineering/skills/ce-resolve-pr-feedback at 2797c4f); ce-sessions: upstream path missing (plugins/compound-engineering/skills/ce-sessions at 2797c4f); ce-simplify-code: upstream path missing (plugins/compound-engineering/skills/ce-simplify-code at 2797c4f); ce-strategy: upstream path missing (plugins/compound-engineering/skills/ce-strategy at 2797c4f); ce-test-browser: upstream path missing (plugins/compound-engineering/skills/ce-test-browser at 2797c4f); ce-worktree: upstream path missing (plugins/compound-engineering/skills/ce-worktree at 2797c4f); lfg: upstream path missing (plugins/compound-engineering/skills/lfg at 2797c4f)",
+      "lastCheckError": "ce-agent-native-architecture: upstream path missing (plugins/compound-engineering/skills/ce-agent-native-architecture at 0f34f50); ce-agent-native-audit: upstream path missing (plugins/compound-engineering/skills/ce-agent-native-audit at 0f34f50); ce-brainstorm: upstream path missing (plugins/compound-engineering/skills/ce-brainstorm at 0f34f50); ce-clean-gone-branches: upstream path missing (plugins/compound-engineering/skills/ce-clean-gone-branches at 0f34f50); ce-commit: upstream path missing (plugins/compound-engineering/skills/ce-commit at 0f34f50); ce-commit-push-pr: upstream path missing (plugins/compound-engineering/skills/ce-commit-push-pr at 0f34f50); ce-compound: upstream path missing (plugins/compound-engineering/skills/ce-compound at 0f34f50); ce-compound-refresh: upstream path missing (plugins/compound-engineering/skills/ce-compound-refresh at 0f34f50); ce-debug: upstream path missing (plugins/compound-engineering/skills/ce-debug at 0f34f50); ce-demo-reel: upstream path missing (plugins/compound-engineering/skills/ce-demo-reel at 0f34f50); ce-doc-review: upstream path missing (plugins/compound-engineering/skills/ce-doc-review at 0f34f50); ce-frontend-design: upstream path missing (plugins/compound-engineering/skills/ce-frontend-design at 0f34f50); ce-ideate: upstream path missing (plugins/compound-engineering/skills/ce-ideate at 0f34f50); ce-optimize: upstream path missing (plugins/compound-engineering/skills/ce-optimize at 0f34f50); ce-resolve-pr-feedback: upstream path missing (plugins/compound-engineering/skills/ce-resolve-pr-feedback at 0f34f50); ce-sessions: upstream path missing (plugins/compound-engineering/skills/ce-sessions at 0f34f50); ce-simplify-code: upstream path missing (plugins/compound-engineering/skills/ce-simplify-code at 0f34f50); ce-strategy: upstream path missing (plugins/compound-engineering/skills/ce-strategy at 0f34f50); ce-test-browser: upstream path missing (plugins/compound-engineering/skills/ce-test-browser at 0f34f50); ce-worktree: upstream path missing (plugins/compound-engineering/skills/ce-worktree at 0f34f50); lfg: upstream path missing (plugins/compound-engineering/skills/lfg at 0f34f50)",
       "detail": null
     },
     "ce-resolve-pr-feedback": {
-      "lastCheckedAt": "2026-12-20T11:51:44.995Z",
+      "lastCheckedAt": "2026-12-21T14:42:23.825Z",
       "updateStatus": "source_gone",
-      "lastCheckError": "ce-resolve-pr-feedback: upstream path missing (plugins/compound-engineering/skills/ce-resolve-pr-feedback at 2797c4f)",
+      "lastCheckError": "ce-resolve-pr-feedback: upstream path missing (plugins/compound-engineering/skills/ce-resolve-pr-feedback at 0f34f50)",
       "detail": null
     },
     "ce-sessions": {
-      "lastCheckedAt": "2026-12-20T11:51:44.995Z",
+      "lastCheckedAt": "2026-12-21T14:42:23.825Z",
       "updateStatus": "source_gone",
-      "lastCheckError": "ce-sessions: upstream path missing (plugins/compound-engineering/skills/ce-sessions at 2797c4f)",
+      "lastCheckError": "ce-sessions: upstream path missing (plugins/compound-engineering/skills/ce-sessions at 0f34f50)",
       "detail": null
     },
     "ce-simplify-code": {
-      "lastCheckedAt": "2026-12-20T11:51:44.995Z",
+      "lastCheckedAt": "2026-12-21T14:42:23.825Z",
       "updateStatus": "source_gone",
-      "lastCheckError": "ce-simplify-code: upstream path missing (plugins/compound-engineering/skills/ce-simplify-code at 2797c4f)",
+      "lastCheckError": "ce-simplify-code: upstream path missing (plugins/compound-engineering/skills/ce-simplify-code at 0f34f50)",
       "detail": null
     },
     "ce-strategy": {
-      "lastCheckedAt": "2026-12-20T11:51:44.995Z",
+      "lastCheckedAt": "2026-12-21T14:42:23.825Z",
       "updateStatus": "source_gone",
-      "lastCheckError": "ce-strategy: upstream path missing (plugins/compound-engineering/skills/ce-strategy at 2797c4f)",
+      "lastCheckError": "ce-strategy: upstream path missing (plugins/compound-engineering/skills/ce-strategy at 0f34f50)",
       "detail": null
     },
     "ce-test-browser": {
-      "lastCheckedAt": "2026-12-20T11:51:44.995Z",
+      "lastCheckedAt": "2026-12-21T14:42:23.825Z",
       "updateStatus": "source_gone",
-      "lastCheckError": "ce-test-browser: upstream path missing (plugins/compound-engineering/skills/ce-test-browser at 2797c4f)",
+      "lastCheckError": "ce-test-browser: upstream path missing (plugins/compound-engineering/skills/ce-test-browser at 0f34f50)",
       "detail": null
     },
     "ce-work": {
-      "lastCheckedAt": "2026-12-20T11:51:44.995Z",
+      "lastCheckedAt": "2026-12-21T14:42:23.825Z",
       "updateStatus": "source_gone",
-      "lastCheckError": "ce-agent-native-architecture: upstream path missing (plugins/compound-engineering/skills/ce-agent-native-architecture at 2797c4f); ce-agent-native-audit: upstream path missing (plugins/compound-engineering/skills/ce-agent-native-audit at 2797c4f); ce-brainstorm: upstream path missing (plugins/compound-engineering/skills/ce-brainstorm at 2797c4f); ce-clean-gone-branches: upstream path missing (plugins/compound-engineering/skills/ce-clean-gone-branches at 2797c4f); ce-commit: upstream path missing (plugins/compound-engineering/skills/ce-commit at 2797c4f); ce-commit-push-pr: upstream path missing (plugins/compound-engineering/skills/ce-commit-push-pr at 2797c4f); ce-compound: upstream path missing (plugins/compound-engineering/skills/ce-compound at 2797c4f); ce-compound-refresh: upstream path missing (plugins/compound-engineering/skills/ce-compound-refresh at 2797c4f); ce-debug: upstream path missing (plugins/compound-engineering/skills/ce-debug at 2797c4f); ce-demo-reel: upstream path missing (plugins/compound-engineering/skills/ce-demo-reel at 2797c4f); ce-doc-review: upstream path missing (plugins/compound-engineering/skills/ce-doc-review at 2797c4f); ce-frontend-design: upstream path missing (plugins/compound-engineering/skills/ce-frontend-design at 2797c4f); ce-ideate: upstream path missing (plugins/compound-engineering/skills/ce-ideate at 2797c4f); ce-optimize: upstream path missing (plugins/compound-engineering/skills/ce-optimize at 2797c4f); ce-resolve-pr-feedback: upstream path missing (plugins/compound-engineering/skills/ce-resolve-pr-feedback at 2797c4f); ce-sessions: upstream path missing (plugins/compound-engineering/skills/ce-sessions at 2797c4f); ce-simplify-code: upstream path missing (plugins/compound-engineering/skills/ce-simplify-code at 2797c4f); ce-strategy: upstream path missing (plugins/compound-engineering/skills/ce-strategy at 2797c4f); ce-test-browser: upstream path missing (plugins/compound-engineering/skills/ce-test-browser at 2797c4f); ce-worktree: upstream path missing (plugins/compound-engineering/skills/ce-worktree at 2797c4f); lfg: upstream path missing (plugins/compound-engineering/skills/lfg at 2797c4f)",
+      "lastCheckError": "ce-agent-native-architecture: upstream path missing (plugins/compound-engineering/skills/ce-agent-native-architecture at 0f34f50); ce-agent-native-audit: upstream path missing (plugins/compound-engineering/skills/ce-agent-native-audit at 0f34f50); ce-brainstorm: upstream path missing (plugins/compound-engineering/skills/ce-brainstorm at 0f34f50); ce-clean-gone-branches: upstream path missing (plugins/compound-engineering/skills/ce-clean-gone-branches at 0f34f50); ce-commit: upstream path missing (plugins/compound-engineering/skills/ce-commit at 0f34f50); ce-commit-push-pr: upstream path missing (plugins/compound-engineering/skills/ce-commit-push-pr at 0f34f50); ce-compound: upstream path missing (plugins/compound-engineering/skills/ce-compound at 0f34f50); ce-compound-refresh: upstream path missing (plugins/compound-engineering/skills/ce-compound-refresh at 0f34f50); ce-debug: upstream path missing (plugins/compound-engineering/skills/ce-debug at 0f34f50); ce-demo-reel: upstream path missing (plugins/compound-engineering/skills/ce-demo-reel at 0f34f50); ce-doc-review: upstream path missing (plugins/compound-engineering/skills/ce-doc-review at 0f34f50); ce-frontend-design: upstream path missing (plugins/compound-engineering/skills/ce-frontend-design at 0f34f50); ce-ideate: upstream path missing (plugins/compound-engineering/skills/ce-ideate at 0f34f50); ce-optimize: upstream path missing (plugins/compound-engineering/skills/ce-optimize at 0f34f50); ce-resolve-pr-feedback: upstream path missing (plugins/compound-engineering/skills/ce-resolve-pr-feedback at 0f34f50); ce-sessions: upstream path missing (plugins/compound-engineering/skills/ce-sessions at 0f34f50); ce-simplify-code: upstream path missing (plugins/compound-engineering/skills/ce-simplify-code at 0f34f50); ce-strategy: upstream path missing (plugins/compound-engineering/skills/ce-strategy at 0f34f50); ce-test-browser: upstream path missing (plugins/compound-engineering/skills/ce-test-browser at 0f34f50); ce-worktree: upstream path missing (plugins/compound-engineering/skills/ce-worktree at 0f34f50); lfg: upstream path missing (plugins/compound-engineering/skills/lfg at 0f34f50)",
       "detail": null
     },
     "ce-worktree": {
-      "lastCheckedAt": "2026-12-20T11:51:44.995Z",
+      "lastCheckedAt": "2026-12-21T14:42:23.825Z",
       "updateStatus": "source_gone",
-      "lastCheckError": "ce-worktree: upstream path missing (plugins/compound-engineering/skills/ce-worktree at 2797c4f)",
+      "lastCheckError": "ce-worktree: upstream path missing (plugins/compound-engineering/skills/ce-worktree at 0f34f50)",
       "detail": null
     },
     "check-pr": {
-      "lastCheckedAt": "2026-12-20T11:51:44.995Z",
+      "lastCheckedAt": "2026-12-21T14:42:23.825Z",
       "updateStatus": "source_gone",
       "lastCheckError": "check-pr: upstream path missing (check-pr at 3a8bb85)",
       "detail": null
     },
     "clean-transcript": {
-      "lastCheckedAt": "2026-12-20T11:51:44.995Z",
+      "lastCheckedAt": "2026-12-21T14:42:23.825Z",
       "updateStatus": "up_to_date",
       "lastCheckError": null,
       "detail": null
     },
     "cloud-icons": {
-      "lastCheckedAt": "2026-12-20T11:51:44.995Z",
+      "lastCheckedAt": "2026-12-21T14:42:23.825Z",
       "updateStatus": "up_to_date",
       "lastCheckError": null,
       "detail": "pin moved but upstream files are unchanged for cloud-icons"
     },
     "customer-call-to-product-work": {
-      "lastCheckedAt": "2026-12-20T11:51:44.995Z",
+      "lastCheckedAt": "2026-12-21T14:42:23.825Z",
       "updateStatus": "up_to_date",
       "lastCheckError": null,
       "detail": null
     },
     "defuddle": {
-      "lastCheckedAt": "2026-12-20T11:51:44.995Z",
+      "lastCheckedAt": "2026-12-21T14:42:23.825Z",
       "updateStatus": "up_to_date",
       "lastCheckError": null,
       "detail": "pin moved but upstream files are unchanged for defuddle"
     },
     "design-an-interface": {
-      "lastCheckedAt": "2026-12-20T11:51:44.995Z",
+      "lastCheckedAt": "2026-12-21T14:42:23.825Z",
       "updateStatus": "source_gone",
       "lastCheckError": "design-an-interface: upstream path missing (design-an-interface at 6634aff)",
       "detail": null
     },
     "diagnose": {
-      "lastCheckedAt": "2026-12-20T11:51:44.995Z",
+      "lastCheckedAt": "2026-12-21T14:42:23.825Z",
       "updateStatus": "source_gone",
       "lastCheckError": "diagnose: upstream path missing (skills/engineering/diagnose at 6634aff)",
       "detail": null
     },
     "domain-model": {
-      "lastCheckedAt": "2026-12-20T11:51:44.995Z",
+      "lastCheckedAt": "2026-12-21T14:42:23.825Z",
       "updateStatus": "source_gone",
       "lastCheckError": "domain-model: upstream path missing (domain-model at 6634aff)",
       "detail": null
     },
     "emil-design-eng": {
-      "lastCheckedAt": "2026-12-20T11:51:44.995Z",
+      "lastCheckedAt": "2026-12-21T14:42:23.825Z",
       "updateStatus": "up_to_date",
       "lastCheckError": null,
       "detail": "pin moved but upstream files are unchanged for emil-design-eng"
     },
     "familiar": {
-      "lastCheckedAt": "2026-12-20T11:51:44.995Z",
+      "lastCheckedAt": "2026-12-21T14:42:23.825Z",
       "updateStatus": "up_to_date",
       "lastCheckError": null,
       "detail": null
     },
     "floorplan": {
-      "lastCheckedAt": "2026-12-20T11:51:44.995Z",
+      "lastCheckedAt": "2026-12-21T14:42:23.825Z",
       "updateStatus": "up_to_date",
       "lastCheckError": null,
       "detail": null
     },
     "frame-a-proposal": {
-      "lastCheckedAt": "2026-12-20T11:51:44.995Z",
+      "lastCheckedAt": "2026-12-21T14:42:23.825Z",
       "updateStatus": "up_to_date",
       "lastCheckError": null,
       "detail": null
     },
     "frontend-design": {
-      "lastCheckedAt": "2026-12-20T11:51:44.995Z",
+      "lastCheckedAt": "2026-12-21T14:42:23.825Z",
       "updateStatus": "up_to_date",
       "lastCheckError": null,
       "detail": null
     },
     "grill-me": {
-      "lastCheckedAt": "2026-12-20T11:51:44.995Z",
+      "lastCheckedAt": "2026-12-21T14:42:23.825Z",
       "updateStatus": "up_to_date",
       "lastCheckError": null,
       "detail": "pin moved but upstream files are unchanged for grill-me"
     },
     "grill-with-docs": {
-      "lastCheckedAt": "2026-12-20T11:51:44.995Z",
+      "lastCheckedAt": "2026-12-21T14:42:23.825Z",
       "updateStatus": "up_to_date",
       "lastCheckError": null,
       "detail": "pin moved but upstream files are unchanged for grill-with-docs"
     },
     "hairline-adopt": {
-      "lastCheckedAt": "2026-12-20T11:51:44.995Z",
+      "lastCheckedAt": "2026-12-21T14:42:23.825Z",
       "updateStatus": "up_to_date",
       "lastCheckError": null,
       "detail": null
     },
     "hairline-create": {
-      "lastCheckedAt": "2026-12-20T11:51:44.995Z",
+      "lastCheckedAt": "2026-12-21T14:42:23.825Z",
       "updateStatus": "up_to_date",
       "lastCheckError": null,
       "detail": null
     },
     "handoff": {
-      "lastCheckedAt": "2026-12-20T11:51:44.995Z",
+      "lastCheckedAt": "2026-12-21T14:42:23.825Z",
       "updateStatus": "up_to_date",
       "lastCheckError": null,
       "detail": "pin moved but upstream files are unchanged for handoff"
     },
     "human-review": {
-      "lastCheckedAt": "2026-12-20T11:51:44.995Z",
+      "lastCheckedAt": "2026-12-21T14:42:23.825Z",
       "updateStatus": "up_to_date",
       "lastCheckError": null,
       "detail": null
     },
     "i-have-adhd": {
-      "lastCheckedAt": "2026-12-20T11:51:44.995Z",
+      "lastCheckedAt": "2026-12-21T14:42:23.825Z",
       "updateStatus": "up_to_date",
       "lastCheckError": null,
       "detail": null
     },
     "icm-architect": {
-      "lastCheckedAt": "2026-12-20T11:51:44.995Z",
+      "lastCheckedAt": "2026-12-21T14:42:23.825Z",
       "updateStatus": "up_to_date",
       "lastCheckError": null,
       "detail": null
     },
     "improve-codebase-architecture": {
-      "lastCheckedAt": "2026-12-20T11:51:44.995Z",
+      "lastCheckedAt": "2026-12-21T14:42:23.825Z",
       "updateStatus": "up_to_date",
       "lastCheckError": null,
       "detail": "pin moved but upstream files are unchanged for improve-codebase-architecture"
     },
     "interaction-design": {
-      "lastCheckedAt": "2026-12-20T11:51:44.995Z",
+      "lastCheckedAt": "2026-12-21T14:42:23.825Z",
       "updateStatus": "up_to_date",
       "lastCheckError": null,
       "detail": null
     },
     "knowledge-base": {
-      "lastCheckedAt": "2026-12-20T11:51:44.995Z",
+      "lastCheckedAt": "2026-12-21T14:42:23.825Z",
       "updateStatus": "up_to_date",
       "lastCheckError": null,
       "detail": null
     },
     "kw_brainstorm": {
-      "lastCheckedAt": "2026-12-20T11:51:44.995Z",
+      "lastCheckedAt": "2026-12-21T14:42:23.825Z",
       "updateStatus": "up_to_date",
       "lastCheckError": null,
       "detail": null
     },
     "kw_compound": {
-      "lastCheckedAt": "2026-12-20T11:51:44.995Z",
+      "lastCheckedAt": "2026-12-21T14:42:23.825Z",
       "updateStatus": "up_to_date",
       "lastCheckError": null,
       "detail": null
     },
     "kw_confidence": {
-      "lastCheckedAt": "2026-12-20T11:51:44.995Z",
+      "lastCheckedAt": "2026-12-21T14:42:23.825Z",
       "updateStatus": "up_to_date",
       "lastCheckError": null,
       "detail": null
     },
     "kw_plan": {
-      "lastCheckedAt": "2026-12-20T11:51:44.995Z",
+      "lastCheckedAt": "2026-12-21T14:42:23.825Z",
       "updateStatus": "up_to_date",
       "lastCheckError": null,
       "detail": null
     },
     "kw_review": {
-      "lastCheckedAt": "2026-12-20T11:51:44.995Z",
+      "lastCheckedAt": "2026-12-21T14:42:23.825Z",
       "updateStatus": "up_to_date",
       "lastCheckError": null,
       "detail": null
     },
     "kw_work": {
-      "lastCheckedAt": "2026-12-20T11:51:44.995Z",
+      "lastCheckedAt": "2026-12-21T14:42:23.825Z",
       "updateStatus": "up_to_date",
       "lastCheckError": null,
       "detail": null
     },
     "lfg": {
-      "lastCheckedAt": "2026-12-20T11:51:44.995Z",
+      "lastCheckedAt": "2026-12-21T14:42:23.825Z",
       "updateStatus": "source_gone",
-      "lastCheckError": "lfg: upstream path missing (plugins/compound-engineering/skills/lfg at 2797c4f)",
+      "lastCheckError": "lfg: upstream path missing (plugins/compound-engineering/skills/lfg at 0f34f50)",
       "detail": null
     },
     "mcp-builder": {
-      "lastCheckedAt": "2026-12-20T11:51:44.995Z",
+      "lastCheckedAt": "2026-12-21T14:42:23.825Z",
       "updateStatus": "update_available",
       "lastCheckError": null,
       "detail": "upstream files changed for mcp-builder"
     },
     "monologue-notes": {
-      "lastCheckedAt": "2026-12-20T11:51:44.995Z",
+      "lastCheckedAt": "2026-12-21T14:42:23.825Z",
       "updateStatus": "up_to_date",
       "lastCheckError": null,
       "detail": null
     },
     "morning-note-to-work-session": {
-      "lastCheckedAt": "2026-12-20T11:51:44.995Z",
+      "lastCheckedAt": "2026-12-21T14:42:23.825Z",
       "updateStatus": "up_to_date",
       "lastCheckError": null,
       "detail": null
     },
     "okf-knowledge-base": {
-      "lastCheckedAt": "2026-12-20T11:51:44.995Z",
+      "lastCheckedAt": "2026-12-21T14:42:23.825Z",
       "updateStatus": "up_to_date",
       "lastCheckError": null,
       "detail": null
     },
     "open-diagram": {
-      "lastCheckedAt": "2026-12-20T11:51:44.995Z",
+      "lastCheckedAt": "2026-12-21T14:42:23.825Z",
       "updateStatus": "update_available",
       "lastCheckError": null,
       "detail": "upstream files changed for open-diagram"
     },
     "open-knowledge": {
-      "lastCheckedAt": "2026-12-20T11:51:44.995Z",
+      "lastCheckedAt": "2026-12-21T14:42:23.825Z",
       "updateStatus": "update_available",
       "lastCheckError": null,
       "detail": "upstream files changed for open-knowledge"
     },
     "personal-crm": {
-      "lastCheckedAt": "2026-12-20T11:51:44.995Z",
+      "lastCheckedAt": "2026-12-21T14:42:23.825Z",
       "updateStatus": "up_to_date",
       "lastCheckError": null,
       "detail": null
     },
     "ponytail": {
-      "lastCheckedAt": "2026-12-20T11:51:44.995Z",
+      "lastCheckedAt": "2026-12-21T14:42:23.825Z",
       "updateStatus": "up_to_date",
       "lastCheckError": null,
       "detail": "upstream files changed for ponytail-help, ponytail-review"
     },
     "ponytail-audit": {
-      "lastCheckedAt": "2026-12-20T11:51:44.995Z",
+      "lastCheckedAt": "2026-12-21T14:42:23.825Z",
       "updateStatus": "up_to_date",
       "lastCheckError": null,
       "detail": "upstream files changed for ponytail-help, ponytail-review"
     },
     "ponytail-debt": {
-      "lastCheckedAt": "2026-12-20T11:51:44.995Z",
+      "lastCheckedAt": "2026-12-21T14:42:23.825Z",
       "updateStatus": "up_to_date",
       "lastCheckError": null,
       "detail": "upstream files changed for ponytail-help, ponytail-review"
     },
     "ponytail-gain": {
-      "lastCheckedAt": "2026-12-20T11:51:44.995Z",
+      "lastCheckedAt": "2026-12-21T14:42:23.825Z",
       "updateStatus": "up_to_date",
       "lastCheckError": null,
       "detail": "upstream files changed for ponytail-help, ponytail-review"
     },
     "ponytail-help": {
-      "lastCheckedAt": "2026-12-20T11:51:44.995Z",
+      "lastCheckedAt": "2026-12-21T14:42:23.825Z",
       "updateStatus": "update_available",
       "lastCheckError": null,
       "detail": "upstream files changed for ponytail-help, ponytail-review"
     },
     "ponytail-review": {
-      "lastCheckedAt": "2026-12-20T11:51:44.995Z",
+      "lastCheckedAt": "2026-12-21T14:42:23.825Z",
       "updateStatus": "update_available",
       "lastCheckError": null,
       "detail": "upstream files changed for ponytail-help, ponytail-review"
     },
     "prototype": {
-      "lastCheckedAt": "2026-12-20T11:51:44.995Z",
+      "lastCheckedAt": "2026-12-21T14:42:23.825Z",
       "updateStatus": "update_available",
       "lastCheckError": null,
       "detail": "upstream files changed for prototype"
     },
     "record-a-decision": {
-      "lastCheckedAt": "2026-12-20T11:51:44.995Z",
+      "lastCheckedAt": "2026-12-21T14:42:23.825Z",
       "updateStatus": "up_to_date",
       "lastCheckError": null,
       "detail": null
     },
     "research-with-sources": {
-      "lastCheckedAt": "2026-12-20T11:51:44.995Z",
+      "lastCheckedAt": "2026-12-21T14:42:23.825Z",
       "updateStatus": "up_to_date",
       "lastCheckError": null,
       "detail": null
     },
     "retro": {
-      "lastCheckedAt": "2026-12-20T11:51:44.995Z",
+      "lastCheckedAt": "2026-12-21T14:42:23.825Z",
       "updateStatus": "update_available",
       "lastCheckError": null,
       "detail": "upstream files changed for retro"
     },
     "review-a-design": {
-      "lastCheckedAt": "2026-12-20T11:51:44.995Z",
+      "lastCheckedAt": "2026-12-21T14:42:23.825Z",
       "updateStatus": "up_to_date",
       "lastCheckError": null,
       "detail": null
     },
     "setup-ts-deep-modules": {
-      "lastCheckedAt": "2026-12-20T11:51:44.995Z",
+      "lastCheckedAt": "2026-12-21T14:42:23.825Z",
       "updateStatus": "update_available",
       "lastCheckError": null,
       "detail": "upstream files changed for setup-ts-deep-modules"
     },
     "socratic-tutor": {
-      "lastCheckedAt": "2026-12-20T11:51:44.995Z",
+      "lastCheckedAt": "2026-12-21T14:42:23.825Z",
       "updateStatus": "up_to_date",
       "lastCheckError": null,
       "detail": null
     },
     "tdd": {
-      "lastCheckedAt": "2026-12-20T11:51:44.995Z",
+      "lastCheckedAt": "2026-12-21T14:42:23.825Z",
       "updateStatus": "update_available",
       "lastCheckError": null,
       "detail": "upstream files changed for tdd"
     },
     "teach": {
-      "lastCheckedAt": "2026-12-20T11:51:44.995Z",
+      "lastCheckedAt": "2026-12-21T14:42:23.825Z",
       "updateStatus": "update_available",
       "lastCheckError": null,
       "detail": "upstream files changed for teach"
     },
     "to-issues": {
-      "lastCheckedAt": "2026-12-20T11:51:44.995Z",
+      "lastCheckedAt": "2026-12-21T14:42:23.825Z",
       "updateStatus": "source_gone",
       "lastCheckError": "to-issues: upstream path missing (skills/engineering/to-issues at 6634aff)",
       "detail": null
     },
     "to-prd": {
-      "lastCheckedAt": "2026-12-20T11:51:44.995Z",
+      "lastCheckedAt": "2026-12-21T14:42:23.825Z",
       "updateStatus": "source_gone",
       "lastCheckError": "to-prd: upstream path missing (skills/engineering/to-prd at 6634aff)",
       "detail": null
     },
     "topic-synthesis": {
-      "lastCheckedAt": "2026-12-20T11:51:44.995Z",
+      "lastCheckedAt": "2026-12-21T14:42:23.825Z",
       "updateStatus": "up_to_date",
       "lastCheckError": null,
       "detail": null
     },
     "triage": {
-      "lastCheckedAt": "2026-12-20T11:51:44.995Z",
+      "lastCheckedAt": "2026-12-21T14:42:23.825Z",
       "updateStatus": "update_available",
       "lastCheckError": null,
       "detail": "upstream files changed for triage"
     },
     "typesafe-ai": {
-      "lastCheckedAt": "2026-12-20T11:51:44.995Z",
+      "lastCheckedAt": "2026-12-21T14:42:23.825Z",
       "updateStatus": "up_to_date",
       "lastCheckError": null,
       "detail": null
     },
     "ub-mode": {
-      "lastCheckedAt": "2026-12-20T11:51:44.995Z",
+      "lastCheckedAt": "2026-12-21T14:42:23.825Z",
       "updateStatus": "up_to_date",
       "lastCheckError": null,
       "detail": null
     },
     "ubiquitous-language": {
-      "lastCheckedAt": "2026-12-20T11:51:44.995Z",
+      "lastCheckedAt": "2026-12-21T14:42:23.825Z",
       "updateStatus": "source_gone",
       "lastCheckError": "ubiquitous-language: upstream path missing (ubiquitous-language at 6634aff)",
       "detail": null
     },
     "unslop": {
-      "lastCheckedAt": "2026-12-20T11:51:44.995Z",
+      "lastCheckedAt": "2026-12-21T14:42:23.825Z",
       "updateStatus": "up_to_date",
       "lastCheckError": null,
       "detail": null
     },
     "visual-design-foundations": {
-      "lastCheckedAt": "2026-12-20T11:51:44.995Z",
+      "lastCheckedAt": "2026-12-21T14:42:23.825Z",
       "updateStatus": "update_available",
       "lastCheckError": null,
       "detail": "upstream files changed for visual-design-foundations"
     },
     "voice-inbox": {
-      "lastCheckedAt": "2026-12-20T11:51:44.995Z",
+      "lastCheckedAt": "2026-12-21T14:42:23.825Z",
       "updateStatus": "up_to_date",
       "lastCheckError": null,
       "detail": null
     },
     "wait-what": {
-      "lastCheckedAt": "2026-12-20T11:51:44.995Z",
+      "lastCheckedAt": "2026-12-21T14:42:23.825Z",
       "updateStatus": "up_to_date",
       "lastCheckError": null,
       "detail": "pin moved but upstream files are unchanged for wait-what"
     },
     "wayfinder": {
-      "lastCheckedAt": "2026-12-20T11:51:44.995Z",
+      "lastCheckedAt": "2026-12-21T14:42:23.825Z",
       "updateStatus": "update_available",
       "lastCheckError": null,
       "detail": "upstream files changed for wayfinder"
     },
     "webmcp": {
-      "lastCheckedAt": "2026-12-20T11:51:44.995Z",
+      "lastCheckedAt": "2026-12-21T14:42:23.825Z",
       "updateStatus": "up_to_date",
       "lastCheckError": null,
       "detail": "pin moved but upstream files are unchanged for webmcp"
     },
     "weekly-work-update": {
-      "lastCheckedAt": "2026-12-20T11:51:44.995Z",
+      "lastCheckedAt": "2026-12-21T14:42:23.825Z",
       "updateStatus": "up_to_date",
       "lastCheckError": null,
       "detail": null
     },
     "wizard": {
-      "lastCheckedAt": "2026-12-20T11:51:44.995Z",
+      "lastCheckedAt": "2026-12-21T14:42:23.825Z",
       "updateStatus": "update_available",
       "lastCheckError": null,
       "detail": "upstream files changed for wizard"
     },
     "write-a-spec": {
-      "lastCheckedAt": "2026-12-20T11:51:44.995Z",
+      "lastCheckedAt": "2026-12-21T14:42:23.825Z",
       "updateStatus": "up_to_date",
       "lastCheckError": null,
       "detail": null
     },
     "writing-for-agents": {
-      "lastCheckedAt": "2026-12-20T11:51:44.995Z",
+      "lastCheckedAt": "2026-12-21T14:42:23.825Z",
       "updateStatus": "up_to_date",
       "lastCheckError": null,
       "detail": "pin moved but upstream files are unchanged for writing-for-agents"
