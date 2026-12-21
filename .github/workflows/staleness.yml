@@ -51,9 +51,13 @@ jobs:
             gh api --method POST "repos/$REPO/git/refs" -f ref=refs/heads/status -f sha="$BASE_SHA" >/dev/null
           fi
           sha=$(gh api "repos/$REPO/contents/staleness.json?ref=status" --jq .sha 2>/dev/null || true)
-          content=$(base64 -w 0 staleness.json)
-          if [ -n "$sha" ]; then
-            gh api --method PUT "repos/$REPO/contents/staleness.json" -f message='Update skill staleness' -f branch=status -f content="$content" -f sha="$sha" >/dev/null
-          else
-            gh api --method PUT "repos/$REPO/contents/staleness.json" -f message='Update skill staleness' -f branch=status -f content="$content" >/dev/null
-          fi
+          SHA="$sha" node -e '
+            const fs = require("fs");
+            const payload = {
+              message: "Update skill staleness",
+              branch: "status",
+              content: fs.readFileSync("staleness.json").toString("base64"),
+            };
+            if (process.env.SHA) payload.sha = process.env.SHA;
+            process.stdout.write(JSON.stringify(payload));
+          ' | gh api --method PUT "repos/$REPO/contents/staleness.json" --input - >/dev/null
