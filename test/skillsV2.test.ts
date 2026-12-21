@@ -72,7 +72,7 @@ describe('GET /api/v2/skills', () => {
         skills: {
           alpha: { pinnedSha: sha('a'), upstreamSha: sha('e'), stale: true, behind: 3, lastChangedAt: '2026-12-19T00:00:00Z', pinnedAt, summary: '1 commit touched 1 file (+2 / -1 lines): Update alpha.', filesChanged: 1, additions: 2, deletions: 1 },
           bulky: { pinnedSha: sha('b'), upstreamSha: sha('e'), stale: false, behind: 0, lastChangedAt: '2026-12-01T00:00:00Z' },
-          nested: { pinnedSha: sha('c'), error: 'Upstream path missing.' },
+          nested: { pinnedSha: sha('c'), error: 'Upstream path missing.', goneReason: 'path_moved', goneDetail: 'Moved to skills/nested in o/r', suggestedRepo: 'o/r', suggestedPath: 'skills/nested', reattachCandidates: [{ repo: 'o/r', path: 'skills/nested', ref: 'main', score: 0.91, confidence: 'high', matchReason: 'same_repo_moved', sameRepo: true, sameOwner: true }], candidatesCheckedAt: '2026-12-20T05:30:00.000Z' },
           crlf: { pinnedSha: sha('d'), upstreamSha: sha('e'), stale: false, behind: 0 },
         },
       },
@@ -90,6 +90,8 @@ describe('GET /api/v2/skills', () => {
     expect(byId.alpha.staleness.summary).toContain('touched 1 file');
     expect(byId.bulky).toMatchObject({ status: 'up_to_date', daysBehind: null, loads30d: 0 });
     expect(byId.nested).toMatchObject({ status: 'source_gone', behind: null });
+    expect(byId.nested.staleness).toMatchObject({ goneReason: 'path_moved', suggestedPath: 'skills/nested', candidatesCheckedAt: '2026-12-20T05:30:00.000Z' });
+    expect(byId.nested.staleness.reattachCandidates).toHaveLength(1);
     expect(byId.nested.daysBehind).toBeGreaterThanOrEqual(0);
     expect(byId.nested.source.importedAt).toBe(sources.nested.importedAt);
     expect(byId['kw-plan']).toMatchObject({ status: 'local_only', source: null, staleness: null, daysBehind: null, loads30d: 0 });

@@ -23,6 +23,18 @@ jobs:
           node-version: '22'
           cache: npm
       - run: npm ci
+      - name: Fetch previous staleness
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          set +e
+          gh api "repos/$REPO/contents/staleness.json?ref=status" --jq .content > prev-staleness.b64
+          if [ -s prev-staleness.b64 ]; then
+            node -e 'const fs=require("fs"); fs.writeFileSync("prev-staleness.json", Buffer.from(fs.readFileSync("prev-staleness.b64","utf8").replace(/\s+/g,""), "base64"));'
+          fi
+          exit 0
       - name: Compute staleness
         run: npx tsx scripts/staleness.ts
         env:

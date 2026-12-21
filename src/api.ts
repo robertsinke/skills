@@ -6,7 +6,8 @@ import type { Config } from './config.js';
 import { GitHub, buildPreview } from './github.js';
 import type { Library } from './library.js';
 import { DEFAULT_BASE, DEFAULT_REPO, createPullRequest, validatePrRequest } from './pr.js';
-import { checkUpdates, detachPr, editPr, getSource, idFrom, removePr, updatePr, validateSources } from './manage.js';
+import { checkUpdates, detachPr, editPr, getSource, idFrom, reattachPr, removePr, updatePr, validateSources } from './manage.js';
+import { lookupReattachCandidates } from './reattach.js';
 import { buildSkillsV2 } from './skillsV2.js';
 import { MAX_UPLOAD_BODY, previewUpload, uploadPr } from './upload.js';
 import type { StalenessReport } from './staleness.js';
@@ -18,7 +19,7 @@ import { parseUsageDays, type UsageTracker } from './usage.js';
 const MAX_BODY = 2 * 1024 * 1024;
 const JSON_TYPE = 'application/json; charset=utf-8';
 
-export const isApiPath = (path: string): boolean => path === '/api/scans' || path === '/api/staleness' || path === '/api/usage' || path === '/api/v2/skills' || path.startsWith('/api/github/') || path.startsWith('/api/skillssh/') || path.startsWith('/api/upload/') || /^\/api\/skills\/[a-z0-9_-]+\/source$/.test(path) || /^\/api\/skills\/[a-z0-9][a-z0-9_-]{0,63}\/file$/.test(path);
+export const isApiPath = (path: string): boolean => path === '/api/scans' || path === '/api/staleness' || path === '/api/usage' || path === '/api/v2/skills' || path.startsWith('/api/github/') || path.startsWith('/api/skillssh/') || path.startsWith('/api/upload/') || /^\/api\/skills\/[a-z0-9_-]+\/source$/.test(path) || /^\/api\/skills\/[a-z0-9][a-z0-9_-]{0,63}\/file$/.test(path) || /^\/api\/skills\/[a-z0-9][a-z0-9_-]{0,63}\/reattach\/candidates$/.test(path);
 
 let diskSourcesWarned = false;
 
@@ -130,6 +131,7 @@ export async function handleApi(req: IncomingMessage, res: ServerResponse, path:
     }
     const sourceMatch = /^\/api\/skills\/([a-z0-9_-]+)\/source$/.exec(path);
     const fileMatch = /^\/api\/skills\/([a-z0-9][a-z0-9_-]{0,63})\/file$/.exec(path);
+    const reattachMatch = /^\/api\/skills\/([a-z0-9][a-z0-9_-]{0,63})\/reattach\/candidates$/.exec(path);
     const ctx = { gh, targetRepo, base: cfg.githubBase ?? DEFAULT_BASE };
     if (sourceMatch && req.method === 'GET') {
       const id = idFrom({ id: sourceMatch[1] });
@@ -138,6 +140,23 @@ export async function handleApi(req: IncomingMessage, res: ServerResponse, path:
     }
     if (fileMatch && req.method === 'GET') {
       return send(200, await library.readUiFile(fileMatch[1]!, url.searchParams.get('path')));
+    }
+    if (reattachMatch && req.method === 'GET') {
+      let entry;
+      try { entry = library.catalog.resolve(reattachMatch[1]!); } catch { throw new HttpError(404, 'Skill not found.'); }
+      const sources = diskSources(cfg.catalogFile);
+      const source = sources[entry.folder] as { repo: string; path: string; ref: string; sha: string; importedAt: string } | undefined;
+      if (!source) throw new HttpError(404, 'No upstream source recorded for this skill.');
+      const localMd = await library.skillText(entry);
+      return send(200, await lookupReattachCandidates({
+        skillId: entry.name,
+        folder: entry.folder,
+        source,
+        localMd,
+        gh,
+        doFetch,
+        report: await readStaleness(),
+      }));
     }
     if (path.startsWith('/api/upload/') && req.method === 'POST') {
       requireJson(req); requireSameSite(req);
@@ -149,7 +168,7 @@ export async function handleApi(req: IncomingMessage, res: ServerResponse, path:
         return send(200, await uploadPr({ ...ctx, ...(email ? { requestedBy: email } : {}) }, await readJson(req, MAX_UPLOAD_BODY), library.catalog.categories, existing));
       }
     }
-    const writes = ['/api/github/pr', '/api/github/updates/pr', '/api/github/edit/pr', '/api/github/remove/pr', '/api/github/detach/pr'];
+    const writes = ['/api/github/pr', '/api/github/updates/pr', '/api/github/edit/pr', '/api/github/remove/pr', '/api/github/detach/pr', '/api/github/reattach/pr'];
     if (req.method === 'POST' && (path === '/api/github/preview' || path === '/api/github/updates/check' || writes.includes(path))) requireJson(req);
     if (path === '/api/github/updates/check' && req.method === 'POST') {
       const id = idFrom(await readJson(req));
@@ -172,6 +191,7 @@ export async function handleApi(req: IncomingMessage, res: ServerResponse, path:
         if (path === '/api/github/updates/pr') return send(200, await updatePr(ctx, id, body));
         if (path === '/api/github/edit/pr') return send(200, await editPr(ctx, id, body, library.catalog.categories));
         if (path === '/api/github/detach/pr') return send(200, await detachPr(ctx, id));
+        if (path === '/api/github/reattach/pr') return send(200, await reattachPr(ctx, body));
         return send(200, await removePr(ctx, id, body));
       }
       const request = validatePrRequest(body, library.catalog.categories, new Set(library.catalog.entries.map((e) => e.folder)));

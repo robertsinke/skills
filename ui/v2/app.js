@@ -2,6 +2,7 @@ import { renderSkillMarkdown } from './markdown.js';
 import { mountAddView } from './add.js';
 import { hasDiffStats, recentCommitSubjects, whyCareHeadline } from './whycare.js';
 import { confirmMatchesSkillId, removeExplainText, removePrBody, removeSkillId } from './remove.js';
+import { bestReattachCandidate, candidateIsThirdParty, confidenceLabel, gonePanelNote, goneReasonLabel, goneStatusText, matchReasonLabel, onlyThirdPartyCopies, reattachExplainText, reattachPrBody, similarityText, thirdPartyLabel } from './reattach.js';
 
 const STATUS_ORDER = ['update_available', 'source_gone', 'up_to_date', 'local_only'];
 const STATUS_LABEL = {
@@ -44,6 +45,8 @@ const state = {
   fileView: null,
   catEdit: null,
   remove: null,
+  reattach: null,
+  reattachById: {},
   addMounted: false,
 };
 
@@ -426,6 +429,10 @@ function renderList() {
     const name = el('div', '', 'cell-name');
     name.append(el('span', '', `status-dot ${DOT[skill.status]}`), el('span', skill.name, 'name-text'));
     if (skill.daysBehind != null) name.append(el('span', `${skill.daysBehind}d`, 'behind-meta'));
+    if (skill.status === 'source_gone') {
+      const onlyThirdParty = skill.staleness?.goneReason === 'path_removed' && onlyThirdPartyCopies(knownCandidates(skill), skill.source?.repo, skill.staleness?.suggestedRepo);
+      name.append(el('span', goneReasonLabel(skill.staleness?.goneReason, { onlyThirdParty }), 'gone-reason-badge'));
+    }
     const desc = el('div', skill.description, 'cell-desc');
     desc.title = skill.description;
     row.append(name, desc, categoryCell(skill));
@@ -527,6 +534,7 @@ async function openSkill(id) {
   state.openId = id;
   state.fileView = null;
   state.remove = null;
+  if (!state.reattach || state.reattach.id !== id) state.reattach = null;
   setHash(`#skill/${id}`);
   renderChrome();
   renderList();
@@ -552,16 +560,21 @@ function closePanel() {
   state.detail = null;
   state.fileView = null;
   state.remove = null;
+  state.reattach = null;
   $('detail-panel').hidden = true;
   $('workspace').classList.remove('has-panel');
   if (location.hash.startsWith('#skill/')) setHash('#skills');
   renderList();
 }
 
+function knownCandidates(skill) {
+  const cached = state.reattachById[skill.folder];
+  if (cached?.status === 'ready') return cached.candidates || [];
+  return skill.staleness?.reattachCandidates || [];
+}
+
 function whyCareGoneText(skill) {
-  const path = skill.source?.path || skill.folder;
-  const repo = skill.source?.repo || 'the upstream repository';
-  return `${path} was removed or renamed in ${repo}. Your pinned copy continues to be served until you keep it as local.`;
+  return gonePanelNote(skill, knownCandidates(skill));
 }
 
 function appendWhyCareSummary(care, skill) {
@@ -603,7 +616,7 @@ function renderPanel() {
   const left = el('span', '', 'p-status-left');
   left.append(el('span', '', `status-dot ${DOT[skill.status]}`), document.createTextNode(STATUS_LABEL[skill.status]));
   if (skill.status === 'update_available' && skill.daysBehind != null) left.append(el('span', ` · ${skill.daysBehind}d behind`, 'p-status-muted'));
-  if (skill.status === 'source_gone') left.append(el('span', ' · upstream removed', 'p-status-muted'));
+  if (skill.status === 'source_gone') left.append(el('span', ` · ${goneStatusText(skill, knownCandidates(skill))}`, 'p-status-muted'));
   if (skill.status === 'up_to_date' && skill.source?.pinnedAt) {
     const days = Math.max(0, Math.floor((Date.now() - Date.parse(skill.source.pinnedAt)) / 86400000));
     left.append(el('span', ` · pinned ${days} days ago`, 'p-status-muted'));
@@ -614,9 +627,17 @@ function renderPanel() {
     btn.addEventListener('click', () => updateSkills([skill]));
     status.append(btn);
   } else if (skill.status === 'source_gone') {
+    const actions = el('div', '', 'p-actions');
     const btn = el('button', 'Keep as local', 'btn btn-secondary'); btn.type = 'button';
     btn.addEventListener('click', () => keepLocal([skill]));
-    status.append(btn);
+    actions.append(btn);
+    const best = bestReattachCandidate(knownCandidates(skill));
+    if (best) {
+      const reattach = el('button', 'Reattach', 'btn btn-primary'); reattach.type = 'button';
+      reattach.addEventListener('click', () => openReattachConfirm(skill, best));
+      actions.append(reattach);
+    }
+    status.append(actions);
   }
   scroll.append(status);
 
@@ -664,6 +685,8 @@ function renderPanel() {
     }
     scroll.append(care);
   }
+
+  if (skill.status === 'source_gone') scroll.append(renderReattachSection(skill));
 
   const article = el('article', '', 'md-body');
   const files = (detail.fileSizes || []).map((file) => file.path);
@@ -739,6 +762,149 @@ function renderPanel() {
   scroll.append(details);
   panel.replaceChildren(scroll, renderRemoveFooter(skill));
   restoreRemoveFocus();
+  if (skill.status === 'source_gone') loadReattachCandidates(skill);
+}
+
+function renderReattachSection(skill) {
+  const section = el('div', '', 'reattach-section');
+  section.id = 'reattach-section';
+  section.append(el('h2', 'Suggested new source', 'reattach-heading'));
+  const cached = state.reattachById[skill.folder];
+  const preview = knownCandidates(skill);
+  if ((!cached || cached.status === 'loading') && !preview.length) {
+    section.append(el('p', 'Looking up a new source...', 'muted'));
+    return section;
+  }
+  if (cached?.status === 'error' && !preview.length) {
+    section.append(el('p', cached.error || 'Could not look up a new source.', 'muted'));
+    return section;
+  }
+  const candidates = cached?.status === 'ready' ? (cached.candidates || []) : preview;
+  if (!candidates.length) {
+    section.append(el('p', 'No replacement source was found.', 'muted'));
+  }
+  for (const candidate of candidates) {
+    const card = el('div', '', 'reattach-candidate');
+    const top = el('div', '', 'reattach-candidate-top');
+    const loc = el('div', '', 'reattach-loc');
+    loc.append(el('span', candidate.repo, 'meta-mono'), el('span', candidate.path || '/', 'meta-mono'));
+    const pill = el('span', confidenceLabel(candidate.confidence), `confidence-pill is-${candidate.confidence || 'low'}`);
+    top.append(loc, pill);
+    card.append(top);
+    const meta = el('p', '', 'reattach-meta');
+    meta.append(document.createTextNode(`${matchReasonLabel(candidate.matchReason)} · ${similarityText(candidate)}`));
+    card.append(meta);
+    if (candidateIsThirdParty(candidate, skill.source?.repo, skill.staleness?.suggestedRepo)) {
+      card.append(el('p', candidate.authorNote || candidate.thirdPartyLabel || thirdPartyLabel((candidate.repo || '').split('/')[0]), 'reattach-third-party'));
+    }
+    if (candidate.diffPreview) {
+      const details = document.createElement('details');
+      details.className = 'reattach-diff';
+      details.append(el('summary', 'Preview diff'));
+      details.append(renderDiff(candidate.diffPreview));
+      if (candidate.diffTruncated) details.append(el('p', 'Diff truncated.', 'muted'));
+      card.append(details);
+    }
+    const open = el('button', 'Reattach…', 'btn btn-secondary reattach-open-btn');
+    open.type = 'button';
+    open.addEventListener('click', () => openReattachConfirm(skill, candidate));
+    card.append(open);
+    section.append(card);
+  }
+  if (state.reattach && state.reattach.id === skill.folder && state.reattach.confirm) {
+    section.append(renderReattachConfirm(skill));
+  }
+  return section;
+}
+
+function renderReattachConfirm(skill) {
+  const current = state.reattach;
+  const card = el('div', '', 'reattach-confirm');
+  card.id = 'reattach-confirm';
+  card.setAttribute('role', 'dialog');
+  card.setAttribute('aria-label', 'Confirm reattach skill source');
+  const candidate = current.candidate;
+  card.append(el('p', reattachExplainText(candidate.repo, candidate.path, candidate.ref), 'reattach-confirm-copy'));
+  if (current.status === 'done' && current.pr) {
+    const success = el('p', '', 'reattach-confirm-success');
+    success.append(document.createTextNode(`PR #${current.pr.number} opened `));
+    const link = el('a', `PR #${current.pr.number}`);
+    link.href = current.pr.url;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    success.append(link);
+    card.append(success);
+    return card;
+  }
+  if (current.status === 'error') {
+    const err = el('p', '', 'reattach-confirm-error');
+    err.append(document.createTextNode('PR failed · '));
+    const retry = el('button', 'Retry', 'reattach-confirm-retry');
+    retry.type = 'button';
+    retry.addEventListener('click', () => submitReattach(skill));
+    err.append(retry);
+    if (current.error) err.append(el('span', current.error, 'reattach-confirm-error-text'));
+    card.append(err);
+  }
+  const foot = el('div', '', 'reattach-confirm-foot');
+  const cancel = el('button', 'Cancel', 'btn btn-secondary');
+  cancel.type = 'button';
+  cancel.disabled = current.status === 'saving';
+  cancel.addEventListener('click', () => { state.reattach = { id: skill.folder, confirm: false }; renderPanel(); });
+  const confirm = el('button', current.status === 'saving' ? 'Opening PR…' : 'Open reattach PR', 'btn btn-primary');
+  confirm.type = 'button';
+  confirm.id = 'reattach-confirm-btn';
+  confirm.disabled = current.status === 'saving' || !canWriteSkills();
+  confirm.addEventListener('click', () => submitReattach(skill));
+  foot.append(cancel, confirm);
+  card.append(foot);
+  return card;
+}
+
+function openReattachConfirm(skill, candidate) {
+  state.reattach = { id: skill.folder, confirm: true, candidate, status: 'idle' };
+  renderPanel();
+}
+
+async function submitReattach(skill) {
+  if (!state.reattach || state.reattach.id !== skill.folder || !state.reattach.candidate) return;
+  if (!canWriteSkills()) return;
+  const candidate = state.reattach.candidate;
+  state.reattach = { id: skill.folder, confirm: true, candidate, status: 'saving' };
+  renderPanel();
+  try {
+    const result = await api('/api/github/reattach/pr', reattachPrBody(skill.folder, candidate));
+    if (state.openId === skill.id) {
+      state.reattach = { id: skill.folder, confirm: true, candidate, status: 'done', pr: { number: result.number, url: result.url } };
+      toast(`PR #${result.number} opened`, result.url, `PR #${result.number}`);
+      renderPanel();
+    }
+  } catch (error) {
+    if (state.openId === skill.id) {
+      state.reattach = { id: skill.folder, confirm: true, candidate, status: 'error', error: error.message };
+      renderPanel();
+    }
+  }
+}
+
+async function loadReattachCandidates(skill) {
+  const folder = skill.folder;
+  const existing = state.reattachById[folder];
+  if (existing && (existing.status === 'loading' || existing.status === 'ready')) return;
+  state.reattachById[folder] = { status: 'loading' };
+  try {
+    const data = await api(`/api/skills/${encodeURIComponent(folder)}/reattach/candidates`);
+    state.reattachById[folder] = { status: 'ready', candidates: data.candidates || [], goneReason: data.goneReason, goneDetail: data.goneDetail };
+    if (state.openId === skill.id) {
+      renderList();
+      renderPanel();
+    } else {
+      renderList();
+    }
+  } catch (error) {
+    state.reattachById[folder] = { status: 'error', error: error.message, candidates: [] };
+    if (state.openId === skill.id) renderPanel();
+  }
 }
 
 function canWriteSkills() {
