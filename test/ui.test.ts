@@ -12,7 +12,7 @@ describe('read-only UI', () => {
       expect((await raw(app, { method: 'GET', path, auth: false })).status, path).toBe(200);
     }
   });
-  it('never lets a cache keep an old UI: no-store headers and hashed asset URLs that carry the Upload tab', async () => {
+  it('never lets a cache keep an old UI: no-store headers and hashed asset URLs that carry the v5 Add skills view', async () => {
     const page = await raw(app, { method: 'GET', path: '/', auth: false });
     expect(page.headers.get('cache-control')).toContain('no-store');
     expect(page.text).toMatch(/src="\/v2\/app\.js\?v=[0-9a-f]{12}"/);
@@ -20,14 +20,14 @@ describe('read-only UI', () => {
     const add = await raw(app, { method: 'GET', path: '/v2/add.js?v=abc', auth: false });
     expect(add.status).toBe(200);
     expect(add.headers.get('cache-control')).toContain('no-store');
-    expect(add.text).toContain("['upload', 'Upload']");
+    expect(add.text).toContain('id="add-input"');
+    expect(add.text).toContain('Paste a GitHub link or search skills.sh');
+    expect(add.text).not.toContain("['upload', 'Upload']");
     const pageJs = await raw(app, { method: 'GET', path: '/v2/app.js', auth: false });
     expect(pageJs.text).toContain('Needs update');
     expect(pageJs.text).toContain('Local only');
     expect(pageJs.text).toContain('No successful scan');
     expect(pageJs.text).toContain('Source gone');
-    expect(add.text.indexOf("['github'")).toBeLessThan(add.text.indexOf("['skillssh'"));
-    expect(add.text.indexOf("['skillssh'")).toBeLessThan(add.text.indexOf("['upload'"));
     const legacy = await raw(app, { method: 'GET', path: '/legacy', auth: false });
     expect(legacy.text).toMatch(/src="\/add\.js\?v=[0-9a-f]{12}"/);
     expect(legacy.text).toMatch(/href="\/app\.css\?v=[0-9a-f]{12}"/);
