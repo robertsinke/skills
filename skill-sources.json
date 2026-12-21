@@ -608,13 +608,6 @@
     "sha": "3da62bf3fcfd2034de41f30d920d2739e566171f",
     "importedAt": "2026-10-31T20:15:27.522Z"
   },
-  "ubiquitous-language": {
-    "repo": "mattpocock/skills",
-    "path": "ubiquitous-language",
-    "ref": "main",
-    "sha": "e7f0b58a4b8ad0764d9478b069fe6e48b99c320f",
-    "importedAt": "2026-08-05T12:54:41.908Z"
-  },
   "unslop": {
     "repo": "poteto/noodle",
     "path": ".agents/skills/unslop",
