@@ -92,8 +92,8 @@ export async function startApp(cfg: Config, log: (msg: string) => void = () => {
       return;
     }
     if (path !== '/mcp' && path !== '/healthz') {
-      void serveUi(req.method, path, library).then(({ status, type, body }) => {
-        res.writeHead(status, { 'content-type': type, 'x-content-type-options': 'nosniff', 'cache-control': 'no-store, no-cache, must-revalidate', 'cdn-cache-control': 'no-store' }).end(body);
+      void serveUi(req.method, path, library).then(({ status, type, body, headers }) => {
+        res.writeHead(status, { 'content-type': type, 'x-content-type-options': 'nosniff', 'cache-control': 'no-store, no-cache, must-revalidate', 'cdn-cache-control': 'no-store', ...headers }).end(body);
       }).catch((exc: unknown) => {
         log(`ERROR: ${String(exc)}`);
         res.writeHead(500, { 'content-type': 'text/plain; charset=utf-8' }).end('Internal Server Error');
@@ -139,10 +139,43 @@ const assets: Record<string, { file: string; type: string }> = {
   '/add.js': { file: 'add.js', type: 'text/javascript; charset=utf-8' },
   '/app.css': { file: 'app.css', type: 'text/css; charset=utf-8' },
 };
+const v2Assets: Record<string, { file: string; type: string }> = {
+  '/v2': { file: 'v2/index.html', type: 'text/html; charset=utf-8' },
+  '/v2/': { file: 'v2/index.html', type: 'text/html; charset=utf-8' },
+  '/v2/app.js': { file: 'v2/app.js', type: 'text/javascript; charset=utf-8' },
+  '/v2/add.js': { file: 'v2/add.js', type: 'text/javascript; charset=utf-8' },
+  '/v2/markdown.js': { file: 'v2/markdown.js', type: 'text/javascript; charset=utf-8' },
+  '/v2/app.css': { file: 'v2/app.css', type: 'text/css; charset=utf-8' },
+  '/v2/inhouse-emblem.svg': { file: 'v2/inhouse-emblem.svg', type: 'image/svg+xml; charset=utf-8' },
+};
+const V2_CSP = "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'";
+const v2Headers = { 'content-security-policy': V2_CSP };
 const notFound = { status: 404, type: 'text/plain; charset=utf-8', body: 'Not Found' };
 
-async function serveUi(method: string | undefined, path: string, library: Library): Promise<{ status: number; type: string; body: string }> {
+function v2VendorAsset(path: string): { file: string; type: string } | undefined {
+  const match = /^\/v2\/vendor\/([A-Za-z0-9._-]+\.(?:js|mjs))$/.exec(path);
+  if (!match) return undefined;
+  return { file: `v2/vendor/${match[1]}`, type: 'text/javascript; charset=utf-8' };
+}
+
+async function hashUiFile(rel: string): Promise<string> {
+  const content = await readFile(fileURLToPath(new URL(`../ui/${rel}`, import.meta.url)));
+  return createHash('sha256').update(content).digest('hex').slice(0, 12);
+}
+
+async function serveUi(method: string | undefined, path: string, library: Library): Promise<{ status: number; type: string; body: string; headers?: Record<string, string> }> {
   if (method !== 'GET') return notFound;
+  const v2 = Object.hasOwn(v2Assets, path) ? v2Assets[path] : v2VendorAsset(path);
+  if (v2) {
+    let body = await readFile(fileURLToPath(new URL(`../ui/${v2.file}`, import.meta.url)), 'utf8');
+    if (v2.file === 'v2/index.html') {
+      // Version script and stylesheet URLs by content hash so a cached asset cannot pair with new HTML.
+      for (const name of ['app.js', 'add.js', 'markdown.js', 'app.css']) {
+        body = body.replace(`"/v2/${name}"`, `"/v2/${name}?v=${await hashUiFile(`v2/${name}`)}"`);
+      }
+    }
+    return { status: 200, type: v2.type, body, headers: v2Headers };
+  }
   const asset = Object.hasOwn(assets, path) ? assets[path] : undefined;
   if (asset) {
     let body = await readFile(fileURLToPath(new URL(`../ui/${asset.file}`, import.meta.url)), 'utf8');

@@ -1,0 +1,118 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { JSDOM } from 'jsdom';
+import type { App } from '../src/app.js';
+import { raw, startFixtureApp } from './helpers.js';
+
+const CSP = "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'";
+
+let app: App;
+let renderSkillMarkdown: (markdown: string, allowedFiles?: string[]) => string;
+
+beforeAll(async () => {
+  const dom = new JSDOM('<!doctype html><html><body></body></html>');
+  const { window } = dom;
+  Object.assign(globalThis, {
+    window,
+    document: window.document,
+    DOMParser: window.DOMParser,
+    Node: window.Node,
+    Element: window.Element,
+    HTMLElement: window.HTMLElement,
+    HTMLTemplateElement: window.HTMLTemplateElement,
+    DocumentFragment: window.DocumentFragment,
+    NodeFilter: window.NodeFilter,
+  });
+  const markdownHref = new URL('../ui/v2/markdown.js', import.meta.url).href;
+  ({ renderSkillMarkdown } = await import(markdownHref) as { renderSkillMarkdown: (markdown: string, allowedFiles?: string[]) => string });
+  app = await startFixtureApp();
+});
+afterAll(async () => { await app.close(); });
+
+describe('v2 UI serving', () => {
+  it('serves /v2 HTML with strict CSP, no-store headers, hashed assets, and no inline handlers', async () => {
+    for (const path of ['/v2', '/v2/']) {
+      const page = await raw(app, { method: 'GET', path, auth: false });
+      expect(page.status, path).toBe(200);
+      expect(page.headers.get('content-type')).toContain('text/html');
+      expect(page.headers.get('content-security-policy')).toBe(CSP);
+      expect(page.headers.get('content-security-policy')).not.toContain('unsafe-inline');
+      expect(page.headers.get('cache-control')).toBe('no-store, no-cache, must-revalidate');
+      expect(page.headers.get('cdn-cache-control')).toBe('no-store');
+      expect(page.headers.get('x-content-type-options')).toBe('nosniff');
+      expect(page.text).toMatch(/src="\/v2\/app\.js\?v=[0-9a-f]{12}"/);
+      expect(page.text).toMatch(/href="\/v2\/app\.css\?v=[0-9a-f]{12}"/);
+      expect(page.text).not.toMatch(/<script(?![^>]*\bsrc=)/i);
+      expect(page.text).not.toMatch(/\son[a-z]+=/i);
+      expect(page.text).not.toMatch(/\sstyle="/i);
+      expect(page.text).not.toContain('<style');
+    }
+  });
+
+  it('leaves the existing UI at / unchanged', async () => {
+    const page = await raw(app, { method: 'GET', path: '/', auth: false });
+    expect(page.status).toBe(200);
+    expect(page.headers.get('content-security-policy')).toBeNull();
+    expect(page.text).toContain('href="/app.css?v=');
+    expect(page.text).toContain('src="/app.js?v=');
+    expect(page.text).toContain('id="nav-skills"');
+    const disk = readFileSync(resolve('ui/index.html'), 'utf8');
+    expect(disk).toContain('src="/app.js"');
+    expect(disk).toContain('href="/app.css"');
+    const js = await raw(app, { method: 'GET', path: '/app.js', auth: false });
+    expect(js.text).toContain('Needs update');
+    expect(js.text).toContain('Check for updates');
+  });
+
+  it('serves every /v2 asset with the expected content type', async () => {
+    const assets: Array<[string, string]> = [
+      ['/v2/app.css', 'text/css'],
+      ['/v2/app.js', 'text/javascript'],
+      ['/v2/add.js', 'text/javascript'],
+      ['/v2/markdown.js', 'text/javascript'],
+      ['/v2/inhouse-emblem.svg', 'image/svg+xml'],
+      ['/v2/vendor/marked.esm.js', 'text/javascript'],
+      ['/v2/vendor/purify.es.mjs', 'text/javascript'],
+    ];
+    for (const [path, type] of assets) {
+      const result = await raw(app, { method: 'GET', path, auth: false });
+      expect(result.status, path).toBe(200);
+      expect(result.headers.get('content-type'), path).toContain(type);
+      expect(result.headers.get('content-security-policy'), path).toBe(CSP);
+      expect(result.text.length, path).toBeGreaterThan(20);
+    }
+  });
+});
+
+describe('renderSkillMarkdown XSS sanitizer', () => {
+  it('strips script tags, event handlers, and javascript links', () => {
+    const html = renderSkillMarkdown('Hello\n\n<script>alert(1)</script>\n\n<img src=x onerror=alert(1)>\n\n<svg onload=alert(1)></svg>\n\n[click](javascript:alert(1))', []);
+    expect(html.toLowerCase()).not.toContain('<script');
+    expect(html.toLowerCase()).not.toContain('onerror');
+    expect(html.toLowerCase()).not.toContain('onload');
+    expect(html.toLowerCase()).not.toContain('javascript:');
+    expect(html).toContain('Hello');
+  });
+
+  it('blocks external images and keeps skill-local images', () => {
+    const blocked = renderSkillMarkdown('![tracker](https://evil.example/x.png)\n\n![data](data:image/png;base64,aaaa)\n\n![proto](//evil.example/x.png)', ['logo.png']);
+    expect(blocked).not.toMatch(/<img/i);
+    expect(blocked).toContain('tracker');
+    const local = renderSkillMarkdown('![Logo](logo.png)', ['logo.png']);
+    expect(local).toMatch(/<img[^>]*src="logo\.png"/);
+    expect(local).toContain('alt="Logo"');
+    const missing = renderSkillMarkdown('![Logo](logo.png)', []);
+    expect(missing).not.toMatch(/<img/i);
+    expect(missing).toContain('Logo');
+  });
+
+  it('adds noopener noreferrer and a new tab for external links, and keeps safe markdown', () => {
+    const html = renderSkillMarkdown('---\nname: demo\ndescription: x\n---\n\n# Title\n\nSee [docs](https://example.com/docs) and [mail](mailto:hi@example.com).\n\n- one\n- two\n', []);
+    expect(html).toContain('<h1>Title</h1>');
+    expect(html).toContain('<li>one</li>');
+    expect(html).toMatch(/<a[^>]*href="https:\/\/example.com\/docs"[^>]*target="_blank"[^>]*rel="noopener noreferrer"/);
+    expect(html).toContain('href="mailto:hi@example.com"');
+    expect(html).not.toContain('name: demo');
+  });
+});
