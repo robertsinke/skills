@@ -2,7 +2,7 @@ import { readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { App } from '../src/app.js';
-import { editCatalogEntry, removeCatalogEntry } from '../src/catalogEdit.js';
+import { editCatalogEntry, insertCatalogCategory, removeCatalogEntry } from '../src/catalogEdit.js';
 import { unifiedDiff, validateSources, formatSources } from '../src/manage.js';
 import { raw, startFixtureApp } from './helpers.js';
 
@@ -61,6 +61,8 @@ describe('catalog text and diffs', () => {
     expect(editCatalogEntry(catalog, 'bulky', 'product', ['new'])).toContain('category: product # keep\n    tags: [new]\n    exclude_glob: [x]');
     expect(removeCatalogEntry(catalog, 'alpha')).not.toContain('# alpha comment');
     expect(removeCatalogEntry(catalog, 'bulky')).not.toContain('exclude_glob');
+    expect(insertCatalogCategory('version: 1\ncategories:\n  - engineering\nskills:\n  alpha: {category: engineering, tags: []}\n', 'research')).toContain('  - engineering\n  - research\n');
+    expect(insertCatalogCategory('version: 1\ncategories: [engineering, product]\nskills:\n', 'research')).toContain('categories: [engineering, product, research]');
   });
   it('provides unified text diffs and skips binary or large files', () => {
     const bytes = (s: string) => new TextEncoder().encode(s);
@@ -104,6 +106,7 @@ describe('management API', () => {
   it('validates edits and builds catalog and markdown edits', async () => {
     expect((await post(app, '/api/github/edit/pr', { id: 'alpha', skillMd: 'no frontmatter' })).status).toBe(400);
     expect((await post(app, '/api/github/edit/pr', { id: 'alpha', tags: ['bad tag'] })).status).toBe(400);
+    expect((await post(app, '/api/github/edit/pr', { id: 'alpha', category: 'not-a-real-category' })).status).toBe(400);
     gh.writes.length = 0;
     expect((await post(app, '/api/github/edit/pr', { id: 'bulky', category: 'product', tags: ['ok'], skillMd: '---\nname: bulky\ndescription: test\n---\n' })).status).toBe(200);
     const tree = gh.writes.find(w => w.path.endsWith('/git/trees'))!.body.tree;
@@ -123,12 +126,58 @@ describe('management API', () => {
       expect(JSON.parse(tree.find((e: any) => e.path === 'skill-sources.json').content)[id]).toBeUndefined();
     }
   });
-  it.each(['/api/github/updates/pr', '/api/github/edit/pr', '/api/github/remove/pr'])('enforces all write guards on %s', async path => {
+  it.each(['/api/github/updates/pr', '/api/github/edit/pr', '/api/github/remove/pr', '/api/github/detach/pr'])('enforces all write guards on %s', async path => {
     const body = { id: 'alpha' };
     expect((await post(app, path, body, {})).status).toBe(401);
     expect((await post(noToken, path, body)).status).toBe(503);
     expect((await post(app, path, body, { ...mail, 'content-type': 'text/plain' })).status).toBe(415);
     expect((await post(app, path, body, { ...mail, 'sec-fetch-site': 'cross-site' })).status).toBe(403);
     expect((await post(app, path, body, { ...mail, origin: 'https://evil.example' })).status).toBe(403);
+  });
+  it('opens a detach PR that only drops the source record', async () => {
+    expect((await post(app, '/api/github/detach/pr', { id: 'nested' })).status).toBe(404);
+    expect((await post(app, '/api/github/detach/pr', { id: 'nope' })).status).toBe(404);
+    expect((await post(app, '/api/github/detach/pr', { id: '../x' })).status).toBe(400);
+    gh.writes.length = 0;
+    const result = await post(app, '/api/github/detach/pr', { id: 'alpha' });
+    expect(result.status).toBe(200);
+    expect(result.body.branch).toMatch(/^skills-ui\/detach-skill-alpha-/);
+    const tree = gh.writes.find(w => w.path.endsWith('/git/trees'))!.body.tree;
+    expect(tree).toHaveLength(1);
+    expect(tree[0].path).toBe('skill-sources.json');
+    expect(JSON.parse(tree[0].content).alpha).toBeUndefined();
+    expect(JSON.parse(tree[0].content).bulky).toMatchObject(sources.bulky);
+    expect(gh.writes.find(w => w.path.endsWith('/pulls'))!.body.title).toBe('Detach skill from upstream: alpha');
+  });
+});
+
+describe('editPr createCategory', () => {
+  it('inserts a new category when createCategory is true and still rejects unknown categories otherwise', async () => {
+    const writes: { path: string; body: any }[] = [];
+    const catalogWithCats = 'version: 1\ncategories:\n  - engineering\n  - product\n  - knowledge\n  - modes\nskills:\n  alpha: {category: engineering, tags: [old]}\n';
+    const fetcher: typeof fetch = async (input, init) => {
+      const url = new URL(String(input)); const path = url.pathname;
+      if (init?.method === 'POST') {
+        const body = JSON.parse(String(init.body)); writes.push({ path, body });
+        if (path.endsWith('/pulls')) return json({ html_url: 'https://github.com/o/r/pull/2', number: 2 });
+        return json({ sha: 'd'.repeat(40) });
+      }
+      if (path.endsWith('/git/ref/heads/main')) return json({ object: { sha: baseSha } });
+      if (path.endsWith(`/git/commits/${baseSha}`)) return json({ tree: { sha: 'e'.repeat(40) } });
+      if (/\/contents\/catalog(?:\.ts)?\.yaml$/.test(path)) return json({ encoding: 'base64', content: Buffer.from(catalogWithCats).toString('base64') });
+      return json({ message: 'unexpected request' }, 500);
+    };
+    const app = await startFixtureApp({ githubToken: 'test' }, { fetch: fetcher });
+    try {
+      expect((await post(app, '/api/github/edit/pr', { id: 'alpha', category: 'research' })).status).toBe(400);
+      expect((await post(app, '/api/github/edit/pr', { id: 'alpha', category: 'Research', createCategory: true })).status).toBe(400);
+      writes.length = 0;
+      expect((await post(app, '/api/github/edit/pr', { id: 'alpha', category: 'research', createCategory: true })).status).toBe(200);
+      const catalog = writes.find(w => w.path.endsWith('/git/trees'))!.body.tree.find((e: any) => e.path === 'catalog.ts.yaml').content;
+      expect(catalog).toContain('  - modes\n  - research\n');
+      expect(catalog).toContain('alpha: {category: research, tags: [old]}');
+    } finally {
+      await app.close();
+    }
   });
 });
