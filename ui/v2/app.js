@@ -2,7 +2,7 @@ import { renderSkillMarkdown } from './markdown.js';
 import { mountAddView } from './add.js';
 import { hasDiffStats, recentCommitSubjects, whyCareHeadline } from './whycare.js';
 import { confirmMatchesSkillId, removeExplainText, removePrBody, removeSkillId } from './remove.js';
-import { candidateIsThirdParty, candidateQuietLine, focusPickedReattachRadio, gonePanelNote, goneReasonLabel, goneStatusText, isReattachRadioMoveKey, isReattachRadioPickKey, nextReattachRadioIndex, onlyThirdPartyCopies, REATTACH_RADIO_GROUP_LABEL, reattachExplainText, reattachPrBody, reattachRadioChecked, reattachRadioTabIndex, thirdPartyLabel } from './reattach.js';
+import { candidateIsThirdParty, candidateQuietLine, focusPickedReattachRadio, gonePanelNote, goneReasonLabel, goneStatusText, isReattachRadioMoveKey, isReattachRadioPickKey, nextReattachRadioIndex, REATTACH_RADIO_GROUP_LABEL, reattachExplainText, reattachPrBody, reattachRadioChecked, reattachRadioTabIndex, thirdPartyLabel, visibleReattachCandidates } from './reattach.js';
 import { bulkUpdateExplain, bulkUpdatePrBody, combinedDiffSummary, combinedDiffSummaryText } from './bulk.js';
 
 const STATUS_ORDER = ['update_available', 'source_gone', 'up_to_date', 'local_only'];
@@ -436,8 +436,7 @@ function renderList() {
     if (skill.daysBehind != null) nameLine.append(el('span', `${skill.daysBehind}d`, 'behind-meta'));
     name.append(nameLine);
     if (skill.status === 'source_gone') {
-      const onlyThirdParty = skill.staleness?.goneReason === 'path_removed' && onlyThirdPartyCopies(knownCandidates(skill), skill.source?.repo, skill.staleness?.suggestedRepo);
-      name.append(el('span', goneReasonLabel(skill.staleness?.goneReason, { onlyThirdParty }), 'gone-reason-badge'));
+      name.append(el('span', goneReasonLabel(skill.staleness?.goneReason), 'gone-reason-badge'));
       row.classList.add('has-gone-reason');
     }
     const desc = el('div', skill.description, 'cell-desc');
@@ -576,8 +575,8 @@ function closePanel() {
 
 function knownCandidates(skill) {
   const cached = state.reattachById[skill.folder];
-  if (cached?.status === 'ready') return cached.candidates || [];
-  return skill.staleness?.reattachCandidates || [];
+  const list = cached?.status === 'ready' ? (cached.candidates || []) : (skill.staleness?.reattachCandidates || []);
+  return visibleReattachCandidates(list, skill.source?.repo, skill.staleness?.suggestedRepo);
 }
 
 function candidateKey(candidate) {
@@ -789,9 +788,7 @@ function renderPanel() {
 }
 
 function renderReattachSection(skill) {
-  const cached = state.reattachById[skill.folder];
-  const preview = knownCandidates(skill);
-  const candidates = cached?.status === 'ready' ? (cached.candidates || []) : preview;
+  const candidates = knownCandidates(skill);
   if (!candidates.length) return null;
   const section = el('div', '', 'reattach-section');
   section.id = 'reattach-section';
@@ -848,7 +845,7 @@ function renderReattachSection(skill) {
     body.append(top);
     body.append(el('p', candidateQuietLine(candidate, skill.source?.repo, skill.staleness?.suggestedRepo), 'reattach-meta'));
     if (candidateIsThirdParty(candidate, skill.source?.repo, skill.staleness?.suggestedRepo)) {
-      body.append(el('p', candidate.authorNote || candidate.thirdPartyLabel || thirdPartyLabel((candidate.repo || '').split('/')[0]), 'reattach-third-party'));
+      body.append(el('p', thirdPartyLabel((candidate.repo || '').split('/')[0]), 'reattach-third-party'));
     }
     if (candidate.diffPreview) {
       const details = document.createElement('details');

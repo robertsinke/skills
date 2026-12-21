@@ -19,8 +19,10 @@ let confirmMatchesSkillId: (typed: unknown, skillId: unknown) => boolean;
 let removeSkillId: (skill: { id?: string; folder?: string } | null | undefined) => string;
 let removePrBody: (skillId: string, typed: string) => { id: string; confirm: string };
 let removeExplainText: (skillId: string) => string;
-let goneReasonLabel: (reason: string | undefined, opts?: { onlyThirdParty?: boolean }) => string;
+let goneReasonLabel: (reason: string | undefined) => string;
 let goneStatusText: (skill: unknown, candidates?: unknown[]) => string;
+let gonePanelNote: (skill: unknown, candidates?: unknown[]) => string;
+let visibleReattachCandidates: (candidates: unknown[], sourceRepo?: string, renamedRepo?: string) => unknown[];
 let thirdPartyLabel: (owner: string) => string;
 let reattachExplainText: (repo: string, path: string, ref: string) => string;
 let onlyThirdPartyCopies: (candidates: unknown[], sourceRepo?: string) => boolean;
@@ -70,9 +72,11 @@ beforeAll(async () => {
     removeExplainText: (skillId: string) => string;
   });
   const reattachHref = new URL('../ui/v2/reattach.js', import.meta.url).href;
-  ({ goneReasonLabel, goneStatusText, thirdPartyLabel, reattachExplainText, onlyThirdPartyCopies, candidateQuietLine, matchReasonLabel, reattachRadioChecked, reattachRadioTabIndex, nextReattachRadioIndex, isReattachRadioMoveKey, isReattachRadioPickKey, REATTACH_RADIO_GROUP_LABEL, focusPickedReattachRadio } = await import(reattachHref) as {
-    goneReasonLabel: (reason: string | undefined, opts?: { onlyThirdParty?: boolean }) => string;
+  ({ goneReasonLabel, goneStatusText, gonePanelNote, thirdPartyLabel, reattachExplainText, onlyThirdPartyCopies, candidateQuietLine, matchReasonLabel, visibleReattachCandidates, reattachRadioChecked, reattachRadioTabIndex, nextReattachRadioIndex, isReattachRadioMoveKey, isReattachRadioPickKey, REATTACH_RADIO_GROUP_LABEL, focusPickedReattachRadio } = await import(reattachHref) as {
+    goneReasonLabel: (reason: string | undefined) => string;
     goneStatusText: (skill: unknown, candidates?: unknown[]) => string;
+    gonePanelNote: (skill: unknown, candidates?: unknown[]) => string;
+    visibleReattachCandidates: (candidates: unknown[], sourceRepo?: string, renamedRepo?: string) => unknown[];
     thirdPartyLabel: (owner: string) => string;
     reattachExplainText: (repo: string, path: string, ref: string) => string;
     onlyThirdPartyCopies: (candidates: unknown[], sourceRepo?: string) => boolean;
@@ -377,11 +381,10 @@ describe('reattach helper labels', () => {
     expect(goneReasonLabel('path_moved')).toBe('Moved in repo');
     expect(goneReasonLabel('path_renamed')).toBe('Renamed in repo');
     expect(goneReasonLabel('path_removed')).toBe('Removed upstream');
-    expect(goneReasonLabel('path_removed', { onlyThirdParty: true })).toBe('Removed by original author');
     expect(goneReasonLabel('repo_deleted_or_private')).toBe('Repo deleted');
     expect(goneReasonLabel('repo_renamed')).toBe('Repo renamed');
     expect(goneReasonLabel('branch_gone')).toBe('Branch gone');
-    expect(thirdPartyLabel('royalaid')).toBe('fork/copy by royalaid, not the original author');
+    expect(thirdPartyLabel('royalaid')).toBe('from royalaid, not your original source');
     expect(matchReasonLabel('same_repo_moved')).toBe('moved within the same repo');
     expect(matchReasonLabel('same_repo_renamed')).toBe('renamed within the same repo');
     expect(matchReasonLabel('same_repo_same_name')).toBe('same name in the same repo');
@@ -390,12 +393,17 @@ describe('reattach helper labels', () => {
     expect(matchReasonLabel('repo_renamed')).toBe('found in the renamed repo');
     expect(candidateQuietLine({ repo: 'EveryInc/plugin', confidence: 'high', score: 0.81, matchReason: 'repo_renamed', sameOwner: true }, 'EveryInc/plugin')).toBe('High match · 81% similar · found in the renamed repo');
     expect(candidateQuietLine({ repo: 'EveryInc/plugin', confidence: 'high', score: 0.9, matchReason: 'same_repo_moved', sameOwner: true, sameRepo: true }, 'EveryInc/plugin')).toBe('High match · 90% similar · moved within the same repo');
-    expect(candidateQuietLine({ repo: 'royalaid/plugin', confidence: 'medium', identical: true, matchReason: 'skills_sh', sameOwner: false }, 'EveryInc/plugin')).toBe('Medium match · Identical · fork/copy by royalaid, not the original author');
+    expect(candidateQuietLine({ repo: 'royalaid/plugin', confidence: 'medium', identical: true, matchReason: 'skills_sh', sameOwner: false }, 'EveryInc/plugin')).toBe('Medium match · Identical · from royalaid, not your original source');
     expect(reattachExplainText('EveryInc/plugin', 'skills/ce-brainstorm', 'main')).toBe('Opens a pull request updating skill-sources.json to EveryInc/plugin/skills/ce-brainstorm (main). Nothing changes until merged.');
     expect(reattachExplainText('EveryInc/plugin', 'skills/ce-brainstorm', 'main')).not.toMatch(/—/);
     const forks = [{ repo: 'royalaid/plugin', sameOwner: false, thirdParty: true }];
     expect(onlyThirdPartyCopies(forks, 'EveryInc/plugin')).toBe(true);
-    expect(goneStatusText({ staleness: { goneReason: 'path_removed' }, source: { repo: 'EveryInc/plugin' } }, forks)).toBe('Removed by original author');
+    expect(goneStatusText({ staleness: { goneReason: 'path_removed' }, source: { repo: 'EveryInc/plugin' } }, forks)).toBe('Removed upstream');
+    expect(gonePanelNote({ staleness: { goneReason: 'path_removed' }, source: { repo: 'EveryInc/plugin' } }, forks)).toBe('This skill was removed from the original source. Any suggestions below are from other owners, not your original source.');
+    expect(visibleReattachCandidates([
+      { repo: 'other/skills', confidence: 'low', sameOwner: false },
+      { repo: 'royalaid/plugin', confidence: 'medium', sameOwner: false },
+    ], 'EveryInc/plugin')).toEqual([{ repo: 'royalaid/plugin', confidence: 'medium', sameOwner: false }]);
     const js = readFileSync(resolve('ui/v2/reattach.js'), 'utf8');
     const appJs = readFileSync(resolve('ui/v2/app.js'), 'utf8');
     expect(js).not.toContain('—');

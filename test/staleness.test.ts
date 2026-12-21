@@ -237,6 +237,23 @@ describe('reattach candidate reuse across staleness runs', () => {
     expect(freshCalls.some((url) => url.includes('raw.githubusercontent.com'))).toBe(true);
   });
 
+  it('drops low-confidence third-party candidates from the staleness report', async () => {
+    const dir = skillsDir();
+    const weakMd = '---\nname: ce-brainstorm\ndescription: Unrelated notes.\n---\n# Other\nCompletely different words about gardening.\n';
+    const fetcher: typeof fetch = async (input) => {
+      const url = String(input);
+      if (url.includes('skills.sh')) return json({ skills: [{ id: 'other/skills/ce-brainstorm', source: 'other/skills', skillId: 'ce-brainstorm', name: 'ce-brainstorm', installs: 1 }] });
+      if (url.includes('raw.githubusercontent.com/other/skills')) return new Response(weakMd);
+      if (url.includes('raw.githubusercontent.com/o/r')) return new Response('---\nname: other\ndescription: Other.\n---\n# Other\n');
+      if (url.includes('/commits/main')) return json({ sha: head });
+      if (url.includes('/git/trees/')) return json({ tree: [{ path: 'other/SKILL.md', type: 'blob', mode: '100644', sha: 'n' }] });
+      if (/\/repos\/o\/r$/.test(url)) return json({ full_name: 'o/r', default_branch: 'main' });
+      return json({}, 404);
+    };
+    const result = await computeStaleness(new GitHub(fetcher, undefined), { gone }, new Date('2026-12-01T00:00:00Z'), { localSkillsDir: dir, doFetch: fetcher });
+    expect(result.skills.gone?.reattachCandidates ?? []).toEqual([]);
+  });
+
   it('fetches the previous staleness report in the scheduled workflow', () => {
     const workflow = readFileSync('.github/workflows/staleness.yml', 'utf8');
     expect(workflow).toContain('prev-staleness.json');
