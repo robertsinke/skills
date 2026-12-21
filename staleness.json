@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-21T16:50:24.252Z",
+  "generatedAt": "2026-12-21T19:18:17.252Z",
   "skills": {
     "baoyu-article-illustrator": {
       "pinnedSha": "bf1ff076e25f8da4a339eb1c8cf03361fea5ea4c",
@@ -28,27 +28,184 @@
     "caveman": {
       "pinnedSha": "694fa30311e02c2639942308513555e61ee84a6f",
       "upstreamSha": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
-      "error": "Upstream path missing."
+      "error": "Upstream path missing.",
+      "goneReason": "path_removed",
+      "goneDetail": "Removed from mattpocock/skills",
+      "reattachCandidates": [
+        {
+          "repo": "mattpocock/skills",
+          "path": "skills/engineering/prototype",
+          "ref": "main",
+          "score": 0.5,
+          "confidence": "medium",
+          "matchReason": "same_repo_renamed",
+          "sameRepo": true,
+          "sameOwner": true
+        },
+        {
+          "repo": "mattpocock/skills",
+          "path": "skills/engineering/diagnosing-bugs",
+          "ref": "main",
+          "score": 0.496,
+          "confidence": "medium",
+          "matchReason": "same_repo_renamed",
+          "sameRepo": true,
+          "sameOwner": true
+        },
+        {
+          "repo": "mattpocock/skills",
+          "path": "skills/engineering/tdd",
+          "ref": "main",
+          "score": 0.492,
+          "confidence": "medium",
+          "matchReason": "same_repo_renamed",
+          "sameRepo": true,
+          "sameOwner": true
+        }
+      ],
+      "candidatesCheckedAt": "2026-12-21T19:18:17.252Z"
     },
     "ce-agent-native-architecture": {
       "pinnedSha": "06e2eb00bc1b80e3f0ed54c030237e2b70af2c0b",
       "upstreamSha": "033b13e3c335cb399dba9008b508e00cf72e8731",
-      "error": "Upstream path missing."
+      "error": "Upstream path missing.",
+      "goneReason": "path_removed",
+      "goneDetail": "Removed from EveryInc/compound-engineering-plugin",
+      "reattachCandidates": [
+        {
+          "repo": "EveryInc/compound-engineering-plugin",
+          "path": "skills/ce-debug",
+          "ref": "main",
+          "score": 0.544,
+          "confidence": "medium",
+          "matchReason": "same_repo_renamed",
+          "sameRepo": true,
+          "sameOwner": true
+        },
+        {
+          "repo": "EveryInc/compound-engineering-plugin",
+          "path": "skills/ce-brainstorm",
+          "ref": "main",
+          "score": 0.543,
+          "confidence": "medium",
+          "matchReason": "same_repo_renamed",
+          "sameRepo": true,
+          "sameOwner": true
+        },
+        {
+          "repo": "EveryInc/compound-engineering-plugin",
+          "path": "skills/ce-ideate",
+          "ref": "main",
+          "score": 0.542,
+          "confidence": "medium",
+          "matchReason": "same_repo_renamed",
+          "sameRepo": true,
+          "sameOwner": true
+        }
+      ],
+      "candidatesCheckedAt": "2026-12-21T19:18:17.252Z"
     },
     "ce-agent-native-audit": {
       "pinnedSha": "06e2eb00bc1b80e3f0ed54c030237e2b70af2c0b",
       "upstreamSha": "033b13e3c335cb399dba9008b508e00cf72e8731",
-      "error": "Upstream path missing."
+      "error": "Upstream path missing.",
+      "goneReason": "path_removed",
+      "goneDetail": "Removed from EveryInc/compound-engineering-plugin",
+      "reattachCandidates": [
+        {
+          "repo": "EveryInc/compound-engineering-plugin",
+          "path": "skills/ce-doc-review",
+          "ref": "main",
+          "score": 0.541,
+          "confidence": "medium",
+          "matchReason": "same_repo_renamed",
+          "sameRepo": true,
+          "sameOwner": true
+        },
+        {
+          "repo": "EveryInc/compound-engineering-plugin",
+          "path": "skills/ce-commit",
+          "ref": "main",
+          "score": 0.539,
+          "confidence": "medium",
+          "matchReason": "same_repo_renamed",
+          "sameRepo": true,
+          "sameOwner": true
+        },
+        {
+          "repo": "EveryInc/compound-engineering-plugin",
+          "path": "skills/ce-handoff",
+          "ref": "main",
+          "score": 0.538,
+          "confidence": "medium",
+          "matchReason": "same_repo_renamed",
+          "sameRepo": true,
+          "sameOwner": true
+        }
+      ],
+      "candidatesCheckedAt": "2026-12-21T19:18:17.252Z"
     },
     "ce-brainstorm": {
       "pinnedSha": "f61d1b33eaba7be6e75902e31e49e022abdca3a0",
       "upstreamSha": "033b13e3c335cb399dba9008b508e00cf72e8731",
-      "error": "Upstream path missing."
+      "error": "Upstream path missing.",
+      "goneReason": "path_moved",
+      "goneDetail": "Moved to skills/ce-brainstorm in EveryInc/compound-engineering-plugin",
+      "suggestedRepo": "EveryInc/compound-engineering-plugin",
+      "suggestedPath": "skills/ce-brainstorm",
+      "reattachCandidates": [
+        {
+          "repo": "EveryInc/compound-engineering-plugin",
+          "path": "skills/ce-brainstorm",
+          "ref": "main",
+          "score": 0.807,
+          "confidence": "high",
+          "matchReason": "repo_renamed",
+          "sameRepo": true,
+          "sameOwner": true
+        }
+      ],
+      "candidatesCheckedAt": "2026-12-21T19:18:17.252Z"
     },
     "ce-clean-gone-branches": {
       "pinnedSha": "06e2eb00bc1b80e3f0ed54c030237e2b70af2c0b",
       "upstreamSha": "033b13e3c335cb399dba9008b508e00cf72e8731",
-      "error": "Upstream path missing."
+      "error": "Upstream path missing.",
+      "goneReason": "path_removed",
+      "goneDetail": "Removed from EveryInc/compound-engineering-plugin",
+      "reattachCandidates": [
+        {
+          "repo": "EveryInc/compound-engineering-plugin",
+          "path": "skills/ce-ideate",
+          "ref": "main",
+          "score": 0.569,
+          "confidence": "high",
+          "matchReason": "same_repo_renamed",
+          "sameRepo": true,
+          "sameOwner": true
+        },
+        {
+          "repo": "EveryInc/compound-engineering-plugin",
+          "path": "skills/ce-help",
+          "ref": "main",
+          "score": 0.564,
+          "confidence": "high",
+          "matchReason": "same_repo_renamed",
+          "sameRepo": true,
+          "sameOwner": true
+        },
+        {
+          "repo": "EveryInc/compound-engineering-plugin",
+          "path": "skills/ce-brainstorm",
+          "ref": "main",
+          "score": 0.563,
+          "confidence": "high",
+          "matchReason": "same_repo_renamed",
+          "sameRepo": true,
+          "sameOwner": true
+        }
+      ],
+      "candidatesCheckedAt": "2026-12-21T19:18:17.252Z"
     },
     "ce-code-review": {
       "pinnedSha": "75695be60f690b5970cee422453808103f6f10c0",
@@ -152,57 +309,400 @@
           "date": "2026-11-09T19:24:06Z"
         }
       ],
-      "summary": "15 commits touched 0 files (+0 / -0 lines): fix(scratch): hand native tools a Windows path for the scratch root on Git Bash (#2185); feat(packs): let a pack extend another pack (#2176); fix(cross-model): bump acpx to 0.25.0 (#2168)."
+      "summary": "15 upstream commits since your pin: hand native tools a Windows path for the scratch root on Git Bash (#2185); let a pack extend another pack (#2176); bump acpx to 0.25.0 (#2168)."
     },
     "ce-commit": {
       "pinnedSha": "5297a9440fa009822ceef8052b9e644e782281e1",
       "upstreamSha": "033b13e3c335cb399dba9008b508e00cf72e8731",
-      "error": "Upstream path missing."
+      "error": "Upstream path missing.",
+      "goneReason": "path_moved",
+      "goneDetail": "Moved to skills/ce-commit in EveryInc/compound-engineering-plugin",
+      "suggestedRepo": "EveryInc/compound-engineering-plugin",
+      "suggestedPath": "skills/ce-commit",
+      "reattachCandidates": [
+        {
+          "repo": "EveryInc/compound-engineering-plugin",
+          "path": "skills/ce-commit",
+          "ref": "main",
+          "score": 0.881,
+          "confidence": "high",
+          "matchReason": "repo_renamed",
+          "sameRepo": true,
+          "sameOwner": true
+        },
+        {
+          "repo": "everyinc/compound-engineering-plugin",
+          "path": "skills/ce-commit-push-pr",
+          "ref": "HEAD",
+          "score": 0.653,
+          "confidence": "high",
+          "matchReason": "repo_renamed",
+          "sameRepo": true,
+          "sameOwner": true
+        },
+        {
+          "repo": "kswisse/opencode-skill-pack",
+          "path": "skills/ce-commit",
+          "ref": "HEAD",
+          "score": 0.433,
+          "confidence": "medium",
+          "matchReason": "skills_sh",
+          "sameRepo": false,
+          "sameOwner": false,
+          "thirdPartyLabel": "fork/copy by kswisse, not the original author"
+        }
+      ],
+      "candidatesCheckedAt": "2026-12-21T19:18:17.252Z"
     },
     "ce-commit-push-pr": {
       "pinnedSha": "0aa6b55a8026728de75aee0ff6ae5a0e006028c5",
       "upstreamSha": "033b13e3c335cb399dba9008b508e00cf72e8731",
-      "error": "Upstream path missing."
+      "error": "Upstream path missing.",
+      "goneReason": "path_moved",
+      "goneDetail": "Moved to skills/ce-commit-push-pr in EveryInc/compound-engineering-plugin",
+      "suggestedRepo": "EveryInc/compound-engineering-plugin",
+      "suggestedPath": "skills/ce-commit-push-pr",
+      "reattachCandidates": [
+        {
+          "repo": "EveryInc/compound-engineering-plugin",
+          "path": "skills/ce-commit-push-pr",
+          "ref": "main",
+          "score": 0.831,
+          "confidence": "high",
+          "matchReason": "repo_renamed",
+          "sameRepo": true,
+          "sameOwner": true
+        },
+        {
+          "repo": "everyinc/compound-engineering-plugin",
+          "path": "skills/lfg",
+          "ref": "HEAD",
+          "score": 0.548,
+          "confidence": "medium",
+          "matchReason": "repo_renamed",
+          "sameRepo": true,
+          "sameOwner": true
+        },
+        {
+          "repo": "kswisse/opencode-skill-pack",
+          "path": "skills/ce-commit-push-pr",
+          "ref": "HEAD",
+          "score": 0.382,
+          "confidence": "medium",
+          "matchReason": "skills_sh",
+          "sameRepo": false,
+          "sameOwner": false,
+          "thirdPartyLabel": "fork/copy by kswisse, not the original author"
+        }
+      ],
+      "candidatesCheckedAt": "2026-12-21T19:18:17.252Z"
     },
     "ce-compound": {
       "pinnedSha": "796bea75b74f3b101b53f7cc1c108aece0979e6b",
       "upstreamSha": "033b13e3c335cb399dba9008b508e00cf72e8731",
-      "error": "Upstream path missing."
+      "error": "Upstream path missing.",
+      "goneReason": "path_moved",
+      "goneDetail": "Moved to skills/ce-compound in EveryInc/compound-engineering-plugin",
+      "suggestedRepo": "EveryInc/compound-engineering-plugin",
+      "suggestedPath": "skills/ce-compound",
+      "reattachCandidates": [
+        {
+          "repo": "EveryInc/compound-engineering-plugin",
+          "path": "skills/ce-compound",
+          "ref": "main",
+          "score": 0.761,
+          "confidence": "high",
+          "matchReason": "repo_renamed",
+          "sameRepo": true,
+          "sameOwner": true
+        },
+        {
+          "repo": "everyinc/compound-engineering-plugin",
+          "path": "skills/ce-compound-refresh",
+          "ref": "HEAD",
+          "score": 0.642,
+          "confidence": "high",
+          "matchReason": "repo_renamed",
+          "sameRepo": true,
+          "sameOwner": true
+        }
+      ],
+      "candidatesCheckedAt": "2026-12-21T19:18:17.252Z"
     },
     "ce-compound-refresh": {
       "pinnedSha": "3e77a7bd8450fef7270f8b46c0f1865fd7125741",
       "upstreamSha": "033b13e3c335cb399dba9008b508e00cf72e8731",
-      "error": "Upstream path missing."
+      "error": "Upstream path missing.",
+      "goneReason": "path_moved",
+      "goneDetail": "Moved to skills/ce-compound-refresh in EveryInc/compound-engineering-plugin",
+      "suggestedRepo": "EveryInc/compound-engineering-plugin",
+      "suggestedPath": "skills/ce-compound-refresh",
+      "reattachCandidates": [
+        {
+          "repo": "EveryInc/compound-engineering-plugin",
+          "path": "skills/ce-compound-refresh",
+          "ref": "main",
+          "score": 0.744,
+          "confidence": "high",
+          "matchReason": "repo_renamed",
+          "sameRepo": true,
+          "sameOwner": true
+        },
+        {
+          "repo": "kswisse/opencode-skill-pack",
+          "path": "skills/ce-compound-refresh",
+          "ref": "HEAD",
+          "score": 0.366,
+          "confidence": "medium",
+          "matchReason": "skills_sh",
+          "sameRepo": false,
+          "sameOwner": false,
+          "thirdPartyLabel": "fork/copy by kswisse, not the original author"
+        },
+        {
+          "repo": "kieranklaassen/compound-engineering-plugin",
+          "path": "skills/ce-compound-refresh",
+          "ref": "HEAD",
+          "score": 0.294,
+          "confidence": "low",
+          "matchReason": "skills_sh",
+          "sameRepo": false,
+          "sameOwner": false,
+          "thirdPartyLabel": "fork/copy by kieranklaassen, not the original author"
+        }
+      ],
+      "candidatesCheckedAt": "2026-12-21T19:18:17.252Z"
     },
     "ce-debug": {
       "pinnedSha": "06e2eb00bc1b80e3f0ed54c030237e2b70af2c0b",
       "upstreamSha": "033b13e3c335cb399dba9008b508e00cf72e8731",
-      "error": "Upstream path missing."
+      "error": "Upstream path missing.",
+      "goneReason": "path_moved",
+      "goneDetail": "Moved to skills/ce-debug in EveryInc/compound-engineering-plugin",
+      "suggestedRepo": "EveryInc/compound-engineering-plugin",
+      "suggestedPath": "skills/ce-debug",
+      "reattachCandidates": [
+        {
+          "repo": "EveryInc/compound-engineering-plugin",
+          "path": "skills/ce-debug",
+          "ref": "main",
+          "score": 0.823,
+          "confidence": "high",
+          "matchReason": "repo_renamed",
+          "sameRepo": true,
+          "sameOwner": true
+        },
+        {
+          "repo": "everyinc/compound-engineering-plugin",
+          "path": "skills/ce-optimize",
+          "ref": "HEAD",
+          "score": 0.601,
+          "confidence": "high",
+          "matchReason": "repo_renamed",
+          "sameRepo": true,
+          "sameOwner": true
+        },
+        {
+          "repo": "everyinc/compound-engineering-plugin",
+          "path": "skills/ce-work",
+          "ref": "HEAD",
+          "score": 0.6,
+          "confidence": "high",
+          "matchReason": "repo_renamed",
+          "sameRepo": true,
+          "sameOwner": true
+        }
+      ],
+      "candidatesCheckedAt": "2026-12-21T19:18:17.252Z"
     },
     "ce-demo-reel": {
       "pinnedSha": "08bb5899036e9ca33585b38ce840e2b2bfaacac8",
       "upstreamSha": "033b13e3c335cb399dba9008b508e00cf72e8731",
-      "error": "Upstream path missing."
+      "error": "Upstream path missing.",
+      "goneReason": "path_removed",
+      "goneDetail": "Removed from EveryInc/compound-engineering-plugin",
+      "reattachCandidates": [
+        {
+          "repo": "EveryInc/compound-engineering-plugin",
+          "path": "skills/ce-debug",
+          "ref": "main",
+          "score": 0.6,
+          "confidence": "high",
+          "matchReason": "same_repo_renamed",
+          "sameRepo": true,
+          "sameOwner": true
+        },
+        {
+          "repo": "EveryInc/compound-engineering-plugin",
+          "path": "skills/ce-plan",
+          "ref": "main",
+          "score": 0.588,
+          "confidence": "high",
+          "matchReason": "same_repo_renamed",
+          "sameRepo": true,
+          "sameOwner": true
+        },
+        {
+          "repo": "EveryInc/compound-engineering-plugin",
+          "path": "skills/ce-help",
+          "ref": "main",
+          "score": 0.587,
+          "confidence": "high",
+          "matchReason": "same_repo_renamed",
+          "sameRepo": true,
+          "sameOwner": true
+        }
+      ],
+      "candidatesCheckedAt": "2026-12-21T19:18:17.252Z"
     },
     "ce-doc-review": {
       "pinnedSha": "c9053229f07968de33b9ea7fd77502a822305523",
       "upstreamSha": "033b13e3c335cb399dba9008b508e00cf72e8731",
-      "error": "Upstream path missing."
+      "error": "Upstream path missing.",
+      "goneReason": "path_moved",
+      "goneDetail": "Moved to skills/ce-doc-review in EveryInc/compound-engineering-plugin",
+      "suggestedRepo": "EveryInc/compound-engineering-plugin",
+      "suggestedPath": "skills/ce-doc-review",
+      "reattachCandidates": [
+        {
+          "repo": "EveryInc/compound-engineering-plugin",
+          "path": "skills/ce-doc-review",
+          "ref": "main",
+          "score": 0.844,
+          "confidence": "high",
+          "matchReason": "repo_renamed",
+          "sameRepo": true,
+          "sameOwner": true
+        },
+        {
+          "repo": "everyinc/compound-engineering-plugin",
+          "path": "skills/ce-pov",
+          "ref": "HEAD",
+          "score": 0.587,
+          "confidence": "high",
+          "matchReason": "repo_renamed",
+          "sameRepo": true,
+          "sameOwner": true
+        },
+        {
+          "repo": "zeptiny/opencode-setup",
+          "path": "skills/ce-doc-review",
+          "ref": "HEAD",
+          "score": 0.647,
+          "confidence": "medium",
+          "matchReason": "skills_sh",
+          "sameRepo": false,
+          "sameOwner": false,
+          "thirdPartyLabel": "fork/copy by zeptiny, not the original author"
+        }
+      ],
+      "candidatesCheckedAt": "2026-12-21T19:18:17.252Z"
     },
     "ce-frontend-design": {
       "pinnedSha": "06e2eb00bc1b80e3f0ed54c030237e2b70af2c0b",
       "upstreamSha": "033b13e3c335cb399dba9008b508e00cf72e8731",
-      "error": "Upstream path missing."
+      "error": "Upstream path missing.",
+      "goneReason": "path_removed",
+      "goneDetail": "Removed from EveryInc/compound-engineering-plugin",
+      "reattachCandidates": [
+        {
+          "repo": "EveryInc/compound-engineering-plugin",
+          "path": "skills/ce-debug",
+          "ref": "main",
+          "score": 0.569,
+          "confidence": "high",
+          "matchReason": "same_repo_renamed",
+          "sameRepo": true,
+          "sameOwner": true
+        },
+        {
+          "repo": "EveryInc/compound-engineering-plugin",
+          "path": "skills/ce-ideate",
+          "ref": "main",
+          "score": 0.568,
+          "confidence": "high",
+          "matchReason": "same_repo_renamed",
+          "sameRepo": true,
+          "sameOwner": true
+        },
+        {
+          "repo": "EveryInc/compound-engineering-plugin",
+          "path": "skills/ce-plan",
+          "ref": "main",
+          "score": 0.565,
+          "confidence": "high",
+          "matchReason": "same_repo_renamed",
+          "sameRepo": true,
+          "sameOwner": true
+        }
+      ],
+      "candidatesCheckedAt": "2026-12-21T19:18:17.252Z"
     },
     "ce-ideate": {
       "pinnedSha": "f61d1b33eaba7be6e75902e31e49e022abdca3a0",
       "upstreamSha": "033b13e3c335cb399dba9008b508e00cf72e8731",
-      "error": "Upstream path missing."
+      "error": "Upstream path missing.",
+      "goneReason": "path_moved",
+      "goneDetail": "Moved to skills/ce-ideate in EveryInc/compound-engineering-plugin",
+      "suggestedRepo": "EveryInc/compound-engineering-plugin",
+      "suggestedPath": "skills/ce-ideate",
+      "reattachCandidates": [
+        {
+          "repo": "EveryInc/compound-engineering-plugin",
+          "path": "skills/ce-ideate",
+          "ref": "main",
+          "score": 0.812,
+          "confidence": "high",
+          "matchReason": "repo_renamed",
+          "sameRepo": true,
+          "sameOwner": true
+        }
+      ],
+      "candidatesCheckedAt": "2026-12-21T19:18:17.252Z"
     },
     "ce-optimize": {
       "pinnedSha": "4cc6f7a6ea33612aaf2d19f6c3bd5ad80bbc2a5e",
       "upstreamSha": "033b13e3c335cb399dba9008b508e00cf72e8731",
-      "error": "Upstream path missing."
+      "error": "Upstream path missing.",
+      "goneReason": "path_moved",
+      "goneDetail": "Moved to skills/ce-optimize in EveryInc/compound-engineering-plugin",
+      "suggestedRepo": "EveryInc/compound-engineering-plugin",
+      "suggestedPath": "skills/ce-optimize",
+      "reattachCandidates": [
+        {
+          "repo": "EveryInc/compound-engineering-plugin",
+          "path": "skills/ce-optimize",
+          "ref": "main",
+          "score": 0.777,
+          "confidence": "high",
+          "matchReason": "repo_renamed",
+          "sameRepo": true,
+          "sameOwner": true
+        },
+        {
+          "repo": "kswisse/opencode-skill-pack",
+          "path": "skills/ce-optimize",
+          "ref": "HEAD",
+          "score": 0.331,
+          "confidence": "low",
+          "matchReason": "skills_sh",
+          "sameRepo": false,
+          "sameOwner": false,
+          "thirdPartyLabel": "fork/copy by kswisse, not the original author"
+        },
+        {
+          "repo": "kieranklaassen/compound-engineering-plugin",
+          "path": "skills/ce-optimize",
+          "ref": "HEAD",
+          "score": 0.327,
+          "confidence": "low",
+          "matchReason": "skills_sh",
+          "sameRepo": false,
+          "sameOwner": false,
+          "thirdPartyLabel": "fork/copy by kieranklaassen, not the original author"
+        }
+      ],
+      "candidatesCheckedAt": "2026-12-21T19:18:17.252Z"
     },
     "ce-plan": {
       "pinnedSha": "f8f1a207a219ef3a47981a8244562ccabf8c8f0b",
@@ -306,7 +806,7 @@
           "date": "2026-11-02T03:54:44Z"
         }
       ],
-      "summary": "15 commits touched 0 files (+0 / -0 lines): fix(scratch): hand native tools a Windows path for mktemp dirs on Git Bash (#2189); fix(scratch): hand native tools a Windows path for the scratch root on Git Bash (#2185); feat(packs): let a pack extend another pack (#2176)."
+      "summary": "15 upstream commits since your pin: hand native tools a Windows path for mktemp dirs on Git Bash (#2189); hand native tools a Windows path for the scratch root on Git Bash (#2185); let a pack extend another pack (#2176)."
     },
     "ce-proof": {
       "pinnedSha": "1e90e0c8676846b110d33deb65844c2065811ac4",
@@ -344,32 +844,222 @@
           "date": "2026-08-15T17:54:48Z"
         }
       ],
-      "summary": "4 commits touched 0 files (+0 / -0 lines): refactor(skills): say conditions in ordinary English (#1682); refactor(skills): restate skill bodies and references in plain language (#1671); fix(ce-proof): 62% smaller SKILL.md, references carry the API and workflows (#1443)."
+      "summary": "4 upstream commits since your pin: say conditions in ordinary English (#1682); restate skill bodies and references in plain language (#1671); 62% smaller SKILL.md, references carry the API and workflows (#1443)."
     },
     "ce-resolve-pr-feedback": {
       "pinnedSha": "422ffc77d1c8d269b9c7b400ad90d3929f1859f8",
       "upstreamSha": "033b13e3c335cb399dba9008b508e00cf72e8731",
-      "error": "Upstream path missing."
+      "error": "Upstream path missing.",
+      "goneReason": "path_moved",
+      "goneDetail": "Moved to skills/ce-resolve-pr-feedback in EveryInc/compound-engineering-plugin",
+      "suggestedRepo": "EveryInc/compound-engineering-plugin",
+      "suggestedPath": "skills/ce-resolve-pr-feedback",
+      "reattachCandidates": [
+        {
+          "repo": "EveryInc/compound-engineering-plugin",
+          "path": "skills/ce-resolve-pr-feedback",
+          "ref": "main",
+          "score": 0.794,
+          "confidence": "high",
+          "matchReason": "repo_renamed",
+          "sameRepo": true,
+          "sameOwner": true
+        },
+        {
+          "repo": "everyinc/compound-engineering-plugin",
+          "path": "skills/ce-code-review",
+          "ref": "HEAD",
+          "score": 0.565,
+          "confidence": "high",
+          "matchReason": "repo_renamed",
+          "sameRepo": true,
+          "sameOwner": true
+        },
+        {
+          "repo": "kswisse/opencode-skill-pack",
+          "path": "skills/ce-resolve-pr-feedback",
+          "ref": "HEAD",
+          "score": 0.367,
+          "confidence": "medium",
+          "matchReason": "skills_sh",
+          "sameRepo": false,
+          "sameOwner": false,
+          "thirdPartyLabel": "fork/copy by kswisse, not the original author"
+        }
+      ],
+      "candidatesCheckedAt": "2026-12-21T19:18:17.252Z"
     },
     "ce-sessions": {
       "pinnedSha": "2bab351c811eafc254da792375b87c9881030f9f",
       "upstreamSha": "033b13e3c335cb399dba9008b508e00cf72e8731",
-      "error": "Upstream path missing."
+      "error": "Upstream path missing.",
+      "goneReason": "path_removed",
+      "goneDetail": "Removed from EveryInc/compound-engineering-plugin",
+      "reattachCandidates": [
+        {
+          "repo": "EveryInc/compound-engineering-plugin",
+          "path": "skills/ce-handoff",
+          "ref": "main",
+          "score": 0.611,
+          "confidence": "high",
+          "matchReason": "same_repo_renamed",
+          "sameRepo": true,
+          "sameOwner": true
+        },
+        {
+          "repo": "EveryInc/compound-engineering-plugin",
+          "path": "skills/ce-help",
+          "ref": "main",
+          "score": 0.61,
+          "confidence": "high",
+          "matchReason": "same_repo_renamed",
+          "sameRepo": true,
+          "sameOwner": true
+        },
+        {
+          "repo": "EveryInc/compound-engineering-plugin",
+          "path": "skills/ce-ideate",
+          "ref": "main",
+          "score": 0.609,
+          "confidence": "high",
+          "matchReason": "same_repo_renamed",
+          "sameRepo": true,
+          "sameOwner": true
+        }
+      ],
+      "candidatesCheckedAt": "2026-12-21T19:18:17.252Z"
     },
     "ce-simplify-code": {
       "pinnedSha": "26a802551e44d12b837ac5d3e33fc7ffacbbf354",
       "upstreamSha": "033b13e3c335cb399dba9008b508e00cf72e8731",
-      "error": "Upstream path missing."
+      "error": "Upstream path missing.",
+      "goneReason": "path_moved",
+      "goneDetail": "Moved to skills/ce-simplify-code in EveryInc/compound-engineering-plugin",
+      "suggestedRepo": "EveryInc/compound-engineering-plugin",
+      "suggestedPath": "skills/ce-simplify-code",
+      "reattachCandidates": [
+        {
+          "repo": "EveryInc/compound-engineering-plugin",
+          "path": "skills/ce-simplify-code",
+          "ref": "main",
+          "score": 0.827,
+          "confidence": "high",
+          "matchReason": "repo_renamed",
+          "sameRepo": true,
+          "sameOwner": true
+        },
+        {
+          "repo": "kswisse/opencode-skill-pack",
+          "path": "skills/ce-simplify-code",
+          "ref": "HEAD",
+          "score": 0.434,
+          "confidence": "medium",
+          "matchReason": "skills_sh",
+          "sameRepo": false,
+          "sameOwner": false,
+          "thirdPartyLabel": "fork/copy by kswisse, not the original author"
+        },
+        {
+          "repo": "xonika9/agent-skills",
+          "path": "skills/x9-project-health",
+          "ref": "HEAD",
+          "score": 0.045,
+          "confidence": "low",
+          "matchReason": "skills_sh",
+          "sameRepo": false,
+          "sameOwner": false,
+          "thirdPartyLabel": "fork/copy by xonika9, not the original author"
+        }
+      ],
+      "candidatesCheckedAt": "2026-12-21T19:18:17.252Z"
     },
     "ce-strategy": {
       "pinnedSha": "06e2eb00bc1b80e3f0ed54c030237e2b70af2c0b",
       "upstreamSha": "033b13e3c335cb399dba9008b508e00cf72e8731",
-      "error": "Upstream path missing."
+      "error": "Upstream path missing.",
+      "goneReason": "path_moved",
+      "goneDetail": "Moved to skills/ce-strategy in EveryInc/compound-engineering-plugin",
+      "suggestedRepo": "EveryInc/compound-engineering-plugin",
+      "suggestedPath": "skills/ce-strategy",
+      "reattachCandidates": [
+        {
+          "repo": "EveryInc/compound-engineering-plugin",
+          "path": "skills/ce-strategy",
+          "ref": "main",
+          "score": 0.847,
+          "confidence": "high",
+          "matchReason": "repo_renamed",
+          "sameRepo": true,
+          "sameOwner": true
+        },
+        {
+          "repo": "zeptiny/opencode-setup",
+          "path": "skills/ce-strategy",
+          "ref": "HEAD",
+          "score": 0.685,
+          "confidence": "medium",
+          "matchReason": "skills_sh",
+          "sameRepo": false,
+          "sameOwner": false,
+          "thirdPartyLabel": "fork/copy by zeptiny, not the original author"
+        },
+        {
+          "repo": "kswisse/opencode-skill-pack",
+          "path": "skills/ce-strategy",
+          "ref": "HEAD",
+          "score": 0.398,
+          "confidence": "medium",
+          "matchReason": "skills_sh",
+          "sameRepo": false,
+          "sameOwner": false,
+          "thirdPartyLabel": "fork/copy by kswisse, not the original author"
+        }
+      ],
+      "candidatesCheckedAt": "2026-12-21T19:18:17.252Z"
     },
     "ce-test-browser": {
       "pinnedSha": "06e2eb00bc1b80e3f0ed54c030237e2b70af2c0b",
       "upstreamSha": "033b13e3c335cb399dba9008b508e00cf72e8731",
-      "error": "Upstream path missing."
+      "error": "Upstream path missing.",
+      "goneReason": "path_moved",
+      "goneDetail": "Moved to skills/ce-test-browser in EveryInc/compound-engineering-plugin",
+      "suggestedRepo": "EveryInc/compound-engineering-plugin",
+      "suggestedPath": "skills/ce-test-browser",
+      "reattachCandidates": [
+        {
+          "repo": "EveryInc/compound-engineering-plugin",
+          "path": "skills/ce-test-browser",
+          "ref": "main",
+          "score": 0.889,
+          "confidence": "high",
+          "matchReason": "repo_renamed",
+          "sameRepo": true,
+          "sameOwner": true
+        },
+        {
+          "repo": "zeptiny/opencode-setup",
+          "path": "skills/ce-test-browser",
+          "ref": "HEAD",
+          "score": 0.585,
+          "confidence": "medium",
+          "matchReason": "skills_sh",
+          "sameRepo": false,
+          "sameOwner": false,
+          "thirdPartyLabel": "fork/copy by zeptiny, not the original author"
+        },
+        {
+          "repo": "kswisse/opencode-skill-pack",
+          "path": "skills/ce-test-browser",
+          "ref": "HEAD",
+          "score": 0.443,
+          "confidence": "medium",
+          "matchReason": "skills_sh",
+          "sameRepo": false,
+          "sameOwner": false,
+          "thirdPartyLabel": "fork/copy by kswisse, not the original author"
+        }
+      ],
+      "candidatesCheckedAt": "2026-12-21T19:18:17.252Z"
     },
     "ce-work": {
       "pinnedSha": "6d60b7448b686c023128543cbb904ff9d0bc2d7d",
@@ -473,17 +1163,84 @@
           "date": "2026-11-06T05:25:50Z"
         }
       ],
-      "summary": "15 commits touched 0 files (+0 / -0 lines): feat(packs): let a pack extend another pack (#2176); fix(cross-model): bump acpx to 0.25.0 (#2168); fix(ce-work): read the plan a ticket links before building (#2163)."
+      "summary": "15 upstream commits since your pin: let a pack extend another pack (#2176); bump acpx to 0.25.0 (#2168); read the plan a ticket links before building (#2163)."
     },
     "ce-worktree": {
       "pinnedSha": "6d738573e8003cd3e93e3d4d9347c955feca8bd2",
       "upstreamSha": "033b13e3c335cb399dba9008b508e00cf72e8731",
-      "error": "Upstream path missing."
+      "error": "Upstream path missing.",
+      "goneReason": "path_moved",
+      "goneDetail": "Moved to skills/ce-worktree in EveryInc/compound-engineering-plugin",
+      "suggestedRepo": "EveryInc/compound-engineering-plugin",
+      "suggestedPath": "skills/ce-worktree",
+      "reattachCandidates": [
+        {
+          "repo": "EveryInc/compound-engineering-plugin",
+          "path": "skills/ce-worktree",
+          "ref": "main",
+          "score": 0.822,
+          "confidence": "high",
+          "matchReason": "repo_renamed",
+          "sameRepo": true,
+          "sameOwner": true
+        },
+        {
+          "repo": "kswisse/opencode-skill-pack",
+          "path": "skills/ce-worktree",
+          "ref": "HEAD",
+          "score": 0.372,
+          "confidence": "medium",
+          "matchReason": "skills_sh",
+          "sameRepo": false,
+          "sameOwner": false,
+          "thirdPartyLabel": "fork/copy by kswisse, not the original author"
+        },
+        {
+          "repo": "kevinold/multi-worker-pm-skill",
+          "path": "skills/multi-worker-pm",
+          "ref": "HEAD",
+          "score": 0.067,
+          "confidence": "low",
+          "matchReason": "skills_sh",
+          "sameRepo": false,
+          "sameOwner": false,
+          "thirdPartyLabel": "fork/copy by kevinold, not the original author"
+        }
+      ],
+      "candidatesCheckedAt": "2026-12-21T19:18:17.252Z"
     },
     "check-pr": {
       "pinnedSha": "646e2dfad81e5157e97daecc802b68d3d2c4d1e4",
       "upstreamSha": "3a8bb855b7df370e88f0bcc8e15f73e3fd81089b",
-      "error": "Upstream path missing."
+      "error": "Upstream path missing.",
+      "goneReason": "path_moved",
+      "goneDetail": "Moved to skills/check-pr in greptileai/skills",
+      "suggestedRepo": "greptileai/skills",
+      "suggestedPath": "skills/check-pr",
+      "reattachCandidates": [
+        {
+          "repo": "greptileai/skills",
+          "path": "skills/check-pr",
+          "ref": "main",
+          "score": 1.15,
+          "confidence": "high",
+          "matchReason": "repo_renamed",
+          "sameRepo": true,
+          "sameOwner": true
+        },
+        {
+          "repo": "sumsub/agent-skills",
+          "path": "skills/sumsub-create-cross-check-preset",
+          "ref": "HEAD",
+          "score": 0.1,
+          "confidence": "low",
+          "matchReason": "skills_sh",
+          "sameRepo": false,
+          "sameOwner": false,
+          "thirdPartyLabel": "fork/copy by sumsub, not the original author"
+        }
+      ],
+      "candidatesCheckedAt": "2026-12-21T19:18:17.252Z"
     },
     "clean-transcript": {
       "pinnedSha": "6a84f0b941514140a6bc59a8b307c5e677570017",
@@ -520,17 +1277,122 @@
     "design-an-interface": {
       "pinnedSha": "e7f0b58a4b8ad0764d9478b069fe6e48b99c320f",
       "upstreamSha": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
-      "error": "Upstream path missing."
+      "error": "Upstream path missing.",
+      "goneReason": "path_removed",
+      "goneDetail": "Removed from mattpocock/skills",
+      "reattachCandidates": [
+        {
+          "repo": "mattpocock/skills",
+          "path": "skills/engineering/codebase-design",
+          "ref": "main",
+          "score": 0.591,
+          "confidence": "high",
+          "matchReason": "same_repo_renamed",
+          "sameRepo": true,
+          "sameOwner": true
+        },
+        {
+          "repo": "mattpocock/skills",
+          "path": "skills/engineering/tdd",
+          "ref": "main",
+          "score": 0.522,
+          "confidence": "medium",
+          "matchReason": "same_repo_renamed",
+          "sameRepo": true,
+          "sameOwner": true
+        },
+        {
+          "repo": "mattpocock/skills",
+          "path": "skills/engineering/prototype",
+          "ref": "main",
+          "score": 0.513,
+          "confidence": "medium",
+          "matchReason": "same_repo_renamed",
+          "sameRepo": true,
+          "sameOwner": true
+        }
+      ],
+      "candidatesCheckedAt": "2026-12-21T19:18:17.252Z"
     },
     "diagnose": {
       "pinnedSha": "694fa30311e02c2639942308513555e61ee84a6f",
       "upstreamSha": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
-      "error": "Upstream path missing."
+      "error": "Upstream path missing.",
+      "goneReason": "path_removed",
+      "goneDetail": "Removed from mattpocock/skills",
+      "reattachCandidates": [
+        {
+          "repo": "mattpocock/skills",
+          "path": "skills/engineering/diagnosing-bugs",
+          "ref": "main",
+          "score": 0.777,
+          "confidence": "high",
+          "matchReason": "same_repo_renamed",
+          "sameRepo": true,
+          "sameOwner": true
+        },
+        {
+          "repo": "mattpocock/skills",
+          "path": "skills/engineering/tdd",
+          "ref": "main",
+          "score": 0.516,
+          "confidence": "medium",
+          "matchReason": "same_repo_renamed",
+          "sameRepo": true,
+          "sameOwner": true
+        },
+        {
+          "repo": "mattpocock/skills",
+          "path": "skills/engineering/code-review",
+          "ref": "main",
+          "score": 0.508,
+          "confidence": "medium",
+          "matchReason": "same_repo_renamed",
+          "sameRepo": true,
+          "sameOwner": true
+        }
+      ],
+      "candidatesCheckedAt": "2026-12-21T19:18:17.252Z"
     },
     "domain-model": {
       "pinnedSha": "60aa99c0230fbac087514ba5fca2ae6e519965fe",
       "upstreamSha": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
-      "error": "Upstream path missing."
+      "error": "Upstream path missing.",
+      "goneReason": "path_removed",
+      "goneDetail": "Removed from mattpocock/skills",
+      "reattachCandidates": [
+        {
+          "repo": "mattpocock/skills",
+          "path": "skills/engineering/domain-modeling",
+          "ref": "main",
+          "score": 0.745,
+          "confidence": "high",
+          "matchReason": "same_repo_renamed",
+          "sameRepo": true,
+          "sameOwner": true
+        },
+        {
+          "repo": "mattpocock/skills",
+          "path": "skills/engineering/tdd",
+          "ref": "main",
+          "score": 0.523,
+          "confidence": "medium",
+          "matchReason": "same_repo_renamed",
+          "sameRepo": true,
+          "sameOwner": true
+        },
+        {
+          "repo": "mattpocock/skills",
+          "path": "skills/engineering/prototype",
+          "ref": "main",
+          "score": 0.515,
+          "confidence": "medium",
+          "matchReason": "same_repo_renamed",
+          "sameRepo": true,
+          "sameOwner": true
+        }
+      ],
+      "candidatesCheckedAt": "2026-12-21T19:18:17.252Z"
     },
     "emil-design-eng": {
       "pinnedSha": "8660acef2380863cd8a6f40febd208e4f396d0d2",
@@ -711,7 +1573,46 @@
     "lfg": {
       "pinnedSha": "4cc6f7a6ea33612aaf2d19f6c3bd5ad80bbc2a5e",
       "upstreamSha": "033b13e3c335cb399dba9008b508e00cf72e8731",
-      "error": "Upstream path missing."
+      "error": "Upstream path missing.",
+      "goneReason": "path_moved",
+      "goneDetail": "Moved to skills/lfg in EveryInc/compound-engineering-plugin",
+      "suggestedRepo": "EveryInc/compound-engineering-plugin",
+      "suggestedPath": "skills/lfg",
+      "reattachCandidates": [
+        {
+          "repo": "EveryInc/compound-engineering-plugin",
+          "path": "skills/lfg",
+          "ref": "main",
+          "score": 0.824,
+          "confidence": "high",
+          "matchReason": "repo_renamed",
+          "sameRepo": true,
+          "sameOwner": true
+        },
+        {
+          "repo": "marcusrbrown/systematic",
+          "path": "skills/lfg",
+          "ref": "HEAD",
+          "score": 0.338,
+          "confidence": "low",
+          "matchReason": "skills_sh",
+          "sameRepo": false,
+          "sameOwner": false,
+          "thirdPartyLabel": "fork/copy by marcusrbrown, not the original author"
+        },
+        {
+          "repo": "chrislacey89/skills",
+          "path": "lfg",
+          "ref": "HEAD",
+          "score": 0.33,
+          "confidence": "low",
+          "matchReason": "skills_sh",
+          "sameRepo": false,
+          "sameOwner": false,
+          "thirdPartyLabel": "fork/copy by chrislacey89, not the original author"
+        }
+      ],
+      "candidatesCheckedAt": "2026-12-21T19:18:17.252Z"
     },
     "mcp-builder": {
       "pinnedSha": "2c7ec5e78b8e5d43ea02e90bb8826f6b9f147b0c",
@@ -737,7 +1638,7 @@
           "date": "2026-04-20T21:38:16Z"
         }
       ],
-      "summary": "2 commits touched 4 files (+0 / -0 lines): Update mcp-builder skill: teach v2 of the MCP TypeScript SDK (#2087); Fill in Apache 2.0 copyright notice in claude-api LICENSE.txt (#990)."
+      "summary": "2 upstream commits since your pin, 4 files (+0 / -0 lines): Update mcp-builder skill: teach v2 of the MCP TypeScript SDK (#2087); Fill in Apache 2.0 copyright notice in claude-api LICENSE.txt (#990)."
     },
     "monologue-notes": {
       "pinnedSha": "6a84f0b941514140a6bc59a8b307c5e677570017",
@@ -788,12 +1689,28 @@
           "date": "2026-12-14T18:59:48Z"
         }
       ],
-      "summary": "2 commits touched 1 file (+9 / -9 lines): Add top-to-bottom rows, side lanes and optional routing around blocks (#13); Interactive page: drag, zoom, and click a box to light up its lines (#12)."
+      "summary": "2 upstream commits since your pin, 1 file (+9 / -9 lines): Add top-to-bottom rows, side lanes and optional routing around blocks (#13); Interactive page: drag, zoom, and click a box to light up its lines (#12)."
     },
     "open-knowledge": {
       "pinnedSha": "6f2713963010ac24d6cf5c17cfda4876eb73defd",
       "upstreamSha": "30eb01c901acdff9b117fa1fd65b31cf0d76f186",
-      "error": "GitHub returned HTTP 409 for Tree of inkeep/open-knowledge-skills."
+      "lastChangedAt": "2026-12-01T07:28:17Z",
+      "stale": true,
+      "behind": 1,
+      "pinnedAt": "2026-10-27T08:44:22Z",
+      "filesChanged": 3,
+      "additions": 13,
+      "deletions": 6,
+      "skillMdDiff": "@@ -129,10 +129,10 @@ Three recurring practices, not tool calls — each a full procedure that ships a\n | Layer | When | Procedure |\n | --- | --- | --- |\n | **ingest** | Preserve a shared URL/PDF/file verbatim, or you fetched a URL to ground a claim (binary sources preserved, not scraped). | `references/ingest-and-sources.md` — ships here, §Grounding depends on it |\n-| **research** | Investigate / compare / synthesize sources → `status: provisional` article + `sources:`. | `/research-with-sources` skill |\n+| **research** | Investigate / compare / synthesize sources → provisional article with `status: draft` + `sources:`. | `/research-with-sources` skill |\n | **consolidate** | A decision was made → canonical source-of-truth with a `supersedes:` chain. | `/consolidate-notes` skill |\n \n-Research and consolidate arrive with `ok seed --pack knowledge-base`. **Without that pack you do not have those procedures** — don't improvise one; do the work as an ordinary grounded `write`, or offer to seed it (`ok seed --pack knowledge-base --dry-run` shows what it would add).\n+`ok seed --pack knowledge-base` installs the research and consolidate skills under the project's `.agents/skills/` when `.agents/` exists, otherwise under an existing supported editor folder. With neither, it scaffolds the content and skips the skills. **If the skill you need is unavailable**, don't improvise its procedure. Use an ordinary grounded `write`, or offer to seed the pack once the folder your agent loads skills from is in place (`ok seed --pack knowledge-base --dry-run` shows the plan).\n \n Don't chain silently: let the user drive ingest → research → consolidate, and a procedure's STOP gates override session-level \"don't stop to ask\" hints. After any turn that changes KB content, check for a `log.md` and follow its contract (`references/cadence-and-logs.md`). Interleave a multi-doc batch so the preview shows narrative progress.\n ",
+      "commits": [
+        {
+          "sha": "30eb01c901acdff9b117fa1fd65b31cf0d76f186",
+          "subject": "Align Knowledge base research and seed guidance (#12256)",
+          "author": "inkeep-eng-bot",
+          "date": "2026-12-01T07:28:17Z"
+        }
+      ],
+      "summary": "1 upstream commit since your pin, 3 files (+13 / -6 lines): Align Knowledge base research and seed guidance (#12256)."
     },
     "personal-crm": {
       "pinnedSha": "30eb01c901acdff9b117fa1fd65b31cf0d76f186",
@@ -854,7 +1771,7 @@
           "date": "2026-12-11T23:24:13Z"
         }
       ],
-      "summary": "1 commit touched 1 file (+2 / -1 lines): feat(skills): add /ponytail-task-to-pr, a task in, a reviewed PR out (#1633)."
+      "summary": "1 upstream commit since your pin, 1 file (+2 / -1 lines): add /ponytail-task-to-pr, a task in, a reviewed PR out (#1633)."
     },
     "ponytail-review": {
       "pinnedSha": "ebd8654c2c627f721eb8f9c0d1bd4090a29f9e10",
@@ -875,7 +1792,7 @@
           "date": "2026-12-11T23:23:56Z"
         }
       ],
-      "summary": "1 commit touched 1 file (+3 / -1 lines): fix(skills): check the values next to every limit in review (#1634)."
+      "summary": "1 upstream commit since your pin, 1 file (+3 / -1 lines): check the values next to every limit in review (#1634)."
     },
     "prototype": {
       "pinnedSha": "694fa30311e02c2639942308513555e61ee84a6f",
@@ -956,7 +1873,7 @@
           "date": "2026-06-12T08:25:19Z"
         }
       ],
-      "summary": "11 commits touched 4 files (+66 / -79 lines): prototype: cut the branch summaries so the agent reads the branch file (#1545); Remove all em-dashes from the repo; feat(prototype): logic branch produces a shareable HTML demo."
+      "summary": "11 upstream commits since your pin, 4 files (+66 / -79 lines): cut the branch summaries so the agent reads the branch file (#1545); Remove all em-dashes from the repo; logic branch produces a shareable HTML demo."
     },
     "record-a-decision": {
       "pinnedSha": "30eb01c901acdff9b117fa1fd65b31cf0d76f186",
@@ -993,7 +1910,7 @@
           "date": "2026-12-04T15:20:15Z"
         }
       ],
-      "summary": "1 commit touched 1 file (+1 / -1 lines): retro: scope the style guide to steering files (#1547)."
+      "summary": "1 upstream commit since your pin, 1 file (+1 / -1 lines): scope the style guide to steering files (#1547)."
     },
     "review-a-design": {
       "pinnedSha": "30eb01c901acdff9b117fa1fd65b31cf0d76f186",
@@ -1022,7 +1939,7 @@
           "date": "2026-12-07T11:11:55Z"
         }
       ],
-      "summary": "1 commit touched 2 files (+3 / -2 lines): setup-ts-deep-modules: catch type-only deep imports, explain 0-module runs (#1568)."
+      "summary": "1 upstream commit since your pin, 2 files (+3 / -2 lines): setup-ts-deep-modules: catch type-only deep imports, explain 0-module runs (#1568)."
     },
     "socratic-tutor": {
       "pinnedSha": "45a7e47ad18b692e0df94df5619bc38b482f3d51",
@@ -1129,7 +2046,7 @@
           "date": "2026-06-12T08:25:19Z"
         }
       ],
-      "summary": "14 commits touched 6 files (+38 / -163 lines): tdd: mock drift anti-pattern (#1580); tdd: note what each proposed seam catches and misses (#1192); rename CONTEXT.md/CONTEXT-MAP.md convention to GLOSSARY.md/GLOSSARY-MAP.md."
+      "summary": "14 upstream commits since your pin, 6 files (+38 / -163 lines): mock drift anti-pattern (#1580); note what each proposed seam catches and misses (#1192); rename CONTEXT.md/CONTEXT-MAP.md convention to GLOSSARY.md/GLOSSARY-MAP.md."
     },
     "teach": {
       "pinnedSha": "fe3b143d813e0d9f0b22531e4e4c5f239745d643",
@@ -1156,17 +2073,87 @@
           "date": "2026-12-06T19:35:34Z"
         }
       ],
-      "summary": "2 commits touched 3 files (+2 / -36 lines): teach: only cite URLs opened this session (#1603); teach: remove orphaned GLOSSARY-FORMAT.md (#1565)."
+      "summary": "2 upstream commits since your pin, 3 files (+2 / -36 lines): only cite URLs opened this session (#1603); remove orphaned GLOSSARY-FORMAT.md (#1565)."
     },
     "to-issues": {
       "pinnedSha": "694fa30311e02c2639942308513555e61ee84a6f",
       "upstreamSha": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
-      "error": "Upstream path missing."
+      "error": "Upstream path missing.",
+      "goneReason": "path_removed",
+      "goneDetail": "Removed from mattpocock/skills",
+      "reattachCandidates": [
+        {
+          "repo": "mattpocock/skills",
+          "path": "skills/engineering/to-tickets",
+          "ref": "main",
+          "score": 0.719,
+          "confidence": "high",
+          "matchReason": "same_repo_renamed",
+          "sameRepo": true,
+          "sameOwner": true
+        },
+        {
+          "repo": "mattpocock/skills",
+          "path": "skills/engineering/to-spec",
+          "ref": "main",
+          "score": 0.648,
+          "confidence": "high",
+          "matchReason": "same_repo_renamed",
+          "sameRepo": true,
+          "sameOwner": true
+        },
+        {
+          "repo": "mattpocock/skills",
+          "path": "skills/engineering/tdd",
+          "ref": "main",
+          "score": 0.526,
+          "confidence": "medium",
+          "matchReason": "same_repo_renamed",
+          "sameRepo": true,
+          "sameOwner": true
+        }
+      ],
+      "candidatesCheckedAt": "2026-12-21T19:18:17.252Z"
     },
     "to-prd": {
       "pinnedSha": "e3b90b5238f38cdea5996e16861dcae28ef52eda",
       "upstreamSha": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
-      "error": "Upstream path missing."
+      "error": "Upstream path missing.",
+      "goneReason": "path_removed",
+      "goneDetail": "Removed from mattpocock/skills",
+      "reattachCandidates": [
+        {
+          "repo": "mattpocock/skills",
+          "path": "skills/engineering/to-spec",
+          "ref": "main",
+          "score": 0.818,
+          "confidence": "high",
+          "matchReason": "same_repo_renamed",
+          "sameRepo": true,
+          "sameOwner": true
+        },
+        {
+          "repo": "mattpocock/skills",
+          "path": "skills/engineering/to-tickets",
+          "ref": "main",
+          "score": 0.627,
+          "confidence": "high",
+          "matchReason": "same_repo_renamed",
+          "sameRepo": true,
+          "sameOwner": true
+        },
+        {
+          "repo": "mattpocock/skills",
+          "path": "skills/engineering/tdd",
+          "ref": "main",
+          "score": 0.527,
+          "confidence": "medium",
+          "matchReason": "same_repo_renamed",
+          "sameRepo": true,
+          "sameOwner": true
+        }
+      ],
+      "candidatesCheckedAt": "2026-12-21T19:18:17.252Z"
     },
     "topic-synthesis": {
       "pinnedSha": "6a84f0b941514140a6bc59a8b307c5e677570017",
@@ -1255,7 +2242,7 @@
           "date": "2026-06-12T08:25:19Z"
         }
       ],
-      "summary": "11 commits touched 4 files (+108 / -51 lines): rename CONTEXT.md/CONTEXT-MAP.md convention to GLOSSARY.md/GLOSSARY-MAP.md; Remove all em-dashes from the repo; Cut the 'it's user-invoked' rationale from the five preconditions."
+      "summary": "11 upstream commits since your pin, 4 files (+108 / -51 lines): rename CONTEXT.md/CONTEXT-MAP.md convention to GLOSSARY.md/GLOSSARY-MAP.md; Remove all em-dashes from the repo; Cut the 'it's user-invoked' rationale from the five preconditions."
     },
     "typesafe-ai": {
       "pinnedSha": "302eea662c54bca6730873fe245bec1d69ebc23d",
@@ -1276,7 +2263,42 @@
     "ubiquitous-language": {
       "pinnedSha": "e7f0b58a4b8ad0764d9478b069fe6e48b99c320f",
       "upstreamSha": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
-      "error": "Upstream path missing."
+      "error": "Upstream path missing.",
+      "goneReason": "path_removed",
+      "goneDetail": "Removed from mattpocock/skills",
+      "reattachCandidates": [
+        {
+          "repo": "mattpocock/skills",
+          "path": "skills/engineering/domain-modeling",
+          "ref": "main",
+          "score": 0.549,
+          "confidence": "medium",
+          "matchReason": "same_repo_renamed",
+          "sameRepo": true,
+          "sameOwner": true
+        },
+        {
+          "repo": "mattpocock/skills",
+          "path": "skills/engineering/tdd",
+          "ref": "main",
+          "score": 0.525,
+          "confidence": "medium",
+          "matchReason": "same_repo_renamed",
+          "sameRepo": true,
+          "sameOwner": true
+        },
+        {
+          "repo": "mattpocock/skills",
+          "path": "skills/engineering/prototype",
+          "ref": "main",
+          "score": 0.521,
+          "confidence": "medium",
+          "matchReason": "same_repo_renamed",
+          "sameRepo": true,
+          "sameOwner": true
+        }
+      ],
+      "candidatesCheckedAt": "2026-12-21T19:18:17.252Z"
     },
     "unslop": {
       "pinnedSha": "82d2921c52370f23f29086de81ccfb600939c037",
@@ -1304,7 +2326,7 @@
           "date": "2026-03-07T15:53:17Z"
         }
       ],
-      "summary": "1 commit touched 0 files (+0 / -0 lines): fix(skills): remove phantom resource references and fix CoC links (#447)."
+      "summary": "1 upstream commit since your pin: remove phantom resource references and fix CoC links (#447)."
     },
     "voice-inbox": {
       "pinnedSha": "6a84f0b941514140a6bc59a8b307c5e677570017",
@@ -1359,7 +2381,7 @@
           "date": "2026-12-04T15:25:41Z"
         }
       ],
-      "summary": "4 commits touched 1 file (+4 / -4 lines): wayfinder: a map isn't done until Not yet specified is empty (#1621); wayfinder: research tickets always block a grilling ticket (#1620); wayfinder: add resolved decisions under the Decisions so far heading (#1585)."
+      "summary": "4 upstream commits since your pin, 1 file (+4 / -4 lines): a map isn't done until Not yet specified is empty (#1621); research tickets always block a grilling ticket (#1620); add resolved decisions under the Decisions so far heading (#1585)."
     },
     "webmcp": {
       "pinnedSha": "69fa115f5841d4b55a102b4fd746dbca5cbabc6b",
@@ -1401,7 +2423,7 @@
           "date": "2026-12-04T09:06:56Z"
         }
       ],
-      "summary": "2 commits touched 1 file (+29 / -17 lines): wizard: re-prompt on an undecodable .env value instead of wiping it (#1504); wizard: survive terminals without dim text (#1540)."
+      "summary": "2 upstream commits since your pin, 1 file (+29 / -17 lines): re-prompt on an undecodable .env value instead of wiping it (#1504); survive terminals without dim text (#1540)."
     },
     "write-a-spec": {
       "pinnedSha": "30eb01c901acdff9b117fa1fd65b31cf0d76f186",
