@@ -24,6 +24,8 @@ let goneStatusText: (skill: unknown, candidates?: unknown[]) => string;
 let thirdPartyLabel: (owner: string) => string;
 let reattachExplainText: (repo: string, path: string, ref: string) => string;
 let onlyThirdPartyCopies: (candidates: unknown[], sourceRepo?: string) => boolean;
+let candidateQuietLine: (candidate: unknown, sourceRepo?: string, renamedRepo?: string) => string;
+let matchReasonLabel: (reason: string | undefined) => string;
 let bulkUpdateExplain: (count: number) => string;
 let combinedDiffSummary: (skills: unknown[]) => { count: number; filesChanged: number; additions: number; deletions: number; withStats: number; rows: Array<{ id: string; pin: string; delta: string; truncated: boolean }> };
 let combinedDiffSummaryText: (summary: { count: number; filesChanged: number; additions: number; deletions: number; withStats: number }) => string;
@@ -61,12 +63,14 @@ beforeAll(async () => {
     removeExplainText: (skillId: string) => string;
   });
   const reattachHref = new URL('../ui/v2/reattach.js', import.meta.url).href;
-  ({ goneReasonLabel, goneStatusText, thirdPartyLabel, reattachExplainText, onlyThirdPartyCopies } = await import(reattachHref) as {
+  ({ goneReasonLabel, goneStatusText, thirdPartyLabel, reattachExplainText, onlyThirdPartyCopies, candidateQuietLine, matchReasonLabel } = await import(reattachHref) as {
     goneReasonLabel: (reason: string | undefined, opts?: { onlyThirdParty?: boolean }) => string;
     goneStatusText: (skill: unknown, candidates?: unknown[]) => string;
     thirdPartyLabel: (owner: string) => string;
     reattachExplainText: (repo: string, path: string, ref: string) => string;
     onlyThirdPartyCopies: (candidates: unknown[], sourceRepo?: string) => boolean;
+    candidateQuietLine: (candidate: unknown, sourceRepo?: string, renamedRepo?: string) => string;
+    matchReasonLabel: (reason: string | undefined) => string;
   });
   const bulkHref = new URL('../ui/v2/bulk.js', import.meta.url).href;
   ({ bulkUpdateExplain, combinedDiffSummary, combinedDiffSummaryText, bulkUpdatePrBody } = await import(bulkHref) as {
@@ -111,6 +115,10 @@ describe('v2 UI serving', () => {
       expect(page.text).not.toMatch(/\son[a-z]+=/i);
       expect(page.text).not.toMatch(/\sstyle="/i);
       expect(page.text).not.toContain('<style');
+      expect(page.text).not.toContain('select-all-updates-btn');
+      expect(page.text).not.toContain('Select all updates');
+      expect(page.text).toContain('id="update-all-btn"');
+      expect(page.text).toContain('id="bulk-update"');
     }
   });
 
@@ -124,15 +132,20 @@ describe('v2 UI serving', () => {
     expect(appJs.text).toContain("from './bulk.js'");
     expect(appJs.text).toContain("api('/api/github/updates/bulk/pr'");
     expect(appJs.text).toContain("api('/api/github/updates/pr'");
-    expect(appJs.text).toContain('select-all-updates-btn');
+    expect(appJs.text).not.toContain('select-all-updates-btn');
     expect(appJs.text).toContain('bulk-confirm-submit');
     expect(appJs.text).toContain('Open 1 update PR');
     expect(appJs.text).toContain('Opening PR…');
     expect(appJs.text).toContain('PR failed · ');
     expect(appJs.text).toContain('gone-reason-badge');
+    expect(appJs.text).toContain('cell-name-line');
+    expect(appJs.text).toContain('gone-note');
     expect(appJs.text).toContain('reattach-section');
-    expect(appJs.text).toContain('reattach-open-btn');
+    expect(appJs.text).not.toContain('reattach-open-btn');
+    expect(appJs.text).not.toContain('confidence-pill');
     expect(appJs.text).toContain('reattach-confirm-btn');
+    expect(appJs.text).toContain('popover-list-shell');
+    expect(appJs.text).toContain('popover-more');
     expect(appJs.text).toContain("api('/api/github/remove/pr'");
     expect(appJs.text).toContain('Remove skill…');
     expect(appJs.text).toContain('Open remove PR');
@@ -148,6 +161,10 @@ describe('v2 UI serving', () => {
     expect(css.text).toContain('color: var(--inhouse-grey-500)');
     expect(css.text).toContain('.btn-remove-confirm');
     expect(css.text).toContain('#8C4F37');
+    expect(css.text).toContain('.gone-note');
+    expect(css.text).toContain('.popover-list-shell.has-more::after');
+    expect(css.text).not.toContain('.select-all-updates');
+    expect(css.text).not.toContain('.confidence-pill');
   });
 
   it('serves the previous UI at /legacy with hashed assets, no-store, and nosniff', async () => {
@@ -300,7 +317,7 @@ describe('why-care summary helper', () => {
 });
 
 describe('bulk update helper', () => {
-  it('formats one-PR copy and a combined diff summary with truncated dashes', () => {
+  it('formats one-PR copy and a single combined diff summary line', () => {
     expect(bulkUpdateExplain(3)).toBe('Opens 1 pull request updating 3 skills (files and skill-sources.json) so everything deploys in one merge.');
     expect(bulkUpdateExplain(1)).toBe('Opens 1 pull request updating 1 skill (files and skill-sources.json) so everything deploys in one merge.');
     expect(bulkUpdateExplain(3)).not.toMatch(/—/);
@@ -316,11 +333,21 @@ describe('bulk update helper', () => {
     expect(summary.additions).toBe(8);
     expect(summary.deletions).toBe(1);
     expect(summary.rows.map((row) => row.id)).toEqual(['alpha', 'bulky', 'crlf']);
-    expect(summary.rows[0]).toMatchObject({ pin: 'aaaaaaa -> bbbbbbb', delta: '+6 / -1', truncated: false });
-    expect(summary.rows[2]).toMatchObject({ delta: '–', truncated: true });
-    expect(combinedDiffSummaryText(summary)).toBe('3 skills to update, 3 files changed (+8 / -1).');
+    expect(summary.rows[0]).toMatchObject({ pin: 'aaaaaaa → bbbbbbb', delta: '+6 / −1', truncated: false });
+    expect(summary.rows[0]?.pin).toContain('\u2192');
+    expect(summary.rows[0]?.delta).toContain('\u2212');
+    expect(summary.rows[2]).toMatchObject({ delta: '', truncated: true });
+    expect(summary.rows[2]?.delta).not.toMatch(/[-–—]/);
+    expect(combinedDiffSummaryText(summary)).toBe('3 skills · 3 files changed (+8 / −1)');
+    expect(combinedDiffSummaryText(summary)).toContain('\u2212');
+    expect(combinedDiffSummaryText(summary)).not.toMatch(/to update/);
     expect(combinedDiffSummaryText(summary)).not.toMatch(/—/);
+    expect(combinedDiffSummaryText({ count: 1, filesChanged: 0, additions: 0, deletions: 0, withStats: 0 })).toBe('1 skill · Diff stats unavailable');
     expect(bulkUpdatePrBody(['alpha', 'bulky'])).toEqual({ ids: ['alpha', 'bulky'] });
+    const appJs = readFileSync(resolve('ui/v2/app.js'), 'utf8');
+    expect(appJs).toContain("combinedDiffSummaryText(summary), 'bulk-diff-summary'");
+    expect(appJs).not.toContain('bulk-count-line');
+    expect(appJs).not.toContain('skills to update');
   });
 });
 
@@ -334,6 +361,12 @@ describe('reattach helper labels', () => {
     expect(goneReasonLabel('repo_renamed')).toBe('Repo renamed');
     expect(goneReasonLabel('branch_gone')).toBe('Branch gone');
     expect(thirdPartyLabel('royalaid')).toBe('fork/copy by royalaid, not the original author');
+    expect(matchReasonLabel('same_repo_moved')).toBe('moved within the same repo');
+    expect(matchReasonLabel('same_repo_renamed')).toBe('renamed within the same repo');
+    expect(matchReasonLabel('repo_renamed')).toBe('found in the renamed repo');
+    expect(candidateQuietLine({ repo: 'EveryInc/plugin', confidence: 'high', score: 0.81, matchReason: 'repo_renamed', sameOwner: true }, 'EveryInc/plugin')).toBe('High match · 81% similar · found in the renamed repo');
+    expect(candidateQuietLine({ repo: 'EveryInc/plugin', confidence: 'high', score: 0.9, matchReason: 'same_repo_moved', sameOwner: true, sameRepo: true }, 'EveryInc/plugin')).toBe('High match · 90% similar · moved within the same repo');
+    expect(candidateQuietLine({ repo: 'royalaid/plugin', confidence: 'medium', identical: true, matchReason: 'skills_sh', sameOwner: false }, 'EveryInc/plugin')).toBe('Medium match · Identical · fork/copy by royalaid, not the original author');
     expect(reattachExplainText('EveryInc/plugin', 'skills/ce-brainstorm', 'main')).toBe('Opens a pull request updating skill-sources.json to EveryInc/plugin/skills/ce-brainstorm (main). Nothing changes until merged.');
     expect(reattachExplainText('EveryInc/plugin', 'skills/ce-brainstorm', 'main')).not.toMatch(/—/);
     const forks = [{ repo: 'royalaid/plugin', sameOwner: false, thirdParty: true }];

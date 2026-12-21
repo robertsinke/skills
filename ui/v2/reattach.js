@@ -63,12 +63,23 @@ export function confidenceLabel(confidence) {
   return 'Low';
 }
 
+export function matchConfidenceLabel(confidence) {
+  return `${confidenceLabel(confidence)} match`;
+}
+
 export function matchReasonLabel(reason) {
-  if (reason === 'same_repo_moved') return 'Moved in the same repo';
-  if (reason === 'same_repo_renamed') return 'Renamed in the same repo';
-  if (reason === 'repo_renamed') return 'Found in the renamed repo';
-  if (reason === 'skills_sh') return 'Found via skills.sh';
-  return reason || 'Possible match';
+  if (reason === 'same_repo_moved') return 'moved within the same repo';
+  if (reason === 'same_repo_renamed') return 'renamed within the same repo';
+  if (reason === 'repo_renamed') return 'found in the renamed repo';
+  if (reason === 'skills_sh') return 'found via skills.sh';
+  return reason || 'possible match';
+}
+
+export function candidateQuietLine(candidate, sourceRepo, renamedRepo) {
+  const reason = candidateIsThirdParty(candidate, sourceRepo, renamedRepo)
+    ? thirdPartyLabel(ownerOf(candidate?.repo))
+    : matchReasonLabel(candidate?.matchReason);
+  return `${matchConfidenceLabel(candidate?.confidence)} · ${similarityText(candidate)} · ${reason}`;
 }
 
 export function similarityText(candidate) {

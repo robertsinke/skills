@@ -2,7 +2,7 @@ import { renderSkillMarkdown } from './markdown.js';
 import { mountAddView } from './add.js';
 import { hasDiffStats, recentCommitSubjects, whyCareHeadline } from './whycare.js';
 import { confirmMatchesSkillId, removeExplainText, removePrBody, removeSkillId } from './remove.js';
-import { bestReattachCandidate, candidateIsThirdParty, confidenceLabel, gonePanelNote, goneReasonLabel, goneStatusText, matchReasonLabel, onlyThirdPartyCopies, reattachExplainText, reattachPrBody, similarityText, thirdPartyLabel } from './reattach.js';
+import { candidateIsThirdParty, candidateQuietLine, gonePanelNote, goneReasonLabel, goneStatusText, onlyThirdPartyCopies, reattachExplainText, reattachPrBody, thirdPartyLabel } from './reattach.js';
 import { bulkUpdateExplain, bulkUpdatePrBody, combinedDiffSummary, combinedDiffSummaryText } from './bulk.js';
 
 const STATUS_ORDER = ['update_available', 'source_gone', 'up_to_date', 'local_only'];
@@ -48,6 +48,7 @@ const state = {
   remove: null,
   reattach: null,
   reattachById: {},
+  reattachTarget: {},
   addMounted: false,
   bulkBusy: false,
 };
@@ -171,7 +172,6 @@ function renderChrome() {
   }
   const updates = counts().update_available;
   $('update-all-anchor').hidden = add || updates < 1;
-  $('select-all-updates-btn').hidden = add || updates < 1;
   $('update-all-btn').textContent = `${updates} update${updates === 1 ? '' : 's'} · Update all`;
   $('refresh-btn').title = `${formatChecked(state.data?.generatedAt)} · Click to refresh`;
 }
@@ -430,11 +430,14 @@ function renderList() {
     check.append(box);
     row.append(check);
     const name = el('div', '', 'cell-name');
-    name.append(el('span', '', `status-dot ${DOT[skill.status]}`), el('span', skill.name, 'name-text'));
-    if (skill.daysBehind != null) name.append(el('span', `${skill.daysBehind}d`, 'behind-meta'));
+    const nameLine = el('div', '', 'cell-name-line');
+    nameLine.append(el('span', '', `status-dot ${DOT[skill.status]}`), el('span', skill.name, 'name-text'));
+    if (skill.daysBehind != null) nameLine.append(el('span', `${skill.daysBehind}d`, 'behind-meta'));
+    name.append(nameLine);
     if (skill.status === 'source_gone') {
       const onlyThirdParty = skill.staleness?.goneReason === 'path_removed' && onlyThirdPartyCopies(knownCandidates(skill), skill.source?.repo, skill.staleness?.suggestedRepo);
       name.append(el('span', goneReasonLabel(skill.staleness?.goneReason, { onlyThirdParty }), 'gone-reason-badge'));
+      row.classList.add('has-gone-reason');
     }
     const desc = el('div', skill.description, 'cell-desc');
     desc.title = skill.description;
@@ -576,6 +579,17 @@ function knownCandidates(skill) {
   return skill.staleness?.reattachCandidates || [];
 }
 
+function candidateKey(candidate) {
+  return `${candidate?.repo || ''}\0${candidate?.path || ''}\0${candidate?.ref || ''}`;
+}
+
+function selectedReattachCandidate(skill, candidates = knownCandidates(skill)) {
+  const list = Array.isArray(candidates) ? candidates.filter(Boolean) : [];
+  if (!list.length) return null;
+  const key = state.reattachTarget[skill.folder];
+  return list.find((item) => candidateKey(item) === key) || list[0];
+}
+
 function whyCareGoneText(skill) {
   return gonePanelNote(skill, knownCandidates(skill));
 }
@@ -634,58 +648,59 @@ function renderPanel() {
     const btn = el('button', 'Keep as local', 'btn btn-secondary'); btn.type = 'button';
     btn.addEventListener('click', () => keepLocal([skill]));
     actions.append(btn);
-    const best = bestReattachCandidate(knownCandidates(skill));
-    if (best) {
+    const target = selectedReattachCandidate(skill);
+    if (target) {
       const reattach = el('button', 'Reattach', 'btn btn-primary'); reattach.type = 'button';
-      reattach.addEventListener('click', () => openReattachConfirm(skill, best));
+      reattach.addEventListener('click', () => openReattachConfirm(skill, selectedReattachCandidate(skill) || target));
       actions.append(reattach);
     }
     status.append(actions);
   }
   scroll.append(status);
 
-  if (skill.status === 'update_available' || skill.status === 'source_gone') {
-    const care = el('div', '', `why-care${skill.status === 'source_gone' ? ' is-gone' : ''}`);
-    if (skill.status === 'source_gone') care.append(el('p', whyCareGoneText(skill), 'why-care-text'));
-    else appendWhyCareSummary(care, skill);
-    if (skill.status === 'update_available') {
-      const commits = skill.staleness?.commits || [];
-      const details = document.createElement('details');
-      details.className = 'why-care-details';
-      const see = `See ${commits.length} commit${commits.length === 1 ? '' : 's'}`;
-      let label = see;
-      if (hasDiffStats(skill.staleness)) {
-        const files = skill.staleness?.filesChanged ?? 0;
-        const add = skill.staleness?.additions ?? 0;
-        const del = skill.staleness?.deletions ?? 0;
-        label = `${see} · diff (+${add} / -${del}, ${files} file${files === 1 ? '' : 's'})`;
-      }
-      details.append(el('summary', label));
-      if (commits.length) {
-        const list = el('ul', '', 'commit-list');
-        for (const commit of commits) {
-          const item = el('li', '', 'commit-item');
-          const sha = skill.source?.repo ? el('a', (commit.sha || '').slice(0, 7), 'commit-sha') : el('span', (commit.sha || '').slice(0, 7), 'commit-sha');
-          if (sha.tagName === 'A') {
-            sha.href = `https://github.com/${skill.source.repo}/commit/${commit.sha}`;
-            sha.target = '_blank'; sha.rel = 'noopener noreferrer';
-          }
-          item.append(sha, el('span', commit.subject || '', 'commit-msg'), el('span', (commit.date || '').slice(0, 10), 'commit-date'));
-          list.append(item);
-        }
-        details.append(list);
-      }
-      if (skill.source?.repo && skill.source.sha && skill.staleness?.upstreamSha) {
-        const compare = el('a', 'View compare on GitHub');
-        compare.href = `https://github.com/${skill.source.repo}/compare/${skill.source.sha}...${skill.staleness.upstreamSha}`;
-        compare.target = '_blank'; compare.rel = 'noopener noreferrer';
-        details.append(compare);
-      }
-      if (skill.staleness?.skillMdDiff) details.append(renderDiff(skill.staleness.skillMdDiff));
-      else details.append(el('p', 'No SKILL.md diff is available for this update.', 'muted'));
-      if (skill.staleness?.diffTruncated) details.append(el('p', 'Diff truncated.', 'muted'));
-      care.append(details);
+  if (skill.status === 'source_gone') {
+    scroll.append(el('p', whyCareGoneText(skill), 'gone-note'));
+  }
+
+  if (skill.status === 'update_available') {
+    const care = el('div', '', 'why-care');
+    appendWhyCareSummary(care, skill);
+    const commits = skill.staleness?.commits || [];
+    const details = document.createElement('details');
+    details.className = 'why-care-details';
+    const see = `See ${commits.length} commit${commits.length === 1 ? '' : 's'}`;
+    let label = see;
+    if (hasDiffStats(skill.staleness)) {
+      const files = skill.staleness?.filesChanged ?? 0;
+      const add = skill.staleness?.additions ?? 0;
+      const del = skill.staleness?.deletions ?? 0;
+      label = `${see} · diff (+${add} / -${del}, ${files} file${files === 1 ? '' : 's'})`;
     }
+    details.append(el('summary', label));
+    if (commits.length) {
+      const list = el('ul', '', 'commit-list');
+      for (const commit of commits) {
+        const item = el('li', '', 'commit-item');
+        const sha = skill.source?.repo ? el('a', (commit.sha || '').slice(0, 7), 'commit-sha') : el('span', (commit.sha || '').slice(0, 7), 'commit-sha');
+        if (sha.tagName === 'A') {
+          sha.href = `https://github.com/${skill.source.repo}/commit/${commit.sha}`;
+          sha.target = '_blank'; sha.rel = 'noopener noreferrer';
+        }
+        item.append(sha, el('span', commit.subject || '', 'commit-msg'), el('span', (commit.date || '').slice(0, 10), 'commit-date'));
+        list.append(item);
+      }
+      details.append(list);
+    }
+    if (skill.source?.repo && skill.source.sha && skill.staleness?.upstreamSha) {
+      const compare = el('a', 'View compare on GitHub');
+      compare.href = `https://github.com/${skill.source.repo}/compare/${skill.source.sha}...${skill.staleness.upstreamSha}`;
+      compare.target = '_blank'; compare.rel = 'noopener noreferrer';
+      details.append(compare);
+    }
+    if (skill.staleness?.skillMdDiff) details.append(renderDiff(skill.staleness.skillMdDiff));
+    else details.append(el('p', 'No SKILL.md diff is available for this update.', 'muted'));
+    if (skill.staleness?.diffTruncated) details.append(el('p', 'Diff truncated.', 'muted'));
+    care.append(details);
     scroll.append(care);
   }
 
@@ -786,17 +801,34 @@ function renderReattachSection(skill) {
   if (!candidates.length) {
     section.append(el('p', 'No replacement source was found.', 'muted'));
   }
+  const selected = selectedReattachCandidate(skill, candidates);
   for (const candidate of candidates) {
-    const card = el('div', '', 'reattach-candidate');
+    const isTarget = selected && candidateKey(candidate) === candidateKey(selected);
+    const card = el('div', '', `reattach-candidate${isTarget ? ' is-target' : ''}`);
+    card.tabIndex = 0;
+    card.setAttribute('role', 'button');
+    card.setAttribute('aria-pressed', String(!!isTarget));
+    card.setAttribute('aria-label', `Use ${candidate.repo}${candidate.path ? `/${candidate.path}` : ''} as the reattach target`);
+    const selectTarget = () => {
+      state.reattachTarget[skill.folder] = candidateKey(candidate);
+      renderPanel();
+    };
+    card.addEventListener('click', (event) => {
+      if (event.target.closest('details, summary, a')) return;
+      selectTarget();
+    });
+    card.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        selectTarget();
+      }
+    });
     const top = el('div', '', 'reattach-candidate-top');
     const loc = el('div', '', 'reattach-loc');
     loc.append(el('span', candidate.repo, 'meta-mono'), el('span', candidate.path || '/', 'meta-mono'));
-    const pill = el('span', confidenceLabel(candidate.confidence), `confidence-pill is-${candidate.confidence || 'low'}`);
-    top.append(loc, pill);
+    top.append(loc);
     card.append(top);
-    const meta = el('p', '', 'reattach-meta');
-    meta.append(document.createTextNode(`${matchReasonLabel(candidate.matchReason)} · ${similarityText(candidate)}`));
-    card.append(meta);
+    card.append(el('p', candidateQuietLine(candidate, skill.source?.repo, skill.staleness?.suggestedRepo), 'reattach-meta'));
     if (candidateIsThirdParty(candidate, skill.source?.repo, skill.staleness?.suggestedRepo)) {
       card.append(el('p', candidate.authorNote || candidate.thirdPartyLabel || thirdPartyLabel((candidate.repo || '').split('/')[0]), 'reattach-third-party'));
     }
@@ -808,10 +840,6 @@ function renderReattachSection(skill) {
       if (candidate.diffTruncated) details.append(el('p', 'Diff truncated.', 'muted'));
       card.append(details);
     }
-    const open = el('button', 'Reattach…', 'btn btn-secondary reattach-open-btn');
-    open.type = 'button';
-    open.addEventListener('click', () => openReattachConfirm(skill, candidate));
-    card.append(open);
     section.append(card);
   }
   if (state.reattach && state.reattach.id === skill.folder && state.reattach.confirm) {
@@ -1112,8 +1140,9 @@ function fillConfirm(target, skills, title, submitId) {
   const summary = combinedDiffSummary(skills);
   const head = el('div', '', 'popover-head');
   head.append(el('h3', title), el('p', bulkUpdateExplain(skills.length)));
-  head.append(el('p', `${skills.length} skill${skills.length === 1 ? '' : 's'} to update`, 'bulk-count-line'));
   head.append(el('p', combinedDiffSummaryText(summary), 'bulk-diff-summary'));
+  const visibleCount = 8;
+  const shell = el('div', '', `popover-list-shell${summary.rows.length > visibleCount ? ' has-more' : ''}`);
   const list = el('ul', '', 'popover-list');
   for (const row of summary.rows) {
     const item = el('li', '', 'popover-item');
@@ -1122,9 +1151,15 @@ function fillConfirm(target, skills, title, submitId) {
     item.append(delta);
     list.append(item);
   }
+  shell.append(list);
+  const more = summary.rows.length > visibleCount
+    ? el('p', `+${summary.rows.length - visibleCount} more`, 'popover-more')
+    : null;
   const errorBox = el('div', '', 'bulk-pr-error');
   errorBox.hidden = true;
-  target.append(head, list, errorBox);
+  target.append(head, shell);
+  if (more) target.append(more);
+  target.append(errorBox);
   const foot = el('div', '', 'popover-foot');
   const cancel = el('button', 'Cancel', 'btn btn-secondary'); cancel.type = 'button';
   const go = el('button', 'Open 1 update PR', 'btn btn-primary'); go.type = 'button';
@@ -1171,12 +1206,6 @@ $('filter-btn').addEventListener('click', () => {
   $('filter-popover').hidden = !open;
   $('filter-btn').classList.toggle('is-open', open);
   $('filter-btn').setAttribute('aria-expanded', String(open));
-});
-$('select-all-updates-btn').addEventListener('click', () => {
-  for (const skill of state.data?.skills || []) {
-    if (skill.status === 'update_available') state.selected.add(skill.id);
-  }
-  render();
 });
 $('update-all-btn').addEventListener('click', () => {
   const skills = (state.data?.skills || []).filter((skill) => skill.status === 'update_available');

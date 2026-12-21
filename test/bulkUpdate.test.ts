@@ -1,7 +1,15 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { App } from '../src/app.js';
 import { idsFrom } from '../src/manage.js';
 import { raw, startFixtureApp } from './helpers.js';
+
+const bulkHref = new URL('../ui/v2/bulk.js', import.meta.url).href;
+const { combinedDiffSummary, combinedDiffSummaryText } = await import(bulkHref) as {
+  combinedDiffSummary: (skills: unknown[]) => { rows: Array<{ pin: string; delta: string }> };
+  combinedDiffSummaryText: (summary: { count: number; filesChanged: number; additions: number; deletions: number; withStats: number }) => string;
+};
 
 const oldSha = 'a'.repeat(40), newSha = 'b'.repeat(40), baseSha = 'c'.repeat(40);
 const catalog = 'version: 1\nskills:\n  alpha: {category: engineering, tags: [old]}\n  bulky: {category: engineering, tags: [old]}\n  crlf: {category: product, tags: []}\n';
@@ -63,6 +71,24 @@ function fake(opts: { bulkyCurrent?: boolean } = {}) {
   };
   return { fetcher, writes };
 }
+
+describe('bulk update UI formatters', () => {
+  it('uses a real arrow, a real minus, empty missing stats, and one summary line', () => {
+    const summary = combinedDiffSummary([
+      { folder: 'alpha', source: { sha: 'a'.repeat(40) }, staleness: { upstreamSha: 'b'.repeat(40), filesChanged: 2, additions: 6, deletions: 1 } },
+      { folder: 'crlf', source: { sha: 'e'.repeat(40) }, staleness: { upstreamSha: 'f'.repeat(40), diffTruncated: true } },
+    ]);
+    expect(summary.rows[0]?.pin).toBe('aaaaaaa → bbbbbbb');
+    expect(summary.rows[0]?.delta).toBe('+6 / −1');
+    expect(summary.rows[1]?.delta).toBe('');
+    expect(combinedDiffSummaryText({ count: 2, filesChanged: 2, additions: 6, deletions: 1, withStats: 1 })).toBe('2 skills · 2 files changed (+6 / −1)');
+    const html = readFileSync(resolve('ui/v2/index.html'), 'utf8');
+    const appJs = readFileSync(resolve('ui/v2/app.js'), 'utf8');
+    expect(html).not.toContain('select-all-updates-btn');
+    expect(appJs).not.toContain('select-all-updates-btn');
+    expect(html).toContain('id="bulk-update"');
+  });
+});
 
 describe('bulk update ids', () => {
   it('deduplicates valid ids and rejects empty or invalid lists', () => {
