@@ -97,13 +97,6 @@
     "sha": "06e2eb00bc1b80e3f0ed54c030237e2b70af2c0b",
     "importedAt": "2026-08-05T12:54:41.743Z"
   },
-  "ce-demo-reel": {
-    "repo": "EveryInc/compound-engineering-plugin",
-    "path": "plugins/compound-engineering/skills/ce-demo-reel",
-    "ref": "main",
-    "sha": "08bb5899036e9ca33585b38ce840e2b2bfaacac8",
-    "importedAt": "2026-08-05T12:54:41.747Z"
-  },
   "ce-doc-review": {
     "repo": "EveryInc/compound-engineering-plugin",
     "path": "plugins/compound-engineering/skills/ce-doc-review",

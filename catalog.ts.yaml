@@ -33,7 +33,6 @@ skills:
   ce-compound: {category: knowledge, tags: [pack:ce, learnings, engineering]}
   ce-compound-refresh: {category: knowledge, tags: [pack:ce, learnings, engineering]}
   ce-debug: {category: engineering, tags: [pack:ce, debugging]}
-  ce-demo-reel: {category: shipping, tags: [pack:ce, pr]}
   ce-doc-review: {category: product, tags: [pack:ce, review]}
   ce-frontend-design: {category: design, tags: [pack:ce, engineering, frontend]}
   ce-ideate: {category: product, tags: [pack:ce]}
