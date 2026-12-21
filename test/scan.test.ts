@@ -99,7 +99,7 @@ describe('scan API', () => {
   }
 
   it('says when no scan has been saved, and does not call sourced skills up to date', async () => {
-    writeFileSync(sourcesPath, JSON.stringify({ alpha: { repo: 'o/r', path: 'a', ref: 'main', sha: null, importedAt: scannedAt } }));
+    writeFileSync(sourcesPath, JSON.stringify({ alpha: { repo: 'o/r', path: 'a', ref: 'main', sha: sha('a'), importedAt: scannedAt } }));
     const app = await startFixtureApp({ githubRepo: 'o/r' }, { fetch: fake({}) });
     try {
       const body = (await raw(app, { method: 'GET', path: '/api/scans', auth: false })).body;
