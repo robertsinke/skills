@@ -799,19 +799,6 @@ button, input, select { font-family: inherit; font-size: inherit; color: inherit
   font-size: 11.5px; font-weight: 400; color: #6E7180;
   letter-spacing: 0; line-height: 1.3;
 }
-.open-prs-bar {
-  display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
-  padding: 8px 24px; border-bottom: 1px solid var(--border-subtle);
-  font-size: 12px; color: #6E7180;
-}
-.open-prs-bar[hidden] { display: none; }
-.open-pr-chip {
-  border: 1px solid var(--border-subtle); background: var(--inhouse-paper);
-  color: #6E7180; border-radius: var(--radius-md); padding: 4px 8px;
-  font-size: 12px; cursor: pointer;
-}
-.open-pr-chip:hover { color: var(--inhouse-carbon); border-color: var(--border-strong); }
-
 .auto-reattach-note {
   margin: -8px 0 16px 0;
   font-size: 12.5px; line-height: 1.5; font-weight: 400;
@@ -831,9 +818,10 @@ button, input, select { font-family: inherit; font-size: inherit; color: inherit
 .pr-track-title { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
 .pr-track-link { color: var(--inhouse-blue); font-size: 13px; font-weight: 500; text-decoration: none; }
 .pr-track-link:hover { text-decoration: underline; }
-.pr-track-state, .pr-track-hint, .pr-merge-hint, .pr-check-summary, .pr-merge-note {
+.pr-track-state, .pr-track-hint, .pr-merge-hint, .pr-check-summary, .pr-merge-note, .pr-track-merged {
   color: #6E7180; font-size: 12px; font-weight: 400;
 }
+.pr-track-merged { margin: 0; }
 .pr-check-list { list-style: none; margin: 0; padding: 0; }
 .pr-check-row {
   display: grid; grid-template-columns: 10px minmax(0, 1fr) auto auto auto;
@@ -844,23 +832,37 @@ button, input, select { font-family: inherit; font-size: inherit; color: inherit
 }
 .pr-check-dot.is-pass { background: var(--inhouse-green); }
 .pr-check-dot.is-running, .pr-check-dot.is-queued { background: var(--inhouse-blue); }
-.pr-check-dot.is-fail, .pr-check-dot.is-skipped { background: #6E7180; }
+.pr-check-dot.is-fail { background: #AE6A50; }
+.pr-check-dot.is-skipped { background: #6E7180; }
 .pr-check-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pr-check-meta, .pr-check-duration { color: #6E7180; font-size: 11.5px; }
-.pr-check-logs { color: var(--inhouse-blue); font-size: 12px; text-decoration: none; }
+.pr-check-logs { color: var(--inhouse-blue); font-size: 12px; text-decoration: none; opacity: 0; }
+.pr-check-row:hover .pr-check-logs,
+.pr-check-row:focus-within .pr-check-logs,
+.pr-check-row.is-fail .pr-check-logs { opacity: 1; }
 .pr-check-logs:hover { text-decoration: underline; }
-.pr-check-summary { grid-column: 2 / -1; margin: 0; }
+.pr-check-fail { grid-column: 2 / -1; }
+.pr-check-summary { margin: 0; color: #6E7180; }
+.pr-check-fix { display: inline-block; margin-top: 4px; color: var(--inhouse-blue); font-size: 12px; text-decoration: none; }
+.pr-check-fix:hover { text-decoration: underline; }
 .pr-merge-row { display: flex; align-items: center; justify-content: flex-end; gap: 10px; margin-top: 10px; }
 .btn-primary:disabled { opacity: 0.45; cursor: not-allowed; }
 
-.popover-reattach-item {
-  display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px;
-  padding: 7px 0; font-size: 12px; align-items: start;
+.bulk-reattach-from { margin: -4px 0 10px 0; font-size: 12px; color: #6E7180; }
+.bulk-reattach-list {
+  margin: 0; padding: 0; list-style: none;
+  max-height: 320px; overflow-y: auto;
 }
-.popover-reattach-item input { margin-top: 2px; accent-color: var(--inhouse-blue); }
-.popover-reattach-body { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-.popover-reattach-move { color: #6E7180; font-family: var(--font-mono); font-size: 11px; }
-.popover-reattach-evidence { color: #6E7180; font-size: 11.5px; }
+.bulk-reattach-repo {
+  padding: 8px 0 2px 0; font-size: 11px; color: #6E7180;
+}
+.bulk-reattach-row {
+  display: flex; align-items: center; gap: 8px;
+  min-height: 28px; padding: 3px 0; font-size: 12px;
+}
+.bulk-reattach-row input { margin: 0; accent-color: var(--inhouse-blue); flex: none; }
+.bulk-reattach-skill { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bulk-reattach-reason { margin-left: auto; color: #6E7180; font-size: 11.5px; white-space: nowrap; flex: none; }
 
 .toast {
   position: fixed; right: 24px; bottom: 24px; z-index: 60;

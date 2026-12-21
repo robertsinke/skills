@@ -58,24 +58,64 @@ export function prMergeableHint(pr) {
   return '';
 }
 
+export function canMergePr(pr) {
+  return !!pr
+    && pr.state === 'open'
+    && pr.draft !== true
+    && pr.mergeable === true
+    && pr.checks?.requiredPassed === true;
+}
+
 export function mergeButtonState(pr) {
-  if (!pr || typeof pr !== 'object') return { enabled: false, hint: 'No pull request' };
-  if (pr.state === 'merged') return { enabled: false, hint: 'Already merged' };
-  if (pr.state === 'closed') return { enabled: false, hint: 'Pull request is closed' };
-  if (pr.state !== 'open') return { enabled: false, hint: 'Pull request is not open' };
-  if (pr.draft) return { enabled: false, hint: 'Draft pull requests cannot be merged here' };
-  const checks = pr.checks || {};
-  if ((checks.failed ?? 0) > 0) return { enabled: false, hint: 'Checks failed' };
-  if ((checks.pending ?? 0) > 0) return { enabled: false, hint: 'Checks running' };
-  if (pr.mergeableState === 'behind') return { enabled: false, hint: 'Branch behind' };
-  if (pr.mergeableState === 'dirty' || pr.mergeable === false) return { enabled: false, hint: 'Conflicts' };
-  if (pr.mergeable !== true) return { enabled: false, hint: 'Pull request is not mergeable' };
-  const requiredPassed = checks.requiredPassed === true
-    && (checks.failed ?? 0) === 0
-    && (checks.pending ?? 0) === 0
-    && ((checks.passed ?? 0) >= 1 || checks.requiredPassed === true);
-  if (!requiredPassed) return { enabled: false, hint: 'Required checks have not passed' };
-  return { enabled: true, hint: '' };
+  if (!pr || typeof pr !== 'object') return { enabled: false, hint: '' };
+  return { enabled: canMergePr(pr), hint: '' };
+}
+
+export function isReattachPr(pr) {
+  return pr?.kind === 'reattach' || pr?.kind === 'bulk_reattach' || pr?.kind === 'auto_reattach';
+}
+
+export function isUpdatePr(pr) {
+  return pr?.kind === 'update' || pr?.kind === 'bulk_update';
+}
+
+export function openPrStatusLine(pr) {
+  const number = pr?.number;
+  if (!Number.isInteger(number) || number < 1 || pr?.state !== 'open') return '';
+  if (isReattachPr(pr)) return `Reattaching · PR #${number}`;
+  if (isUpdatePr(pr)) return `Updating · PR #${number}`;
+  return `Pending PR #${number}`;
+}
+
+export function prLooksMerged(pr, mergeState) {
+  if (pr?.state === 'merged') return true;
+  return !!pr && mergeState?.status === 'done' && mergeState.number === pr.number;
+}
+
+export function mergedPrStatusLine(skill, pr, mergeState) {
+  if (!prLooksMerged(pr, mergeState)) return '';
+  if (skill?.status === 'up_to_date' || skill?.status === 'local_only') return '';
+  return isUpdatePr(pr) ? 'Updated · deploying' : 'Reattached · deploying';
+}
+
+export function skillIdFromCheckText(text) {
+  const match = /(?:^|[^\w./-])skills\/([a-z0-9][a-z0-9_-]{0,63})(?:\/|$)/.exec(String(text || ''));
+  return match?.[1] || '';
+}
+
+export function formatFailedCheckSummary(summary, options = {}) {
+  const text = String(summary || '').trim();
+  if (!text) return '';
+  const fromPath = skillIdFromCheckText(text);
+  const ids = Array.isArray(options.pr?.skillIds) ? options.pr.skillIds.filter((id) => typeof id === 'string' && id) : [];
+  const opened = typeof options.skillId === 'string' ? options.skillId : '';
+  const fallback = fromPath || (ids.length === 1 ? ids[0] : '') || opened;
+  let body = text;
+  if (fromPath) {
+    body = body.replace(new RegExp(`\\s*\\(skills/${fromPath}/[^)]+\\)\\s*$`), '').trim() || body;
+  }
+  if (fallback && !body.toLowerCase().startsWith(`${fallback.toLowerCase()}:`)) return `${fallback}: ${body}`;
+  return body;
 }
 
 export function pendingPrRowLabel(pr) {

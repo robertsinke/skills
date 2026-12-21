@@ -1,5 +1,5 @@
 import { hasDiffStats } from './whycare.js';
-import { bestReattachCandidate, bulkReattachEvidence, sourcePathLabel, visibleReattachCandidates } from './reattach.js';
+import { bestReattachCandidate, bulkReattachEvidence, bulkReattachQuietReason, sourcePathLabel, visibleReattachCandidates } from './reattach.js';
 import { openPrForSkill } from './pr.js';
 
 export function bulkUpdateExplain(count) {
@@ -201,6 +201,38 @@ export function bulkReattachExplain(count) {
   return `Opens 1 pull request reattaching ${n} ${noun} to a new source so everything deploys in one merge.`;
 }
 
+export function bulkReattachSubmitLabel(count) {
+  const n = Number.isInteger(count) && count > 0 ? count : 0;
+  return n === 1 ? 'Open 1 PR for 1 skill' : `Open 1 PR for ${n} skills`;
+}
+
+export function bulkReattachRepoOf(row) {
+  return String(row?.candidate?.repo || row?.repo || '');
+}
+
+export function bulkReattachSharedRepo(rows) {
+  const repos = [];
+  for (const row of Array.isArray(rows) ? rows : []) {
+    const repo = bulkReattachRepoOf(row);
+    if (repo && !repos.includes(repo)) repos.push(repo);
+  }
+  return repos.length === 1 ? repos[0] : '';
+}
+
+export function bulkReattachRepoGroups(rows) {
+  const order = [];
+  const grouped = new Map();
+  for (const row of Array.isArray(rows) ? rows : []) {
+    const repo = bulkReattachRepoOf(row);
+    if (!grouped.has(repo)) {
+      grouped.set(repo, []);
+      order.push(repo);
+    }
+    grouped.get(repo).push(row);
+  }
+  return order.map((repo) => ({ repo, rows: grouped.get(repo) }));
+}
+
 export function bulkReattachPrBody(items) {
   const list = Array.isArray(items) ? items : [];
   return {
@@ -263,8 +295,11 @@ export function bulkReattachRows(skills, options = {}) {
       skillId: skill.id || id,
       oldSource: sourcePathLabel(skill.source?.repo, skill.source?.path),
       newSource: sourcePathLabel(candidate.repo, candidate.path),
+      repo: candidate.repo || '',
       confidence: candidate.confidence,
       evidence: bulkReattachEvidence(candidate),
+      reason: bulkReattachQuietReason(candidate),
+      title: sourcePathLabel(candidate.repo, candidate.path),
       checked: candidate.confidence === 'high',
       optIn: candidate.confidence === 'medium',
       candidate,

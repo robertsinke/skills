@@ -142,13 +142,17 @@ export function sourcePathLabel(repo, path) {
   return ownerRepo || folder;
 }
 
+export function bulkReattachQuietReason(candidate) {
+  if (candidate?.matchReason === 'same_repo_moved' || candidate?.sameNameMove === true) return 'moved in repo';
+  if (candidate?.matchReason === 'same_repo_renamed' || candidate?.historyRename === true) return 'renamed in repo';
+  const evidence = candidateEvidenceLabel(candidate);
+  if (evidence) return evidence;
+  return matchReasonLabel(candidate?.matchReason);
+}
+
 export function bulkReattachEvidence(candidate) {
   const confidence = matchConfidenceLabel(candidate?.confidence);
-  if (candidate?.matchReason === 'same_repo_moved' || candidate?.sameNameMove === true) return `${confidence} · moved in repo`;
-  if (candidate?.matchReason === 'same_repo_renamed' || candidate?.historyRename === true) return `${confidence} · renamed in repo`;
-  const evidence = candidateEvidenceLabel(candidate);
-  if (evidence) return `${confidence} · ${evidence}`;
-  return `${confidence} · ${matchReasonLabel(candidate?.matchReason)}`;
+  return `${confidence} · ${bulkReattachQuietReason(candidate)}`;
 }
 
 export function autoReattachedNote(skill) {

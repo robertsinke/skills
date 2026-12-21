@@ -5,10 +5,29 @@ const FORBID_TAGS = ['script', 'style', 'iframe', 'object', 'embed', 'form', 'in
 const FORBID_ATTR = ['style', 'srcset', 'srcdoc', 'xlink:href', 'formaction', 'poster', 'background'];
 
 function stripFrontmatter(markdown) {
-  const text = String(markdown ?? '');
+  const text = String(markdown ?? '').replace(/^\uFEFF/, '');
   if (!text.startsWith('---')) return text;
-  const match = /^---\r?\n[\s\S]*?\r?\n---\r?\n?/.exec(text);
+  const match = /^---[ \t]*\r?\n[\s\S]*?\r?\n---[ \t]*(?:\r?\n|$)/.exec(text);
   return match ? text.slice(match[0].length) : text;
+}
+
+/** CommonMark HTML blocks swallow following markdown, so a heading after <overview> stays raw text. */
+function separateHtmlBlocks(markdown) {
+  const lines = String(markdown ?? '').split(/\r?\n/);
+  const htmlLine = /^\s*<\/?[A-Za-z][A-Za-z0-9:-]*(?:\s[^>]*)?\/?>\s*$/;
+  const out = [];
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    const isHtml = htmlLine.test(line);
+    if (isHtml && out.length && out[out.length - 1] !== '') out.push('');
+    out.push(line);
+    if (isHtml && i + 1 < lines.length && lines[i + 1] !== '') out.push('');
+  }
+  return out.join('\n');
+}
+
+function prepareSkillMarkdown(markdown) {
+  return separateHtmlBlocks(stripFrontmatter(markdown));
 }
 
 function allowedSet(allowedFiles) {
@@ -94,7 +113,7 @@ function postProcess(html, allowedFiles) {
 
 /** Render SKILL.md to sanitized HTML. Safe to call from Vitest with a DOM. */
 export function renderSkillMarkdown(markdown, allowedFiles) {
-  const raw = marked.parse(stripFrontmatter(markdown), { async: false, gfm: true });
+  const raw = marked.parse(prepareSkillMarkdown(markdown), { async: false, gfm: true });
   const clean = DOMPurify.sanitize(String(raw), {
     FORBID_TAGS,
     FORBID_ATTR,
