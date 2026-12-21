@@ -111,13 +111,6 @@
     "sha": "c9053229f07968de33b9ea7fd77502a822305523",
     "importedAt": "2026-08-05T12:54:41.759Z"
   },
-  "ce-frontend-design": {
-    "repo": "EveryInc/compound-engineering-plugin",
-    "path": "plugins/compound-engineering/skills/ce-frontend-design",
-    "ref": "main",
-    "sha": "06e2eb00bc1b80e3f0ed54c030237e2b70af2c0b",
-    "importedAt": "2026-08-05T12:54:41.760Z"
-  },
   "ce-ideate": {
     "repo": "EveryInc/compound-engineering-plugin",
     "path": "plugins/compound-engineering/skills/ce-ideate",
