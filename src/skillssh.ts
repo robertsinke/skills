@@ -6,6 +6,7 @@ export interface SkillsShResult {
   installs: number;
   url: string;
   github: boolean;
+  description?: string;
 }
 
 const GITHUB_SOURCE = /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/;

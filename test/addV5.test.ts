@@ -642,6 +642,22 @@ describe('Add skills view', () => {
     expect(qa('.flag-installs').map((c) => c.textContent)).toEqual(['920 installs', '920 installs']);
   });
 
+  it('renders a search hit description as text, including HTML, and still lazy-fills on preview when missing', async () => {
+    const hit = (skillId: string, extra = {}) => ({ id: `acme/skills/${skillId}`, source: 'acme/skills', skillId, name: skillId, installs: 3, url: 'https://skills.sh/x', github: true, ...extra });
+    mount({
+      'GET /api/skillssh/search': () => ({ json: { query: 'pdf', count: 2, skills: [hit('pdf', { description: '<img src=x onerror=alert(1)>' }), hit('docx')] } }),
+      'POST /api/github/preview': () => ({ json: preview({ skills: [{ ...preview().skills[0], id: 'docx', description: 'Write documents.' }] }) }),
+    });
+    await ready();
+    submit('pdf');
+    await vi.waitFor(() => expect(qa('.add-row')).toHaveLength(2));
+    expect(qa('.add-cell-desc')[0]!.textContent).toBe('<img src=x onerror=alert(1)>');
+    expect(qa('.add-cell-desc')[0]!.querySelector('img')).toBeNull();
+    expect(qa('.add-cell-desc')[1]!.textContent).toBe('');
+    qa('.add-row')[1]!.click();
+    await vi.waitFor(() => expect(qa('.add-cell-desc')[1]!.textContent).toBe('Write documents.'));
+  });
+
   it('debounces re-searching by 250ms after an initial query and shows API errors inline', async () => {
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
     try {
