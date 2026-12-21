@@ -79,3 +79,29 @@ jobs:
             if (process.env.SHA) payload.sha = process.env.SHA;
             process.stdout.write(JSON.stringify(payload));
           ' | gh api --method PUT "repos/$REPO/contents/staleness.json" --input - >/dev/null
+  auto-reattach:
+    needs: publish
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - uses: actions/download-artifact@v4
+        with:
+          name: staleness
+      - name: Open one auto reattach pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: npx tsx src/autoReattach.ts

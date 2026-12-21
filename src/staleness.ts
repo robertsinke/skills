@@ -424,12 +424,17 @@ export function sourcePins(sources: Record<string, unknown> | undefined): Record
   return pins;
 }
 
+export interface StalenessReader {
+  (pins?: Record<string, string>): Promise<StalenessReport | null>;
+  invalidate(): void;
+}
+
 /** Cache failures as well as successes to avoid repeated requests during an outage. */
-export function createStalenessReader(doFetch: typeof fetch, repo: string, token?: string, now = Date.now) {
+export function createStalenessReader(doFetch: typeof fetch, repo: string, token?: string, now = Date.now): StalenessReader {
   let cached: Promise<StalenessReport | null> | undefined;
   let expires = 0;
   let pinKey = '';
-  return (pins?: Record<string, string>): Promise<StalenessReport | null> => {
+  const read = ((pins?: Record<string, string>): Promise<StalenessReport | null> => {
     const nextKey = stalenessPinKey(pins);
     if (cached && now() < expires && nextKey === pinKey) return cached;
     pinKey = nextKey;
@@ -444,5 +449,7 @@ export function createStalenessReader(doFetch: typeof fetch, repo: string, token
       } catch { return null; }
     })();
     return cached;
-  };
+  }) as StalenessReader;
+  read.invalidate = () => { cached = undefined; expires = 0; pinKey = ''; };
+  return read;
 }

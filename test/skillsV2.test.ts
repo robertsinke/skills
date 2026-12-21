@@ -91,6 +91,7 @@ describe('GET /api/v2/skills', () => {
     expect(byId.alpha.daysBehind).toBeGreaterThanOrEqual(4);
     expect(byId.alpha.daysBehind).toBeLessThanOrEqual(5);
     expect(byId.alpha.staleness.summary).toContain('touched 1 file');
+    expect(byId.alpha.pendingPrs).toEqual([]);
     expect(byId.bulky).toMatchObject({ status: 'up_to_date', daysBehind: null, loads30d: 0 });
     expect(byId.nested).toMatchObject({ status: 'source_gone', behind: null });
     expect(byId.nested.staleness).toMatchObject({ goneReason: 'path_moved', suggestedPath: 'skills/nested', candidatesCheckedAt: '2026-12-20T05:30:00.000Z' });
@@ -183,5 +184,19 @@ describe('GET /api/v2/skills', () => {
     expect(detail.body.fileSizes[0]).toMatchObject({ path: 'SKILL.md' });
     expect(detail.body.fileSizes.map((f: { path: string }) => f.path)).toContain('scripts/run.sh');
     expect(detail.body.fileSizes.every((f: { size: number }) => Number.isInteger(f.size) && f.size >= 0)).toBe(true);
+  });
+
+  it('exposes automatic reattach metadata on the source', async () => {
+    const app = await boot({
+      sources: {
+        alpha: { ...sources.alpha, autoReattachedAt: '2026-12-21T00:00:00.000Z', autoReattachedReason: 'moved_in_repo' },
+      },
+      report: null,
+    });
+    const body = (await raw(app, { method: 'GET', path: '/api/v2/skills', auth: false })).body;
+    expect(body.skills.find((s: { id: string }) => s.id === 'alpha').source).toMatchObject({
+      autoReattachedAt: '2026-12-21T00:00:00.000Z',
+      autoReattachedReason: 'moved_in_repo',
+    });
   });
 });

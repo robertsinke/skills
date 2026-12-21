@@ -12,6 +12,7 @@ import { createRouter, type Router } from './router.js';
 import type { Config } from './config.js';
 import { createStalenessReader } from './staleness.js';
 import { handleApi, isApiPath } from './api.js';
+import { stopPrTracker } from './prTracker.js';
 import { DEFAULT_BASE, DEFAULT_REPO } from './pr.js';
 import { currentUsageClient, UsageTracker, usageFromSkillPath } from './usage.js';
 
@@ -125,6 +126,7 @@ export async function startApp(cfg: Config, log: (msg: string) => void = () => {
     router,
     warnings,
     close: async () => {
+      stopPrTracker();
       await usage.close();
       await router.close();
       http.closeAllConnections();
@@ -147,6 +149,7 @@ const v2Assets: Record<string, { file: string; type: string }> = {
   '/v2/remove.js': { file: 'v2/remove.js', type: 'text/javascript; charset=utf-8' },
   '/v2/reattach.js': { file: 'v2/reattach.js', type: 'text/javascript; charset=utf-8' },
   '/v2/bulk.js': { file: 'v2/bulk.js', type: 'text/javascript; charset=utf-8' },
+  '/v2/pr.js': { file: 'v2/pr.js', type: 'text/javascript; charset=utf-8' },
   '/v2/app.css': { file: 'v2/app.css', type: 'text/css; charset=utf-8' },
   '/v2/inhouse-emblem.svg': { file: 'v2/inhouse-emblem.svg', type: 'image/svg+xml; charset=utf-8' },
 };

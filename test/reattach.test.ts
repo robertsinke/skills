@@ -431,5 +431,10 @@ describe('GET /api/skills/:id/reattach/candidates and POST /api/github/reattach/
     const next = JSON.parse(tree[0].content).alpha;
     expect(next).toMatchObject({ repo: 'new/skills', path: 'pkg/alpha', ref: 'main', sha: newSha });
     expect(writes.find((item) => item.path.endsWith('/pulls'))!.body.title).toBe('Reattach skill source: alpha');
+    const prBody = writes.find((item) => item.path.endsWith('/pulls'))!.body.body as string;
+    expect(prBody).toContain('skills-pr-meta');
+    expect(prBody).toContain('"kind":"reattach"');
+    expect(prBody).toContain('"skillIds":["alpha"]');
+    expect(prBody).not.toMatch(/\u2014/);
   });
 });

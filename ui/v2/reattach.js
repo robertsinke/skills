@@ -135,6 +135,29 @@ export function bestReattachCandidate(candidates) {
   return list.find((item) => item && (item.confidence === 'high' || item.confidence === 'medium')) || null;
 }
 
+export function sourcePathLabel(repo, path) {
+  const ownerRepo = String(repo || '');
+  const folder = String(path || '');
+  if (ownerRepo && folder) return `${ownerRepo}/${folder}`;
+  return ownerRepo || folder;
+}
+
+export function bulkReattachEvidence(candidate) {
+  const confidence = matchConfidenceLabel(candidate?.confidence);
+  if (candidate?.matchReason === 'same_repo_moved' || candidate?.sameNameMove === true) return `${confidence} · moved in repo`;
+  if (candidate?.matchReason === 'same_repo_renamed' || candidate?.historyRename === true) return `${confidence} · renamed in repo`;
+  const evidence = candidateEvidenceLabel(candidate);
+  if (evidence) return `${confidence} · ${evidence}`;
+  return `${confidence} · ${matchReasonLabel(candidate?.matchReason)}`;
+}
+
+export function autoReattachedNote(skill) {
+  const source = skill?.source;
+  if (!source || typeof source !== 'object') return '';
+  if (source.autoReattachedReason === 'moved_in_repo' || source.autoReattachedAt) return 'Reattached automatically, moved in repo';
+  return '';
+}
+
 export const REATTACH_RADIO_GROUP_LABEL = 'Suggested new source';
 
 export function reattachRadioChecked(picked) {

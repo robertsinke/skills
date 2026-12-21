@@ -15,7 +15,8 @@
     "typecheck": "tsc --noEmit",
     "check:catalog": "tsx scripts/check-catalog.ts",
     "smoke": "tsx scripts/smoke.ts",
-    "update-skills": "tsx scripts/update-skills.ts"
+    "update-skills": "tsx scripts/update-skills.ts",
+    "auto-reattach": "tsx src/autoReattach.ts"
   },
   "dependencies": {
     "@modelcontextprotocol/core": "2.4.0",

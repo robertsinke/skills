@@ -12,6 +12,8 @@ export interface SkillV2Source {
   sha: string;
   importedAt: string;
   pinnedAt?: string | null;
+  autoReattachedAt?: string;
+  autoReattachedReason?: string;
 }
 
 export interface SkillV2Staleness {
@@ -48,6 +50,7 @@ export interface SkillV2 {
   source: SkillV2Source | null;
   staleness: SkillV2Staleness | null;
   loads30d: number;
+  pendingPrs: number[];
 }
 
 export interface SkillsV2Response {
@@ -97,7 +100,15 @@ function asSource(value: unknown): Source | undefined {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return undefined;
   const s = value as Record<string, unknown>;
   if (typeof s.repo !== 'string' || typeof s.path !== 'string' || typeof s.ref !== 'string' || typeof s.sha !== 'string' || typeof s.importedAt !== 'string') return undefined;
-  return { repo: s.repo, path: s.path, ref: s.ref, sha: s.sha, importedAt: s.importedAt };
+  return {
+    repo: s.repo,
+    path: s.path,
+    ref: s.ref,
+    sha: s.sha,
+    importedAt: s.importedAt,
+    ...(typeof s.autoReattachedAt === 'string' ? { autoReattachedAt: s.autoReattachedAt } : {}),
+    ...(typeof s.autoReattachedReason === 'string' ? { autoReattachedReason: s.autoReattachedReason } : {}),
+  };
 }
 
 type DiffMode = 'full' | 'pending' | 'current';
@@ -143,6 +154,7 @@ export function buildSkillsV2(opts: {
   report: StalenessReport | null;
   usage: UsageReport;
   now?: Date;
+  pendingPrs?: ReadonlyMap<string, readonly number[]>;
 }): SkillsV2Response {
   const now = opts.now ?? new Date();
   const counts = { update_available: 0, source_gone: 0, up_to_date: 0, local_only: 0, total: 0 };
@@ -172,6 +184,7 @@ export function buildSkillsV2(opts: {
       source: source ? { ...source, ...(pinnedAt !== undefined ? { pinnedAt } : {}) } : null,
       staleness: source ? stalenessView(stale, mode) : null,
       loads30d,
+      pendingPrs: [...(opts.pendingPrs?.get(entry.folder) ?? opts.pendingPrs?.get(entry.name) ?? [])],
     });
   }
   return {

@@ -1,0 +1,182 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { describe, expect, it } from 'vitest';
+
+const bulkHref = new URL('../ui/v2/bulk.js', import.meta.url).href;
+const prHref = new URL('../ui/v2/pr.js', import.meta.url).href;
+const reattachHref = new URL('../ui/v2/reattach.js', import.meta.url).href;
+
+const {
+  bulkReattachRows,
+  highMatchReattachSkills,
+  optedInBulkReattachItems,
+  bulkReattachJobId,
+} = await import(bulkHref) as {
+  bulkReattachRows: (skills: unknown[], options?: Record<string, unknown>) => Array<{
+    id: string;
+    oldSource: string;
+    newSource: string;
+    confidence: string;
+    evidence: string;
+    checked: boolean;
+    optIn: boolean;
+  }>;
+  highMatchReattachSkills: (skills: unknown[], options?: Record<string, unknown>) => unknown[];
+  optedInBulkReattachItems: (rows: unknown[], checkedIds: Set<string>) => Array<{ id: string }>;
+  bulkReattachJobId: (items: Array<{ id: string; repo: string; path: string }>) => Promise<string>;
+};
+
+const {
+  autoReattachedNote,
+  formatCheckDuration,
+  mergeButtonState,
+  pendingPrRowLabel,
+  AUTO_REATTACH_NOTE,
+} = await import(prHref) as {
+  autoReattachedNote: (skill: unknown) => string;
+  formatCheckDuration: (seconds: number | null) => string;
+  mergeButtonState: (pr: unknown) => { enabled: boolean; hint: string };
+  pendingPrRowLabel: (pr: unknown) => string;
+  AUTO_REATTACH_NOTE: string;
+};
+
+const { bulkReattachEvidence } = await import(reattachHref) as {
+  bulkReattachEvidence: (candidate: unknown) => string;
+};
+
+const highGone = {
+  id: 'alpha',
+  folder: 'alpha',
+  status: 'source_gone',
+  source: { repo: 'EveryInc/plugin', path: 'skills/old-alpha' },
+  staleness: {
+    reattachCandidates: [{ repo: 'EveryInc/plugin', path: 'skills/alpha', ref: 'main', confidence: 'high', matchReason: 'same_repo_moved', sameNameMove: true }],
+  },
+};
+const mediumGone = {
+  id: 'beta',
+  folder: 'beta',
+  status: 'source_gone',
+  source: { repo: 'EveryInc/plugin', path: 'skills/old-beta' },
+  staleness: {
+    reattachCandidates: [{ repo: 'EveryInc/plugin', path: 'skills/beta', ref: 'main', confidence: 'medium', matchReason: 'same_repo_similar_name' }],
+  },
+};
+const noneGone = {
+  id: 'gamma',
+  folder: 'gamma',
+  status: 'source_gone',
+  source: { repo: 'EveryInc/plugin', path: 'skills/gamma' },
+  staleness: { reattachCandidates: [] },
+};
+
+function openPr(over: Record<string, unknown> = {}) {
+  return {
+    number: 12,
+    state: 'open',
+    draft: false,
+    mergeable: true,
+    mergeableState: 'clean',
+    checks: { total: 1, passed: 1, failed: 0, pending: 0, requiredPassed: true, runs: [] },
+    ...over,
+  };
+}
+
+describe('bulk reattach row building', () => {
+  it('checks high matches, leaves medium unchecked, and drops skills with no suggestion', () => {
+    const rows = bulkReattachRows([highGone, mediumGone, noneGone], { mode: 'selected' });
+    expect(rows.map((row) => row.id)).toEqual(['alpha', 'beta']);
+    expect(rows[0]).toMatchObject({
+      id: 'alpha',
+      oldSource: 'EveryInc/plugin/skills/old-alpha',
+      newSource: 'EveryInc/plugin/skills/alpha',
+      confidence: 'high',
+      checked: true,
+      optIn: false,
+    });
+    expect(rows[0]?.oldSource + ' → ' + rows[0]?.newSource).toContain('\u2192');
+    expect(rows[0]?.evidence).toBe('High match · moved in repo');
+    expect(rows[1]).toMatchObject({ id: 'beta', confidence: 'medium', checked: false, optIn: true });
+    expect(optedInBulkReattachItems(rows, new Set(rows.filter((row) => row.checked).map((row) => row.id))).map((item) => item.id)).toEqual(['alpha']);
+  });
+
+  it('excludes medium matches from reattach all high matches and skips skills already on an open PR', () => {
+    const covered = { ...highGone, id: 'delta', folder: 'delta', pendingPrs: [9] };
+    const rows = bulkReattachRows([highGone, mediumGone, covered], { mode: 'all-high', prs: [{ number: 9, state: 'open', skillIds: ['delta'] }] });
+    expect(rows.map((row) => row.id)).toEqual(['alpha']);
+    const open = bulkReattachRows([highGone, mediumGone], { mode: 'all-high' });
+    expect(open.map((row) => row.id)).toEqual(['alpha']);
+    expect(highMatchReattachSkills([highGone, mediumGone, noneGone])).toHaveLength(1);
+    expect(bulkReattachEvidence({ confidence: 'high', matchReason: 'same_repo_moved' })).toBe('High match · moved in repo');
+  });
+
+  it('hashes bulk reattach jobs the same way as the server', async () => {
+    const { bulkReattachJobId: serverId } = await import('../src/bulkId.js') as { bulkReattachJobId: (items: Array<{ id: string; repo: string; path: string }>) => string };
+    const items = [
+      { id: 'beta', repo: 'EveryInc/plugin', path: 'skills/beta' },
+      { id: 'alpha', repo: 'EveryInc/plugin', path: 'skills/alpha' },
+    ];
+    expect(await bulkReattachJobId(items)).toBe(serverId(items));
+  });
+});
+
+describe('merge button gating', () => {
+  it('enables merge only when the pull request is open, mergeable, and required checks passed', () => {
+    expect(mergeButtonState(openPr()).enabled).toBe(true);
+    expect(mergeButtonState(openPr({ checks: { passed: 0, failed: 0, pending: 1, requiredPassed: false } })).enabled).toBe(false);
+    expect(mergeButtonState(openPr({ checks: { passed: 0, failed: 1, pending: 0, requiredPassed: false } })).enabled).toBe(false);
+    expect(mergeButtonState(openPr({ mergeable: false, mergeableState: 'dirty' })).enabled).toBe(false);
+    expect(mergeButtonState(openPr({ draft: true })).enabled).toBe(false);
+    expect(mergeButtonState(openPr({ state: 'merged' })).enabled).toBe(false);
+    expect(mergeButtonState(openPr({ checks: { passed: 0, failed: 0, pending: 1, requiredPassed: false } })).hint).toBe('Checks running');
+    expect(mergeButtonState(openPr({ checks: { passed: 0, failed: 1, pending: 0, requiredPassed: false } })).hint).toBe('Checks failed');
+    expect(mergeButtonState(openPr({ mergeable: true, mergeableState: 'behind' })).hint).toBe('Branch behind');
+    expect(mergeButtonState(openPr({ mergeable: false, mergeableState: 'dirty' })).hint).toBe('Conflicts');
+  });
+});
+
+describe('PR tracking labels', () => {
+  it('formats check duration, pending row labels, and the auto-reattach note', () => {
+    expect(formatCheckDuration(24)).toBe('24s');
+    expect(formatCheckDuration(90)).toBe('1m 30s');
+    expect(formatCheckDuration(null)).toBe('');
+    expect(pendingPrRowLabel({ number: 12 })).toBe('Pending PR #12');
+    expect(pendingPrRowLabel(openPr({ checks: { failed: 0, pending: 2, passed: 0, requiredPassed: false } }))).toBe('Pending PR #12 · checks running');
+    expect(pendingPrRowLabel(openPr())).toBe('Pending PR #12 · checks passed');
+    expect(pendingPrRowLabel(openPr({ checks: { failed: 1, pending: 0, passed: 0, requiredPassed: false } }))).toBe('Pending PR #12 · checks failed');
+    expect(autoReattachedNote({ source: { autoReattachedReason: 'moved_in_repo' } })).toBe('Reattached automatically, moved in repo');
+    expect(autoReattachedNote({ source: { autoReattachedAt: '2026-12-21T03:00:00.000Z' } })).toBe(AUTO_REATTACH_NOTE);
+    expect(autoReattachedNote({ source: { repo: 'o/r' } })).toBe('');
+    expect(AUTO_REATTACH_NOTE).not.toMatch(/—/);
+  });
+
+  it('keeps source-gone, reattach, and PR tracking copy free of em dashes and warning colors', () => {
+    const files = ['ui/v2/app.js', 'ui/v2/app.css', 'ui/v2/bulk.js', 'ui/v2/reattach.js', 'ui/v2/pr.js', 'ui/v2/index.html'];
+    for (const file of files) {
+      const text = readFileSync(resolve(file), 'utf8');
+      expect(text, file).not.toContain('—');
+    }
+    const appJs = readFileSync(resolve('ui/v2/app.js'), 'utf8');
+    const css = readFileSync(resolve('ui/v2/app.css'), 'utf8');
+    const html = readFileSync(resolve('ui/v2/index.html'), 'utf8');
+    expect(html).toContain('id="reattach-all-btn"');
+    expect(html).toContain('id="bulk-reattach"');
+    expect(html).toContain('id="open-prs-bar"');
+    expect(appJs).toContain('Open 1 reattach PR');
+    expect(appJs).toContain('Squash and merge');
+    expect(appJs).toContain("EventSource('/api/github/prs/events')");
+    expect(appJs).toContain('/api/github/prs');
+    expect(appJs).toContain('Pending PR #');
+    expect(appJs).toContain('autoReattachedNote(skill)');
+    expect(readFileSync(resolve('ui/v2/reattach.js'), 'utf8')).toContain('Reattached automatically, moved in repo');
+    expect(readFileSync(resolve('ui/v2/pr.js'), 'utf8')).toContain('Reattached automatically, moved in repo');
+    expect(css).toContain('.pending-pr-badge');
+    expect(css).toContain('.pr-track-hint');
+    expect(css).toContain('.bulk-reattach-error { margin-top: 8px; font-size: 12px; color: #6E7180; }');
+    expect(css).toContain('.auto-reattach-note');
+    expect(css).toContain('color: #6E7180');
+    expect(appJs).not.toMatch(/style="/);
+    expect(html).not.toMatch(/\sstyle="/);
+    expect(html).not.toMatch(/\son[a-z]+=/i);
+  });
+});
