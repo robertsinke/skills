@@ -7,7 +7,7 @@ let app: App | undefined;
 afterEach(async () => { await app?.close(); app = undefined; });
 
 const alive = async (a: App, sid: string) => (await raw(a, { body: rpc(1, 'tools/list'), headers: { 'mcp-session-id': sid } })).status;
-const fakeSession = (closed: string[] = [], id = 'x'): Session => ({ handle: async () => new Response('ok'), close: async () => { closed.push(id); }, extClient: false });
+const fakeSession = (closed: string[] = [], id = 'x'): Session => ({ handle: async () => new Response('ok'), close: async () => { closed.push(id); }, extClient: false, clientName: 'unknown' });
 
 describe('SessionStore (unit)', () => {
   it('TTL is sliding: a request renews it, silence expires it', () => {

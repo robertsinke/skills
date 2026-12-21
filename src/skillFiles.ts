@@ -24,12 +24,13 @@ export class CatalogSkillFiles implements SkillFiles {
   private constructor(
     private readonly lib: Library,
     readonly entries: readonly Entry[],
+    private readonly onRead?: (path: string) => void,
   ) {
     for (const e of entries) this.#byPath.set(e.path, e);
   }
 
   /** Entries whose SKILL.md cannot be adapted (no safe place for `name:` or `metadata:`) are left out; they stay on tools and templates. */
-  static async create(lib: Library, onWarning: (msg: string) => void = () => {}): Promise<CatalogSkillFiles> {
+  static async create(lib: Library, onWarning: (msg: string) => void = () => {}, onRead?: (path: string) => void): Promise<CatalogSkillFiles> {
     const ok: Entry[] = [];
     const pending: [Entry, ((skillMd: string) => string) | undefined][] = [];
     for (const entry of lib.catalog.served) {
@@ -48,7 +49,7 @@ export class CatalogSkillFiles implements SkillFiles {
         onWarning(`skill ${JSON.stringify(entry.name)} not in Skills extension: ${(exc as Error).message.split('\n')[0]}`);
       }
     }
-    const self = new CatalogSkillFiles(lib, ok);
+    const self = new CatalogSkillFiles(lib, ok, onRead);
     for (const [entry, adapt] of pending) {
       self.#files.set(entry.path, new Set(await lib.allFiles(entry)));
       if (adapt) self.#adapt.set(entry.path, adapt);
@@ -95,6 +96,8 @@ export class CatalogSkillFiles implements SkillFiles {
     if (!entry || !this.has(entryPath, rel)) throw new Error(`not found: ${path}`);
     const bytes = new Uint8Array(await readFile(join(this.lib.skillsDir, entry.folder, rel)));
     const adapt = rel === SKILL_FILE ? this.#adapt.get(entryPath) : undefined;
-    return adapt === undefined ? bytes : enc.encode(adapt(dec.decode(bytes)));
+    const out = adapt === undefined ? bytes : enc.encode(adapt(dec.decode(bytes)));
+    try { this.onRead?.(path); } catch { /* usage counting must never fail a read */ }
+    return out;
   }
 }

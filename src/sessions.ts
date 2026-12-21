@@ -4,6 +4,8 @@ export interface Session {
   close(): Promise<void>;
   /** True when the client declared the skills extension at initialize. */
   extClient: boolean;
+  /** Normalized MCP clientInfo.name from initialize, or "unknown". */
+  clientName: string;
 }
 
 export interface SessionStoreOptions {

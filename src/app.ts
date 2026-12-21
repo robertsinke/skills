@@ -13,6 +13,7 @@ import type { Config } from './config.js';
 import { createStalenessReader } from './staleness.js';
 import { handleApi, isApiPath } from './api.js';
 import { DEFAULT_BASE, DEFAULT_REPO } from './pr.js';
+import { currentUsageClient, UsageTracker, usageFromSkillPath } from './usage.js';
 
 export interface App {
   url: string;
@@ -38,7 +39,13 @@ export async function startApp(cfg: Config, log: (msg: string) => void = () => {
 
   const warnings: string[] = [];
   const warn = (msg: string): void => { warnings.push(msg); log(`WARN: ${msg}`); };
-  const files = await CatalogSkillFiles.create(library, warn);
+  const usage = await UsageTracker.open(cfg.usageDataDir, log);
+  const files = await CatalogSkillFiles.create(library, warn, (path) => {
+    const client = currentUsageClient();
+    if (!client) return;
+    const hit = usageFromSkillPath(path);
+    if (hit) usage.record(hit.skillId, hit.kind, client);
+  });
   // Not strict: a skill that breaks a spec limit is dropped from the extension with a warning
   // and stays reachable through the compat tools and templates.
   const catalog = await SkillCatalog.load(files, { onWarning: (w) => warn(`${w.path}: ${w.message}`) });
@@ -59,6 +66,7 @@ export async function startApp(cfg: Config, log: (msg: string) => void = () => {
         ...(cfg.githubToken ? { token: cfg.githubToken } : {}),
         ...(opts.fetch ? { fetch: opts.fetch } : {}),
       },
+      usage,
     },
     sessionTtlMs: cfg.sessionTtlMs,
     sessionSweepMs: cfg.sessionSweepMs,
@@ -76,7 +84,7 @@ export async function startApp(cfg: Config, log: (msg: string) => void = () => {
       return;
     }
     if (isApiPath(path)) {
-      handleApi(req, res, path, cfg, library, opts.fetch ?? fetch, readStaleness).catch((exc: unknown) => {
+      handleApi(req, res, path, cfg, library, opts.fetch ?? fetch, readStaleness, usage).catch((exc: unknown) => {
         log(`ERROR: ${String(exc)}`);
         if (!res.headersSent) res.writeHead(500, { 'content-type': 'text/plain; charset=utf-8' });
         res.end('Internal Server Error');
@@ -117,6 +125,7 @@ export async function startApp(cfg: Config, log: (msg: string) => void = () => {
     router,
     warnings,
     close: async () => {
+      await usage.close();
       await router.close();
       http.closeAllConnections();
       await new Promise((r) => http.close(r));

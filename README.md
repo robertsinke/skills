@@ -53,6 +53,7 @@ Each action opens a pull request on a `skills-ui/...` branch.
 | Endpoint | Role |
 | --- | --- |
 | `GET /api/skills/:id/source` | Recorded source, or local-only |
+| `GET /api/usage?days=30` | Per-skill MCP load and file-read counts for the last N UTC days (1..365) |
 | `POST /api/github/updates/check` | Compare with upstream |
 | `POST /api/github/edit/pr` | Open an edit pull request |
 | `POST /api/github/updates/pr` | Open an update pull request |
@@ -65,6 +66,7 @@ The page and its read APIs do not need the MCP API key. Write routes need the Ac
 | `SKILLS_GITHUB_TOKEN` | Opens pull requests. Also used for GitHub reads. Contents and pull requests on `robertsinke/skills`. Without it, search and preview still work and adding is disabled. |
 | `SKILLS_GITHUB_REPO` | Target repo. Default `robertsinke/skills`. |
 | `SKILLS_GITHUB_BASE` | Base branch. Default `main`. |
+| `USAGE_DATA_DIR` | Directory for per-day skill usage counts. Default `/data/usage`. Missing or unwritable directories are skipped with one warning. |
 
 ## Catalog
 

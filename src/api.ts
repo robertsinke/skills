@@ -11,11 +11,12 @@ import { MAX_UPLOAD_BODY, previewUpload, uploadPr } from './upload.js';
 import type { StalenessReport } from './staleness.js';
 import { scanForUi } from './scanStatus.js';
 import { HttpError, clampLimit, searchSkillsSh } from './skillssh.js';
+import { parseUsageDays, type UsageTracker } from './usage.js';
 
 const MAX_BODY = 2 * 1024 * 1024;
 const JSON_TYPE = 'application/json; charset=utf-8';
 
-export const isApiPath = (path: string): boolean => path === '/api/scans' || path === '/api/staleness' || path.startsWith('/api/github/') || path.startsWith('/api/skillssh/') || path.startsWith('/api/upload/') || /^\/api\/skills\/[a-z0-9_-]+\/source$/.test(path);
+export const isApiPath = (path: string): boolean => path === '/api/scans' || path === '/api/staleness' || path === '/api/usage' || path.startsWith('/api/github/') || path.startsWith('/api/skillssh/') || path.startsWith('/api/upload/') || /^\/api\/skills\/[a-z0-9_-]+\/source$/.test(path);
 
 function diskSources(catalogFile: string): Record<string, unknown> {
   try {
@@ -64,7 +65,7 @@ const requireSameSite = (req: IncomingMessage): void => {
  * Add-skills API. Reads (search, preview, status) rely on Cloudflare Access in front of the host.
  * The write endpoint additionally requires the Access identity header or the Bearer key.
  */
-export async function handleApi(req: IncomingMessage, res: ServerResponse, path: string, cfg: Config, library: Library, doFetch: typeof fetch, readStaleness: () => Promise<StalenessReport | null>): Promise<void> {
+export async function handleApi(req: IncomingMessage, res: ServerResponse, path: string, cfg: Config, library: Library, doFetch: typeof fetch, readStaleness: () => Promise<StalenessReport | null>, usage: UsageTracker): Promise<void> {
   const send = (status: number, data: unknown): void => {
     res.writeHead(status, { 'content-type': JSON_TYPE, 'x-content-type-options': 'nosniff', 'cache-control': 'no-store' }).end(JSON.stringify(data));
   };
@@ -96,6 +97,9 @@ export async function handleApi(req: IncomingMessage, res: ServerResponse, path:
     if (path === '/api/scans' && req.method === 'GET') {
       const skills = library.catalog.served.map(entry => ({ name: entry.name, folder: entry.folder }));
       return send(200, await scanForUi(gh, targetRepo, skills, diskSources(cfg.catalogFile)));
+    }
+    if (path === '/api/usage' && req.method === 'GET') {
+      return send(200, usage.report(parseUsageDays(url.searchParams.get('days'))));
     }
     if (path === '/api/github/status' && req.method === 'GET') {
       const info = { repo: targetRepo, categories: library.catalog.categories, existingIds: library.catalog.entries.map((e) => e.folder).sort() };

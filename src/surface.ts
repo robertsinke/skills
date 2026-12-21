@@ -9,6 +9,7 @@ import type { Library } from './library.js';
 import { removePr, updateSkillPr } from './manage.js';
 import type { PrContext, PrResult } from './pr.js';
 import { cleanPath, uploadPr } from './upload.js';
+import { currentUsageClient, type UsageTracker } from './usage.js';
 
 export const SKILLS_EXT = 'io.modelcontextprotocol/skills';
 export const COMPAT_TOOLS = ['list_skills', 'load_skill', 'read_skill_file'] as const;
@@ -47,7 +48,17 @@ export interface Deps {
   fetch?: typeof fetch;
   /** Pull-request writes. The token is the same SKILLS_GITHUB_TOKEN the UI uses. Absent token: tools refuse. */
   writes?: WriteDeps;
+  usage?: UsageTracker;
 }
+
+const noteUsage = (deps: Deps, skillId: string, kind: 'load' | 'file'): void => {
+  try {
+    const name = deps.lib.catalog.resolve(skillId).name;
+    deps.usage?.record(name, kind, currentUsageClient() ?? 'unknown');
+  } catch {
+    /* counting must never fail a tool call */
+  }
+};
 
 /** `{name*}` in the Python server matches across slashes. The SDK's own `{name*}` is one segment, so match by regex. */
 class WideTemplate {
@@ -243,6 +254,7 @@ export function buildServer(deps: Deps, opts: { withCompat: boolean }): McpServe
       annotations: readOnly,
     }, async ({ skill_id }) => {
       const result = await wrapped('load_skill', () => lib.loadSkill(skill_id));
+      noteUsage(deps, skill_id, 'load');
       return { content: [{ type: 'text', text: result }], structuredContent: { result } };
     });
 
@@ -254,6 +266,7 @@ export function buildServer(deps: Deps, opts: { withCompat: boolean }): McpServe
       annotations: readOnly,
     }, async ({ skill_id, relative_path }) => {
       const opened = await wrapped('read_skill_file', () => lib.openSkillFile(skill_id, relative_path));
+      noteUsage(deps, skill_id, 'file');
       if (opened.text !== undefined) return { content: [{ type: 'text', text: opened.text }], structuredContent: { result: opened.text } };
       const mimeType = mimeOf(opened.rel);
       const data = opened.bytes.toString('base64');
@@ -278,6 +291,7 @@ export function buildServer(deps: Deps, opts: { withCompat: boolean }): McpServe
           }
         }
         const opened = await lib.openSkillUri(path);
+        noteUsage(deps, opened.entry.name, opened.kind === 'skill' ? 'load' : 'file');
         if (opened.kind === 'binary') return { contents: [{ uri: uri.href, mimeType: mimeOf(opened.rel), blob: opened.bytes.toString('base64') }] };
         return { contents: [{ uri: uri.href, mimeType, text: opened.text }] };
       } catch (exc) {
