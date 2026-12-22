@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-22T01:00:36.773Z",
+  "generatedAt": "2026-12-22T01:11:48.299Z",
   "skills": {
     "baoyu-article-illustrator": {
       "pinnedSha": "bf1ff076e25f8da4a339eb1c8cf03361fea5ea4c",
@@ -25,36 +25,6 @@
       "behind": 0,
       "pinnedAt": "2026-10-19T05:44:06Z"
     },
-    "ce-agent-native-architecture": {
-      "pinnedSha": "06e2eb00bc1b80e3f0ed54c030237e2b70af2c0b",
-      "upstreamSha": "b36a974c487bce058a2374a25a19958b21971777",
-      "error": "Upstream path missing.",
-      "goneReason": "path_removed",
-      "goneDetail": "Removed from EveryInc/compound-engineering-plugin",
-      "reattachCandidates": [],
-      "candidatesCheckedAt": "2026-12-21T20:01:14.908Z",
-      "candidateRules": 3,
-      "renameLookup": {
-        "fromPath": "plugins/compound-engineering/skills/ce-agent-native-architecture",
-        "toPath": null,
-        "checkedAt": "2026-12-21T19:52:21.787Z"
-      }
-    },
-    "ce-agent-native-audit": {
-      "pinnedSha": "06e2eb00bc1b80e3f0ed54c030237e2b70af2c0b",
-      "upstreamSha": "b36a974c487bce058a2374a25a19958b21971777",
-      "error": "Upstream path missing.",
-      "goneReason": "path_removed",
-      "goneDetail": "Removed from EveryInc/compound-engineering-plugin",
-      "reattachCandidates": [],
-      "candidatesCheckedAt": "2026-12-21T20:01:14.908Z",
-      "candidateRules": 3,
-      "renameLookup": {
-        "fromPath": "plugins/compound-engineering/skills/ce-agent-native-audit",
-        "toPath": null,
-        "checkedAt": "2026-12-21T19:52:21.787Z"
-      }
-    },
     "ce-brainstorm": {
       "pinnedSha": "b36a974c487bce058a2374a25a19958b21971777",
       "upstreamSha": "b36a974c487bce058a2374a25a19958b21971777",
@@ -62,21 +32,6 @@
       "stale": false,
       "behind": 0,
       "pinnedAt": "2026-12-21T23:04:04Z"
-    },
-    "ce-clean-gone-branches": {
-      "pinnedSha": "06e2eb00bc1b80e3f0ed54c030237e2b70af2c0b",
-      "upstreamSha": "b36a974c487bce058a2374a25a19958b21971777",
-      "error": "Upstream path missing.",
-      "goneReason": "path_removed",
-      "goneDetail": "Removed from EveryInc/compound-engineering-plugin",
-      "reattachCandidates": [],
-      "candidatesCheckedAt": "2026-12-21T20:01:14.908Z",
-      "candidateRules": 3,
-      "renameLookup": {
-        "fromPath": "plugins/compound-engineering/skills/ce-clean-gone-branches",
-        "toPath": null,
-        "checkedAt": "2026-12-21T19:52:21.787Z"
-      }
     },
     "ce-code-review": {
       "pinnedSha": "033b13e3c335cb399dba9008b508e00cf72e8731",
@@ -254,22 +209,6 @@
       "behind": 0,
       "pinnedAt": "2026-11-26T17:43:18Z"
     },
-    "design-an-interface": {
-      "pinnedSha": "e7f0b58a4b8ad0764d9478b069fe6e48b99c320f",
-      "upstreamSha": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
-      "error": "Upstream path missing.",
-      "goneReason": "path_removed",
-      "goneDetail": "Removed from mattpocock/skills",
-      "reattachCandidates": [],
-      "candidatesCheckedAt": "2026-12-21T20:01:14.908Z",
-      "candidateRules": 3,
-      "renameLookup": {
-        "fromPath": "design-an-interface",
-        "toPath": null,
-        "checkedAt": "2026-12-21T19:52:21.787Z",
-        "sha": "3e3ca9b9fa007614c65fab70469127b25841881d"
-      }
-    },
     "diagnose": {
       "pinnedSha": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
       "upstreamSha": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
@@ -279,31 +218,12 @@
       "pinnedAt": "2026-12-19T08:54:59Z"
     },
     "domain-model": {
-      "pinnedSha": "60aa99c0230fbac087514ba5fca2ae6e519965fe",
+      "pinnedSha": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
       "upstreamSha": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
-      "error": "Upstream path missing.",
-      "goneReason": "path_removed",
-      "goneDetail": "Removed from mattpocock/skills",
-      "reattachCandidates": [
-        {
-          "repo": "mattpocock/skills",
-          "path": "skills/engineering/domain-modeling",
-          "ref": "main",
-          "score": 0.745,
-          "confidence": "medium",
-          "matchReason": "same_repo_similar_name",
-          "sameRepo": true,
-          "sameOwner": true
-        }
-      ],
-      "candidatesCheckedAt": "2026-12-21T20:01:14.908Z",
-      "candidateRules": 3,
-      "renameLookup": {
-        "fromPath": "domain-model",
-        "toPath": "skills/engineering/grill-with-docs",
-        "checkedAt": "2026-12-21T19:52:21.787Z",
-        "sha": "fb847c6aded783c1c4a67ec54bfc588fd44e91ab"
-      }
+      "lastChangedAt": "2026-12-10T09:15:58Z",
+      "stale": false,
+      "behind": 0,
+      "pinnedAt": "2026-12-19T08:54:59Z"
     },
     "emil-design-eng": {
       "pinnedSha": "8660acef2380863cd8a6f40febd208e4f396d0d2",
