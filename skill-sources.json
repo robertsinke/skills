@@ -36,10 +36,10 @@
   },
   "ce-brainstorm": {
     "repo": "EveryInc/compound-engineering-plugin",
-    "path": "plugins/compound-engineering/skills/ce-brainstorm",
+    "path": "skills/ce-brainstorm",
     "ref": "main",
-    "sha": "f61d1b33eaba7be6e75902e31e49e022abdca3a0",
-    "importedAt": "2026-08-05T12:54:41.715Z"
+    "sha": "b36a974c487bce058a2374a25a19958b21971777",
+    "importedAt": "2026-12-22T00:47:10.151Z"
   },
   "ce-clean-gone-branches": {
     "repo": "EveryInc/compound-engineering-plugin",
@@ -57,17 +57,17 @@
   },
   "ce-commit": {
     "repo": "EveryInc/compound-engineering-plugin",
-    "path": "plugins/compound-engineering/skills/ce-commit",
+    "path": "skills/ce-commit",
     "ref": "main",
-    "sha": "5297a9440fa009822ceef8052b9e644e782281e1",
-    "importedAt": "2026-08-05T12:54:41.728Z"
+    "sha": "b36a974c487bce058a2374a25a19958b21971777",
+    "importedAt": "2026-12-22T00:47:10.151Z"
   },
   "ce-commit-push-pr": {
     "repo": "EveryInc/compound-engineering-plugin",
-    "path": "plugins/compound-engineering/skills/ce-commit-push-pr",
+    "path": "skills/ce-commit-push-pr",
     "ref": "main",
-    "sha": "0aa6b55a8026728de75aee0ff6ae5a0e006028c5",
-    "importedAt": "2026-08-05T12:54:41.730Z"
+    "sha": "b36a974c487bce058a2374a25a19958b21971777",
+    "importedAt": "2026-12-22T00:47:10.151Z"
   },
   "ce-compound": {
     "repo": "EveryInc/compound-engineering-plugin",
@@ -78,10 +78,10 @@
   },
   "ce-compound-refresh": {
     "repo": "EveryInc/compound-engineering-plugin",
-    "path": "plugins/compound-engineering/skills/ce-compound-refresh",
+    "path": "skills/ce-compound-refresh",
     "ref": "main",
-    "sha": "3e77a7bd8450fef7270f8b46c0f1865fd7125741",
-    "importedAt": "2026-08-05T12:54:41.739Z"
+    "sha": "b36a974c487bce058a2374a25a19958b21971777",
+    "importedAt": "2026-12-22T00:47:10.151Z"
   },
   "ce-debug": {
     "repo": "EveryInc/compound-engineering-plugin",
@@ -106,10 +106,10 @@
   },
   "ce-optimize": {
     "repo": "EveryInc/compound-engineering-plugin",
-    "path": "plugins/compound-engineering/skills/ce-optimize",
+    "path": "skills/ce-optimize",
     "ref": "main",
-    "sha": "4cc6f7a6ea33612aaf2d19f6c3bd5ad80bbc2a5e",
-    "importedAt": "2026-08-05T12:54:41.776Z"
+    "sha": "b36a974c487bce058a2374a25a19958b21971777",
+    "importedAt": "2026-12-22T00:47:10.151Z"
   },
   "ce-plan": {
     "repo": "EveryInc/compound-engineering-plugin",
@@ -127,10 +127,10 @@
   },
   "ce-resolve-pr-feedback": {
     "repo": "EveryInc/compound-engineering-plugin",
-    "path": "plugins/compound-engineering/skills/ce-resolve-pr-feedback",
+    "path": "skills/ce-resolve-pr-feedback",
     "ref": "main",
-    "sha": "422ffc77d1c8d269b9c7b400ad90d3929f1859f8",
-    "importedAt": "2026-08-05T12:54:41.803Z"
+    "sha": "b36a974c487bce058a2374a25a19958b21971777",
+    "importedAt": "2026-12-22T00:47:10.151Z"
   },
   "ce-simplify-code": {
     "repo": "EveryInc/compound-engineering-plugin",
@@ -148,10 +148,10 @@
   },
   "ce-test-browser": {
     "repo": "EveryInc/compound-engineering-plugin",
-    "path": "plugins/compound-engineering/skills/ce-test-browser",
+    "path": "skills/ce-test-browser",
     "ref": "main",
-    "sha": "06e2eb00bc1b80e3f0ed54c030237e2b70af2c0b",
-    "importedAt": "2026-08-05T12:54:41.819Z"
+    "sha": "b36a974c487bce058a2374a25a19958b21971777",
+    "importedAt": "2026-12-22T00:47:10.151Z"
   },
   "ce-work": {
     "repo": "EveryInc/compound-engineering-plugin",
@@ -162,17 +162,17 @@
   },
   "ce-worktree": {
     "repo": "EveryInc/compound-engineering-plugin",
-    "path": "plugins/compound-engineering/skills/ce-worktree",
+    "path": "skills/ce-worktree",
     "ref": "main",
-    "sha": "6d738573e8003cd3e93e3d4d9347c955feca8bd2",
-    "importedAt": "2026-08-05T12:54:41.827Z"
+    "sha": "b36a974c487bce058a2374a25a19958b21971777",
+    "importedAt": "2026-12-22T00:47:10.151Z"
   },
   "check-pr": {
     "repo": "greptileai/skills",
-    "path": "check-pr",
+    "path": "skills/check-pr",
     "ref": "main",
-    "sha": "646e2dfad81e5157e97daecc802b68d3d2c4d1e4",
-    "importedAt": "2026-10-09T12:15:56.259Z"
+    "sha": "3a8bb855b7df370e88f0bcc8e15f73e3fd81089b",
+    "importedAt": "2026-12-22T00:47:10.151Z"
   },
   "clean-transcript": {
     "repo": "MonologueInc/monologue-toolkit",
@@ -211,10 +211,10 @@
   },
   "diagnose": {
     "repo": "mattpocock/skills",
-    "path": "skills/engineering/diagnose",
+    "path": "skills/engineering/diagnosing-bugs",
     "ref": "main",
-    "sha": "694fa30311e02c2639942308513555e61ee84a6f",
-    "importedAt": "2026-08-05T12:54:41.835Z"
+    "sha": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
+    "importedAt": "2026-12-22T00:47:10.151Z"
   },
   "domain-model": {
     "repo": "mattpocock/skills",

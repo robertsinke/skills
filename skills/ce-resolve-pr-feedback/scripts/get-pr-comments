@@ -15,26 +15,35 @@ if [ -n "$2" ]; then
     OWNER=$(echo "$2" | cut -d/ -f1)
     REPO=$(echo "$2" | cut -d/ -f2)
 else
-    OWNER=$(gh repo view --json owner -q .owner.login 2>/dev/null)
-    REPO=$(gh repo view --json name -q .name 2>/dev/null)
+    # `|| true` is load-bearing: under `set -e`, a failed command substitution
+    # in an assignment aborts the script immediately. Run outside a git repo,
+    # `gh repo view` exits 1, its stderr is swallowed by `2>/dev/null`, and the
+    # script would die here with rc=1 and no output -- making the friendly error
+    # below unreachable. Keep `|| true` so detection failure falls through to it.
+    OWNER=$(gh repo view --json owner -q .owner.login 2>/dev/null || true)
+    REPO=$(gh repo view --json name -q .name 2>/dev/null || true)
 fi
 
 if [ -z "$OWNER" ] || [ -z "$REPO" ]; then
-    echo "Error: Could not detect repository. Pass OWNER/REPO as second argument."
+    echo "Error: could not resolve owner/repo. Run get-pr-comments from inside the target git repository, or pass OWNER/REPO as the second argument (e.g., get-pr-comments $PR_NUMBER EveryInc/cora)." >&2
     exit 1
 fi
 
-# Output is a JSON object with four keys:
-#   review_threads   - unresolved inline review threads, edge-wrapped as
-#                      [{ node: { id, isResolved, isOutdated, path, line, ...,
-#                                 comments: { nodes: [...] } } }]
-#   pr_comments      - top-level PR conversation comments (excludes PR author
-#                      and known CI/status bots)
-#   review_bodies    - review submissions with non-empty body text (same
-#                      filtering as pr_comments)
-#   cross_invocation - cross-invocation awareness envelope:
-#     signal: true when both resolved and unresolved threads exist (multi-round review)
-#     resolved_threads: last 10 resolved threads by recency, for cluster analysis input
+# Output is a JSON object with these keys:
+#   pending_review   - node ID of the viewer's own unsubmitted (PENDING) review
+#                      on this PR, or null. Replies posted while one exists get
+#                      silently absorbed into that draft and stay invisible
+#                      until it is submitted, so the modes must stop before the
+#                      reply loop when this is non-null. Costs no extra request:
+#                      the reviews query below already selects `state`, and a
+#                      PENDING review is only visible to its own author.
+#   review_threads   - unresolved inline review threads, edge-wrapped with the
+#                      root numeric REST comment ID used for direct replies:
+#                      [{ root_comment_id, node: { id, isResolved, ... } }]
+#   pr_comments      - non-empty top-level PR conversation comments
+#   review_bodies    - non-empty review submission bodies
+#   pr_author        - the PR author's login, or null
+#   viewer           - the acting account's login, or null
 #
 # Pagination (issue #798): each top-level connection -- reviewThreads,
 # comments, reviews -- is fetched in its own paginated query because
@@ -46,20 +55,22 @@ fi
 # follow-up pagination; threads that exceed 100 comments are rare and out of
 # scope for this fix.
 #
-# Bot filtering: only CI/status bots (codecov, etc.) are filtered at the source.
-# Their output is structurally never actionable -- coverage numbers, build
-# summaries, deploy status -- and that holds regardless of format changes.
-# AI review bots (coderabbitai, codex, gemini, copilot) are NOT filtered here.
-# Historically their top-level comments were assumed to always be wrappers, but
-# that turned out to be wrong: Codex sometimes posts actionable findings as
-# top-level PR comments with no inline thread counterpart. Any source-level
-# heuristic to separate wrapper from actionable for these bots is brittle (one
-# bot format change away from silently dropping feedback). SKILL.md step 2
-# has a content-aware actionability check and Silent Drop rule that handles
-# wrappers correctly, so we trust that layer instead. Add new logins to the CI
-# list only if their output is structurally non-actionable like codecov's.
+# Content, identity, and surface are evidence for the resolver, not deterministic
+# exclusions. CI/status bots can carry actionable setup or posting failures, and
+# automation identities can transport human-authored reviews -- and an author
+# posting on their own PR is the ordinary way a human asks an agent-opened PR
+# for a change (#1435 eval: every run silently dropped "please rename check_id"
+# because this fetch excluded it before the skill could judge it). So the only
+# exclusion here is a blank body; `pr_author` and `viewer` are reported so the
+# resolver can weigh identity as evidence, including recognizing its own prior
+# replies as already-handled.
 
-threads_pages=$(gh api graphql --paginate --slurp \
+tmp_threads=$(mktemp "${TMPDIR:-/tmp}/ce-pr-threads.XXXXXX")
+tmp_comments=$(mktemp "${TMPDIR:-/tmp}/ce-pr-comments.XXXXXX")
+tmp_reviews=$(mktemp "${TMPDIR:-/tmp}/ce-pr-reviews.XXXXXX")
+trap 'rm -f "$tmp_threads" "$tmp_comments" "$tmp_reviews"' EXIT
+
+gh api graphql --paginate --slurp \
   -f owner="$OWNER" -f repo="$REPO" -F pr="$PR_NUMBER" \
   -f query='
 query Threads($owner: String!, $repo: String!, $pr: Int!, $endCursor: String) {
@@ -90,9 +101,9 @@ query Threads($owner: String!, $repo: String!, $pr: Int!, $endCursor: String) {
       }
     }
   }
-}')
+}' > "$tmp_threads"
 
-comments_pages=$(gh api graphql --paginate --slurp \
+gh api graphql --paginate --slurp \
   -f owner="$OWNER" -f repo="$REPO" -F pr="$PR_NUMBER" \
   -f query='
 query Comments($owner: String!, $repo: String!, $pr: Int!, $endCursor: String) {
@@ -108,12 +119,13 @@ query Comments($owner: String!, $repo: String!, $pr: Int!, $endCursor: String) {
       }
     }
   }
-}')
+}' > "$tmp_comments"
 
-reviews_pages=$(gh api graphql --paginate --slurp \
+gh api graphql --paginate --slurp \
   -f owner="$OWNER" -f repo="$REPO" -F pr="$PR_NUMBER" \
   -f query='
 query Reviews($owner: String!, $repo: String!, $pr: Int!, $endCursor: String) {
+  viewer { login }
   repository(owner: $owner, name: $repo) {
     pullRequest(number: $pr) {
       reviews(first: 100, after: $endCursor) {
@@ -127,7 +139,7 @@ query Reviews($owner: String!, $repo: String!, $pr: Int!, $endCursor: String) {
       }
     }
   }
-}')
+}' > "$tmp_reviews"
 
 # Resolution semantics: `isOutdated` means the diff hunk around the comment
 # has shifted since the thread was opened -- not that the reviewer concern
@@ -135,33 +147,30 @@ query Reviews($owner: String!, $repo: String!, $pr: Int!, $endCursor: String) {
 # threads are still surfaced (with their isOutdated flag intact) so the
 # resolver can factor in that the referenced line may have moved.
 jq -n \
-  --argjson threads "$threads_pages" \
-  --argjson comments "$comments_pages" \
-  --argjson reviews "$reviews_pages" '
-  ($threads[0].data.repository.pullRequest.author) as $author |
-  [$threads[].data.repository.pullRequest.reviewThreads.nodes[]] as $all_threads |
-  [$comments[].data.repository.pullRequest.comments.nodes[]] as $all_comments |
-  [$reviews[].data.repository.pullRequest.reviews.nodes[]] as $all_reviews |
-  ["codecov"] as $ci_bot_logins |
+  --slurpfile threads "$tmp_threads" \
+  --slurpfile comments "$tmp_comments" \
+  --slurpfile reviews "$tmp_reviews" '
+  ($threads[0][0].data.repository.pullRequest.author) as $author |
+  [$threads[0][].data.repository.pullRequest.reviewThreads.nodes[]] as $all_threads |
+  [$comments[0][].data.repository.pullRequest.comments.nodes[]] as $all_comments |
+  [$reviews[0][].data.repository.pullRequest.reviews.nodes[]] as $all_reviews |
   [$all_threads[] | select(.isResolved == false)] as $unresolved |
-  ([$all_threads[]
-    | select(.isResolved == true)
-    | { thread_id: .id, path: .path, line: .line,
-        first_comment_body: .comments.nodes[0].body,
-        last_comment_at: ([.comments.nodes[].createdAt] | sort | last) }]
-    | sort_by(.last_comment_at) | .[-10:] | reverse) as $resolved |
+  ($reviews[0][0].data.viewer.login) as $viewer |
   {
-    review_threads: [$unresolved[] | { node: . }],
+    pending_review: (first($all_reviews[]
+      | select(.state == "PENDING")
+      | select(($viewer == null) or (.author.login == $viewer))
+      | .id) // null),
+    review_threads: [$unresolved[] | {
+      node: .,
+      root_comment_id: (.comments.nodes[0].url
+        | capture("discussion_r(?<id>[0-9]+)").id
+        | tonumber)
+    }],
     pr_comments: [$all_comments[]
-      | select(.author.login != $author.login)
-      | select(.author.login as $l | $ci_bot_logins | index($l) | not)
-      | select(.body | test("^\\s*$") | not)],
+      | select((.body // "") | test("^\\s*$") | not)],
     review_bodies: [$all_reviews[]
-      | select(.body != null and .body != "")
-      | select(.author.login != $author.login)
-      | select(.author.login as $l | $ci_bot_logins | index($l) | not)],
-    cross_invocation: {
-      signal: (($resolved | length) > 0 and ($unresolved | length) > 0),
-      resolved_threads: $resolved
-    }
+      | select((.body // "") | test("^\\s*$") | not)],
+    pr_author: ($author.login // null),
+    viewer: ($viewer // null)
   }'
