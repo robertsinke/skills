@@ -1,358 +1,50 @@
 ---
 name: ce-test-browser
-description: Run browser tests on pages affected by current PR or branch
+description: Run browser tests for pages affected by the current branch or PR. Use when asked to run or check browser tests for the current change.
 argument-hint: "[PR number, branch name, 'current', or --port PORT]"
 ---
 
 # Browser Test Skill
 
-Run end-to-end browser tests on pages affected by a PR or branch changes using the `agent-browser` CLI.
+Run end-to-end browser tests on pages affected by a PR or branch using the best approved browser driver available in the active harness. Every affected route gets a render check, and the live interactions are spent on what the project's automated tests leave unproven.
 
-## Use `agent-browser` Only For Browser Automation
+**Done:** the run ends by reporting what it found — either the summary, with every affected route marked Pass, Fail, or Skip and each Skip carrying its reason, or, when a preflight blocker stops testing before any route can be exercised, the blocker and what would clear it. Reaching neither, or dropping a route from the summary because nobody could reach it, is the failure this done condition exists to prevent.
 
-This workflow uses the `agent-browser` CLI exclusively. Do not use any alternative browser automation system, browser MCP integration, or built-in browser-control tool. If the platform offers multiple ways to control a browser, always choose `agent-browser`.
+## Modes
 
-Use `agent-browser` for: opening pages, clicking elements, filling forms, taking screenshots, and scraping rendered content.
+- **Manual (default):** the user controls the dev server. When the fallback driver is `agent-browser`, ask whether to run headed or headless.
+- **Pipeline (`mode:pipeline`):** invoked by LFG or another automated runner. The run is unattended — never block on a question. Read `references/pipeline-orchestration.md` from this skill's directory and follow it; it overrides port selection (step 4, Determine the dev server port), dev-server startup (step 5, Verify the dev server is running), and visibility prompts (step 6, Set visibility), running the same port script with `--free` inside the block that starts the server.
 
-Platform-specific hints:
-- In Claude Code, do not use Chrome MCP tools (`mcp__claude-in-chrome__*`).
-- In Codex, do not substitute unrelated browsing tools.
+## Browser Driver Policy
 
-## Prerequisites
+Select the driver before the first browser action:
 
-- Local development server running (e.g., `bin/dev`, `rails server`, `npm run dev`)
-- `agent-browser` CLI installed (see Setup below)
-- Git repository with changes to test
+1. **Prefer a host-native integrated browser.** Use a browser-control surface embedded in or directly owned by the active harness when it can navigate local URLs, inspect rendered and interactive state, click/fill/press, capture screenshots, and inspect console errors. A separately configured browser extension or integration is not host-native. Load and follow the selected capability's own instructions before browser work.
+2. **Otherwise fall back to `agent-browser`.** Read `references/agent-browser-driver.md` before running any command.
+3. **Do not introduce a third browser stack.** Never install or substitute standalone Playwright, Puppeteer, a separately configured browser extension or MCP, or other ad hoc browser automation. A Playwright API exposed inside the selected host-native browser remains host-native; it is not standalone Playwright.
 
-## Setup
-
-Check whether `agent-browser` is installed:
-
-```bash
-command -v agent-browser >/dev/null 2>&1 && echo "Installed" || echo "NOT INSTALLED"
-```
-
-If not installed, inform the user: "`agent-browser` is not installed. Run `/ce-setup` to install required dependencies." Then stop — this skill cannot function without agent-browser.
+Use one driver for the entire run. A selected host-native driver may fall back to `agent-browser` only if initialization fails before the first route is tested. After testing begins, do not mix driver sessions, element references, screenshots, or authentication state.
 
 ## Workflow
 
-### 1. Verify Installation
-
-Before starting, verify `agent-browser` is available:
-
-```bash
-command -v agent-browser >/dev/null 2>&1 && echo "Ready" || echo "NOT INSTALLED"
-```
-
-If not installed, inform the user: "`agent-browser` is not installed. Run `/ce-setup` to install required dependencies." Then stop.
-
-### 2. Ask Browser Mode
-
-**Pipeline mode (`mode:pipeline`):** Skip this step entirely. Default to headless — no question, no blocking. Proceed directly to step 3.
-
-**Manual mode:** Ask the user whether to run headed or headless using the platform's blocking question tool: `AskUserQuestion` in Claude Code (call `ToolSearch` with `select:AskUserQuestion` first if its schema isn't loaded), `request_user_input` in Codex, `ask_user` in Gemini, `ask_user` in Pi (requires the `pi-ask-user` extension). Fall back to presenting options in chat only when no blocking tool exists in the harness or the call errors (e.g., Codex edit modes) — not because a schema load is required. Never silently skip the question:
-
-```
-Do you want to watch the browser tests run?
-
-1. Headed (watch) - Opens visible browser window so you can see tests run
-2. Headless (faster) - Runs in background, faster but invisible
-```
-
-Store the choice and use the `--headed` flag when the user selects option 1.
-
-### 3. Determine Test Scope
-
-**If PR number provided:**
-```bash
-gh pr view [number] --json files -q '.files[].path'
-```
-
-**If 'current' or empty:**
-```bash
-git diff --name-only main...HEAD
-```
-
-**If branch name provided:**
-```bash
-git diff --name-only main...[branch]
-```
-
-### 4. Map Files to Routes
-
-Map changed files to testable routes:
-
-| File Pattern | Route(s) |
-|-------------|----------|
-| `app/views/users/*` | `/users`, `/users/:id`, `/users/new` |
-| `app/controllers/settings_controller.rb` | `/settings` |
-| `app/javascript/controllers/*_controller.js` | Pages using that Stimulus controller |
-| `app/components/*_component.rb` | Pages rendering that component |
-| `app/views/layouts/*` | All pages (test homepage at minimum) |
-| `app/assets/stylesheets/*` | Visual regression on key pages |
-| `app/helpers/*_helper.rb` | Pages using that helper |
-| `src/app/*` (Next.js) | Corresponding routes |
-| `src/components/*` | Pages using those components |
-
-Build a list of URLs to test based on the mapping.
-
-### 5. Detect and Claim a Free Port
-
-**Pipeline mode only (`mode:pipeline`):** When invoked from LFG or another automated pipeline, always find a port that is actually free — never assume 3000 is available, as multiple agents may be running in parallel on the same machine.
-
-**Manual mode (no `mode:pipeline`):** Use the preferred port as-is. Do not scan for alternatives — the user controls their own server.
-
-Determine the preferred port using this priority:
-
-1. **Explicit argument** — if the user passed `--port 5000`, use that directly (skip free-port scan)
-2. **Project instructions** — check `AGENTS.md`, `CLAUDE.md`, or other instruction files for port references
-3. **package.json** — check dev/start scripts for `--port` flags
-4. **Environment files** — check `.env`, `.env.local`, `.env.development` for `PORT=`
-5. **Default** — fall back to `3000`
-
-**In pipeline mode**, verify the preferred port is free and scan upward if not. **In manual mode**, use the preferred port directly.
-
-```bash
-# Step 1: Determine preferred port
-PORT="${EXPLICIT_PORT:-}"
-if [ -z "$PORT" ]; then
-  PORT=$(grep -Eio '(port\s*[:=]\s*|localhost:)([0-9]{4,5})' AGENTS.md 2>/dev/null | grep -Eo '[0-9]{4,5}' | head -1)
-fi
-if [ -z "$PORT" ]; then
-  PORT=$(grep -Eio '(port\s*[:=]\s*|localhost:)([0-9]{4,5})' CLAUDE.md 2>/dev/null | grep -Eo '[0-9]{4,5}' | head -1)
-fi
-if [ -z "$PORT" ]; then
-  PORT=$(grep -Eo '\-\-port[= ]+[0-9]{4,5}' package.json 2>/dev/null | grep -Eo '[0-9]{4,5}' | head -1)
-fi
-if [ -z "$PORT" ]; then
-  PORT=$(grep -h '^PORT=' .env .env.local .env.development 2>/dev/null | tail -1 | cut -d= -f2)
-fi
-PORT="${PORT:-3000}"
-
-# Step 2 (pipeline mode only): scan for a free port
-if [ "${PIPELINE_MODE}" = "1" ]; then
-  find_free_port() {
-    local p=$1
-    while lsof -i ":$p" -sTCP:LISTEN -t >/dev/null 2>&1; do
-      p=$((p + 1))
-    done
-    echo $p
-  }
-  PORT=$(find_free_port "$PORT")
-fi
-echo "Using dev server port: $PORT"
-```
-
-Set `PIPELINE_MODE=1` in your shell when the argument `mode:pipeline` is present.
-
-### 6. Start Dev Server if Not Running, Then Verify
-
-**Pipeline mode only:** If no server is already listening on `$PORT`, start one automatically in the background. In manual mode, inform the user and stop.
-
-```bash
-if lsof -i ":${PORT}" -sTCP:LISTEN -t >/dev/null 2>&1; then
-  echo "Server already running on port ${PORT}"
-else
-  if [ "${PIPELINE_MODE}" = "1" ]; then
-    # Auto-start in pipeline — pick the right command for this project
-    echo "Starting dev server on port ${PORT}..."
-    if [ -f "bin/dev" ]; then
-      PORT=${PORT} bin/dev > /tmp/dev-server-${PORT}.log 2>&1 &
-    elif [ -f "bin/rails" ]; then
-      bin/rails server -p ${PORT} > /tmp/dev-server-${PORT}.log 2>&1 &
-    elif [ -f "package.json" ]; then
-      PORT=${PORT} npm run dev > /tmp/dev-server-${PORT}.log 2>&1 &
-    fi
-    # Wait up to 30 seconds for server to become ready
-    for i in $(seq 1 30); do
-      lsof -i ":${PORT}" -sTCP:LISTEN -t >/dev/null 2>&1 && break
-      sleep 1
-    done
-    if ! lsof -i ":${PORT}" -sTCP:LISTEN -t >/dev/null 2>&1; then
-      echo "Server did not start in 30s. Last output:"
-      tail -20 /tmp/dev-server-${PORT}.log 2>/dev/null
-      exit 1
-    fi
-  else
-    # Manual mode — ask the user to start the server
-    echo "Server not running on port ${PORT}"
-    echo ""
-    echo "Please start your development server:"
-    echo "  Rails: bin/dev  or  rails server -p ${PORT}"
-    echo "  Node/Next.js: npm run dev"
-    echo "  Custom port: run this skill again with --port <your-port>"
-    exit 0
-  fi
-fi
-
-agent-browser open http://localhost:${PORT}
-agent-browser snapshot -i
-```
-
-### 7. Test Each Affected Page
-
-For each affected route:
-
-**Navigate and capture snapshot:**
-```bash
-agent-browser open "http://localhost:${PORT}/[route]"
-agent-browser snapshot -i
-```
-
-**For headed mode:**
-```bash
-agent-browser --headed open "http://localhost:${PORT}/[route]"
-agent-browser --headed snapshot -i
-```
-
-**Verify key elements:**
-- Use `agent-browser snapshot -i` to get interactive elements with refs
-- Page title/heading present
-- Primary content rendered
-- No error messages visible
-- Forms have expected fields
-
-**Test critical interactions:**
-```bash
-agent-browser click @e1
-agent-browser snapshot -i
-```
-
-**Take screenshots:**
-```bash
-agent-browser screenshot page-name.png
-agent-browser screenshot --full page-name-full.png
-```
-
-### 8. Human Verification (When Required)
-
-Pause for human input when testing touches flows that require external interaction:
-
-| Flow Type | What to Ask |
-|-----------|-------------|
-| OAuth | "Please sign in with [provider] and confirm it works" |
-| Email | "Check your inbox for the test email and confirm receipt" |
-| Payments | "Complete a test purchase in sandbox mode" |
-| SMS | "Verify you received the SMS code" |
-| External APIs | "Confirm the [service] integration is working" |
-
-Ask the user (using the platform's question tool, or present numbered options and wait):
-
-```
-Human Verification Needed
-
-This test touches [flow type]. Please:
-1. [Action to take]
-2. [What to verify]
-
-Did it work correctly?
-1. Yes - continue testing
-2. No - describe the issue
-```
-
-### 9. Handle Failures
-
-When a test fails:
-
-1. **Document the failure:**
-   - Screenshot the error state: `agent-browser screenshot error.png`
-   - Note the exact reproduction steps
-
-2. **Ask the user how to proceed:**
-
-   ```
-   Test Failed: [route]
-
-   Issue: [description]
-   Console errors: [if any]
-
-   How to proceed?
-   1. Fix now - debug and fix the failing test
-   2. Skip - continue testing other pages
-   ```
-
-3. **If "Fix now":** investigate, propose a fix, apply, re-run the failing test
-4. **If "Skip":** log as skipped, continue
-
-### 10. Test Summary
-
-After all tests complete, present a summary:
-
-```markdown
-## Browser Test Results
-
-**Test Scope:** PR #[number] / [branch name]
-**Server:** http://localhost:${PORT}
-
-### Pages Tested: [count]
-
-| Route | Status | Notes |
-|-------|--------|-------|
-| `/users` | Pass | |
-| `/settings` | Pass | |
-| `/dashboard` | Fail | Console error: [msg] |
-| `/checkout` | Skip | Requires payment credentials |
-
-### Console Errors: [count]
-- [List any errors found]
-
-### Human Verifications: [count]
-- OAuth flow: Confirmed
-- Email delivery: Confirmed
-
-### Failures: [count]
-- `/dashboard` - [issue description]
-
-### Result: [PASS / FAIL / PARTIAL]
-```
-
-## Quick Usage Examples
-
-```bash
-# Test current branch changes (auto-detects port)
-/ce-test-browser
-
-# Test specific PR
-/ce-test-browser 847
-
-# Test specific branch
-/ce-test-browser feature/new-dashboard
-
-# Test on a specific port
-/ce-test-browser --port 5000
-```
-
-## agent-browser CLI Reference
-
-Run `agent-browser --help` for all commands.
-
-Key commands:
-
-```bash
-# Navigation
-agent-browser open <url>           # Navigate to URL
-agent-browser back                 # Go back
-agent-browser close                # Close browser
-
-# Snapshots (get element refs)
-agent-browser snapshot -i          # Interactive elements with refs (@e1, @e2, etc.)
-agent-browser snapshot -i --json   # JSON output
-
-# Interactions (use refs from snapshot)
-agent-browser click @e1            # Click element
-agent-browser fill @e1 "text"      # Fill input
-agent-browser type @e1 "text"      # Type without clearing
-agent-browser press Enter          # Press key
-
-# Screenshots
-agent-browser screenshot out.png       # Viewport screenshot
-agent-browser screenshot --full out.png # Full page screenshot
-
-# Headed mode (visible browser)
-agent-browser --headed open <url>      # Open with visible browser
-agent-browser --headed click @e1       # Click in visible browser
-
-# Wait
-agent-browser wait @e1             # Wait for element
-agent-browser wait 2000            # Wait milliseconds
-```
+Read `references/route-and-report.md` from this skill's directory before step 3 (Map changed files to routes). It carries the route-mapping patterns, how to read existing test coverage, the port and server commands, the per-page checks, the two human-facing prompts, and the summary format.
+
+1. **Select the driver** per the policy above and record it. This also requires a git repository with changes to test.
+2. **Determine test scope** from the argument: a PR number → `gh pr view [number] --json files -q '.files[].path'`; `current` or empty → `git diff --name-only main...HEAD`; a branch name → `git diff --name-only main...[branch]`.
+3. **Map changed files to routes, then find what the existing automated tests already assert about them.** Build the list of URLs to test. Then read the project's own tests for those routes and flows, whatever framework they use, and judge each expectation by what the assertions check, not by test or file names. An expectation is covered only where a test exercises the real behavior. Where a test mocks or stubs a boundary, such as the network, the backend, the database, or a third-party service, the behavior past that boundary is still open. An expectation no test asserts is open as well. This step changes no test.
+4. **Determine the dev server port.** `scripts/resolve-port.sh` resolves it and prints the port alone on stdout: an explicit port argument; else a `--port` flag in a `package.json` dev/start script; else `PORT=` in `.env`, `.env.local`, or `.env.development`; else `3000`. Pass an explicit port when the user gave `--port N`, or when your active project instructions already in context state the dev-server port. Do not grep instruction files for one: prose mentions in docs, examples, and troubleshooting are unreliable and false-positive-prone, while config files and `.env` are trustworthy. Each mode runs the script in the shell call that needs the port, so no port value has to survive between shell calls or be transcribed out of prose; the reference gives the command. Manual mode uses that port as-is: the user controls their own server, so do not scan for alternatives.
+5. **Verify the dev server is running** before asking the headed/headless question — a manual run with no server stops here, so asking first would waste the question.
+6. **Set visibility, then verify the root.** Visibility is independent from unattended execution:
+   - **Host-native integrated browser:** keep its normal integrated surface visible and non-blocking so the user can watch progress when useful. Do not repeatedly steal focus as routes change. This applies in both manual and pipeline modes.
+   - **`agent-browser` fallback, pipeline mode:** run headless without asking.
+   - **`agent-browser` fallback, manual mode:** ask the user whether to run headed or headless using the host's blocking question tool already in the current tool list (match by capability, not by a host-specific name). Presence in the current tool list is proof the tool exists; never call a user-facing question tool to discover whether it exists. If a matching tool is listed but unloaded, use the host's tool-discovery primitive to load that capability — do not search for another host's tool name. Fall back to presenting options on the host's user-visible chat surface only when no such tool is in the list or a real question call errors. Never silently skip the question.
+
+   Then navigate to `http://localhost:<port>`, capture its rendered or interactive state, and confirm the root is served before iterating.
+7. **Test each affected page.** Navigate, inspect fresh state, and confirm the route renders. Then spend the interactions on the expectations step 3 left open. Re-driving an expectation that a test already exercises for real adds no evidence, so skip it unless what the page shows contradicts that test. Capture evidence for each check.
+8. **Human verification** where a flow needs a person to act outside the page, such as signing in with OAuth, reading an email or SMS code, or completing a payment: pause and ask. A third-party call the page makes without a person is an ordinary live check. **Pipeline mode does not pause** — log each such flow as Skip with the reason and continue.
+9. **Handle failures** by capturing the error state and the exact repro, then asking whether to fix now or skip. **Pipeline mode does not ask** — log the failure and continue.
+10. **Report the summary** in the format the reference gives. It names what existing tests already covered, and it recommends a regression test for each live finding that no automated test would catch. The recommendations are text in the summary; this skill does not write those tests.
+
+## Driver Reference
+
+When `agent-browser` is selected as the fallback, read `references/agent-browser-driver.md` from this skill's directory before running its commands. Host-native drivers follow their harness-provided instructions instead.
