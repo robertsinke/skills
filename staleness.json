@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-22T01:11:48.299Z",
+  "generatedAt": "2026-12-22T12:52:02.673Z",
   "skills": {
     "baoyu-article-illustrator": {
       "pinnedSha": "bf1ff076e25f8da4a339eb1c8cf03361fea5ea4c",
@@ -27,7 +27,7 @@
     },
     "ce-brainstorm": {
       "pinnedSha": "b36a974c487bce058a2374a25a19958b21971777",
-      "upstreamSha": "b36a974c487bce058a2374a25a19958b21971777",
+      "upstreamSha": "3530b8678fbd9fe70cec9e216f8f0625111a8f98",
       "lastChangedAt": "2026-12-21T05:41:33Z",
       "stale": false,
       "behind": 0,
@@ -35,15 +35,27 @@
     },
     "ce-code-review": {
       "pinnedSha": "033b13e3c335cb399dba9008b508e00cf72e8731",
-      "upstreamSha": "b36a974c487bce058a2374a25a19958b21971777",
-      "lastChangedAt": "2026-12-21T05:13:48Z",
-      "stale": false,
-      "behind": 0,
-      "pinnedAt": "2026-12-21T15:14:23Z"
+      "upstreamSha": "3530b8678fbd9fe70cec9e216f8f0625111a8f98",
+      "lastChangedAt": "2026-12-22T04:06:19Z",
+      "stale": true,
+      "behind": 2,
+      "pinnedAt": "2026-12-21T15:14:23Z",
+      "filesChanged": 1,
+      "additions": 22,
+      "deletions": 2,
+      "commits": [
+        {
+          "sha": "3530b8678fbd9fe70cec9e216f8f0625111a8f98",
+          "subject": "fix(cross-model): default to Opus 5.6 and Sonnet 5.6 (#2199)",
+          "author": "Trevin Chow",
+          "date": "2026-12-22T04:06:19Z"
+        }
+      ],
+      "summary": "1 upstream commit since your pin, 1 file (+22 / -2 lines): default to Opus 5.6 and Sonnet 5.6 (#2199)."
     },
     "ce-commit": {
       "pinnedSha": "b36a974c487bce058a2374a25a19958b21971777",
-      "upstreamSha": "b36a974c487bce058a2374a25a19958b21971777",
+      "upstreamSha": "3530b8678fbd9fe70cec9e216f8f0625111a8f98",
       "lastChangedAt": "2026-11-26T19:26:31Z",
       "stale": false,
       "behind": 0,
@@ -51,7 +63,7 @@
     },
     "ce-commit-push-pr": {
       "pinnedSha": "b36a974c487bce058a2374a25a19958b21971777",
-      "upstreamSha": "b36a974c487bce058a2374a25a19958b21971777",
+      "upstreamSha": "3530b8678fbd9fe70cec9e216f8f0625111a8f98",
       "lastChangedAt": "2026-12-14T05:23:18Z",
       "stale": false,
       "behind": 0,
@@ -59,7 +71,7 @@
     },
     "ce-compound": {
       "pinnedSha": "033b13e3c335cb399dba9008b508e00cf72e8731",
-      "upstreamSha": "b36a974c487bce058a2374a25a19958b21971777",
+      "upstreamSha": "3530b8678fbd9fe70cec9e216f8f0625111a8f98",
       "lastChangedAt": "2026-12-21T05:41:33Z",
       "stale": false,
       "behind": 0,
@@ -67,7 +79,7 @@
     },
     "ce-compound-refresh": {
       "pinnedSha": "b36a974c487bce058a2374a25a19958b21971777",
-      "upstreamSha": "b36a974c487bce058a2374a25a19958b21971777",
+      "upstreamSha": "3530b8678fbd9fe70cec9e216f8f0625111a8f98",
       "lastChangedAt": "2026-11-02T19:12:20Z",
       "stale": false,
       "behind": 0,
@@ -75,7 +87,7 @@
     },
     "ce-debug": {
       "pinnedSha": "033b13e3c335cb399dba9008b508e00cf72e8731",
-      "upstreamSha": "b36a974c487bce058a2374a25a19958b21971777",
+      "upstreamSha": "3530b8678fbd9fe70cec9e216f8f0625111a8f98",
       "lastChangedAt": "2026-12-17T08:03:37Z",
       "stale": false,
       "behind": 0,
@@ -83,15 +95,27 @@
     },
     "ce-doc-review": {
       "pinnedSha": "033b13e3c335cb399dba9008b508e00cf72e8731",
-      "upstreamSha": "b36a974c487bce058a2374a25a19958b21971777",
-      "lastChangedAt": "2026-12-21T05:13:48Z",
-      "stale": false,
-      "behind": 0,
-      "pinnedAt": "2026-12-21T15:14:23Z"
+      "upstreamSha": "3530b8678fbd9fe70cec9e216f8f0625111a8f98",
+      "lastChangedAt": "2026-12-22T04:06:19Z",
+      "stale": true,
+      "behind": 2,
+      "pinnedAt": "2026-12-21T15:14:23Z",
+      "filesChanged": 1,
+      "additions": 22,
+      "deletions": 2,
+      "commits": [
+        {
+          "sha": "3530b8678fbd9fe70cec9e216f8f0625111a8f98",
+          "subject": "fix(cross-model): default to Opus 5.6 and Sonnet 5.6 (#2199)",
+          "author": "Trevin Chow",
+          "date": "2026-12-22T04:06:19Z"
+        }
+      ],
+      "summary": "1 upstream commit since your pin, 1 file (+22 / -2 lines): default to Opus 5.6 and Sonnet 5.6 (#2199)."
     },
     "ce-ideate": {
       "pinnedSha": "033b13e3c335cb399dba9008b508e00cf72e8731",
-      "upstreamSha": "b36a974c487bce058a2374a25a19958b21971777",
+      "upstreamSha": "3530b8678fbd9fe70cec9e216f8f0625111a8f98",
       "lastChangedAt": "2026-12-21T05:13:48Z",
       "stale": false,
       "behind": 0,
@@ -99,7 +123,7 @@
     },
     "ce-optimize": {
       "pinnedSha": "b36a974c487bce058a2374a25a19958b21971777",
-      "upstreamSha": "b36a974c487bce058a2374a25a19958b21971777",
+      "upstreamSha": "3530b8678fbd9fe70cec9e216f8f0625111a8f98",
       "lastChangedAt": "2026-12-03T22:46:22Z",
       "stale": false,
       "behind": 0,
@@ -107,7 +131,7 @@
     },
     "ce-plan": {
       "pinnedSha": "033b13e3c335cb399dba9008b508e00cf72e8731",
-      "upstreamSha": "b36a974c487bce058a2374a25a19958b21971777",
+      "upstreamSha": "3530b8678fbd9fe70cec9e216f8f0625111a8f98",
       "lastChangedAt": "2026-12-21T05:41:33Z",
       "stale": false,
       "behind": 0,
@@ -115,7 +139,7 @@
     },
     "ce-proof": {
       "pinnedSha": "033b13e3c335cb399dba9008b508e00cf72e8731",
-      "upstreamSha": "b36a974c487bce058a2374a25a19958b21971777",
+      "upstreamSha": "3530b8678fbd9fe70cec9e216f8f0625111a8f98",
       "lastChangedAt": "2026-09-11T22:29:20Z",
       "stale": false,
       "behind": 0,
@@ -123,7 +147,7 @@
     },
     "ce-resolve-pr-feedback": {
       "pinnedSha": "b36a974c487bce058a2374a25a19958b21971777",
-      "upstreamSha": "b36a974c487bce058a2374a25a19958b21971777",
+      "upstreamSha": "3530b8678fbd9fe70cec9e216f8f0625111a8f98",
       "lastChangedAt": "2026-11-29T07:29:17Z",
       "stale": false,
       "behind": 0,
@@ -131,7 +155,7 @@
     },
     "ce-simplify-code": {
       "pinnedSha": "033b13e3c335cb399dba9008b508e00cf72e8731",
-      "upstreamSha": "b36a974c487bce058a2374a25a19958b21971777",
+      "upstreamSha": "3530b8678fbd9fe70cec9e216f8f0625111a8f98",
       "lastChangedAt": "2026-11-28T17:23:21Z",
       "stale": false,
       "behind": 0,
@@ -139,7 +163,7 @@
     },
     "ce-strategy": {
       "pinnedSha": "033b13e3c335cb399dba9008b508e00cf72e8731",
-      "upstreamSha": "b36a974c487bce058a2374a25a19958b21971777",
+      "upstreamSha": "3530b8678fbd9fe70cec9e216f8f0625111a8f98",
       "lastChangedAt": "2026-10-28T15:42:48Z",
       "stale": false,
       "behind": 0,
@@ -147,7 +171,7 @@
     },
     "ce-test-browser": {
       "pinnedSha": "b36a974c487bce058a2374a25a19958b21971777",
-      "upstreamSha": "b36a974c487bce058a2374a25a19958b21971777",
+      "upstreamSha": "3530b8678fbd9fe70cec9e216f8f0625111a8f98",
       "lastChangedAt": "2026-11-28T17:25:04Z",
       "stale": false,
       "behind": 0,
@@ -155,7 +179,7 @@
     },
     "ce-work": {
       "pinnedSha": "033b13e3c335cb399dba9008b508e00cf72e8731",
-      "upstreamSha": "b36a974c487bce058a2374a25a19958b21971777",
+      "upstreamSha": "3530b8678fbd9fe70cec9e216f8f0625111a8f98",
       "lastChangedAt": "2026-12-17T08:03:37Z",
       "stale": false,
       "behind": 0,
@@ -163,7 +187,7 @@
     },
     "ce-worktree": {
       "pinnedSha": "b36a974c487bce058a2374a25a19958b21971777",
-      "upstreamSha": "b36a974c487bce058a2374a25a19958b21971777",
+      "upstreamSha": "3530b8678fbd9fe70cec9e216f8f0625111a8f98",
       "lastChangedAt": "2026-08-24T06:27:35Z",
       "stale": false,
       "behind": 0,
@@ -403,7 +427,7 @@
     },
     "lfg": {
       "pinnedSha": "033b13e3c335cb399dba9008b508e00cf72e8731",
-      "upstreamSha": "b36a974c487bce058a2374a25a19958b21971777",
+      "upstreamSha": "3530b8678fbd9fe70cec9e216f8f0625111a8f98",
       "lastChangedAt": "2026-12-03T22:46:22Z",
       "stale": false,
       "behind": 0,
