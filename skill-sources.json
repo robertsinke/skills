@@ -24,126 +24,126 @@
     "repo": "EveryInc/compound-engineering-plugin",
     "path": "skills/ce-brainstorm",
     "ref": "main",
-    "sha": "b36a974c487bce058a2374a25a19958b21971777",
+    "sha": "3530b8678fbd9fe70cec9e216f8f0625111a8f98",
     "importedAt": "2026-12-22T00:47:10.151Z"
   },
   "ce-code-review": {
     "repo": "EveryInc/compound-engineering-plugin",
     "path": "skills/ce-code-review",
     "ref": "main",
-    "sha": "033b13e3c335cb399dba9008b508e00cf72e8731",
+    "sha": "3530b8678fbd9fe70cec9e216f8f0625111a8f98",
     "importedAt": "2026-12-21T21:24:25.468Z"
   },
   "ce-commit": {
     "repo": "EveryInc/compound-engineering-plugin",
     "path": "skills/ce-commit",
     "ref": "main",
-    "sha": "b36a974c487bce058a2374a25a19958b21971777",
+    "sha": "3530b8678fbd9fe70cec9e216f8f0625111a8f98",
     "importedAt": "2026-12-22T00:47:10.151Z"
   },
   "ce-commit-push-pr": {
     "repo": "EveryInc/compound-engineering-plugin",
     "path": "skills/ce-commit-push-pr",
     "ref": "main",
-    "sha": "b36a974c487bce058a2374a25a19958b21971777",
+    "sha": "3530b8678fbd9fe70cec9e216f8f0625111a8f98",
     "importedAt": "2026-12-22T00:47:10.151Z"
   },
   "ce-compound": {
     "repo": "EveryInc/compound-engineering-plugin",
     "path": "skills/ce-compound",
     "ref": "main",
-    "sha": "033b13e3c335cb399dba9008b508e00cf72e8731",
+    "sha": "3530b8678fbd9fe70cec9e216f8f0625111a8f98",
     "importedAt": "2026-12-21T22:34:15.145Z"
   },
   "ce-compound-refresh": {
     "repo": "EveryInc/compound-engineering-plugin",
     "path": "skills/ce-compound-refresh",
     "ref": "main",
-    "sha": "b36a974c487bce058a2374a25a19958b21971777",
+    "sha": "3530b8678fbd9fe70cec9e216f8f0625111a8f98",
     "importedAt": "2026-12-22T00:47:10.151Z"
   },
   "ce-debug": {
     "repo": "EveryInc/compound-engineering-plugin",
     "path": "skills/ce-debug",
     "ref": "main",
-    "sha": "033b13e3c335cb399dba9008b508e00cf72e8731",
+    "sha": "3530b8678fbd9fe70cec9e216f8f0625111a8f98",
     "importedAt": "2026-12-21T22:34:00.697Z"
   },
   "ce-doc-review": {
     "repo": "EveryInc/compound-engineering-plugin",
     "path": "skills/ce-doc-review",
     "ref": "main",
-    "sha": "033b13e3c335cb399dba9008b508e00cf72e8731",
+    "sha": "3530b8678fbd9fe70cec9e216f8f0625111a8f98",
     "importedAt": "2026-12-21T22:34:25.538Z"
   },
   "ce-ideate": {
     "repo": "EveryInc/compound-engineering-plugin",
     "path": "skills/ce-ideate",
     "ref": "main",
-    "sha": "033b13e3c335cb399dba9008b508e00cf72e8731",
+    "sha": "3530b8678fbd9fe70cec9e216f8f0625111a8f98",
     "importedAt": "2026-12-21T22:33:16.572Z"
   },
   "ce-optimize": {
     "repo": "EveryInc/compound-engineering-plugin",
     "path": "skills/ce-optimize",
     "ref": "main",
-    "sha": "b36a974c487bce058a2374a25a19958b21971777",
+    "sha": "3530b8678fbd9fe70cec9e216f8f0625111a8f98",
     "importedAt": "2026-12-22T00:47:10.151Z"
   },
   "ce-plan": {
     "repo": "EveryInc/compound-engineering-plugin",
     "path": "skills/ce-plan",
     "ref": "main",
-    "sha": "033b13e3c335cb399dba9008b508e00cf72e8731",
+    "sha": "3530b8678fbd9fe70cec9e216f8f0625111a8f98",
     "importedAt": "2026-12-21T21:24:25.468Z"
   },
   "ce-proof": {
     "repo": "EveryInc/compound-engineering-plugin",
     "path": "skills/ce-proof",
     "ref": "main",
-    "sha": "033b13e3c335cb399dba9008b508e00cf72e8731",
+    "sha": "3530b8678fbd9fe70cec9e216f8f0625111a8f98",
     "importedAt": "2026-12-21T21:24:25.468Z"
   },
   "ce-resolve-pr-feedback": {
     "repo": "EveryInc/compound-engineering-plugin",
     "path": "skills/ce-resolve-pr-feedback",
     "ref": "main",
-    "sha": "b36a974c487bce058a2374a25a19958b21971777",
+    "sha": "3530b8678fbd9fe70cec9e216f8f0625111a8f98",
     "importedAt": "2026-12-22T00:47:10.151Z"
   },
   "ce-simplify-code": {
     "repo": "EveryInc/compound-engineering-plugin",
     "path": "skills/ce-simplify-code",
     "ref": "main",
-    "sha": "033b13e3c335cb399dba9008b508e00cf72e8731",
+    "sha": "3530b8678fbd9fe70cec9e216f8f0625111a8f98",
     "importedAt": "2026-12-21T22:32:43.327Z"
   },
   "ce-strategy": {
     "repo": "EveryInc/compound-engineering-plugin",
     "path": "skills/ce-strategy",
     "ref": "main",
-    "sha": "033b13e3c335cb399dba9008b508e00cf72e8731",
+    "sha": "3530b8678fbd9fe70cec9e216f8f0625111a8f98",
     "importedAt": "2026-12-21T22:32:32.067Z"
   },
   "ce-test-browser": {
     "repo": "EveryInc/compound-engineering-plugin",
     "path": "skills/ce-test-browser",
     "ref": "main",
-    "sha": "b36a974c487bce058a2374a25a19958b21971777",
+    "sha": "3530b8678fbd9fe70cec9e216f8f0625111a8f98",
     "importedAt": "2026-12-22T00:47:10.151Z"
   },
   "ce-work": {
     "repo": "EveryInc/compound-engineering-plugin",
     "path": "skills/ce-work",
     "ref": "main",
-    "sha": "033b13e3c335cb399dba9008b508e00cf72e8731",
+    "sha": "3530b8678fbd9fe70cec9e216f8f0625111a8f98",
     "importedAt": "2026-12-21T21:24:25.468Z"
   },
   "ce-worktree": {
     "repo": "EveryInc/compound-engineering-plugin",
     "path": "skills/ce-worktree",
     "ref": "main",
-    "sha": "b36a974c487bce058a2374a25a19958b21971777",
+    "sha": "3530b8678fbd9fe70cec9e216f8f0625111a8f98",
     "importedAt": "2026-12-22T00:47:10.151Z"
   },
   "check-pr": {
@@ -353,7 +353,7 @@
     "repo": "EveryInc/compound-engineering-plugin",
     "path": "skills/lfg",
     "ref": "main",
-    "sha": "033b13e3c335cb399dba9008b508e00cf72e8731",
+    "sha": "3530b8678fbd9fe70cec9e216f8f0625111a8f98",
     "importedAt": "2026-12-21T22:31:21.589Z"
   },
   "mcp-builder": {
