@@ -20,13 +20,6 @@
     "sha": "beb16b0d0f4dae9a6f5cb04ea41e97b93a54ab8e",
     "importedAt": "2026-12-03T13:33:45.445Z"
   },
-  "ce-agent-native-architecture": {
-    "repo": "EveryInc/compound-engineering-plugin",
-    "path": "plugins/compound-engineering/skills/ce-agent-native-architecture",
-    "ref": "main",
-    "sha": "06e2eb00bc1b80e3f0ed54c030237e2b70af2c0b",
-    "importedAt": "2026-08-05T12:54:41.710Z"
-  },
   "ce-agent-native-audit": {
     "repo": "EveryInc/compound-engineering-plugin",
     "path": "plugins/compound-engineering/skills/ce-agent-native-audit",
