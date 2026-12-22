@@ -202,13 +202,6 @@
     "sha": "9c9560a870fd490b0e1a847f2c8401a50e2d931d",
     "importedAt": "2026-09-22T17:05:25.682Z"
   },
-  "design-an-interface": {
-    "repo": "mattpocock/skills",
-    "path": "design-an-interface",
-    "ref": "main",
-    "sha": "e7f0b58a4b8ad0764d9478b069fe6e48b99c320f",
-    "importedAt": "2026-08-05T12:54:41.834Z"
-  },
   "diagnose": {
     "repo": "mattpocock/skills",
     "path": "skills/engineering/diagnosing-bugs",

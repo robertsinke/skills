@@ -51,7 +51,6 @@ skills:
   consulting-slides: {category: communication, tags: [slides, consulting]}
   customer-call-to-product-work: {category: product, tags: [pack:monologue]}
   defuddle: {category: knowledge, tags: [web, research]}
-  design-an-interface: {category: engineering, tags: [architecture]}
   design-to-code: {category: design, tags: [pack:paper, engineering, requires:paper]}
   diagnose: {category: engineering, tags: [debugging]}
   distractless: {category: operations, tags: []}
