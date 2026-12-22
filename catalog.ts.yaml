@@ -23,7 +23,6 @@ skills:
   beautiful-shadows: {category: design, tags: [frontend]}
   brandkit: {category: design, tags: []}
   ce-agent-native-architecture: {category: engineering, tags: [pack:ce, agents]}
-  ce-agent-native-audit: {category: engineering, tags: [pack:ce, agents, audit, user-invoked]}
   ce-brainstorm: {category: product, tags: [pack:ce]}
   ce-clean-gone-branches: {category: shipping, tags: [pack:ce, git]}
   ce-code-review: {category: shipping, tags: [pack:ce, review]}
