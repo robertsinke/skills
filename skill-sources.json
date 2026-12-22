@@ -20,33 +20,12 @@
     "sha": "beb16b0d0f4dae9a6f5cb04ea41e97b93a54ab8e",
     "importedAt": "2026-12-03T13:33:45.445Z"
   },
-  "ce-agent-native-architecture": {
-    "repo": "EveryInc/compound-engineering-plugin",
-    "path": "plugins/compound-engineering/skills/ce-agent-native-architecture",
-    "ref": "main",
-    "sha": "06e2eb00bc1b80e3f0ed54c030237e2b70af2c0b",
-    "importedAt": "2026-08-05T12:54:41.710Z"
-  },
-  "ce-agent-native-audit": {
-    "repo": "EveryInc/compound-engineering-plugin",
-    "path": "plugins/compound-engineering/skills/ce-agent-native-audit",
-    "ref": "main",
-    "sha": "06e2eb00bc1b80e3f0ed54c030237e2b70af2c0b",
-    "importedAt": "2026-08-05T12:54:41.711Z"
-  },
   "ce-brainstorm": {
     "repo": "EveryInc/compound-engineering-plugin",
     "path": "skills/ce-brainstorm",
     "ref": "main",
     "sha": "b36a974c487bce058a2374a25a19958b21971777",
     "importedAt": "2026-12-22T00:47:10.151Z"
-  },
-  "ce-clean-gone-branches": {
-    "repo": "EveryInc/compound-engineering-plugin",
-    "path": "plugins/compound-engineering/skills/ce-clean-gone-branches",
-    "ref": "main",
-    "sha": "06e2eb00bc1b80e3f0ed54c030237e2b70af2c0b",
-    "importedAt": "2026-08-05T12:54:41.718Z"
   },
   "ce-code-review": {
     "repo": "EveryInc/compound-engineering-plugin",
@@ -202,13 +181,6 @@
     "sha": "9c9560a870fd490b0e1a847f2c8401a50e2d931d",
     "importedAt": "2026-09-22T17:05:25.682Z"
   },
-  "design-an-interface": {
-    "repo": "mattpocock/skills",
-    "path": "design-an-interface",
-    "ref": "main",
-    "sha": "e7f0b58a4b8ad0764d9478b069fe6e48b99c320f",
-    "importedAt": "2026-08-05T12:54:41.834Z"
-  },
   "diagnose": {
     "repo": "mattpocock/skills",
     "path": "skills/engineering/diagnosing-bugs",
@@ -218,10 +190,10 @@
   },
   "domain-model": {
     "repo": "mattpocock/skills",
-    "path": "domain-model",
+    "path": "skills/engineering/domain-modeling",
     "ref": "main",
-    "sha": "60aa99c0230fbac087514ba5fca2ae6e519965fe",
-    "importedAt": "2026-08-05T12:54:41.840Z"
+    "sha": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
+    "importedAt": "2026-12-22T01:05:25.906Z"
   },
   "emil-design-eng": {
     "repo": "emilkowalski/skills",
