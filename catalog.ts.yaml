@@ -22,10 +22,7 @@ skills:
   be-delusional: {category: engineering, tags: []}
   beautiful-shadows: {category: design, tags: [frontend]}
   brandkit: {category: design, tags: []}
-  ce-agent-native-architecture: {category: engineering, tags: [pack:ce, agents]}
-  ce-agent-native-audit: {category: engineering, tags: [pack:ce, agents, audit, user-invoked]}
   ce-brainstorm: {category: product, tags: [pack:ce]}
-  ce-clean-gone-branches: {category: shipping, tags: [pack:ce, git]}
   ce-code-review: {category: shipping, tags: [pack:ce, review]}
   ce-commit: {category: shipping, tags: [pack:ce, git]}
   ce-commit-push-pr: {category: shipping, tags: [pack:ce, git]}
@@ -51,7 +48,6 @@ skills:
   consulting-slides: {category: communication, tags: [slides, consulting]}
   customer-call-to-product-work: {category: product, tags: [pack:monologue]}
   defuddle: {category: knowledge, tags: [web, research]}
-  design-an-interface: {category: engineering, tags: [architecture]}
   design-to-code: {category: design, tags: [pack:paper, engineering, requires:paper]}
   diagnose: {category: engineering, tags: [debugging]}
   distractless: {category: operations, tags: []}
