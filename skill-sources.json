@@ -218,10 +218,10 @@
   },
   "domain-model": {
     "repo": "mattpocock/skills",
-    "path": "domain-model",
+    "path": "skills/engineering/domain-modeling",
     "ref": "main",
-    "sha": "60aa99c0230fbac087514ba5fca2ae6e519965fe",
-    "importedAt": "2026-08-05T12:54:41.840Z"
+    "sha": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
+    "importedAt": "2026-12-22T01:05:25.906Z"
   },
   "emil-design-eng": {
     "repo": "emilkowalski/skills",
