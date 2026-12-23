@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-22T12:52:02.673Z",
+  "generatedAt": "2026-12-23T12:32:13.089Z",
   "skills": {
     "baoyu-article-illustrator": {
       "pinnedSha": "bf1ff076e25f8da4a339eb1c8cf03361fea5ea4c",
@@ -11,11 +11,23 @@
     },
     "be-delusional": {
       "pinnedSha": "4f66c0a2bc72346b892dad464bfa994413d683e3",
-      "upstreamSha": "a2d3ed4bec23a5ca2fb32507a192416cb799d20d",
-      "lastChangedAt": "2026-12-04T12:07:39Z",
-      "stale": false,
-      "behind": 0,
-      "pinnedAt": "2026-12-06T13:04:43Z"
+      "upstreamSha": "5f9885d80fb9eb5a9fb4d28565a0dc3181bb3e09",
+      "lastChangedAt": "2026-12-22T20:29:24Z",
+      "stale": true,
+      "behind": 7,
+      "pinnedAt": "2026-12-06T13:04:43Z",
+      "filesChanged": 1,
+      "additions": 2,
+      "deletions": 0,
+      "commits": [
+        {
+          "sha": "870ba2ca94e0527cedc7a5206774c4472a2c737e",
+          "subject": "Add subscribe link to be-delusional README",
+          "author": "Danny McAteer",
+          "date": "2026-12-22T20:29:24Z"
+        }
+      ],
+      "summary": "1 upstream commit since your pin, 1 file (+2 / -0 lines): Add subscribe link to be-delusional README."
     },
     "brandkit": {
       "pinnedSha": "beb16b0d0f4dae9a6f5cb04ea41e97b93a54ab8e",
@@ -27,18 +39,30 @@
     },
     "ce-brainstorm": {
       "pinnedSha": "b36a974c487bce058a2374a25a19958b21971777",
-      "upstreamSha": "3530b8678fbd9fe70cec9e216f8f0625111a8f98",
-      "lastChangedAt": "2026-12-21T05:41:33Z",
-      "stale": false,
-      "behind": 0,
-      "pinnedAt": "2026-12-21T23:04:04Z"
+      "upstreamSha": "6b0f65da2ca0b3ac99fc6667757710e6cc80c7ac",
+      "lastChangedAt": "2026-12-22T16:00:53Z",
+      "stale": true,
+      "behind": 4,
+      "pinnedAt": "2026-12-21T23:04:04Z",
+      "filesChanged": 1,
+      "additions": 44,
+      "deletions": 0,
+      "commits": [
+        {
+          "sha": "624c2b9dc361fc1def4a6fbee9886f607bdf5ab1",
+          "subject": "fix(cli): harden install paths, hook conversion and local annotate server (#2171)",
+          "author": "Kieran Klaassen",
+          "date": "2026-12-22T16:00:53Z"
+        }
+      ],
+      "summary": "1 upstream commit since your pin, 1 file (+44 / -0 lines): harden install paths, hook conversion and local annotate server (#2171)."
     },
     "ce-code-review": {
       "pinnedSha": "033b13e3c335cb399dba9008b508e00cf72e8731",
-      "upstreamSha": "3530b8678fbd9fe70cec9e216f8f0625111a8f98",
+      "upstreamSha": "6b0f65da2ca0b3ac99fc6667757710e6cc80c7ac",
       "lastChangedAt": "2026-12-22T04:06:19Z",
       "stale": true,
-      "behind": 2,
+      "behind": 5,
       "pinnedAt": "2026-12-21T15:14:23Z",
       "filesChanged": 1,
       "additions": 22,
@@ -55,7 +79,7 @@
     },
     "ce-commit": {
       "pinnedSha": "b36a974c487bce058a2374a25a19958b21971777",
-      "upstreamSha": "3530b8678fbd9fe70cec9e216f8f0625111a8f98",
+      "upstreamSha": "6b0f65da2ca0b3ac99fc6667757710e6cc80c7ac",
       "lastChangedAt": "2026-11-26T19:26:31Z",
       "stale": false,
       "behind": 0,
@@ -63,7 +87,7 @@
     },
     "ce-commit-push-pr": {
       "pinnedSha": "b36a974c487bce058a2374a25a19958b21971777",
-      "upstreamSha": "3530b8678fbd9fe70cec9e216f8f0625111a8f98",
+      "upstreamSha": "6b0f65da2ca0b3ac99fc6667757710e6cc80c7ac",
       "lastChangedAt": "2026-12-14T05:23:18Z",
       "stale": false,
       "behind": 0,
@@ -71,7 +95,7 @@
     },
     "ce-compound": {
       "pinnedSha": "033b13e3c335cb399dba9008b508e00cf72e8731",
-      "upstreamSha": "3530b8678fbd9fe70cec9e216f8f0625111a8f98",
+      "upstreamSha": "6b0f65da2ca0b3ac99fc6667757710e6cc80c7ac",
       "lastChangedAt": "2026-12-21T05:41:33Z",
       "stale": false,
       "behind": 0,
@@ -79,7 +103,7 @@
     },
     "ce-compound-refresh": {
       "pinnedSha": "b36a974c487bce058a2374a25a19958b21971777",
-      "upstreamSha": "3530b8678fbd9fe70cec9e216f8f0625111a8f98",
+      "upstreamSha": "6b0f65da2ca0b3ac99fc6667757710e6cc80c7ac",
       "lastChangedAt": "2026-11-02T19:12:20Z",
       "stale": false,
       "behind": 0,
@@ -87,7 +111,7 @@
     },
     "ce-debug": {
       "pinnedSha": "033b13e3c335cb399dba9008b508e00cf72e8731",
-      "upstreamSha": "3530b8678fbd9fe70cec9e216f8f0625111a8f98",
+      "upstreamSha": "6b0f65da2ca0b3ac99fc6667757710e6cc80c7ac",
       "lastChangedAt": "2026-12-17T08:03:37Z",
       "stale": false,
       "behind": 0,
@@ -95,10 +119,10 @@
     },
     "ce-doc-review": {
       "pinnedSha": "033b13e3c335cb399dba9008b508e00cf72e8731",
-      "upstreamSha": "3530b8678fbd9fe70cec9e216f8f0625111a8f98",
+      "upstreamSha": "6b0f65da2ca0b3ac99fc6667757710e6cc80c7ac",
       "lastChangedAt": "2026-12-22T04:06:19Z",
       "stale": true,
-      "behind": 2,
+      "behind": 5,
       "pinnedAt": "2026-12-21T15:14:23Z",
       "filesChanged": 1,
       "additions": 22,
@@ -115,7 +139,7 @@
     },
     "ce-ideate": {
       "pinnedSha": "033b13e3c335cb399dba9008b508e00cf72e8731",
-      "upstreamSha": "3530b8678fbd9fe70cec9e216f8f0625111a8f98",
+      "upstreamSha": "6b0f65da2ca0b3ac99fc6667757710e6cc80c7ac",
       "lastChangedAt": "2026-12-21T05:13:48Z",
       "stale": false,
       "behind": 0,
@@ -123,7 +147,7 @@
     },
     "ce-optimize": {
       "pinnedSha": "b36a974c487bce058a2374a25a19958b21971777",
-      "upstreamSha": "3530b8678fbd9fe70cec9e216f8f0625111a8f98",
+      "upstreamSha": "6b0f65da2ca0b3ac99fc6667757710e6cc80c7ac",
       "lastChangedAt": "2026-12-03T22:46:22Z",
       "stale": false,
       "behind": 0,
@@ -131,7 +155,7 @@
     },
     "ce-plan": {
       "pinnedSha": "033b13e3c335cb399dba9008b508e00cf72e8731",
-      "upstreamSha": "3530b8678fbd9fe70cec9e216f8f0625111a8f98",
+      "upstreamSha": "6b0f65da2ca0b3ac99fc6667757710e6cc80c7ac",
       "lastChangedAt": "2026-12-21T05:41:33Z",
       "stale": false,
       "behind": 0,
@@ -139,7 +163,7 @@
     },
     "ce-proof": {
       "pinnedSha": "033b13e3c335cb399dba9008b508e00cf72e8731",
-      "upstreamSha": "3530b8678fbd9fe70cec9e216f8f0625111a8f98",
+      "upstreamSha": "6b0f65da2ca0b3ac99fc6667757710e6cc80c7ac",
       "lastChangedAt": "2026-09-11T22:29:20Z",
       "stale": false,
       "behind": 0,
@@ -147,7 +171,7 @@
     },
     "ce-resolve-pr-feedback": {
       "pinnedSha": "b36a974c487bce058a2374a25a19958b21971777",
-      "upstreamSha": "3530b8678fbd9fe70cec9e216f8f0625111a8f98",
+      "upstreamSha": "6b0f65da2ca0b3ac99fc6667757710e6cc80c7ac",
       "lastChangedAt": "2026-11-29T07:29:17Z",
       "stale": false,
       "behind": 0,
@@ -155,7 +179,7 @@
     },
     "ce-simplify-code": {
       "pinnedSha": "033b13e3c335cb399dba9008b508e00cf72e8731",
-      "upstreamSha": "3530b8678fbd9fe70cec9e216f8f0625111a8f98",
+      "upstreamSha": "6b0f65da2ca0b3ac99fc6667757710e6cc80c7ac",
       "lastChangedAt": "2026-11-28T17:23:21Z",
       "stale": false,
       "behind": 0,
@@ -163,7 +187,7 @@
     },
     "ce-strategy": {
       "pinnedSha": "033b13e3c335cb399dba9008b508e00cf72e8731",
-      "upstreamSha": "3530b8678fbd9fe70cec9e216f8f0625111a8f98",
+      "upstreamSha": "6b0f65da2ca0b3ac99fc6667757710e6cc80c7ac",
       "lastChangedAt": "2026-10-28T15:42:48Z",
       "stale": false,
       "behind": 0,
@@ -171,7 +195,7 @@
     },
     "ce-test-browser": {
       "pinnedSha": "b36a974c487bce058a2374a25a19958b21971777",
-      "upstreamSha": "3530b8678fbd9fe70cec9e216f8f0625111a8f98",
+      "upstreamSha": "6b0f65da2ca0b3ac99fc6667757710e6cc80c7ac",
       "lastChangedAt": "2026-11-28T17:25:04Z",
       "stale": false,
       "behind": 0,
@@ -179,7 +203,7 @@
     },
     "ce-work": {
       "pinnedSha": "033b13e3c335cb399dba9008b508e00cf72e8731",
-      "upstreamSha": "3530b8678fbd9fe70cec9e216f8f0625111a8f98",
+      "upstreamSha": "6b0f65da2ca0b3ac99fc6667757710e6cc80c7ac",
       "lastChangedAt": "2026-12-17T08:03:37Z",
       "stale": false,
       "behind": 0,
@@ -187,7 +211,7 @@
     },
     "ce-worktree": {
       "pinnedSha": "b36a974c487bce058a2374a25a19958b21971777",
-      "upstreamSha": "3530b8678fbd9fe70cec9e216f8f0625111a8f98",
+      "upstreamSha": "6b0f65da2ca0b3ac99fc6667757710e6cc80c7ac",
       "lastChangedAt": "2026-08-24T06:27:35Z",
       "stale": false,
       "behind": 0,
@@ -195,7 +219,7 @@
     },
     "check-pr": {
       "pinnedSha": "3a8bb855b7df370e88f0bcc8e15f73e3fd81089b",
-      "upstreamSha": "3a8bb855b7df370e88f0bcc8e15f73e3fd81089b",
+      "upstreamSha": "8a5376d9da0293994a1f0f0c46ba5ae47c264052",
       "lastChangedAt": "2026-10-19T20:18:58Z",
       "stale": false,
       "behind": 0,
@@ -235,7 +259,7 @@
     },
     "diagnose": {
       "pinnedSha": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
-      "upstreamSha": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
+      "upstreamSha": "9ea1c1c10c8cb59cb34d2f9f3c9f20199c144280",
       "lastChangedAt": "2026-10-07T10:22:44Z",
       "stale": false,
       "behind": 0,
@@ -243,11 +267,24 @@
     },
     "domain-model": {
       "pinnedSha": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
-      "upstreamSha": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
-      "lastChangedAt": "2026-12-10T09:15:58Z",
-      "stale": false,
-      "behind": 0,
-      "pinnedAt": "2026-12-19T08:54:59Z"
+      "upstreamSha": "9ea1c1c10c8cb59cb34d2f9f3c9f20199c144280",
+      "lastChangedAt": "2026-12-23T12:04:23Z",
+      "stale": true,
+      "behind": 1,
+      "pinnedAt": "2026-12-19T08:54:59Z",
+      "filesChanged": 1,
+      "additions": 4,
+      "deletions": 0,
+      "skillMdDiff": "@@ -49,6 +49,10 @@ When the user uses a term that conflicts with the existing language in `GLOSSARY\n \n When the user uses vague or overloaded terms, propose a precise canonical term. \"You're saying 'account': do you mean the Customer or the User? Those are different things.\"\n \n+### Qualify generic nouns\n+\n+When a generic noun (action, event, status, type) would mean two things in one context, **qualify** it with the concept that owns it: **Message Action**, not **Action**. Across contexts, leave it bare: the context already **qualifies** it.\n+\n ### Discuss concrete scenarios\n \n When domain relationships are being discussed, stress-test them with specific scenarios. Invent scenarios that probe edge cases and force the user to be precise about the boundaries between concepts.",
+      "commits": [
+        {
+          "sha": "9ea1c1c10c8cb59cb34d2f9f3c9f20199c144280",
+          "subject": "domain-modeling: qualify generic nouns (#1642)",
+          "author": "Matt Pocock",
+          "date": "2026-12-23T12:04:23Z"
+        }
+      ],
+      "summary": "1 upstream commit since your pin, 1 file (+4 / -0 lines): domain-modeling: qualify generic nouns (#1642)."
     },
     "emil-design-eng": {
       "pinnedSha": "8660acef2380863cd8a6f40febd208e4f396d0d2",
@@ -291,7 +328,7 @@
     },
     "grill-me": {
       "pinnedSha": "665a2d04a818b88e57e5f535f958794134857c25",
-      "upstreamSha": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
+      "upstreamSha": "9ea1c1c10c8cb59cb34d2f9f3c9f20199c144280",
       "lastChangedAt": "2026-08-15T20:46:38Z",
       "stale": false,
       "behind": 0,
@@ -299,7 +336,7 @@
     },
     "grill-with-docs": {
       "pinnedSha": "665a2d04a818b88e57e5f535f958794134857c25",
-      "upstreamSha": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
+      "upstreamSha": "9ea1c1c10c8cb59cb34d2f9f3c9f20199c144280",
       "lastChangedAt": "2026-08-15T20:48:40Z",
       "stale": false,
       "behind": 0,
@@ -323,7 +360,7 @@
     },
     "handoff": {
       "pinnedSha": "665a2d04a818b88e57e5f535f958794134857c25",
-      "upstreamSha": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
+      "upstreamSha": "9ea1c1c10c8cb59cb34d2f9f3c9f20199c144280",
       "lastChangedAt": "2026-12-05T07:40:37Z",
       "stale": false,
       "behind": 0,
@@ -355,7 +392,7 @@
     },
     "improve-codebase-architecture": {
       "pinnedSha": "665a2d04a818b88e57e5f535f958794134857c25",
-      "upstreamSha": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
+      "upstreamSha": "9ea1c1c10c8cb59cb34d2f9f3c9f20199c144280",
       "lastChangedAt": "2026-12-14T16:37:01Z",
       "stale": false,
       "behind": 0,
@@ -427,7 +464,7 @@
     },
     "lfg": {
       "pinnedSha": "033b13e3c335cb399dba9008b508e00cf72e8731",
-      "upstreamSha": "3530b8678fbd9fe70cec9e216f8f0625111a8f98",
+      "upstreamSha": "6b0f65da2ca0b3ac99fc6667757710e6cc80c7ac",
       "lastChangedAt": "2026-12-03T22:46:22Z",
       "stale": false,
       "behind": 0,
@@ -435,7 +472,7 @@
     },
     "mcp-builder": {
       "pinnedSha": "c82f95bc9d46711013adb11f692bcd915f559ce0",
-      "upstreamSha": "c82f95bc9d46711013adb11f692bcd915f559ce0",
+      "upstreamSha": "719bc4d770751e89b8937629f83a2f87bcdef070",
       "lastChangedAt": "2026-10-28T19:20:38Z",
       "stale": false,
       "behind": 0,
@@ -539,7 +576,7 @@
     },
     "prototype": {
       "pinnedSha": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
-      "upstreamSha": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
+      "upstreamSha": "9ea1c1c10c8cb59cb34d2f9f3c9f20199c144280",
       "lastChangedAt": "2026-12-04T15:16:48Z",
       "stale": false,
       "behind": 0,
@@ -563,7 +600,7 @@
     },
     "retro": {
       "pinnedSha": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
-      "upstreamSha": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
+      "upstreamSha": "9ea1c1c10c8cb59cb34d2f9f3c9f20199c144280",
       "lastChangedAt": "2026-12-04T15:20:15Z",
       "stale": false,
       "behind": 0,
@@ -579,7 +616,7 @@
     },
     "setup-ts-deep-modules": {
       "pinnedSha": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
-      "upstreamSha": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
+      "upstreamSha": "9ea1c1c10c8cb59cb34d2f9f3c9f20199c144280",
       "lastChangedAt": "2026-12-07T11:11:55Z",
       "stale": false,
       "behind": 0,
@@ -595,7 +632,7 @@
     },
     "tdd": {
       "pinnedSha": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
-      "upstreamSha": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
+      "upstreamSha": "9ea1c1c10c8cb59cb34d2f9f3c9f20199c144280",
       "lastChangedAt": "2026-12-11T12:10:06Z",
       "stale": false,
       "behind": 0,
@@ -603,7 +640,7 @@
     },
     "teach": {
       "pinnedSha": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
-      "upstreamSha": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
+      "upstreamSha": "9ea1c1c10c8cb59cb34d2f9f3c9f20199c144280",
       "lastChangedAt": "2026-12-14T16:36:32Z",
       "stale": false,
       "behind": 0,
@@ -611,7 +648,7 @@
     },
     "to-issues": {
       "pinnedSha": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
-      "upstreamSha": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
+      "upstreamSha": "9ea1c1c10c8cb59cb34d2f9f3c9f20199c144280",
       "lastChangedAt": "2026-11-29T14:31:56Z",
       "stale": false,
       "behind": 0,
@@ -619,7 +656,7 @@
     },
     "to-prd": {
       "pinnedSha": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
-      "upstreamSha": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
+      "upstreamSha": "9ea1c1c10c8cb59cb34d2f9f3c9f20199c144280",
       "lastChangedAt": "2026-08-19T13:01:26Z",
       "stale": false,
       "behind": 0,
@@ -635,7 +672,7 @@
     },
     "triage": {
       "pinnedSha": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
-      "upstreamSha": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
+      "upstreamSha": "9ea1c1c10c8cb59cb34d2f9f3c9f20199c144280",
       "lastChangedAt": "2026-09-17T08:29:58Z",
       "stale": false,
       "behind": 0,
@@ -667,7 +704,7 @@
     },
     "visual-design-foundations": {
       "pinnedSha": "9b7e23a38c2224c4e5d04bcda73b690a529f9e97",
-      "upstreamSha": "9b7e23a38c2224c4e5d04bcda73b690a529f9e97",
+      "upstreamSha": "1f81e6c0ec110edb0886e731aefe325604aac4a7",
       "lastChangedAt": "2026-03-07T15:53:17Z",
       "stale": false,
       "behind": 0,
@@ -683,7 +720,7 @@
     },
     "wait-what": {
       "pinnedSha": "fe3b143d813e0d9f0b22531e4e4c5f239745d643",
-      "upstreamSha": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
+      "upstreamSha": "9ea1c1c10c8cb59cb34d2f9f3c9f20199c144280",
       "lastChangedAt": "2026-09-17T08:29:58Z",
       "stale": false,
       "behind": 0,
@@ -691,7 +728,7 @@
     },
     "wayfinder": {
       "pinnedSha": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
-      "upstreamSha": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
+      "upstreamSha": "9ea1c1c10c8cb59cb34d2f9f3c9f20199c144280",
       "lastChangedAt": "2026-12-17T09:23:43Z",
       "stale": false,
       "behind": 0,
@@ -715,7 +752,7 @@
     },
     "wizard": {
       "pinnedSha": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
-      "upstreamSha": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
+      "upstreamSha": "9ea1c1c10c8cb59cb34d2f9f3c9f20199c144280",
       "lastChangedAt": "2026-12-18T14:01:09Z",
       "stale": false,
       "behind": 0,
@@ -731,7 +768,7 @@
     },
     "writing-for-agents": {
       "pinnedSha": "fe3b143d813e0d9f0b22531e4e4c5f239745d643",
-      "upstreamSha": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
+      "upstreamSha": "9ea1c1c10c8cb59cb34d2f9f3c9f20199c144280",
       "lastChangedAt": "2026-08-19T10:03:37Z",
       "stale": false,
       "behind": 0,
