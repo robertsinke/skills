@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-24T12:40:50.648Z",
+  "generatedAt": "2026-12-25T12:27:47.521Z",
   "skills": {
     "baoyu-article-illustrator": {
       "pinnedSha": "bf1ff076e25f8da4a339eb1c8cf03361fea5ea4c",
@@ -39,10 +39,10 @@
     },
     "ce-brainstorm": {
       "pinnedSha": "b36a974c487bce058a2374a25a19958b21971777",
-      "upstreamSha": "58772c33a194cf357392147c3718b82d54e2f812",
+      "upstreamSha": "b48030f6d0ca89090377649ef20b0195d43a14a5",
       "lastChangedAt": "2026-12-22T16:00:53Z",
       "stale": true,
-      "behind": 11,
+      "behind": 18,
       "pinnedAt": "2026-12-21T23:04:04Z",
       "filesChanged": 1,
       "additions": 44,
@@ -59,15 +59,21 @@
     },
     "ce-code-review": {
       "pinnedSha": "033b13e3c335cb399dba9008b508e00cf72e8731",
-      "upstreamSha": "58772c33a194cf357392147c3718b82d54e2f812",
-      "lastChangedAt": "2026-12-23T15:10:25Z",
+      "upstreamSha": "b48030f6d0ca89090377649ef20b0195d43a14a5",
+      "lastChangedAt": "2026-12-25T06:57:25Z",
       "stale": true,
-      "behind": 12,
+      "behind": 19,
       "pinnedAt": "2026-12-21T15:14:23Z",
-      "filesChanged": 3,
-      "additions": 25,
-      "deletions": 5,
+      "filesChanged": 4,
+      "additions": 33,
+      "deletions": 13,
       "commits": [
+        {
+          "sha": "cc9fef1b0611a1a89d92cd7043bc819dd5cd3904",
+          "subject": "fix(cross-model): default Antigravity to Gemini 4 Neon and Helium (#2223)",
+          "author": "Trevin Chow",
+          "date": "2026-12-25T06:57:25Z"
+        },
         {
           "sha": "c5478e023169c5a75aa30193aaa4e192e0930979",
           "subject": "fix(ce-code-review): return the full analysis when a reviewer can't write its artifact (#2209)",
@@ -81,11 +87,11 @@
           "date": "2026-12-22T04:06:19Z"
         }
       ],
-      "summary": "2 upstream commits since your pin, 3 files (+25 / -5 lines): return the full analysis when a reviewer can't write its artifact (#2209); default to Opus 5.6 and Sonnet 5.6 (#2199)."
+      "summary": "3 upstream commits since your pin, 4 files (+33 / -13 lines): default Antigravity to Gemini 4 Neon and Helium (#2223); return the full analysis when a reviewer can't write its artifact (#2209); default to Opus 5.6 and Sonnet 5.6 (#2199)."
     },
     "ce-commit": {
       "pinnedSha": "b36a974c487bce058a2374a25a19958b21971777",
-      "upstreamSha": "58772c33a194cf357392147c3718b82d54e2f812",
+      "upstreamSha": "b48030f6d0ca89090377649ef20b0195d43a14a5",
       "lastChangedAt": "2026-11-26T19:26:31Z",
       "stale": false,
       "behind": 0,
@@ -93,7 +99,7 @@
     },
     "ce-commit-push-pr": {
       "pinnedSha": "b36a974c487bce058a2374a25a19958b21971777",
-      "upstreamSha": "58772c33a194cf357392147c3718b82d54e2f812",
+      "upstreamSha": "b48030f6d0ca89090377649ef20b0195d43a14a5",
       "lastChangedAt": "2026-12-14T05:23:18Z",
       "stale": false,
       "behind": 0,
@@ -101,7 +107,7 @@
     },
     "ce-compound": {
       "pinnedSha": "033b13e3c335cb399dba9008b508e00cf72e8731",
-      "upstreamSha": "58772c33a194cf357392147c3718b82d54e2f812",
+      "upstreamSha": "b48030f6d0ca89090377649ef20b0195d43a14a5",
       "lastChangedAt": "2026-12-21T05:41:33Z",
       "stale": false,
       "behind": 0,
@@ -109,15 +115,34 @@
     },
     "ce-compound-refresh": {
       "pinnedSha": "b36a974c487bce058a2374a25a19958b21971777",
-      "upstreamSha": "58772c33a194cf357392147c3718b82d54e2f812",
-      "lastChangedAt": "2026-11-02T19:12:20Z",
-      "stale": false,
-      "behind": 0,
-      "pinnedAt": "2026-12-21T23:04:04Z"
+      "upstreamSha": "b48030f6d0ca89090377649ef20b0195d43a14a5",
+      "error": "Upstream path missing.",
+      "goneReason": "path_removed",
+      "goneDetail": "Removed from EveryInc/compound-engineering-plugin",
+      "reattachCandidates": [
+        {
+          "repo": "EveryInc/compound-engineering-plugin",
+          "path": "skills/ce-compound",
+          "ref": "main",
+          "score": 0.676,
+          "confidence": "medium",
+          "matchReason": "same_repo_similar_name",
+          "sameRepo": true,
+          "sameOwner": true
+        }
+      ],
+      "renameLookup": {
+        "fromPath": "skills/ce-compound-refresh",
+        "toPath": null,
+        "checkedAt": "2026-12-25T12:27:47.521Z",
+        "sha": "fad10065909cd195723fc8996600fb80086b8c2c"
+      },
+      "candidatesCheckedAt": "2026-12-25T12:27:47.521Z",
+      "candidateRules": 3
     },
     "ce-debug": {
       "pinnedSha": "033b13e3c335cb399dba9008b508e00cf72e8731",
-      "upstreamSha": "58772c33a194cf357392147c3718b82d54e2f812",
+      "upstreamSha": "b48030f6d0ca89090377649ef20b0195d43a14a5",
       "lastChangedAt": "2026-12-17T08:03:37Z",
       "stale": false,
       "behind": 0,
@@ -125,15 +150,21 @@
     },
     "ce-doc-review": {
       "pinnedSha": "033b13e3c335cb399dba9008b508e00cf72e8731",
-      "upstreamSha": "58772c33a194cf357392147c3718b82d54e2f812",
-      "lastChangedAt": "2026-12-22T04:06:19Z",
+      "upstreamSha": "b48030f6d0ca89090377649ef20b0195d43a14a5",
+      "lastChangedAt": "2026-12-25T06:57:25Z",
       "stale": true,
-      "behind": 12,
+      "behind": 19,
       "pinnedAt": "2026-12-21T15:14:23Z",
-      "filesChanged": 1,
-      "additions": 22,
-      "deletions": 2,
+      "filesChanged": 2,
+      "additions": 30,
+      "deletions": 10,
       "commits": [
+        {
+          "sha": "cc9fef1b0611a1a89d92cd7043bc819dd5cd3904",
+          "subject": "fix(cross-model): default Antigravity to Gemini 4 Neon and Helium (#2223)",
+          "author": "Trevin Chow",
+          "date": "2026-12-25T06:57:25Z"
+        },
         {
           "sha": "3530b8678fbd9fe70cec9e216f8f0625111a8f98",
           "subject": "fix(cross-model): default to Opus 5.6 and Sonnet 5.6 (#2199)",
@@ -141,11 +172,11 @@
           "date": "2026-12-22T04:06:19Z"
         }
       ],
-      "summary": "1 upstream commit since your pin, 1 file (+22 / -2 lines): default to Opus 5.6 and Sonnet 5.6 (#2199)."
+      "summary": "2 upstream commits since your pin, 2 files (+30 / -10 lines): default Antigravity to Gemini 4 Neon and Helium (#2223); default to Opus 5.6 and Sonnet 5.6 (#2199)."
     },
     "ce-ideate": {
       "pinnedSha": "033b13e3c335cb399dba9008b508e00cf72e8731",
-      "upstreamSha": "58772c33a194cf357392147c3718b82d54e2f812",
+      "upstreamSha": "b48030f6d0ca89090377649ef20b0195d43a14a5",
       "lastChangedAt": "2026-12-21T05:13:48Z",
       "stale": false,
       "behind": 0,
@@ -153,7 +184,7 @@
     },
     "ce-optimize": {
       "pinnedSha": "b36a974c487bce058a2374a25a19958b21971777",
-      "upstreamSha": "58772c33a194cf357392147c3718b82d54e2f812",
+      "upstreamSha": "b48030f6d0ca89090377649ef20b0195d43a14a5",
       "lastChangedAt": "2026-12-03T22:46:22Z",
       "stale": false,
       "behind": 0,
@@ -161,7 +192,7 @@
     },
     "ce-plan": {
       "pinnedSha": "033b13e3c335cb399dba9008b508e00cf72e8731",
-      "upstreamSha": "58772c33a194cf357392147c3718b82d54e2f812",
+      "upstreamSha": "b48030f6d0ca89090377649ef20b0195d43a14a5",
       "lastChangedAt": "2026-12-21T05:41:33Z",
       "stale": false,
       "behind": 0,
@@ -169,7 +200,7 @@
     },
     "ce-proof": {
       "pinnedSha": "033b13e3c335cb399dba9008b508e00cf72e8731",
-      "upstreamSha": "58772c33a194cf357392147c3718b82d54e2f812",
+      "upstreamSha": "b48030f6d0ca89090377649ef20b0195d43a14a5",
       "lastChangedAt": "2026-09-11T22:29:20Z",
       "stale": false,
       "behind": 0,
@@ -177,15 +208,27 @@
     },
     "ce-resolve-pr-feedback": {
       "pinnedSha": "b36a974c487bce058a2374a25a19958b21971777",
-      "upstreamSha": "58772c33a194cf357392147c3718b82d54e2f812",
-      "lastChangedAt": "2026-11-29T07:29:17Z",
-      "stale": false,
-      "behind": 0,
-      "pinnedAt": "2026-12-21T23:04:04Z"
+      "upstreamSha": "b48030f6d0ca89090377649ef20b0195d43a14a5",
+      "lastChangedAt": "2026-12-25T07:38:45Z",
+      "stale": true,
+      "behind": 18,
+      "pinnedAt": "2026-12-21T23:04:04Z",
+      "filesChanged": 1,
+      "additions": 4,
+      "deletions": 4,
+      "commits": [
+        {
+          "sha": "015871f44668ea445d396775ac51a8c815dcdb97",
+          "subject": "fix(ce-resolve-pr-feedback): answer preference-only nits without a fix (#2222)",
+          "author": "Trevin Chow",
+          "date": "2026-12-25T07:38:45Z"
+        }
+      ],
+      "summary": "1 upstream commit since your pin, 1 file (+4 / -4 lines): answer preference-only nits without a fix (#2222)."
     },
     "ce-simplify-code": {
       "pinnedSha": "033b13e3c335cb399dba9008b508e00cf72e8731",
-      "upstreamSha": "58772c33a194cf357392147c3718b82d54e2f812",
+      "upstreamSha": "b48030f6d0ca89090377649ef20b0195d43a14a5",
       "lastChangedAt": "2026-11-28T17:23:21Z",
       "stale": false,
       "behind": 0,
@@ -193,7 +236,7 @@
     },
     "ce-strategy": {
       "pinnedSha": "033b13e3c335cb399dba9008b508e00cf72e8731",
-      "upstreamSha": "58772c33a194cf357392147c3718b82d54e2f812",
+      "upstreamSha": "b48030f6d0ca89090377649ef20b0195d43a14a5",
       "lastChangedAt": "2026-10-28T15:42:48Z",
       "stale": false,
       "behind": 0,
@@ -201,24 +244,43 @@
     },
     "ce-test-browser": {
       "pinnedSha": "b36a974c487bce058a2374a25a19958b21971777",
-      "upstreamSha": "58772c33a194cf357392147c3718b82d54e2f812",
-      "lastChangedAt": "2026-11-28T17:25:04Z",
-      "stale": false,
-      "behind": 0,
-      "pinnedAt": "2026-12-21T23:04:04Z"
+      "upstreamSha": "b48030f6d0ca89090377649ef20b0195d43a14a5",
+      "lastChangedAt": "2026-12-25T10:59:05Z",
+      "stale": true,
+      "behind": 18,
+      "pinnedAt": "2026-12-21T23:04:04Z",
+      "filesChanged": 3,
+      "additions": 9,
+      "deletions": 45,
+      "skillMdDiff": "@@ -27,7 +27,7 @@ Use one driver for the entire run. A selected host-native driver may fall back t\n \n ## Workflow\n \n-Read `references/route-and-report.md` from this skill's directory before step 3 (Map changed files to routes). It carries the route-mapping patterns, how to read existing test coverage, the port and server commands, the per-page checks, the two human-facing prompts, and the summary format.\n+Read `references/route-and-report.md` from this skill's directory before step 3 (Map changed files to routes). It carries how to map files to routes, how to read existing test coverage, the port and server commands, the per-page checks, the two human-facing prompts, and the summary format.\n \n 1. **Select the driver** per the policy above and record it. This also requires a git repository with changes to test.\n 2. **Determine test scope** from the argument: a PR number → `gh pr view [number] --json files -q '.files[].path'`; `current` or empty → `git diff --name-only main...HEAD`; a branch name → `git diff --name-only main...[branch]`.\n@@ -44,7 +44,3 @@ Read `references/route-and-report.md` from this skill's directory before step 3\n 8. **Human verification** where a flow needs a person to act outside the page, such as signing in with OAuth, reading an email or SMS code, or completing a payment: pause and ask. A third-party call the page makes without a person is an ordinary live check. **Pipeline mode does not pause** — log each such flow as Skip with the reason and continue.\n 9. **Handle failures** by capturing the error state and the exact repro, then asking whether to fix now or skip. **Pipeline mode does not ask** — log the failure and continue.\n 10. **Report the summary** in the format the reference gives. It names what existing tests already covered, and it recommends a regression test for each live finding that no automated test would catch. The recommendations are text in the summary; this skill does not write those tests.\n-\n-## Driver Reference\n-\n-When `agent-browser` is selected as the fallback, read `references/agent-browser-driver.md` from this skill's directory before running its commands. Host-native drivers follow their harness-provided instructions instead.",
+      "commits": [
+        {
+          "sha": "d3c818b50d9c1182718725628bdf8bc0c03ffaf2",
+          "subject": "fix(skills): replace copied browser commands and the route table in ce-test-browser and ce-dogfood with their rules (#2229)",
+          "author": "Trevin Chow",
+          "date": "2026-12-25T10:59:05Z"
+        }
+      ],
+      "summary": "1 upstream commit since your pin, 3 files (+9 / -45 lines): replace copied browser commands and the route table in ce-test-browser and ce-dogfood with their rules (#2229)."
     },
     "ce-work": {
       "pinnedSha": "033b13e3c335cb399dba9008b508e00cf72e8731",
-      "upstreamSha": "58772c33a194cf357392147c3718b82d54e2f812",
-      "lastChangedAt": "2026-12-24T07:26:09Z",
+      "upstreamSha": "b48030f6d0ca89090377649ef20b0195d43a14a5",
+      "lastChangedAt": "2026-12-25T06:57:25Z",
       "stale": true,
-      "behind": 12,
+      "behind": 19,
       "pinnedAt": "2026-12-21T15:14:23Z",
-      "filesChanged": 1,
-      "additions": 3,
-      "deletions": 1,
+      "filesChanged": 4,
+      "additions": 8,
+      "deletions": 6,
       "skillMdDiff": "@@ -39,7 +39,9 @@ When triage selects Return-to-Caller Mode, read `references/return-to-caller.md`\n \n    If cross-model execution is selected, read `references/cross-model-execution.md` before any content or authority crosses to the other model. It defines controller initialization, the post-init engine lock, bounded egress, transactions, recovery, and receipts.\n \n-   On native execution, work that is one unit, or units that each depend on the one before, runs inline in this context without that reference. Otherwise, before choosing inline, serial, or parallel execution, and before dispatching any worker, read `references/execution-strategy.md`. It decides scheduling, worker packets, and integration. The host orchestrator keeps authoritative verification and makes the canonical commits.\n+   On native execution, work that is one unit, or units that each depend on the one before, runs inline in this context without that reference. Otherwise, before choosing inline, serial, or parallel execution, and before dispatching any worker, read `references/execution-strategy.md`.\n+\n+   Hand a step to a read-only subagent when it would fill this context with output you will not need again, such as a wide search, long logs, or a debugging hunt. Keep only its answer. Small steps, and the code a change needs, stay here.\n \n ### Phase 2: Execute\n ",
       "commits": [
+        {
+          "sha": "cc9fef1b0611a1a89d92cd7043bc819dd5cd3904",
+          "subject": "fix(cross-model): default Antigravity to Gemini 4 Neon and Helium (#2223)",
+          "author": "Trevin Chow",
+          "date": "2026-12-25T06:57:25Z"
+        },
         {
           "sha": "af7f9fc96417182acbc28be1aa9f336fc7447f68",
           "subject": "fix(ce-work): keep throwaway output out of the main session (#2215)",
@@ -226,11 +288,11 @@
           "date": "2026-12-24T07:26:09Z"
         }
       ],
-      "summary": "1 upstream commit since your pin, 1 file (+3 / -1 lines): keep throwaway output out of the main session (#2215)."
+      "summary": "2 upstream commits since your pin, 4 files (+8 / -6 lines): default Antigravity to Gemini 4 Neon and Helium (#2223); keep throwaway output out of the main session (#2215)."
     },
     "ce-worktree": {
       "pinnedSha": "b36a974c487bce058a2374a25a19958b21971777",
-      "upstreamSha": "58772c33a194cf357392147c3718b82d54e2f812",
+      "upstreamSha": "b48030f6d0ca89090377649ef20b0195d43a14a5",
       "lastChangedAt": "2026-08-24T06:27:35Z",
       "stale": false,
       "behind": 0,
@@ -483,7 +545,7 @@
     },
     "lfg": {
       "pinnedSha": "033b13e3c335cb399dba9008b508e00cf72e8731",
-      "upstreamSha": "58772c33a194cf357392147c3718b82d54e2f812",
+      "upstreamSha": "b48030f6d0ca89090377649ef20b0195d43a14a5",
       "lastChangedAt": "2026-12-03T22:46:22Z",
       "stale": false,
       "behind": 0,
@@ -723,7 +785,7 @@
     },
     "visual-design-foundations": {
       "pinnedSha": "9b7e23a38c2224c4e5d04bcda73b690a529f9e97",
-      "upstreamSha": "dcc9d9131f7005a1b21e215919c591c916f7900f",
+      "upstreamSha": "a9ef5575c0232ded3cc5fcdce09bc4cef249d1b5",
       "lastChangedAt": "2026-03-07T15:53:17Z",
       "stale": false,
       "behind": 0,
