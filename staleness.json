@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-25T12:27:47.521Z",
+  "generatedAt": "2026-12-26T11:49:25.352Z",
   "skills": {
     "baoyu-article-illustrator": {
       "pinnedSha": "bf1ff076e25f8da4a339eb1c8cf03361fea5ea4c",
@@ -39,10 +39,10 @@
     },
     "ce-brainstorm": {
       "pinnedSha": "b36a974c487bce058a2374a25a19958b21971777",
-      "upstreamSha": "b48030f6d0ca89090377649ef20b0195d43a14a5",
+      "upstreamSha": "8193a109209056acf3fb2c678fb7da4688f11558",
       "lastChangedAt": "2026-12-22T16:00:53Z",
       "stale": true,
-      "behind": 18,
+      "behind": 23,
       "pinnedAt": "2026-12-21T23:04:04Z",
       "filesChanged": 1,
       "additions": 44,
@@ -59,10 +59,10 @@
     },
     "ce-code-review": {
       "pinnedSha": "033b13e3c335cb399dba9008b508e00cf72e8731",
-      "upstreamSha": "b48030f6d0ca89090377649ef20b0195d43a14a5",
+      "upstreamSha": "8193a109209056acf3fb2c678fb7da4688f11558",
       "lastChangedAt": "2026-12-25T06:57:25Z",
       "stale": true,
-      "behind": 19,
+      "behind": 24,
       "pinnedAt": "2026-12-21T15:14:23Z",
       "filesChanged": 4,
       "additions": 33,
@@ -91,7 +91,7 @@
     },
     "ce-commit": {
       "pinnedSha": "b36a974c487bce058a2374a25a19958b21971777",
-      "upstreamSha": "b48030f6d0ca89090377649ef20b0195d43a14a5",
+      "upstreamSha": "8193a109209056acf3fb2c678fb7da4688f11558",
       "lastChangedAt": "2026-11-26T19:26:31Z",
       "stale": false,
       "behind": 0,
@@ -99,7 +99,7 @@
     },
     "ce-commit-push-pr": {
       "pinnedSha": "b36a974c487bce058a2374a25a19958b21971777",
-      "upstreamSha": "b48030f6d0ca89090377649ef20b0195d43a14a5",
+      "upstreamSha": "8193a109209056acf3fb2c678fb7da4688f11558",
       "lastChangedAt": "2026-12-14T05:23:18Z",
       "stale": false,
       "behind": 0,
@@ -107,15 +107,45 @@
     },
     "ce-compound": {
       "pinnedSha": "033b13e3c335cb399dba9008b508e00cf72e8731",
-      "upstreamSha": "b48030f6d0ca89090377649ef20b0195d43a14a5",
-      "lastChangedAt": "2026-12-21T05:41:33Z",
-      "stale": false,
-      "behind": 0,
-      "pinnedAt": "2026-12-21T15:14:23Z"
+      "upstreamSha": "8193a109209056acf3fb2c678fb7da4688f11558",
+      "lastChangedAt": "2026-12-26T11:36:27Z",
+      "stale": true,
+      "behind": 24,
+      "pinnedAt": "2026-12-21T15:14:23Z",
+      "filesChanged": 7,
+      "additions": 30,
+      "deletions": 21,
+      "commits": [
+        {
+          "sha": "8193a109209056acf3fb2c678fb7da4688f11558",
+          "subject": "fix(standards): close the gaps the managed-block change left open (#2241)",
+          "author": "Trevin Chow",
+          "date": "2026-12-26T11:36:27Z"
+        },
+        {
+          "sha": "35101871e3b6af8974f05a2f042e8c12ba141bbf",
+          "subject": "fix(standards): settle what a managed block leaves undecided (#2238)",
+          "author": "Trevin Chow",
+          "date": "2026-12-26T09:36:14Z"
+        },
+        {
+          "sha": "87177b00adc1323f9122ffbb4f0794cd7b1603c6",
+          "subject": "fix(standards): widen and merge coding standards rules instead of only adding them (#2236)",
+          "author": "Trevin Chow",
+          "date": "2026-12-26T07:04:25Z"
+        },
+        {
+          "sha": "94cbe453f34612ffe9aa0b753f27d399c681944f",
+          "subject": "fix(ce-compound): refresh the stale learnings an unattended capture finds (#2234)",
+          "author": "Trevin Chow",
+          "date": "2026-12-26T06:03:50Z"
+        }
+      ],
+      "summary": "4 upstream commits since your pin, 7 files (+30 / -21 lines): close the gaps the managed-block change left open (#2241); settle what a managed block leaves undecided (#2238); widen and merge coding standards rules instead of only adding them (#2236)."
     },
     "ce-compound-refresh": {
       "pinnedSha": "b36a974c487bce058a2374a25a19958b21971777",
-      "upstreamSha": "b48030f6d0ca89090377649ef20b0195d43a14a5",
+      "upstreamSha": "8193a109209056acf3fb2c678fb7da4688f11558",
       "error": "Upstream path missing.",
       "goneReason": "path_removed",
       "goneDetail": "Removed from EveryInc/compound-engineering-plugin",
@@ -131,18 +161,18 @@
           "sameOwner": true
         }
       ],
+      "candidatesCheckedAt": "2026-12-25T12:27:47.521Z",
+      "candidateRules": 3,
       "renameLookup": {
         "fromPath": "skills/ce-compound-refresh",
         "toPath": null,
         "checkedAt": "2026-12-25T12:27:47.521Z",
         "sha": "fad10065909cd195723fc8996600fb80086b8c2c"
-      },
-      "candidatesCheckedAt": "2026-12-25T12:27:47.521Z",
-      "candidateRules": 3
+      }
     },
     "ce-debug": {
       "pinnedSha": "033b13e3c335cb399dba9008b508e00cf72e8731",
-      "upstreamSha": "b48030f6d0ca89090377649ef20b0195d43a14a5",
+      "upstreamSha": "8193a109209056acf3fb2c678fb7da4688f11558",
       "lastChangedAt": "2026-12-17T08:03:37Z",
       "stale": false,
       "behind": 0,
@@ -150,10 +180,10 @@
     },
     "ce-doc-review": {
       "pinnedSha": "033b13e3c335cb399dba9008b508e00cf72e8731",
-      "upstreamSha": "b48030f6d0ca89090377649ef20b0195d43a14a5",
+      "upstreamSha": "8193a109209056acf3fb2c678fb7da4688f11558",
       "lastChangedAt": "2026-12-25T06:57:25Z",
       "stale": true,
-      "behind": 19,
+      "behind": 24,
       "pinnedAt": "2026-12-21T15:14:23Z",
       "filesChanged": 2,
       "additions": 30,
@@ -176,7 +206,7 @@
     },
     "ce-ideate": {
       "pinnedSha": "033b13e3c335cb399dba9008b508e00cf72e8731",
-      "upstreamSha": "b48030f6d0ca89090377649ef20b0195d43a14a5",
+      "upstreamSha": "8193a109209056acf3fb2c678fb7da4688f11558",
       "lastChangedAt": "2026-12-21T05:13:48Z",
       "stale": false,
       "behind": 0,
@@ -184,7 +214,7 @@
     },
     "ce-optimize": {
       "pinnedSha": "b36a974c487bce058a2374a25a19958b21971777",
-      "upstreamSha": "b48030f6d0ca89090377649ef20b0195d43a14a5",
+      "upstreamSha": "8193a109209056acf3fb2c678fb7da4688f11558",
       "lastChangedAt": "2026-12-03T22:46:22Z",
       "stale": false,
       "behind": 0,
@@ -192,7 +222,7 @@
     },
     "ce-plan": {
       "pinnedSha": "033b13e3c335cb399dba9008b508e00cf72e8731",
-      "upstreamSha": "b48030f6d0ca89090377649ef20b0195d43a14a5",
+      "upstreamSha": "8193a109209056acf3fb2c678fb7da4688f11558",
       "lastChangedAt": "2026-12-21T05:41:33Z",
       "stale": false,
       "behind": 0,
@@ -200,7 +230,7 @@
     },
     "ce-proof": {
       "pinnedSha": "033b13e3c335cb399dba9008b508e00cf72e8731",
-      "upstreamSha": "b48030f6d0ca89090377649ef20b0195d43a14a5",
+      "upstreamSha": "8193a109209056acf3fb2c678fb7da4688f11558",
       "lastChangedAt": "2026-09-11T22:29:20Z",
       "stale": false,
       "behind": 0,
@@ -208,10 +238,10 @@
     },
     "ce-resolve-pr-feedback": {
       "pinnedSha": "b36a974c487bce058a2374a25a19958b21971777",
-      "upstreamSha": "b48030f6d0ca89090377649ef20b0195d43a14a5",
+      "upstreamSha": "8193a109209056acf3fb2c678fb7da4688f11558",
       "lastChangedAt": "2026-12-25T07:38:45Z",
       "stale": true,
-      "behind": 18,
+      "behind": 23,
       "pinnedAt": "2026-12-21T23:04:04Z",
       "filesChanged": 1,
       "additions": 4,
@@ -228,7 +258,7 @@
     },
     "ce-simplify-code": {
       "pinnedSha": "033b13e3c335cb399dba9008b508e00cf72e8731",
-      "upstreamSha": "b48030f6d0ca89090377649ef20b0195d43a14a5",
+      "upstreamSha": "8193a109209056acf3fb2c678fb7da4688f11558",
       "lastChangedAt": "2026-11-28T17:23:21Z",
       "stale": false,
       "behind": 0,
@@ -236,7 +266,7 @@
     },
     "ce-strategy": {
       "pinnedSha": "033b13e3c335cb399dba9008b508e00cf72e8731",
-      "upstreamSha": "b48030f6d0ca89090377649ef20b0195d43a14a5",
+      "upstreamSha": "8193a109209056acf3fb2c678fb7da4688f11558",
       "lastChangedAt": "2026-10-28T15:42:48Z",
       "stale": false,
       "behind": 0,
@@ -244,10 +274,10 @@
     },
     "ce-test-browser": {
       "pinnedSha": "b36a974c487bce058a2374a25a19958b21971777",
-      "upstreamSha": "b48030f6d0ca89090377649ef20b0195d43a14a5",
+      "upstreamSha": "8193a109209056acf3fb2c678fb7da4688f11558",
       "lastChangedAt": "2026-12-25T10:59:05Z",
       "stale": true,
-      "behind": 18,
+      "behind": 23,
       "pinnedAt": "2026-12-21T23:04:04Z",
       "filesChanged": 3,
       "additions": 9,
@@ -265,10 +295,10 @@
     },
     "ce-work": {
       "pinnedSha": "033b13e3c335cb399dba9008b508e00cf72e8731",
-      "upstreamSha": "b48030f6d0ca89090377649ef20b0195d43a14a5",
+      "upstreamSha": "8193a109209056acf3fb2c678fb7da4688f11558",
       "lastChangedAt": "2026-12-25T06:57:25Z",
       "stale": true,
-      "behind": 19,
+      "behind": 24,
       "pinnedAt": "2026-12-21T15:14:23Z",
       "filesChanged": 4,
       "additions": 8,
@@ -292,7 +322,7 @@
     },
     "ce-worktree": {
       "pinnedSha": "b36a974c487bce058a2374a25a19958b21971777",
-      "upstreamSha": "b48030f6d0ca89090377649ef20b0195d43a14a5",
+      "upstreamSha": "8193a109209056acf3fb2c678fb7da4688f11558",
       "lastChangedAt": "2026-08-24T06:27:35Z",
       "stale": false,
       "behind": 0,
@@ -545,7 +575,7 @@
     },
     "lfg": {
       "pinnedSha": "033b13e3c335cb399dba9008b508e00cf72e8731",
-      "upstreamSha": "b48030f6d0ca89090377649ef20b0195d43a14a5",
+      "upstreamSha": "8193a109209056acf3fb2c678fb7da4688f11558",
       "lastChangedAt": "2026-12-03T22:46:22Z",
       "stale": false,
       "behind": 0,
@@ -785,7 +815,7 @@
     },
     "visual-design-foundations": {
       "pinnedSha": "9b7e23a38c2224c4e5d04bcda73b690a529f9e97",
-      "upstreamSha": "a9ef5575c0232ded3cc5fcdce09bc4cef249d1b5",
+      "upstreamSha": "6bd882757248cbe78282d8625b61fec169bf3045",
       "lastChangedAt": "2026-03-07T15:53:17Z",
       "stale": false,
       "behind": 0,
