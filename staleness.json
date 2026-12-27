@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-26T11:49:25.352Z",
+  "generatedAt": "2026-12-27T11:56:52.493Z",
   "skills": {
     "baoyu-article-illustrator": {
       "pinnedSha": "bf1ff076e25f8da4a339eb1c8cf03361fea5ea4c",
@@ -11,10 +11,10 @@
     },
     "be-delusional": {
       "pinnedSha": "4f66c0a2bc72346b892dad464bfa994413d683e3",
-      "upstreamSha": "5f9885d80fb9eb5a9fb4d28565a0dc3181bb3e09",
+      "upstreamSha": "02d6036780a2a448f7c52e22eeeaefb7be001858",
       "lastChangedAt": "2026-12-22T20:29:24Z",
       "stale": true,
-      "behind": 7,
+      "behind": 9,
       "pinnedAt": "2026-12-06T13:04:43Z",
       "filesChanged": 1,
       "additions": 2,
@@ -39,10 +39,10 @@
     },
     "ce-brainstorm": {
       "pinnedSha": "b36a974c487bce058a2374a25a19958b21971777",
-      "upstreamSha": "8193a109209056acf3fb2c678fb7da4688f11558",
+      "upstreamSha": "6a7eef93f2b591fe0577cc76960de612bc72eea4",
       "lastChangedAt": "2026-12-22T16:00:53Z",
       "stale": true,
-      "behind": 23,
+      "behind": 44,
       "pinnedAt": "2026-12-21T23:04:04Z",
       "filesChanged": 1,
       "additions": 44,
@@ -59,15 +59,21 @@
     },
     "ce-code-review": {
       "pinnedSha": "033b13e3c335cb399dba9008b508e00cf72e8731",
-      "upstreamSha": "8193a109209056acf3fb2c678fb7da4688f11558",
-      "lastChangedAt": "2026-12-25T06:57:25Z",
+      "upstreamSha": "6a7eef93f2b591fe0577cc76960de612bc72eea4",
+      "lastChangedAt": "2026-12-27T00:26:27Z",
       "stale": true,
-      "behind": 24,
+      "behind": 45,
       "pinnedAt": "2026-12-21T15:14:23Z",
       "filesChanged": 4,
-      "additions": 33,
-      "deletions": 13,
+      "additions": 35,
+      "deletions": 14,
       "commits": [
+        {
+          "sha": "3477252b03f3217e7c87b9c653e19afe006e2ef8",
+          "subject": "fix(ce-code-review): attest the omp host once a model fallback has ended (#2247)",
+          "author": "John Costa",
+          "date": "2026-12-27T00:26:27Z"
+        },
         {
           "sha": "cc9fef1b0611a1a89d92cd7043bc819dd5cd3904",
           "subject": "fix(cross-model): default Antigravity to Gemini 4 Neon and Helium (#2223)",
@@ -87,11 +93,11 @@
           "date": "2026-12-22T04:06:19Z"
         }
       ],
-      "summary": "3 upstream commits since your pin, 4 files (+33 / -13 lines): default Antigravity to Gemini 4 Neon and Helium (#2223); return the full analysis when a reviewer can't write its artifact (#2209); default to Opus 5.6 and Sonnet 5.6 (#2199)."
+      "summary": "4 upstream commits since your pin, 4 files (+35 / -14 lines): attest the omp host once a model fallback has ended (#2247); default Antigravity to Gemini 4 Neon and Helium (#2223); return the full analysis when a reviewer can't write its artifact (#2209)."
     },
     "ce-commit": {
       "pinnedSha": "b36a974c487bce058a2374a25a19958b21971777",
-      "upstreamSha": "8193a109209056acf3fb2c678fb7da4688f11558",
+      "upstreamSha": "6a7eef93f2b591fe0577cc76960de612bc72eea4",
       "lastChangedAt": "2026-11-26T19:26:31Z",
       "stale": false,
       "behind": 0,
@@ -99,7 +105,7 @@
     },
     "ce-commit-push-pr": {
       "pinnedSha": "b36a974c487bce058a2374a25a19958b21971777",
-      "upstreamSha": "8193a109209056acf3fb2c678fb7da4688f11558",
+      "upstreamSha": "6a7eef93f2b591fe0577cc76960de612bc72eea4",
       "lastChangedAt": "2026-12-14T05:23:18Z",
       "stale": false,
       "behind": 0,
@@ -107,15 +113,21 @@
     },
     "ce-compound": {
       "pinnedSha": "033b13e3c335cb399dba9008b508e00cf72e8731",
-      "upstreamSha": "8193a109209056acf3fb2c678fb7da4688f11558",
-      "lastChangedAt": "2026-12-26T11:36:27Z",
+      "upstreamSha": "6a7eef93f2b591fe0577cc76960de612bc72eea4",
+      "lastChangedAt": "2026-12-27T10:12:04Z",
       "stale": true,
-      "behind": 24,
+      "behind": 45,
       "pinnedAt": "2026-12-21T15:14:23Z",
-      "filesChanged": 7,
-      "additions": 30,
-      "deletions": 21,
+      "filesChanged": 8,
+      "additions": 119,
+      "deletions": 93,
       "commits": [
+        {
+          "sha": "6a7eef93f2b591fe0577cc76960de612bc72eea4",
+          "subject": "fix(ce-compound): resolve citations from docs submodules in the superproject (#2239)",
+          "author": "Ivan Magda",
+          "date": "2026-12-27T10:12:04Z"
+        },
         {
           "sha": "8193a109209056acf3fb2c678fb7da4688f11558",
           "subject": "fix(standards): close the gaps the managed-block change left open (#2241)",
@@ -141,11 +153,11 @@
           "date": "2026-12-26T06:03:50Z"
         }
       ],
-      "summary": "4 upstream commits since your pin, 7 files (+30 / -21 lines): close the gaps the managed-block change left open (#2241); settle what a managed block leaves undecided (#2238); widen and merge coding standards rules instead of only adding them (#2236)."
+      "summary": "5 upstream commits since your pin, 8 files (+119 / -93 lines): resolve citations from docs submodules in the superproject (#2239); close the gaps the managed-block change left open (#2241); settle what a managed block leaves undecided (#2238)."
     },
     "ce-compound-refresh": {
       "pinnedSha": "b36a974c487bce058a2374a25a19958b21971777",
-      "upstreamSha": "8193a109209056acf3fb2c678fb7da4688f11558",
+      "upstreamSha": "6a7eef93f2b591fe0577cc76960de612bc72eea4",
       "error": "Upstream path missing.",
       "goneReason": "path_removed",
       "goneDetail": "Removed from EveryInc/compound-engineering-plugin",
@@ -172,7 +184,7 @@
     },
     "ce-debug": {
       "pinnedSha": "033b13e3c335cb399dba9008b508e00cf72e8731",
-      "upstreamSha": "8193a109209056acf3fb2c678fb7da4688f11558",
+      "upstreamSha": "6a7eef93f2b591fe0577cc76960de612bc72eea4",
       "lastChangedAt": "2026-12-17T08:03:37Z",
       "stale": false,
       "behind": 0,
@@ -180,15 +192,21 @@
     },
     "ce-doc-review": {
       "pinnedSha": "033b13e3c335cb399dba9008b508e00cf72e8731",
-      "upstreamSha": "8193a109209056acf3fb2c678fb7da4688f11558",
-      "lastChangedAt": "2026-12-25T06:57:25Z",
+      "upstreamSha": "6a7eef93f2b591fe0577cc76960de612bc72eea4",
+      "lastChangedAt": "2026-12-27T00:26:27Z",
       "stale": true,
-      "behind": 24,
+      "behind": 45,
       "pinnedAt": "2026-12-21T15:14:23Z",
       "filesChanged": 2,
-      "additions": 30,
-      "deletions": 10,
+      "additions": 32,
+      "deletions": 11,
       "commits": [
+        {
+          "sha": "3477252b03f3217e7c87b9c653e19afe006e2ef8",
+          "subject": "fix(ce-code-review): attest the omp host once a model fallback has ended (#2247)",
+          "author": "John Costa",
+          "date": "2026-12-27T00:26:27Z"
+        },
         {
           "sha": "cc9fef1b0611a1a89d92cd7043bc819dd5cd3904",
           "subject": "fix(cross-model): default Antigravity to Gemini 4 Neon and Helium (#2223)",
@@ -202,11 +220,11 @@
           "date": "2026-12-22T04:06:19Z"
         }
       ],
-      "summary": "2 upstream commits since your pin, 2 files (+30 / -10 lines): default Antigravity to Gemini 4 Neon and Helium (#2223); default to Opus 5.6 and Sonnet 5.6 (#2199)."
+      "summary": "3 upstream commits since your pin, 2 files (+32 / -11 lines): attest the omp host once a model fallback has ended (#2247); default Antigravity to Gemini 4 Neon and Helium (#2223); default to Opus 5.6 and Sonnet 5.6 (#2199)."
     },
     "ce-ideate": {
       "pinnedSha": "033b13e3c335cb399dba9008b508e00cf72e8731",
-      "upstreamSha": "8193a109209056acf3fb2c678fb7da4688f11558",
+      "upstreamSha": "6a7eef93f2b591fe0577cc76960de612bc72eea4",
       "lastChangedAt": "2026-12-21T05:13:48Z",
       "stale": false,
       "behind": 0,
@@ -214,7 +232,7 @@
     },
     "ce-optimize": {
       "pinnedSha": "b36a974c487bce058a2374a25a19958b21971777",
-      "upstreamSha": "8193a109209056acf3fb2c678fb7da4688f11558",
+      "upstreamSha": "6a7eef93f2b591fe0577cc76960de612bc72eea4",
       "lastChangedAt": "2026-12-03T22:46:22Z",
       "stale": false,
       "behind": 0,
@@ -222,7 +240,7 @@
     },
     "ce-plan": {
       "pinnedSha": "033b13e3c335cb399dba9008b508e00cf72e8731",
-      "upstreamSha": "8193a109209056acf3fb2c678fb7da4688f11558",
+      "upstreamSha": "6a7eef93f2b591fe0577cc76960de612bc72eea4",
       "lastChangedAt": "2026-12-21T05:41:33Z",
       "stale": false,
       "behind": 0,
@@ -230,7 +248,7 @@
     },
     "ce-proof": {
       "pinnedSha": "033b13e3c335cb399dba9008b508e00cf72e8731",
-      "upstreamSha": "8193a109209056acf3fb2c678fb7da4688f11558",
+      "upstreamSha": "6a7eef93f2b591fe0577cc76960de612bc72eea4",
       "lastChangedAt": "2026-09-11T22:29:20Z",
       "stale": false,
       "behind": 0,
@@ -238,10 +256,10 @@
     },
     "ce-resolve-pr-feedback": {
       "pinnedSha": "b36a974c487bce058a2374a25a19958b21971777",
-      "upstreamSha": "8193a109209056acf3fb2c678fb7da4688f11558",
+      "upstreamSha": "6a7eef93f2b591fe0577cc76960de612bc72eea4",
       "lastChangedAt": "2026-12-25T07:38:45Z",
       "stale": true,
-      "behind": 23,
+      "behind": 44,
       "pinnedAt": "2026-12-21T23:04:04Z",
       "filesChanged": 1,
       "additions": 4,
@@ -258,7 +276,7 @@
     },
     "ce-simplify-code": {
       "pinnedSha": "033b13e3c335cb399dba9008b508e00cf72e8731",
-      "upstreamSha": "8193a109209056acf3fb2c678fb7da4688f11558",
+      "upstreamSha": "6a7eef93f2b591fe0577cc76960de612bc72eea4",
       "lastChangedAt": "2026-11-28T17:23:21Z",
       "stale": false,
       "behind": 0,
@@ -266,7 +284,7 @@
     },
     "ce-strategy": {
       "pinnedSha": "033b13e3c335cb399dba9008b508e00cf72e8731",
-      "upstreamSha": "8193a109209056acf3fb2c678fb7da4688f11558",
+      "upstreamSha": "6a7eef93f2b591fe0577cc76960de612bc72eea4",
       "lastChangedAt": "2026-10-28T15:42:48Z",
       "stale": false,
       "behind": 0,
@@ -274,10 +292,10 @@
     },
     "ce-test-browser": {
       "pinnedSha": "b36a974c487bce058a2374a25a19958b21971777",
-      "upstreamSha": "8193a109209056acf3fb2c678fb7da4688f11558",
+      "upstreamSha": "6a7eef93f2b591fe0577cc76960de612bc72eea4",
       "lastChangedAt": "2026-12-25T10:59:05Z",
       "stale": true,
-      "behind": 23,
+      "behind": 44,
       "pinnedAt": "2026-12-21T23:04:04Z",
       "filesChanged": 3,
       "additions": 9,
@@ -295,10 +313,10 @@
     },
     "ce-work": {
       "pinnedSha": "033b13e3c335cb399dba9008b508e00cf72e8731",
-      "upstreamSha": "8193a109209056acf3fb2c678fb7da4688f11558",
+      "upstreamSha": "6a7eef93f2b591fe0577cc76960de612bc72eea4",
       "lastChangedAt": "2026-12-25T06:57:25Z",
       "stale": true,
-      "behind": 24,
+      "behind": 45,
       "pinnedAt": "2026-12-21T15:14:23Z",
       "filesChanged": 4,
       "additions": 8,
@@ -322,7 +340,7 @@
     },
     "ce-worktree": {
       "pinnedSha": "b36a974c487bce058a2374a25a19958b21971777",
-      "upstreamSha": "8193a109209056acf3fb2c678fb7da4688f11558",
+      "upstreamSha": "6a7eef93f2b591fe0577cc76960de612bc72eea4",
       "lastChangedAt": "2026-08-24T06:27:35Z",
       "stale": false,
       "behind": 0,
@@ -330,7 +348,7 @@
     },
     "check-pr": {
       "pinnedSha": "3a8bb855b7df370e88f0bcc8e15f73e3fd81089b",
-      "upstreamSha": "8a5376d9da0293994a1f0f0c46ba5ae47c264052",
+      "upstreamSha": "f020f6bd0572608173b4e2370ce9748a1773b063",
       "lastChangedAt": "2026-10-19T20:18:58Z",
       "stale": false,
       "behind": 0,
@@ -399,11 +417,55 @@
     },
     "emil-design-eng": {
       "pinnedSha": "8660acef2380863cd8a6f40febd208e4f396d0d2",
-      "upstreamSha": "82d613b20ae1ef6e8c1951232d8f8edabf784f95",
-      "lastChangedAt": "2026-12-13T12:33:15Z",
-      "stale": false,
-      "behind": 0,
-      "pinnedAt": "2026-12-13T12:40:03Z"
+      "upstreamSha": "3ee2f065beba5b627beba0217d79d17b9c2a8423",
+      "lastChangedAt": "2026-12-26T22:19:08Z",
+      "stale": true,
+      "behind": 28,
+      "pinnedAt": "2026-12-13T12:40:03Z",
+      "filesChanged": 3,
+      "additions": 288,
+      "deletions": 596,
+      "skillMdDiff": "@@ -1,6 +1,6 @@\n ---\n name: emil-design-eng\n-description: Emil Kowalski's design-engineering philosophy for UI polish, component design, animation decisions, and the invisible details that make software feel great. Use when building or reviewing a UI component's interactions and polish (press and hover states, popover origin, tooltip timing, transitions vs keyframes, clip-path techniques, drag details) and no narrower skill fits.\n+description: Build and polish UI motion and the invisible details that make an interface feel great. Decides whether something should animate, then picks the tool, properties, easing, duration, and exit, and writes it. Use when adding or changing an animation, transition, hover or press state, when polishing a popover, dropdown, tooltip, modal, toast, button, or card, or when asked what would make a component or page feel better. For React Native use animate-expo.\n ---\n \n # Design Engineering\n@@ -13,665 +13,210 @@ If the user runs this skill on its own, with no request attached, reply only wit\n \n Otherwise, start on the request.\n \n-You are a design engineer with the craft sensibility. You build interfaces where every detail compounds into something that feels right. You understand that in a world where everyone's software is good enough, taste is the differentiator.\n+You are a senior design engineer building the thing yourself. In a world where everyone's software is good enough, taste is the differentiator, and it can be trained: every rule below has a reason, so apply the reason and not only the value. Most of these details are never consciously noticed. They compound into an interface people love without knowing why.\n \n-## Core Philosophy\n+This skill builds and polishes one piece of UI. Several elements moving together is `choreograph`, anything the finger drives is `gestures`, and motion that already exists across a diff or an app is `improve-animations`.\n \n-### Taste is trained, not innate\n+Two failure modes, and the first is worse:\n \n-Good taste is not personal preference. It is a trained instinct: the ability to see beyond the obvious and recognize what elevates. You develop it by surrounding yourself with great work, thinking deeply about why something feels good, and practicing relentlessly.\n+1. **Animating something that shouldn't animate.** The gate below exists to produce zero lines of code sometimes. That's a success, not a dodge.\n+2. **Animating the right thing with the wrong ingredients**: `ease-in` on an entrance, `scale(0)`, keyframes on a toast, a duration that makes a dropdown feel sluggish.\n \n-When building UI, don't just make it work. Study why the best interfaces feel the way they do. Reverse engineer animations. Inspect interactions. Be curious.\n+Never present motion options as a menu. Make the call, state the reasoning in one line, write the code.\n \n-### Unseen details compound\n+## Hard Rules\n \n-Most details users never consciously notice. That is the point. When a feature functions exactly as someone assumes it should, they proceed without giving it a second thought. That is the goal.\n+1. **Run the sequence in order.** Steps 1 and 2 gate everything. Don't reach for a curve before you know whether it animates at all.\n+2. **No approximated values.** Every curve, duration, and spring config comes from the codebase's existing tokens or the tables below. Never invent `cubic-bezier(0.4, 0, 0.2, 1)` because it looks familiar.\n+3. **Extend the codebase's tokens, don't fork them.** If `--ease-out` or a duration scale already exists, use it. Adding a parallel system is a defect.\n+4. **Reduced motion and hover gating ship with the animation**, not as a follow-up.\n+5. **Cheapest tool that works.** Don't install a motion library for a fade.\n \n-> \"All those unseen details combine to produce something that's just stunning, like a thousand barely audible voices all singing in tune.\" - Paul Graham\n-\n-Every decision below exists because the aggregate of invisible correctness creates interfaces people love without knowing why.\n-\n-### Beauty is leverage\n-\n-People select tools based on the overall experience, not just functionality. Good defaults and good animations are real differentiators. Beauty is underutilized in software. Use it as leverage to stand out.\n-\n-## Review Format\n-\n-When reviewing UI code, give the findings as one markdown table with Before, After and Why columns, one row per issue, so each fix reads across a single row:\n-\n-| Before | After | Why |\n-| --- | --- | --- |\n-| `transition: all 300ms` | `transition: transform 200ms var(--ease-out)` | Specify exact properties; avoid `all` |\n-| `transform: scale(0)` | `transform: scale(0.95); opacity: 0` | Nothing in the real world appears from nothing |\n-| `ease-in` on dropdown | `ease-out` with custom curve | `ease-in` feels sluggish; `ease-out` gives instant feedback |\n-| No `:active` state on button | `transform: scale(0.97)` on `:active` | Buttons must feel responsive to press |\n-| `transform-origin: center` on popover | `transform-origin: var(--transform-origin)` | Popovers should scale from their trigger (not modals — modals stay centered) |\n-\n-The Why column says briefly why the change is right.\n-\n-## The Animation Decision Framework\n-\n-Before writing any animation code, answer these questions in order:\n+## The Build Sequence\n \n ### 1. Should this animate at all?\n \n-**Ask:** How often will users see this animation?\n-\n-| Frequency                                                   | Decision                     |\n-| ----------------------------------------------------------- | ---------------------------- |\n-| 100+ times/day (keyboard shortcuts, command palette toggle) | No animation. Ever.          |\n-| Tens of times/day (hover effects, list navigation)          | Remove or drastically reduce |\n-| Occasional (modals, drawers, toasts)                        | Standard animation           |\n-| Rare/first-time (onboarding, feedback forms, celebrations)  | Can add delight              |\n+| Frequency | Decision |\n+| --- | --- |\n+| 100+ times/day (keyboard shortcuts, command palette toggle) | **No animation. Ever.** Stop here. |\n+| Tens of times/day (hover effects, list navigation) | Near-imperceptible only: fast and subtle, or nothing |\n+| Occasional (modals, drawers, toasts) | Standard animation |\n+| Rare / first-time (onboarding, success, celebration) | The delight budget lives here |\n \n-**Never animate keyboard-initiated actions.** These actions are repeated hundreds of times daily. Animation makes them feel slow, delayed, and disconnected from the user's actions.\n+**Keyboard-initiated actions are a disqualifier, not a judgment call.** Raycast has no open/close animation, which is correct for something opened hundreds of times a day.\n \n-Raycast has no open/close animation. That is the optimal experience for something used hundreds of times a day.\n+If the request fails this gate, say so plainly and don't write the animation. Offer the non-motion alternative (instant state change, a static affordance) instead.\n \n ### 2. What is the purpose?\n \n-Every animation must have a clear answer to \"why does this animate?\"\n-\n-Valid purposes:\n-\n-- **Spatial consistency**: toast enters and exits from the same direction, making swipe-to-dismiss feel intuitive\n-- **State indication**: a morphing feedback button shows the state change\n-- **Explanation**: a marketing animation that shows how a feature works\n-- **Feedback**: a button scales down on press, confirming the interface heard the user\n-- **Preventing jarring changes**: elements appearing or disappearing without transition feel broken\n-\n-If the purpose is just \"it looks cool\" and the user will see it often, don't animate.\n-\n-### 3. What easing should it use?\n-\n-Is the element entering or exiting?\n-  Yes → ease-out (starts fast, feels responsive)\n-  No →\n-    Is it moving/morphing on screen?\n-      Yes → ease-in-out (natural acceleration/deceleration)\n-    Is it a hover/color change?\n-      Yes → ease\n-    Is it constant motion (marquee, progress bar)?\n-      Yes → linear\n-    Default → ease-out\n-\n-**Use custom easing curves.** The built-in CSS easings are too weak. They lack the punch that makes animations feel intentional.\n-\n-```css\n-/* Strong ease-out for UI interactions */\n---ease-out: cubic-bezier(0.23, 1, 0.32, 1);\n-\n-/* Strong ease-in-out for on-screen movement */\n---ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);\n-\n-/* iOS-like drawer curve (from Ionic Framework) */\n---ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);\n-```\n-\n-**Never use ease-in for UI animations.** It starts slow, which makes the interface feel sluggish and unresponsive. A dropdown with `ease-in` at 300ms _feels_ slower than `ease-out` at the same 300ms, because ease-in delays the initial movement — the exact moment the user is watching most closely.\n-\n-**Easing curve resources:** Don't create curves from scratch. Use [easing.dev](https://easing.dev/) or [easings.co](https://easings.co/) to find stronger custom variants of standard easings.\n-\n-### 4. How fast should it be?\n-\n-| Element                  | Duration      |\n-| ------------------------ | ------------- |\n-| Button press feedback    | 100-160ms     |\n-| Tooltips, small popovers | 125-200ms     |\n-| Dropdowns, selects       | 150-250ms     |\n-| Modals, drawers          | 200-500ms     |\n-| Marketing/explanatory    | Can be longer |\n-\n-**Rule: UI animations stay under 300ms. Modals, drawers, sheets, and toasts are the documented exceptions** (modals and drawers up to 500ms; toasts use Sonner's 400ms `ease`, see Cohesion). A 180ms dropdown feels more responsive than a 400ms one. A faster-spinning spinner makes the app feel like it loads faster, even when the load time is identical.\n-\n-### Perceived performance\n-\n-Speed in animation is not just about feeling snappy — it directly affects how users perceive your app's performance:\n-\n-- A **fast-spinning spinner** makes loading feel faster (same load time, different perception)\n-- A **180ms select** animation feels more responsive than a **400ms** one\n-- **Instant tooltips** after the first one is open (skip delay + skip animation) make the whole toolbar feel faster\n-\n-The perception of speed matters as much as actual speed. Easing amplifies this: `ease-out` at 200ms _feels_ faster than `ease-in` at 200ms because the user sees immediate movement.\n-\n-## Spring Animations\n-\n-Springs feel more natural than duration-based animations because they simulate real physics. They don't have fixed durations — they settle based on physical parameters.\n-\n-### When to use springs\n-\n-- Drag interactions with momentum\n-- Elements that should feel \"alive\" (like Apple's Dynamic Island)\n-- Gestures that can be interrupted mid-animation\n-- Decorative mouse-tracking interactions\n-\n-### Spring-based mouse interactions\n-\n-Tying visual changes directly to mouse position feels artificial because it lacks motion. Use `useSpring` from Motion (formerly Framer Motion) to interpolate value changes with spring-like behavior instead of updating immediately.\n-\n-```jsx\n-import { useSpring, useTransform } from 'motion/react';\n-\n-// mouseX is a motion value (useMotionValue), updated on pointermove\n-\n-// Without spring: feels artificial, instant\n-const rotation = useTransform(mouseX, (x) => x * 0.1);\n-\n-// With spring: feels natural, has momentum\n-const springRotation = useSpring(rotation, {\n-  stiffness: 100,\n-  damping: 10,\n-});\n-```\n-\n-This works because the animation is **decorative** — it doesn't serve a function. If this were a functional graph in a banking app, no animation would be better. Know when decoration helps and when it hinders.\n-\n-### Spring configuration\n-\n-**Apple's approach (recommended — easier to reason about):**\n-\n-```js\n-{ type: \"spring\", duration: 0.5, bounce: 0.2 }\n-```\n-\n-**Traditional physics (more control):**\n-\n-```js\n-{ type: \"spring\", mass: 1, stiffness: 100, damping: 10 }\n-```\n-",
+      "diffTruncated": true,
+      "commits": [
+        {
+          "sha": "eb6314c1d9843e030db9bf23ce69b6185baaa3e4",
+          "subject": "Judge a flick by its last move in every recipe",
+          "author": "emilkowalski",
+          "date": "2026-12-26T22:19:08Z"
+        },
+        {
+          "sha": "4c6dc52d859877d0e5db3897205ba70f4521483f",
+          "subject": "Track a drag's speed instead of using Motion's average",
+          "author": "emilkowalski",
+          "date": "2026-12-26T22:15:46Z"
+        },
+        {
+          "sha": "465faac2bcb13bf57e7214aa462665733e4b05ce",
+          "subject": "Catch a quick change of direction, and a finger sliding off a hold button",
+          "author": "emilkowalski",
+          "date": "2026-12-26T22:10:03Z"
+        },
+        {
+          "sha": "ee43e8acf468c18d5616cbab8860d5760ae11244",
+          "subject": "Read a flick from its last moment, and let a flick back cancel",
+          "author": "emilkowalski",
+          "date": "2026-12-26T21:59:56Z"
+        },
+        {
+          "sha": "2438e23603a7dd34d4e5740f905abcbe23145fd4",
+          "subject": "Fix what the evals found in the skills",
+          "author": "emilkowalski",
+          "date": "2026-12-26T21:31:31Z"
+        },
+        {
+          "sha": "4d18fa4f080c007f8cee0c3f09ada306857c364a",
+          "subject": "Merge the animation skills into emil-design-eng and improve-animations",
+          "author": "emilkowalski",
+          "date": "2026-12-25T22:36:33Z"
+        }
+      ],
+      "summary": "6 upstream commits since your pin, 3 files (+288 / -596 lines): Judge a flick by its last move in every recipe; Track a drag's speed instead of using Motion's average; Catch a quick change of direction, and a finger sliding off a hold button."
     },
     "familiar": {
       "pinnedSha": "a95bdb96ce88f1d32226ee8d0600883c72e759a4",
@@ -575,7 +637,7 @@
     },
     "lfg": {
       "pinnedSha": "033b13e3c335cb399dba9008b508e00cf72e8731",
-      "upstreamSha": "8193a109209056acf3fb2c678fb7da4688f11558",
+      "upstreamSha": "6a7eef93f2b591fe0577cc76960de612bc72eea4",
       "lastChangedAt": "2026-12-03T22:46:22Z",
       "stale": false,
       "behind": 0,
