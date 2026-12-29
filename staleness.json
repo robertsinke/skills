@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-28T14:40:10.385Z",
+  "generatedAt": "2026-12-29T13:47:58.671Z",
   "skills": {
     "baoyu-article-illustrator": {
       "pinnedSha": "bf1ff076e25f8da4a339eb1c8cf03361fea5ea4c",
@@ -11,10 +11,10 @@
     },
     "be-delusional": {
       "pinnedSha": "4f66c0a2bc72346b892dad464bfa994413d683e3",
-      "upstreamSha": "02d6036780a2a448f7c52e22eeeaefb7be001858",
+      "upstreamSha": "c664d65d44b9a222ff0e928cd814f8627957166e",
       "lastChangedAt": "2026-12-22T20:29:24Z",
       "stale": true,
-      "behind": 9,
+      "behind": 10,
       "pinnedAt": "2026-12-06T13:04:43Z",
       "filesChanged": 1,
       "additions": 2,
@@ -39,10 +39,10 @@
     },
     "ce-brainstorm": {
       "pinnedSha": "b36a974c487bce058a2374a25a19958b21971777",
-      "upstreamSha": "968d5ad445a5f8d4844f3174a0834606cf334373",
+      "upstreamSha": "4bcf108c41bba3d978080ffc1b30279a0ca0840e",
       "lastChangedAt": "2026-12-27T14:55:29Z",
       "stale": true,
-      "behind": 59,
+      "behind": 72,
       "pinnedAt": "2026-12-21T23:04:04Z",
       "filesChanged": 1,
       "additions": 55,
@@ -65,15 +65,27 @@
     },
     "ce-code-review": {
       "pinnedSha": "033b13e3c335cb399dba9008b508e00cf72e8731",
-      "upstreamSha": "968d5ad445a5f8d4844f3174a0834606cf334373",
-      "lastChangedAt": "2026-12-28T01:20:44Z",
+      "upstreamSha": "4bcf108c41bba3d978080ffc1b30279a0ca0840e",
+      "lastChangedAt": "2026-12-29T10:44:10Z",
       "stale": true,
-      "behind": 60,
+      "behind": 73,
       "pinnedAt": "2026-12-21T15:14:23Z",
       "filesChanged": 4,
-      "additions": 38,
+      "additions": 43,
       "deletions": 17,
       "commits": [
+        {
+          "sha": "67ceda35a22b05c0e0ac88b7fffdfba53c7bbbd7",
+          "subject": "fix(cross-model): keep Antigravity peers off the shell (#2203)",
+          "author": "Rémi Gastaldi",
+          "date": "2026-12-29T10:44:10Z"
+        },
+        {
+          "sha": "d55e520afe323c7a026de890a37ce3335d240b59",
+          "subject": "fix(cross-model): bump acpx to 0.27.4 (#2264)",
+          "author": "github-actions[bot]",
+          "date": "2026-12-29T09:56:57Z"
+        },
         {
           "sha": "38b9f3e2eec4bb1455f8e26f6c0d8453a9a10a3e",
           "subject": "fix(cross-model): bump acpx to 0.27.1 (#2193)",
@@ -111,11 +123,11 @@
           "date": "2026-12-22T04:06:19Z"
         }
       ],
-      "summary": "6 upstream commits since your pin, 4 files (+38 / -17 lines): bump acpx to 0.27.1 (#2193); try Antigravity before Grok as the default peer (#2254); attest the omp host once a model fallback has ended (#2247)."
+      "summary": "8 upstream commits since your pin, 4 files (+43 / -17 lines): keep Antigravity peers off the shell (#2203); bump acpx to 0.27.4 (#2264); bump acpx to 0.27.1 (#2193)."
     },
     "ce-commit": {
       "pinnedSha": "b36a974c487bce058a2374a25a19958b21971777",
-      "upstreamSha": "968d5ad445a5f8d4844f3174a0834606cf334373",
+      "upstreamSha": "4bcf108c41bba3d978080ffc1b30279a0ca0840e",
       "lastChangedAt": "2026-11-26T19:26:31Z",
       "stale": false,
       "behind": 0,
@@ -123,7 +135,7 @@
     },
     "ce-commit-push-pr": {
       "pinnedSha": "b36a974c487bce058a2374a25a19958b21971777",
-      "upstreamSha": "968d5ad445a5f8d4844f3174a0834606cf334373",
+      "upstreamSha": "4bcf108c41bba3d978080ffc1b30279a0ca0840e",
       "lastChangedAt": "2026-12-14T05:23:18Z",
       "stale": false,
       "behind": 0,
@@ -131,10 +143,10 @@
     },
     "ce-compound": {
       "pinnedSha": "033b13e3c335cb399dba9008b508e00cf72e8731",
-      "upstreamSha": "968d5ad445a5f8d4844f3174a0834606cf334373",
+      "upstreamSha": "4bcf108c41bba3d978080ffc1b30279a0ca0840e",
       "lastChangedAt": "2026-12-28T05:49:04Z",
       "stale": true,
-      "behind": 60,
+      "behind": 73,
       "pinnedAt": "2026-12-21T15:14:23Z",
       "filesChanged": 11,
       "additions": 143,
@@ -181,7 +193,7 @@
     },
     "ce-compound-refresh": {
       "pinnedSha": "b36a974c487bce058a2374a25a19958b21971777",
-      "upstreamSha": "968d5ad445a5f8d4844f3174a0834606cf334373",
+      "upstreamSha": "4bcf108c41bba3d978080ffc1b30279a0ca0840e",
       "error": "Upstream path missing.",
       "goneReason": "path_removed",
       "goneDetail": "Removed from EveryInc/compound-engineering-plugin",
@@ -208,7 +220,7 @@
     },
     "ce-debug": {
       "pinnedSha": "033b13e3c335cb399dba9008b508e00cf72e8731",
-      "upstreamSha": "968d5ad445a5f8d4844f3174a0834606cf334373",
+      "upstreamSha": "4bcf108c41bba3d978080ffc1b30279a0ca0840e",
       "lastChangedAt": "2026-12-17T08:03:37Z",
       "stale": false,
       "behind": 0,
@@ -216,15 +228,21 @@
     },
     "ce-doc-review": {
       "pinnedSha": "033b13e3c335cb399dba9008b508e00cf72e8731",
-      "upstreamSha": "968d5ad445a5f8d4844f3174a0834606cf334373",
-      "lastChangedAt": "2026-12-28T01:20:44Z",
+      "upstreamSha": "4bcf108c41bba3d978080ffc1b30279a0ca0840e",
+      "lastChangedAt": "2026-12-29T09:56:57Z",
       "stale": true,
-      "behind": 60,
+      "behind": 73,
       "pinnedAt": "2026-12-21T15:14:23Z",
       "filesChanged": 2,
       "additions": 35,
       "deletions": 14,
       "commits": [
+        {
+          "sha": "d55e520afe323c7a026de890a37ce3335d240b59",
+          "subject": "fix(cross-model): bump acpx to 0.27.4 (#2264)",
+          "author": "github-actions[bot]",
+          "date": "2026-12-29T09:56:57Z"
+        },
         {
           "sha": "38b9f3e2eec4bb1455f8e26f6c0d8453a9a10a3e",
           "subject": "fix(cross-model): bump acpx to 0.27.1 (#2193)",
@@ -256,11 +274,11 @@
           "date": "2026-12-22T04:06:19Z"
         }
       ],
-      "summary": "5 upstream commits since your pin, 2 files (+35 / -14 lines): bump acpx to 0.27.1 (#2193); try Antigravity before Grok as the default peer (#2254); attest the omp host once a model fallback has ended (#2247)."
+      "summary": "6 upstream commits since your pin, 2 files (+35 / -14 lines): bump acpx to 0.27.4 (#2264); bump acpx to 0.27.1 (#2193); try Antigravity before Grok as the default peer (#2254)."
     },
     "ce-ideate": {
       "pinnedSha": "033b13e3c335cb399dba9008b508e00cf72e8731",
-      "upstreamSha": "968d5ad445a5f8d4844f3174a0834606cf334373",
+      "upstreamSha": "4bcf108c41bba3d978080ffc1b30279a0ca0840e",
       "lastChangedAt": "2026-12-21T05:13:48Z",
       "stale": false,
       "behind": 0,
@@ -268,10 +286,10 @@
     },
     "ce-optimize": {
       "pinnedSha": "b36a974c487bce058a2374a25a19958b21971777",
-      "upstreamSha": "968d5ad445a5f8d4844f3174a0834606cf334373",
+      "upstreamSha": "4bcf108c41bba3d978080ffc1b30279a0ca0840e",
       "lastChangedAt": "2026-12-27T12:44:26Z",
       "stale": true,
-      "behind": 59,
+      "behind": 72,
       "pinnedAt": "2026-12-21T23:04:04Z",
       "filesChanged": 4,
       "additions": 41,
@@ -288,10 +306,10 @@
     },
     "ce-plan": {
       "pinnedSha": "033b13e3c335cb399dba9008b508e00cf72e8731",
-      "upstreamSha": "968d5ad445a5f8d4844f3174a0834606cf334373",
+      "upstreamSha": "4bcf108c41bba3d978080ffc1b30279a0ca0840e",
       "lastChangedAt": "2026-12-28T03:24:32Z",
       "stale": true,
-      "behind": 60,
+      "behind": 73,
       "pinnedAt": "2026-12-21T15:14:23Z",
       "filesChanged": 1,
       "additions": 2,
@@ -308,7 +326,7 @@
     },
     "ce-proof": {
       "pinnedSha": "033b13e3c335cb399dba9008b508e00cf72e8731",
-      "upstreamSha": "968d5ad445a5f8d4844f3174a0834606cf334373",
+      "upstreamSha": "4bcf108c41bba3d978080ffc1b30279a0ca0840e",
       "lastChangedAt": "2026-09-11T22:29:20Z",
       "stale": false,
       "behind": 0,
@@ -316,10 +334,10 @@
     },
     "ce-resolve-pr-feedback": {
       "pinnedSha": "b36a974c487bce058a2374a25a19958b21971777",
-      "upstreamSha": "968d5ad445a5f8d4844f3174a0834606cf334373",
+      "upstreamSha": "4bcf108c41bba3d978080ffc1b30279a0ca0840e",
       "lastChangedAt": "2026-12-25T07:38:45Z",
       "stale": true,
-      "behind": 59,
+      "behind": 72,
       "pinnedAt": "2026-12-21T23:04:04Z",
       "filesChanged": 1,
       "additions": 4,
@@ -336,15 +354,33 @@
     },
     "ce-simplify-code": {
       "pinnedSha": "033b13e3c335cb399dba9008b508e00cf72e8731",
-      "upstreamSha": "968d5ad445a5f8d4844f3174a0834606cf334373",
-      "lastChangedAt": "2026-11-28T17:23:21Z",
-      "stale": false,
-      "behind": 0,
-      "pinnedAt": "2026-12-21T15:14:23Z"
+      "upstreamSha": "4bcf108c41bba3d978080ffc1b30279a0ca0840e",
+      "lastChangedAt": "2026-12-28T22:49:42Z",
+      "stale": true,
+      "behind": 73,
+      "pinnedAt": "2026-12-21T15:14:23Z",
+      "filesChanged": 1,
+      "additions": 21,
+      "deletions": 21,
+      "commits": [
+        {
+          "sha": "5b5293dfa0af8976ec5e649de36803c66e28e9fa",
+          "subject": "fix(ce-simplify-code): find non-ASCII paths and survive non-UTF-8 locales (#2271)",
+          "author": "Trevin Chow",
+          "date": "2026-12-28T22:49:42Z"
+        },
+        {
+          "sha": "90b768ebcb805077e52781cd0b22a3e88620b30b",
+          "subject": "fix(ce-simplify-code): resolve imports and nested scopes on Windows (#2266)",
+          "author": "Trevin Chow",
+          "date": "2026-12-28T22:29:37Z"
+        }
+      ],
+      "summary": "2 upstream commits since your pin, 1 file (+21 / -21 lines): find non-ASCII paths and survive non-UTF-8 locales (#2271); resolve imports and nested scopes on Windows (#2266)."
     },
     "ce-strategy": {
       "pinnedSha": "033b13e3c335cb399dba9008b508e00cf72e8731",
-      "upstreamSha": "968d5ad445a5f8d4844f3174a0834606cf334373",
+      "upstreamSha": "4bcf108c41bba3d978080ffc1b30279a0ca0840e",
       "lastChangedAt": "2026-10-28T15:42:48Z",
       "stale": false,
       "behind": 0,
@@ -352,10 +388,10 @@
     },
     "ce-test-browser": {
       "pinnedSha": "b36a974c487bce058a2374a25a19958b21971777",
-      "upstreamSha": "968d5ad445a5f8d4844f3174a0834606cf334373",
+      "upstreamSha": "4bcf108c41bba3d978080ffc1b30279a0ca0840e",
       "lastChangedAt": "2026-12-25T10:59:05Z",
       "stale": true,
-      "behind": 59,
+      "behind": 72,
       "pinnedAt": "2026-12-21T23:04:04Z",
       "filesChanged": 3,
       "additions": 9,
@@ -373,16 +409,22 @@
     },
     "ce-work": {
       "pinnedSha": "033b13e3c335cb399dba9008b508e00cf72e8731",
-      "upstreamSha": "968d5ad445a5f8d4844f3174a0834606cf334373",
-      "lastChangedAt": "2026-12-28T01:20:44Z",
+      "upstreamSha": "4bcf108c41bba3d978080ffc1b30279a0ca0840e",
+      "lastChangedAt": "2026-12-29T09:56:57Z",
       "stale": true,
-      "behind": 60,
+      "behind": 73,
       "pinnedAt": "2026-12-21T15:14:23Z",
       "filesChanged": 7,
       "additions": 13,
       "deletions": 7,
       "skillMdDiff": "@@ -39,7 +39,9 @@ When triage selects Return-to-Caller Mode, read `references/return-to-caller.md`\n \n    If cross-model execution is selected, read `references/cross-model-execution.md` before any content or authority crosses to the other model. It defines controller initialization, the post-init engine lock, bounded egress, transactions, recovery, and receipts.\n \n-   On native execution, work that is one unit, or units that each depend on the one before, runs inline in this context without that reference. Otherwise, before choosing inline, serial, or parallel execution, and before dispatching any worker, read `references/execution-strategy.md`. It decides scheduling, worker packets, and integration. The host orchestrator keeps authoritative verification and makes the canonical commits.\n+   On native execution, work that is one unit, or units that each depend on the one before, runs inline in this context without that reference. Otherwise, before choosing inline, serial, or parallel execution, and before dispatching any worker, read `references/execution-strategy.md`.\n+\n+   Hand a step to a read-only subagent when it would fill this context with output you will not need again, such as a wide search, long logs, or a debugging hunt. Keep only its answer. Small steps, and the code a change needs, stay here.\n \n ### Phase 2: Execute\n ",
       "commits": [
+        {
+          "sha": "d55e520afe323c7a026de890a37ce3335d240b59",
+          "subject": "fix(cross-model): bump acpx to 0.27.4 (#2264)",
+          "author": "github-actions[bot]",
+          "date": "2026-12-29T09:56:57Z"
+        },
         {
           "sha": "38b9f3e2eec4bb1455f8e26f6c0d8453a9a10a3e",
           "subject": "fix(cross-model): bump acpx to 0.27.1 (#2193)",
@@ -408,11 +450,11 @@
           "date": "2026-12-24T07:26:09Z"
         }
       ],
-      "summary": "4 upstream commits since your pin, 7 files (+13 / -7 lines): bump acpx to 0.27.1 (#2193); report decisions the plan left open in the PR body (#2253); default Antigravity to Gemini 4 Neon and Helium (#2223)."
+      "summary": "5 upstream commits since your pin, 7 files (+13 / -7 lines): bump acpx to 0.27.4 (#2264); bump acpx to 0.27.1 (#2193); report decisions the plan left open in the PR body (#2253)."
     },
     "ce-worktree": {
       "pinnedSha": "b36a974c487bce058a2374a25a19958b21971777",
-      "upstreamSha": "968d5ad445a5f8d4844f3174a0834606cf334373",
+      "upstreamSha": "4bcf108c41bba3d978080ffc1b30279a0ca0840e",
       "lastChangedAt": "2026-08-24T06:27:35Z",
       "stale": false,
       "behind": 0,
@@ -460,7 +502,7 @@
     },
     "diagnose": {
       "pinnedSha": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
-      "upstreamSha": "a4351dd7ce7ab86cc94a183efb05abaccbae2470",
+      "upstreamSha": "558baad362af1352fb24c7998d758ba15ed8d581",
       "lastChangedAt": "2026-10-07T10:22:44Z",
       "stale": false,
       "behind": 0,
@@ -468,10 +510,10 @@
     },
     "domain-model": {
       "pinnedSha": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
-      "upstreamSha": "a4351dd7ce7ab86cc94a183efb05abaccbae2470",
+      "upstreamSha": "558baad362af1352fb24c7998d758ba15ed8d581",
       "lastChangedAt": "2026-12-23T12:04:23Z",
       "stale": true,
-      "behind": 7,
+      "behind": 8,
       "pinnedAt": "2026-12-19T08:54:59Z",
       "filesChanged": 1,
       "additions": 4,
@@ -573,7 +615,7 @@
     },
     "grill-me": {
       "pinnedSha": "665a2d04a818b88e57e5f535f958794134857c25",
-      "upstreamSha": "a4351dd7ce7ab86cc94a183efb05abaccbae2470",
+      "upstreamSha": "558baad362af1352fb24c7998d758ba15ed8d581",
       "lastChangedAt": "2026-08-15T20:46:38Z",
       "stale": false,
       "behind": 0,
@@ -581,7 +623,7 @@
     },
     "grill-with-docs": {
       "pinnedSha": "665a2d04a818b88e57e5f535f958794134857c25",
-      "upstreamSha": "a4351dd7ce7ab86cc94a183efb05abaccbae2470",
+      "upstreamSha": "558baad362af1352fb24c7998d758ba15ed8d581",
       "lastChangedAt": "2026-08-15T20:48:40Z",
       "stale": false,
       "behind": 0,
@@ -605,7 +647,7 @@
     },
     "handoff": {
       "pinnedSha": "665a2d04a818b88e57e5f535f958794134857c25",
-      "upstreamSha": "a4351dd7ce7ab86cc94a183efb05abaccbae2470",
+      "upstreamSha": "558baad362af1352fb24c7998d758ba15ed8d581",
       "lastChangedAt": "2026-12-05T07:40:37Z",
       "stale": false,
       "behind": 0,
@@ -613,16 +655,29 @@
     },
     "human-review": {
       "pinnedSha": "f9a55812f6f37e2c53da6ec26c52ef7a489485d6",
-      "upstreamSha": "1d7bdd31c2e197c3786db30126f4cbd66e1764cb",
-      "lastChangedAt": "2026-12-28T04:24:50Z",
+      "upstreamSha": "23a9c6ce102adae2c0f8c96411481c33c1e19741",
+      "lastChangedAt": "2026-12-29T01:47:57Z",
       "stale": true,
-      "behind": 3,
+      "behind": 5,
       "pinnedAt": "2026-09-17T20:55:35Z",
-      "filesChanged": 26,
-      "additions": 7386,
-      "deletions": 1258,
-      "skillMdDiff": "@@ -1,12 +1,18 @@\n ---\n name: human-review\n-description: Open an HTML file, Markdown file, or localhost page in the browser so the user can edit text directly and leave comments on specific parts, then send all edits and comments back to you. Use after writing or updating something the user will read — specs, plans, reports, newsletter drafts, landing pages, slide decks, and locally running web pages.\n+description: Open an HTML/Markdown file, localhost page, video (.mp4/.mov/.webm), or image in the browser so the user can edit it, talk through comments with you, and have every change made at once. Use when the user asks to review, edit, or comment on a file, page, video, or image in the browser.\n ---\n \n # human-review\n \n-The user reviews your HTML, Markdown, or localhost page in a real browser: they fix small things\n-by typing, select anything to comment on it, and send you the whole batch at once.\n+The user reviews your HTML, Markdown, localhost page, video, or image in a real browser,\n+talks each comment through with you, then has you make every change at once. Stage detection is automatic:\n+- **Docs stage:** `.html`, `.md`, or `http://localhost:...` (inline edits, block moves/deletes, anchored comments)\n+- **Video stage:** `.mp4`, `.mov`, `.webm`, `.m4v` (frame-accurate scrub bar, scene bands, spots to check, timestamped notes)\n+- **Photo stage:** `.png`, `.jpg`, `.webp`, `.gif`, `.avif` or a folder of images (comments pinned to a spot, and picks between options)\n+\n+If the `human-review` MCP server is connected, you can use `open_review`, `get_review_feedback`,\n+`reply_to_comments`, `ack_review_feedback`, and `list_review_sessions` directly instead of shell polling.\n \n Markdown files open rendered. Their quotes and edits reference the rendered text,\n and the file itself is never touched — apply every change to the Markdown source,\n@@ -28,14 +34,15 @@ keeping its formatting syntax.\n    npx -y human-review http://localhost:3000/wiki\n    ```\n \n-3. Wait for feedback. This command blocks until the user hits Send in the\n-   browser, then prints their batch and exits:\n+3. Wait for feedback. This command waits until the user writes to you in the\n+   browser, then prints what they sent and exits:\n \n    ```sh\n    npx -y human-review poll path/to/file.html\n    ```\n \n-   The command exits only when the user clicks Send or closes the review.\n+   The command exits when the user writes a comment, presses Make changes,\n+   or ends the review.\n    There is nothing to re-run, no interval to poll on, and no `--timeout` to\n    add. It survives the local server restarting, and feedback is saved even\n    if the poll dies, so nothing is ever lost. How you wait depends on your\n@@ -44,40 +51,60 @@ keeping its formatting syntax.\n    - **Claude Code:** run it with `run_in_background: true` and end your turn.\n      Claude Code wakes you with the output the moment the command exits.\n    - **Codex, Cursor, and everything else:** run it in the **foreground**,\n-     inside your active turn, and stay on it until it prints `feedback` or\n-     `closed`. Do not detach it or start it as a background session: nothing\n+     inside your active turn, and stay on it until it prints `message`,\n+     `feedback` or `closed`. Do not detach it or start it as a background session: nothing\n      wakes you when a detached command finishes. While the review is active:\n      - If the user sends a message, answer it as commentary and immediately\n        resume the foreground poll in the same turn. Do not send a final\n-       response until the poll returns `feedback` or `closed` — a final\n+       response until the poll returns `closed` — a final\n        response ends the turn and kills the wait.\n      - If your shell tool caps command duration, pass `--timeout` a little\n        under the cap and run bounded polls back to back in the same active\n-       turn until one returns `feedback` or `closed`.\n+       turn until one returns something else.\n \n      Know the limit: this is reliable only while your turn stays active. A\n-     turn that has already ended is not woken when the user hits Send; the\n+     turn that has already ended is not woken when the user writes; the\n      user has to message you, and you then run `status` and `poll` to pick\n      the batch up. There is no integration that resumes an ended task when\n      the poll exits.\n \n    If it prints `{\"status\":\"closed\"}`, the review is over: the user ended it,\n-   closed the tab, or never had one open (`reason` says which). Stop and do\n+   closed the tab a good while ago, or never had one open (`reason` says which). Stop and do\n    not start another poll. `unsent` counts feedback they left behind; if it is\n-   not zero, tell the user in one line that it is kept and they can restore or\n-   discard it next time. `{\"status\":\"superseded\"}` means a newer poll of\n+   not zero, tell the user in one line that it is saved and comes back\n+   when they open the page again. `{\"status\":\"superseded\"}` means a newer poll of\n    yours owns the wait — stop this one silently. `{\"status\":\"timeout\"}` only\n    appears after 12 hours; run `status` and start the wait again if the\n    review is still open.\n \n-4. Apply what comes back, then start the next background poll. `--ack` clears\n-   the batch you just handled:\n+4. **`status: \"message\"`: talk, don't edit.** The user is thinking out loud\n+   while they review. Answer every message under its comment, then start the\n+   poll again without `--ack`:\n+\n+   ```sh\n+   npx -y human-review reply path/to/file.html c_1 \"I'll cut the second sentence.\" c_2 \"Two options: 1. ... 2. ...\"\n+   ```\n+\n+   If they ask for a change, say in a sentence or two what you will do. If\n+   they ask a question or want ideas, look at the exact spot first, then offer\n+   two or three short numbered options. `thread` holds what was said so far;\n+   answer its last entry.\n+\n+5. **`status: \"feedback\"`: make the changes.** The user pressed Make changes.\n+   Apply everything in the batch, doing what each comment's `thread` settled\n+   on. Then reply under each comment with what you did, one short line each,\n+   and start the next poll with `--ack`, which marks this batch done:\n \n    ```sh\n    npx -y human-review poll path/to/file.html --ack\n    ```\n \n-Repeat 3–4 until the user says they are done.\n+To make clicking a comment jump to its fix, add where the fix is to the id:\n+`c_1@14.2` for seconds into the new cut of a video, or\n+`c_1@\"a few words of the new text\"` in a doc. Put `--open` right after the reply to a comment\n+you left alone because it still needs the user's answer.\n+\n+Repeat 3–5 until the user says they are done.\n \n Not sure whether feedback is already waiting — say, at the start of a new turn\n with no poll running? This answers instantly without blocking:\n@@ -86,7 +113,8 @@ with no poll running? This answers instantly without blocking:\n npx -y human-review status path/to/file.html\n ```\n \n-It prints `{\"status\": \"feedback-waiting\"}` when a batch is ready for a poll,\n+It prints `{\"status\": \"feedback-waiting\"}` or `{\"status\": \"message-waiting\"}`\n+when something is ready for a poll,\n plus counts of unsent comments and edits still in the browser.\n \n ## What you get\n@@ -113,7 +141,10 @@ One batch covers every page the user visited, grouped by file or localhost URL.\n       ]\n     }\n   ],\n-  \"overall_note\": \"feedback not tied to any one page\"\n+  \"overall_note\": \"feedback not tied to any one spot\",\n+  \"overall_comments\": [\n+    { \"id\": \"c_2\", \"file\": \"/Users/you/plan.html\", \"feedback\": \"the same feedback, with an id to reply to\", \"thread\": [] }\n+  ]\n }\n ```\n \n@@ -125,18 +156,22 @@ One batch covers every page the user visited, grouped by file or localhost URL.\n   or their fix disappears on the next build.\n - **`edits_saved: true` means those edits are already in the file on disk.**\n   Plain HTML files autosave as the user types, so your copy of the file is\n-  stale. Re-read the file before touching it and make targeted changes only;\n-  never regenerate it from what you wrote earlier, or their work disappears.\n-  `edits_saved: false` (Markdown, localhost pages, self-rendering HTML) means the\n-  edits exist only in this batch — apply them to the source yourself.\n+  stale. Those rows need no action: do not re-apply them. Re-read the file\n+  before touching it, work on the comments, and leave every edited block\n+  exactly as it is on disk; never regenerate it from what you wrote earlier,\n+  or their work disappears. `edits_saved: false` (Markdown, localhost pages,\n+  self-rendering HTML) means the edits exist only in this batch: apply them\n+  to the source yourself.\n - An edit with `kind: \"deleted\"` means the user removed that whole block:\n   delete it from the source too, without asking why.\n - An edit marked `truncated: true` had its text cut at 200k characters; read\n   the block from the page itself rather than from `after_html`.\n-- When `before_html`/`after_html` are present, the user changed formatting, not\n-  just words — bold, italic, underline, links. Use the HTML version to carry the\n-  formatting into the source, translated to its syntax (e.g. `<strong>` → `**`\n-  in Markdown/MDX).\n+- When `before_html`/`after_html` are present, the user changed formatting\n+  (bold, italic, underline, links) as well as or instead of words. Use the\n+  HTML version to carry the formatting into the source, translated to its\n+  syntax (for example, `<strong>` to `**` in Markdown/MDX).\n+  `formatting_only: true` means the words did not change: apply `after_html`\n+  and never write `after` back as plain text, or you strip the formatting.\n - A page with `kind: \"url\"` was edited directly in the review UI. Its `file`\n   and `url` fields name the localhost route, not a writable file. Find the\n   matching project source (such as MDX, TSX, or a template), apply every edit\n@@ -156,6 +191,11 @@ One batch covers every page the user visited, grouped by file or localhost URL.\n   block whose text starts with `moved_before` (both are clipped to 90\n   characters and may end in `…`). An empty `moved_after` means it is now the\n   first block in its container.\n+- An edit with `kind: \"inserted\"` is a new block the user added, for example\n+  a bullet typed after pressing Enter. Add `after` (or `after_html`) to the\n+  source as its own block, right after the block whose text starts with\n+  `inserted_after` and right before the one starting with `inserted_before`.\n+  Leave its neighbors as they are; they get their own rows if they changed.\n - Find each comment by its `quote`. It is the **rendered** text the user\n   selected, so in Markdown or templated HTML it may span formatting syntax or\n   tags; `anchor.prefix` and `anchor.suffix` give the surrounding text to\n@@ -164,8 +204,10 @@ One batch covers every page the user visited, grouped by file or localhost URL.\n - Copy any `staged_assets` files before you ack: `--ack` deletes them.\n - A batch with only an `overall_note` has an empty `pages` array.\n - Fix every page in `pages`, not just the first.\n-- **Do not write a reply.** There is no chat. The user sees your work when the page\n-  reloads, which happens on its own the moment you save the file.\n+- **Reply under the comments, not only in chat.** The user is looking at the\n+  review. A doc reloads on its own the moment you save the file. A new cut of a\n+  video waits for the user's click, so render it once per batch.\n+- In a video, `t_end` means the comment covers the stretch from `t` to `t_end`.\n \n ## Better edit labels (optional)\n ",
+      "filesChanged": 28,
+      "additions": 8036,
+      "deletions": 1292,
+      "skillMdDiff": "@@ -1,12 +1,18 @@\n ---\n name: human-review\n-description: Open an HTML file, Markdown file, or localhost page in the browser so the user can edit text directly and leave comments on specific parts, then send all edits and comments back to you. Use after writing or updating something the user will read — specs, plans, reports, newsletter drafts, landing pages, slide decks, and locally running web pages.\n+description: Open an HTML/Markdown file, localhost page, video (.mp4/.mov/.webm), or image in the browser so the user can edit it, talk through comments with you, and have every change made at once. Use when the user asks to review, edit, or comment on a file, page, video, or image in the browser.\n ---\n \n # human-review\n \n-The user reviews your HTML, Markdown, or localhost page in a real browser: they fix small things\n-by typing, select anything to comment on it, and send you the whole batch at once.\n+The user reviews your HTML, Markdown, localhost page, video, or image in a real browser,\n+talks each comment through with you, then has you make every change at once. Stage detection is automatic:\n+- **Docs stage:** `.html`, `.md`, or `http://localhost:...` (inline edits, block moves/deletes, anchored comments)\n+- **Video stage:** `.mp4`, `.mov`, `.webm`, `.m4v` (frame-accurate scrub bar, scene bands, spots to check, timestamped notes)\n+- **Photo stage:** `.png`, `.jpg`, `.webp`, `.gif`, `.avif` or a folder of images (comments pinned to a spot, and picks between options)\n+\n+If the `human-review` MCP server is connected, you can use `open_review`, `get_review_feedback`,\n+`reply_to_comments`, `ack_review_feedback`, and `list_review_sessions` directly instead of shell polling.\n \n Markdown files open rendered. Their quotes and edits reference the rendered text,\n and the file itself is never touched — apply every change to the Markdown source,\n@@ -28,14 +34,17 @@ keeping its formatting syntax.\n    npx -y human-review http://localhost:3000/wiki\n    ```\n \n-3. Wait for feedback. This command blocks until the user hits Send in the\n-   browser, then prints their batch and exits:\n+3. Wait for feedback. **Edit nothing while you wait.** The user is still reviewing, and\n+   you have no changes to make until `status: \"feedback\"` arrives. This command waits\n+   until the user sends you something from the browser, then prints it and exits:\n \n    ```sh\n    npx -y human-review poll path/to/file.html\n    ```\n \n-   The command exits only when the user clicks Send or closes the review.\n+   The command exits when the user presses the send button (Send feedback on a\n+   doc or photo, Make changes on a video), asks you about a comment, or ends the review.\n+   On a doc, comments and direct edits stay in the browser until then.\n    There is nothing to re-run, no interval to poll on, and no `--timeout` to\n    add. It survives the local server restarting, and feedback is saved even\n    if the poll dies, so nothing is ever lost. How you wait depends on your\n@@ -44,40 +53,61 @@ keeping its formatting syntax.\n    - **Claude Code:** run it with `run_in_background: true` and end your turn.\n      Claude Code wakes you with the output the moment the command exits.\n    - **Codex, Cursor, and everything else:** run it in the **foreground**,\n-     inside your active turn, and stay on it until it prints `feedback` or\n-     `closed`. Do not detach it or start it as a background session: nothing\n+     inside your active turn, and stay on it until it prints `message`,\n+     `feedback` or `closed`. Do not detach it or start it as a background session: nothing\n      wakes you when a detached command finishes. While the review is active:\n      - If the user sends a message, answer it as commentary and immediately\n        resume the foreground poll in the same turn. Do not send a final\n-       response until the poll returns `feedback` or `closed` — a final\n+       response until the poll returns `closed` — a final\n        response ends the turn and kills the wait.\n      - If your shell tool caps command duration, pass `--timeout` a little\n        under the cap and run bounded polls back to back in the same active\n-       turn until one returns `feedback` or `closed`.\n+       turn until one returns something else.\n \n      Know the limit: this is reliable only while your turn stays active. A\n-     turn that has already ended is not woken when the user hits Send; the\n+     turn that has already ended is not woken when the user writes; the\n      user has to message you, and you then run `status` and `poll` to pick\n      the batch up. There is no integration that resumes an ended task when\n      the poll exits.\n \n    If it prints `{\"status\":\"closed\"}`, the review is over: the user ended it,\n-   closed the tab, or never had one open (`reason` says which). Stop and do\n+   closed the tab a good while ago, or never had one open (`reason` says which). Stop and do\n    not start another poll. `unsent` counts feedback they left behind; if it is\n-   not zero, tell the user in one line that it is kept and they can restore or\n-   discard it next time. `{\"status\":\"superseded\"}` means a newer poll of\n+   not zero, tell the user in one line that it is saved and comes back\n+   when they open the page again. `{\"status\":\"superseded\"}` means a newer poll of\n    yours owns the wait — stop this one silently. `{\"status\":\"timeout\"}` only\n    appears after 12 hours; run `status` and start the wait again if the\n    review is still open.\n \n-4. Apply what comes back, then start the next background poll. `--ack` clears\n-   the batch you just handled:\n+4. **`status: \"message\"`: talk, don't edit.** The user wants your answer to a\n+   comment before deciding: on a doc they pressed Ask agent, on a video they wrote\n+   a comment. Do not touch the file or its source, even if they ask for a change. Answer every message under its comment, then start the\n+   poll again without `--ack`:\n+\n+   ```sh\n+   npx -y human-review reply path/to/file.html c_1 \"I'll cut the second sentence.\" c_2 \"Two options: 1. ... 2. ...\"\n+   ```\n+\n+   If they ask for a change, say in a sentence or two what you will do. If\n+   they ask a question or want ideas, look at the exact spot first, then offer\n+   two or three short numbered options. `thread` holds what was said so far;\n+   answer its last entry.\n+\n+5. **`status: \"feedback\"`: make the changes.** The user pressed the send button.\n+   Apply everything in the batch, doing what each comment's `thread` settled\n+   on. Then reply under each comment with what you did, one short line each,\n+   and start the next poll with `--ack`, which marks this batch done:\n \n    ```sh\n    npx -y human-review poll path/to/file.html --ack\n    ```\n \n-Repeat 3–4 until the user says they are done.\n+To make clicking a comment jump to its fix, add where the fix is to the id:\n+`c_1@14.2` for seconds into the new cut of a video, or\n+`c_1@\"a few words of the new text\"` in a doc. Put `--open` right after the reply to a comment\n+you left alone because it still needs the user's answer.\n+\n+Repeat 3–5 until the user says they are done.\n \n Not sure whether feedback is already waiting — say, at the start of a new turn\n with no poll running? This answers instantly without blocking:\n@@ -86,7 +116,8 @@ with no poll running? This answers instantly without blocking:\n npx -y human-review status path/to/file.html\n ```\n \n-It prints `{\"status\": \"feedback-waiting\"}` when a batch is ready for a poll,\n+It prints `{\"status\": \"feedback-waiting\"}` or `{\"status\": \"message-waiting\"}`\n+when something is ready for a poll,\n plus counts of unsent comments and edits still in the browser.\n \n ## What you get\n@@ -113,7 +144,10 @@ One batch covers every page the user visited, grouped by file or localhost URL.\n       ]\n     }\n   ],\n-  \"overall_note\": \"feedback not tied to any one page\"\n+  \"overall_note\": \"feedback not tied to any one spot\",\n+  \"overall_comments\": [\n+    { \"id\": \"c_2\", \"file\": \"/Users/you/plan.html\", \"feedback\": \"the same feedback, with an id to reply to\", \"thread\": [] }\n+  ]\n }\n ```\n \n@@ -125,18 +159,22 @@ One batch covers every page the user visited, grouped by file or localhost URL.\n   or their fix disappears on the next build.\n - **`edits_saved: true` means those edits are already in the file on disk.**\n   Plain HTML files autosave as the user types, so your copy of the file is\n-  stale. Re-read the file before touching it and make targeted changes only;\n-  never regenerate it from what you wrote earlier, or their work disappears.\n-  `edits_saved: false` (Markdown, localhost pages, self-rendering HTML) means the\n-  edits exist only in this batch — apply them to the source yourself.\n+  stale. Those rows need no action: do not re-apply them. Re-read the file\n+  before touching it, work on the comments, and leave every edited block\n+  exactly as it is on disk; never regenerate it from what you wrote earlier,\n+  or their work disappears. `edits_saved: false` (Markdown, localhost pages,\n+  self-rendering HTML) means the edits exist only in this batch: apply them\n+  to the source yourself.\n - An edit with `kind: \"deleted\"` means the user removed that whole block:\n   delete it from the source too, without asking why.\n - An edit marked `truncated: true` had its text cut at 200k characters; read\n   the block from the page itself rather than from `after_html`.\n-- When `before_html`/`after_html` are present, the user changed formatting, not\n-  just words — bold, italic, underline, links. Use the HTML version to carry the\n-  formatting into the source, translated to its syntax (e.g. `<strong>` → `**`\n-  in Markdown/MDX).\n+- When `before_html`/`after_html` are present, the user changed formatting\n+  (bold, italic, underline, links) as well as or instead of words. Use the\n+  HTML version to carry the formatting into the source, translated to its\n+  syntax (for example, `<strong>` to `**` in Markdown/MDX).\n+  `formatting_only: true` means the words did not change: apply `after_html`\n+  and never write `after` back as plain text, or you strip the formatting.\n - A page with `kind: \"url\"` was edited directly in the review UI. Its `file`\n   and `url` fields name the localhost route, not a writable file. Find the\n   matching project source (such as MDX, TSX, or a template), apply every edit\n@@ -156,16 +194,26 @@ One batch covers every page the user visited, grouped by file or localhost URL.\n   block whose text starts with `moved_before` (both are clipped to 90\n   characters and may end in `…`). An empty `moved_after` means it is now the\n   first block in its container.\n+- An edit with `kind: \"inserted\"` is a new block the user added, for example\n+  a bullet typed after pressing Enter. Add `after` (or `after_html`) to the\n+  source as its own block, right after the block whose text starts with\n+  `inserted_after` and right before the one starting with `inserted_before`.\n+  Leave its neighbors as they are; they get their own rows if they changed.\n - Find each comment by its `quote`. It is the **rendered** text the user\n   selected, so in Markdown or templated HTML it may span formatting syntax or\n   tags; `anchor.prefix` and `anchor.suffix` give the surrounding text to\n   disambiguate.\n - `kind: \"element\"` points at a whole block, so `quote` is its label, not body text.\n+- `slide` means the page is a slide deck: `{ number, total, title }` is the slide the\n+  user was looking at, counting the cover as 1. Work on that slide. Go by `title`\n+  if the deck has been reordered since.\n - Copy any `staged_assets` files before you ack: `--ack` deletes them.\n - A batch with only an `overall_note` has an empty `pages` array.\n - Fix every page in `pages`, not just the first.\n-- **Do not write a reply.** There is no chat. The user sees your work when the page\n-  reloads, which happens on its own the moment you save the file.\n+- **Reply under the comments, not only in chat.** The user is looking at the\n+  review. A doc reloads on its own the moment you save the file. A new cut of a\n+  video waits for the user'",
+      "diffTruncated": true,
       "commits": [
+        {
+          "sha": "23a9c6ce102adae2c0f8c96411481c33c1e19741",
+          "subject": "File slide deck comments under the slide on screen (#69)",
+          "author": "Peter Yang",
+          "date": "2026-12-29T01:47:57Z"
+        },
+        {
+          "sha": "a8dab14d767a8a31a7c467c308d9a4f077a245dd",
+          "subject": "Docs: edits become cards, and the agent hears nothing until Send feedback (#68)",
+          "author": "Peter Yang",
+          "date": "2026-12-29T01:36:23Z"
+        },
         {
           "sha": "1d7bdd31c2e197c3786db30126f4cbd66e1764cb",
           "subject": "Clearer menu, and chapter names that aren't cut off (#67)",
@@ -642,7 +697,7 @@
           "date": "2026-12-27T12:39:32Z"
         }
       ],
-      "summary": "3 upstream commits since your pin, 26 files (+7386 / -1258 lines): Clearer menu, and chapter names that aren't cut off (#67); Talk comments through with the agent, and never lose a review (#66); Redesign reviews for docs, videos and images, and add an MCP server (#65)."
+      "summary": "5 upstream commits since your pin, 28 files (+8036 / -1292 lines): File slide deck comments under the slide on screen (#69); edits become cards, and the agent hears nothing until Send feedback (#68); Clearer menu, and chapter names that aren't cut off (#67)."
     },
     "i-have-adhd": {
       "pinnedSha": "658a9d0ff51e087300d864d8fa3569426337f997",
@@ -662,10 +717,10 @@
     },
     "improve-codebase-architecture": {
       "pinnedSha": "665a2d04a818b88e57e5f535f958794134857c25",
-      "upstreamSha": "a4351dd7ce7ab86cc94a183efb05abaccbae2470",
+      "upstreamSha": "558baad362af1352fb24c7998d758ba15ed8d581",
       "lastChangedAt": "2026-12-27T21:26:46Z",
       "stale": true,
-      "behind": 16,
+      "behind": 17,
       "pinnedAt": "2026-12-14T16:37:26Z",
       "filesChanged": 1,
       "additions": 1,
@@ -746,10 +801,10 @@
     },
     "lfg": {
       "pinnedSha": "033b13e3c335cb399dba9008b508e00cf72e8731",
-      "upstreamSha": "968d5ad445a5f8d4844f3174a0834606cf334373",
+      "upstreamSha": "4bcf108c41bba3d978080ffc1b30279a0ca0840e",
       "lastChangedAt": "2026-12-27T13:18:52Z",
       "stale": true,
-      "behind": 60,
+      "behind": 73,
       "pinnedAt": "2026-12-21T15:14:23Z",
       "filesChanged": 3,
       "additions": 8,
@@ -870,7 +925,7 @@
     },
     "prototype": {
       "pinnedSha": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
-      "upstreamSha": "a4351dd7ce7ab86cc94a183efb05abaccbae2470",
+      "upstreamSha": "558baad362af1352fb24c7998d758ba15ed8d581",
       "lastChangedAt": "2026-12-04T15:16:48Z",
       "stale": false,
       "behind": 0,
@@ -894,7 +949,7 @@
     },
     "retro": {
       "pinnedSha": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
-      "upstreamSha": "a4351dd7ce7ab86cc94a183efb05abaccbae2470",
+      "upstreamSha": "558baad362af1352fb24c7998d758ba15ed8d581",
       "lastChangedAt": "2026-12-04T15:20:15Z",
       "stale": false,
       "behind": 0,
@@ -910,7 +965,7 @@
     },
     "setup-ts-deep-modules": {
       "pinnedSha": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
-      "upstreamSha": "a4351dd7ce7ab86cc94a183efb05abaccbae2470",
+      "upstreamSha": "558baad362af1352fb24c7998d758ba15ed8d581",
       "lastChangedAt": "2026-12-07T11:11:55Z",
       "stale": false,
       "behind": 0,
@@ -926,7 +981,7 @@
     },
     "tdd": {
       "pinnedSha": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
-      "upstreamSha": "a4351dd7ce7ab86cc94a183efb05abaccbae2470",
+      "upstreamSha": "558baad362af1352fb24c7998d758ba15ed8d581",
       "lastChangedAt": "2026-12-11T12:10:06Z",
       "stale": false,
       "behind": 0,
@@ -934,7 +989,7 @@
     },
     "teach": {
       "pinnedSha": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
-      "upstreamSha": "a4351dd7ce7ab86cc94a183efb05abaccbae2470",
+      "upstreamSha": "558baad362af1352fb24c7998d758ba15ed8d581",
       "lastChangedAt": "2026-12-14T16:36:32Z",
       "stale": false,
       "behind": 0,
@@ -942,7 +997,7 @@
     },
     "to-issues": {
       "pinnedSha": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
-      "upstreamSha": "a4351dd7ce7ab86cc94a183efb05abaccbae2470",
+      "upstreamSha": "558baad362af1352fb24c7998d758ba15ed8d581",
       "lastChangedAt": "2026-11-29T14:31:56Z",
       "stale": false,
       "behind": 0,
@@ -950,7 +1005,7 @@
     },
     "to-prd": {
       "pinnedSha": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
-      "upstreamSha": "a4351dd7ce7ab86cc94a183efb05abaccbae2470",
+      "upstreamSha": "558baad362af1352fb24c7998d758ba15ed8d581",
       "lastChangedAt": "2026-08-19T13:01:26Z",
       "stale": false,
       "behind": 0,
@@ -966,7 +1021,7 @@
     },
     "triage": {
       "pinnedSha": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
-      "upstreamSha": "a4351dd7ce7ab86cc94a183efb05abaccbae2470",
+      "upstreamSha": "558baad362af1352fb24c7998d758ba15ed8d581",
       "lastChangedAt": "2026-09-17T08:29:58Z",
       "stale": false,
       "behind": 0,
@@ -1014,7 +1069,7 @@
     },
     "wait-what": {
       "pinnedSha": "fe3b143d813e0d9f0b22531e4e4c5f239745d643",
-      "upstreamSha": "a4351dd7ce7ab86cc94a183efb05abaccbae2470",
+      "upstreamSha": "558baad362af1352fb24c7998d758ba15ed8d581",
       "lastChangedAt": "2026-09-17T08:29:58Z",
       "stale": false,
       "behind": 0,
@@ -1022,7 +1077,7 @@
     },
     "wayfinder": {
       "pinnedSha": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
-      "upstreamSha": "a4351dd7ce7ab86cc94a183efb05abaccbae2470",
+      "upstreamSha": "558baad362af1352fb24c7998d758ba15ed8d581",
       "lastChangedAt": "2026-12-17T09:23:43Z",
       "stale": false,
       "behind": 0,
@@ -1046,7 +1101,7 @@
     },
     "wizard": {
       "pinnedSha": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
-      "upstreamSha": "a4351dd7ce7ab86cc94a183efb05abaccbae2470",
+      "upstreamSha": "558baad362af1352fb24c7998d758ba15ed8d581",
       "lastChangedAt": "2026-12-18T14:01:09Z",
       "stale": false,
       "behind": 0,
@@ -1062,7 +1117,7 @@
     },
     "writing-for-agents": {
       "pinnedSha": "fe3b143d813e0d9f0b22531e4e4c5f239745d643",
-      "upstreamSha": "a4351dd7ce7ab86cc94a183efb05abaccbae2470",
+      "upstreamSha": "558baad362af1352fb24c7998d758ba15ed8d581",
       "lastChangedAt": "2026-08-19T10:03:37Z",
       "stale": false,
       "behind": 0,
