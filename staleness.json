@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-29T13:47:58.671Z",
+  "generatedAt": "2026-12-30T12:59:39.111Z",
   "skills": {
     "baoyu-article-illustrator": {
       "pinnedSha": "bf1ff076e25f8da4a339eb1c8cf03361fea5ea4c",
@@ -39,15 +39,21 @@
     },
     "ce-brainstorm": {
       "pinnedSha": "b36a974c487bce058a2374a25a19958b21971777",
-      "upstreamSha": "4bcf108c41bba3d978080ffc1b30279a0ca0840e",
-      "lastChangedAt": "2026-12-27T14:55:29Z",
+      "upstreamSha": "0352f7cf2ca479365503629f964d7b67432e6375",
+      "lastChangedAt": "2026-12-30T03:39:07Z",
       "stale": true,
-      "behind": 72,
+      "behind": 88,
       "pinnedAt": "2026-12-21T23:04:04Z",
-      "filesChanged": 1,
-      "additions": 55,
-      "deletions": 3,
+      "filesChanged": 2,
+      "additions": 98,
+      "deletions": 63,
       "commits": [
+        {
+          "sha": "30b81344b42ba59e26dee1076ed852e482707c1b",
+          "subject": "fix(peer-job-runner): stop killing unrelated processes on Windows (#2294)",
+          "author": "Trevin Chow",
+          "date": "2026-12-30T03:39:07Z"
+        },
         {
           "sha": "3caca6887f0f81651556f5c6479b7c314343cfe7",
           "subject": "fix(ce-prototype): report session-ended when wait races the end (#2256)",
@@ -61,19 +67,31 @@
           "date": "2026-12-22T16:00:53Z"
         }
       ],
-      "summary": "2 upstream commits since your pin, 1 file (+55 / -3 lines): report session-ended when wait races the end (#2256); harden install paths, hook conversion and local annotate server (#2171)."
+      "summary": "3 upstream commits since your pin, 2 files (+98 / -63 lines): stop killing unrelated processes on Windows (#2294); report session-ended when wait races the end (#2256); harden install paths, hook conversion and local annotate server (#2171)."
     },
     "ce-code-review": {
       "pinnedSha": "033b13e3c335cb399dba9008b508e00cf72e8731",
-      "upstreamSha": "4bcf108c41bba3d978080ffc1b30279a0ca0840e",
-      "lastChangedAt": "2026-12-29T10:44:10Z",
+      "upstreamSha": "0352f7cf2ca479365503629f964d7b67432e6375",
+      "lastChangedAt": "2026-12-30T03:39:07Z",
       "stale": true,
-      "behind": 73,
+      "behind": 89,
       "pinnedAt": "2026-12-21T15:14:23Z",
-      "filesChanged": 4,
-      "additions": 43,
-      "deletions": 17,
+      "filesChanged": 5,
+      "additions": 92,
+      "deletions": 78,
       "commits": [
+        {
+          "sha": "30b81344b42ba59e26dee1076ed852e482707c1b",
+          "subject": "fix(peer-job-runner): stop killing unrelated processes on Windows (#2294)",
+          "author": "Trevin Chow",
+          "date": "2026-12-30T03:39:07Z"
+        },
+        {
+          "sha": "af02b1e600ec916da68c7134214583fb35854a51",
+          "subject": "fix(cross-model): list only model ids a peer accepts (#2280)",
+          "author": "Trevin Chow",
+          "date": "2026-12-29T14:24:53Z"
+        },
         {
           "sha": "67ceda35a22b05c0e0ac88b7fffdfba53c7bbbd7",
           "subject": "fix(cross-model): keep Antigravity peers off the shell (#2203)",
@@ -123,19 +141,48 @@
           "date": "2026-12-22T04:06:19Z"
         }
       ],
-      "summary": "8 upstream commits since your pin, 4 files (+43 / -17 lines): keep Antigravity peers off the shell (#2203); bump acpx to 0.27.4 (#2264); bump acpx to 0.27.1 (#2193)."
+      "summary": "10 upstream commits since your pin, 5 files (+92 / -78 lines): stop killing unrelated processes on Windows (#2294); list only model ids a peer accepts (#2280); keep Antigravity peers off the shell (#2203)."
     },
     "ce-commit": {
       "pinnedSha": "b36a974c487bce058a2374a25a19958b21971777",
-      "upstreamSha": "4bcf108c41bba3d978080ffc1b30279a0ca0840e",
-      "lastChangedAt": "2026-11-26T19:26:31Z",
-      "stale": false,
-      "behind": 0,
-      "pinnedAt": "2026-12-21T23:04:04Z"
+      "upstreamSha": "0352f7cf2ca479365503629f964d7b67432e6375",
+      "error": "Upstream path missing.",
+      "goneReason": "path_removed",
+      "goneDetail": "Removed from EveryInc/compound-engineering-plugin",
+      "reattachCandidates": [
+        {
+          "repo": "EveryInc/compound-engineering-plugin",
+          "path": "skills/ce-commit-push-pr",
+          "ref": "main",
+          "score": 0.662,
+          "confidence": "medium",
+          "matchReason": "same_repo_similar_name",
+          "sameRepo": true,
+          "sameOwner": true
+        },
+        {
+          "repo": "kswisse/opencode-skill-pack",
+          "path": "skills/ce-commit",
+          "ref": "HEAD",
+          "score": 0.657,
+          "confidence": "medium",
+          "matchReason": "skills_sh",
+          "sameRepo": false,
+          "sameOwner": false,
+          "thirdPartyLabel": "from kswisse, not your original source"
+        }
+      ],
+      "renameLookup": {
+        "fromPath": "skills/ce-commit",
+        "toPath": null,
+        "checkedAt": "2026-12-30T12:59:39.111Z"
+      },
+      "candidatesCheckedAt": "2026-12-30T12:59:39.111Z",
+      "candidateRules": 3
     },
     "ce-commit-push-pr": {
       "pinnedSha": "b36a974c487bce058a2374a25a19958b21971777",
-      "upstreamSha": "4bcf108c41bba3d978080ffc1b30279a0ca0840e",
+      "upstreamSha": "0352f7cf2ca479365503629f964d7b67432e6375",
       "lastChangedAt": "2026-12-14T05:23:18Z",
       "stale": false,
       "behind": 0,
@@ -143,15 +190,21 @@
     },
     "ce-compound": {
       "pinnedSha": "033b13e3c335cb399dba9008b508e00cf72e8731",
-      "upstreamSha": "4bcf108c41bba3d978080ffc1b30279a0ca0840e",
-      "lastChangedAt": "2026-12-28T05:49:04Z",
+      "upstreamSha": "0352f7cf2ca479365503629f964d7b67432e6375",
+      "lastChangedAt": "2026-12-29T13:49:44Z",
       "stale": true,
-      "behind": 73,
+      "behind": 89,
       "pinnedAt": "2026-12-21T15:14:23Z",
-      "filesChanged": 11,
-      "additions": 143,
+      "filesChanged": 12,
+      "additions": 145,
       "deletions": 95,
       "commits": [
+        {
+          "sha": "6c9fbe97d1a5d8836c7b33840e8a8772d0aa7248",
+          "subject": "fix(ce-compound): keep one glossary word from naming two concepts (#2278)",
+          "author": "Trevin Chow",
+          "date": "2026-12-29T13:49:44Z"
+        },
         {
           "sha": "9d7f0197d5c2c8a85858bb744ac154710c38f9fc",
           "subject": "fix(ce-compound): recover failure reasons lost to compaction (#2263)",
@@ -189,11 +242,11 @@
           "date": "2026-12-26T06:03:50Z"
         }
       ],
-      "summary": "6 upstream commits since your pin, 11 files (+143 / -95 lines): recover failure reasons lost to compaction (#2263); resolve citations from docs submodules in the superproject (#2239); close the gaps the managed-block change left open (#2241)."
+      "summary": "7 upstream commits since your pin, 12 files (+145 / -95 lines): keep one glossary word from naming two concepts (#2278); recover failure reasons lost to compaction (#2263); resolve citations from docs submodules in the superproject (#2239)."
     },
     "ce-compound-refresh": {
       "pinnedSha": "b36a974c487bce058a2374a25a19958b21971777",
-      "upstreamSha": "4bcf108c41bba3d978080ffc1b30279a0ca0840e",
+      "upstreamSha": "0352f7cf2ca479365503629f964d7b67432e6375",
       "error": "Upstream path missing.",
       "goneReason": "path_removed",
       "goneDetail": "Removed from EveryInc/compound-engineering-plugin",
@@ -220,23 +273,48 @@
     },
     "ce-debug": {
       "pinnedSha": "033b13e3c335cb399dba9008b508e00cf72e8731",
-      "upstreamSha": "4bcf108c41bba3d978080ffc1b30279a0ca0840e",
-      "lastChangedAt": "2026-12-17T08:03:37Z",
-      "stale": false,
-      "behind": 0,
-      "pinnedAt": "2026-12-21T15:14:23Z"
+      "upstreamSha": "0352f7cf2ca479365503629f964d7b67432e6375",
+      "lastChangedAt": "2026-12-29T22:35:21Z",
+      "stale": true,
+      "behind": 89,
+      "pinnedAt": "2026-12-21T15:14:23Z",
+      "filesChanged": 1,
+      "additions": 6,
+      "deletions": 6,
+      "skillMdDiff": "@@ -81,7 +81,7 @@ If the user chose \"Diagnosis only,\" skip to Phase 4's summary. If they chose \"Re\n \n **Read `references/fix.md` before editing any file** — the test-first sequence, the failed-fix rule, the check of other places the fix affects, and the post-mortem trigger. Two rules decide whether the fix may start at all, so they stay here:\n \n-- **Branch.** Check `git status`; if the user has unstaged work in files that need modification, confirm before editing. If the current branch is the default branch, create a feature branch without asking — derive a name from the bug, `git checkout -b <name>`, and say which branch you moved to. Detect the default by comparing against `main`, `master`, or `git rev-parse --abbrev-ref origin/HEAD` **with its `origin/` prefix stripped** — the raw output is `origin/<name>`, so an unstripped comparison never matches.\n+- **Branch.** Check `git status`; if the user has unstaged work in files that need modification, confirm before editing. If the checkout is detached or on the default branch, create a feature branch without asking — derive a name from the bug, `git checkout -b <name>`, and say which branch you moved to. Detect the default by comparing against `main`, `master`, or `git rev-parse --abbrev-ref origin/HEAD` **with its `origin/` prefix stripped** — the raw output is `origin/<name>`, so an unstripped comparison never matches.\n - **Record the pre-fix scope:** current `HEAD`, whether `git status --short` is clean, and any pre-existing changed files. Then keep a list of **fix-owned files** (the tests and implementation changed for this bug) as you work. Phase 4 answers both of its questions from this record and cannot reconstruct it afterwards.\n \n ### Phase 4: Handoff\n@@ -106,14 +106,14 @@ If the user chose \"Diagnosis only,\" skip to Phase 4's summary. If they chose \"Re\n \n #### Routing\n \n-**Land the fix without carrying along anything the user did not offer up** — not into a commit, not into a push, not into a PR. Do not ask whether to open a PR; permission is not the gate. Two questions decide the handoff. Answer them from the pre-fix scope Phase 3 recorded, not from how the branch came to exist. **Fire the action itself** via the platform's skill-invocation primitive — never merely tell the user to type a command.\n+**Land the fix without carrying along anything the user did not offer up** — not into a commit, not into a push, not into a PR. Do not ask whether to open a PR; permission is not the gate. Two questions decide the handoff. Answer them from the pre-fix scope Phase 3 recorded, not from how the branch came to exist. **Fire the action itself**, a skill via the platform's skill-invocation primitive — never merely tell the user to type a command.\n \n **Settle learning capture before anything commits.** Apply the reference's learning-capture criteria. Only when they call for it, offer capture; if the user accepts, invoke the `ce-compound` skill and add only the artifacts it actually wrote or updated to the fix-owned files, so they ship in the same commit as the fix. If it writes nothing, no artifact joins the commit.\n \n-**1. What may go into the commit — the fix-owned files and nothing else.** This is a constraint on whichever skill commits in question 2, never an action of its own. It holds on every route, remote or not. Do not commit here.\n+**1. What may go into the commit — the fix-owned files and nothing else.** This is a constraint on the commit made in question 2, never an action of its own. It holds on every route, remote or not. Do not commit here.\n \n-- If no fix-owned file carried pre-existing edits, those files are the commit scope. Pass them to whichever skill commits.\n-- If a fix-owned file already carried the user's edits, no commit can separate them: `ce-commit` groups at file level and never splits a file. Ask (per **Blocking questions**) *before* anything commits whether to commit that file including their edits, leave the fix uncommitted, or stop. Only the first answer continues. The other two end the handoff, so question 2 never runs and nothing commits; say what was left and why. Every option loses something the agent cannot choose on the user's behalf, which is why this question survives. Phase 3's confirmation covered *editing* the file, never committing the user's edits with the fix.\n+- If no fix-owned file carried pre-existing edits, those files are the commit scope. Hold question 2's commit to them.\n+- If a fix-owned file already carried the user's edits, no commit can separate them, because a commit here takes whole files and never splits one. Ask (per **Blocking questions**) *before* anything commits whether to commit that file including their edits, leave the fix uncommitted, or stop. Only the first answer continues. The other two end the handoff, so question 2 never runs and nothing commits; say what was left and why. Every option loses something the agent cannot choose on the user's behalf, which is why this question survives. Phase 3's confirmation covered *editing* the file, never committing the user's edits with the fix.\n \n **2. Who commits, and whether it ships.** Exactly one of these runs.\n \n@@ -122,7 +122,7 @@ If the user chose \"Diagnosis only,\" skip to Phase 4's summary. If they chose \"Re\n   - Already pushed is not already **offered**. Commits in an open PR are under review, so they are offered, and this run updates that PR rather than opening a second one. Commits pushed for backup or to trigger CI are not offered, and a first PR would publish them. Compare against the remote rather than a local ref: a local branch, including the default branch Phase 3 may have branched off, can itself be ahead of what was pushed.\n \n   If you cannot establish all three, take the local route instead; that is the safe direction, and the preview is not a substitute for it. Otherwise preview what will be committed, on what branch, and whether a PR opens or updates, then **invoke the `ce-commit-push-pr` skill with `branding:on`.** It commits under question 1's scope, so do not commit first. The preview is a statement, not a question. Surface the resulting PR URL.\n-- **Stays local** when any of those three fails. Invoke the `ce-commit` skill under question 1's scope and push nothing. Say in one line what stayed local and why, and that you will push and open the PR on request. Do not ask first; a local commit is reversible.\n+- **Stays local** when any of those three fails. Commit locally under question 1's scope and push nothing. Name the files in both `git add` and `git commit -- <files>`, so nothing else already staged joins the commit. Say in one line what stayed local and why, and that you will push and open the PR on request. Do not ask first; a local commit is reversible.\n - **Not a git repo**: nothing commits. Stop after the summary and the quality block.\n \n **Contextual override** (\"don't open PRs from skills\", \"commit only\", \"stop after the fix\") — follow what the user said, and **Stop here** without committing when that is what they asked for. When an override stops the handoff, say which instruction stopped it and that you will commit, push, or open the PR on request. A vague tonal cue is not an override.",
+      "commits": [
+        {
+          "sha": "40111d3192533253e1f59b4bd16690282addb34f",
+          "subject": "refactor(skills): retire ce-commit and ce-worktree (#2284)",
+          "author": "Trevin Chow",
+          "date": "2026-12-29T22:35:21Z"
+        }
+      ],
+      "summary": "1 upstream commit since your pin, 1 file (+6 / -6 lines): retire ce-commit and ce-worktree (#2284)."
     },
     "ce-doc-review": {
       "pinnedSha": "033b13e3c335cb399dba9008b508e00cf72e8731",
-      "upstreamSha": "4bcf108c41bba3d978080ffc1b30279a0ca0840e",
-      "lastChangedAt": "2026-12-29T09:56:57Z",
+      "upstreamSha": "0352f7cf2ca479365503629f964d7b67432e6375",
+      "lastChangedAt": "2026-12-30T03:39:07Z",
       "stale": true,
-      "behind": 73,
+      "behind": 89,
       "pinnedAt": "2026-12-21T15:14:23Z",
-      "filesChanged": 2,
-      "additions": 35,
-      "deletions": 14,
+      "filesChanged": 3,
+      "additions": 84,
+      "deletions": 75,
       "commits": [
+        {
+          "sha": "30b81344b42ba59e26dee1076ed852e482707c1b",
+          "subject": "fix(peer-job-runner): stop killing unrelated processes on Windows (#2294)",
+          "author": "Trevin Chow",
+          "date": "2026-12-30T03:39:07Z"
+        },
+        {
+          "sha": "af02b1e600ec916da68c7134214583fb35854a51",
+          "subject": "fix(cross-model): list only model ids a peer accepts (#2280)",
+          "author": "Trevin Chow",
+          "date": "2026-12-29T14:24:53Z"
+        },
         {
           "sha": "d55e520afe323c7a026de890a37ce3335d240b59",
           "subject": "fix(cross-model): bump acpx to 0.27.4 (#2264)",
@@ -274,11 +352,11 @@
           "date": "2026-12-22T04:06:19Z"
         }
       ],
-      "summary": "6 upstream commits since your pin, 2 files (+35 / -14 lines): bump acpx to 0.27.4 (#2264); bump acpx to 0.27.1 (#2193); try Antigravity before Grok as the default peer (#2254)."
+      "summary": "8 upstream commits since your pin, 3 files (+84 / -75 lines): stop killing unrelated processes on Windows (#2294); list only model ids a peer accepts (#2280); bump acpx to 0.27.4 (#2264)."
     },
     "ce-ideate": {
       "pinnedSha": "033b13e3c335cb399dba9008b508e00cf72e8731",
-      "upstreamSha": "4bcf108c41bba3d978080ffc1b30279a0ca0840e",
+      "upstreamSha": "0352f7cf2ca479365503629f964d7b67432e6375",
       "lastChangedAt": "2026-12-21T05:13:48Z",
       "stale": false,
       "behind": 0,
@@ -286,10 +364,10 @@
     },
     "ce-optimize": {
       "pinnedSha": "b36a974c487bce058a2374a25a19958b21971777",
-      "upstreamSha": "4bcf108c41bba3d978080ffc1b30279a0ca0840e",
+      "upstreamSha": "0352f7cf2ca479365503629f964d7b67432e6375",
       "lastChangedAt": "2026-12-27T12:44:26Z",
       "stale": true,
-      "behind": 72,
+      "behind": 88,
       "pinnedAt": "2026-12-21T23:04:04Z",
       "filesChanged": 4,
       "additions": 41,
@@ -306,15 +384,21 @@
     },
     "ce-plan": {
       "pinnedSha": "033b13e3c335cb399dba9008b508e00cf72e8731",
-      "upstreamSha": "4bcf108c41bba3d978080ffc1b30279a0ca0840e",
-      "lastChangedAt": "2026-12-28T03:24:32Z",
+      "upstreamSha": "0352f7cf2ca479365503629f964d7b67432e6375",
+      "lastChangedAt": "2026-12-30T03:39:07Z",
       "stale": true,
-      "behind": 73,
+      "behind": 89,
       "pinnedAt": "2026-12-21T15:14:23Z",
-      "filesChanged": 1,
-      "additions": 2,
-      "deletions": 0,
+      "filesChanged": 2,
+      "additions": 45,
+      "deletions": 60,
       "commits": [
+        {
+          "sha": "30b81344b42ba59e26dee1076ed852e482707c1b",
+          "subject": "fix(peer-job-runner): stop killing unrelated processes on Windows (#2294)",
+          "author": "Trevin Chow",
+          "date": "2026-12-30T03:39:07Z"
+        },
         {
           "sha": "78ae98b5e0935353312c34266f06d6dc19f25df4",
           "subject": "fix(ce-plan): consult installed platform skills while planning (#2261)",
@@ -322,11 +406,11 @@
           "date": "2026-12-28T03:24:32Z"
         }
       ],
-      "summary": "1 upstream commit since your pin, 1 file (+2 / -0 lines): consult installed platform skills while planning (#2261)."
+      "summary": "2 upstream commits since your pin, 2 files (+45 / -60 lines): stop killing unrelated processes on Windows (#2294); consult installed platform skills while planning (#2261)."
     },
     "ce-proof": {
       "pinnedSha": "033b13e3c335cb399dba9008b508e00cf72e8731",
-      "upstreamSha": "4bcf108c41bba3d978080ffc1b30279a0ca0840e",
+      "upstreamSha": "0352f7cf2ca479365503629f964d7b67432e6375",
       "lastChangedAt": "2026-09-11T22:29:20Z",
       "stale": false,
       "behind": 0,
@@ -334,10 +418,10 @@
     },
     "ce-resolve-pr-feedback": {
       "pinnedSha": "b36a974c487bce058a2374a25a19958b21971777",
-      "upstreamSha": "4bcf108c41bba3d978080ffc1b30279a0ca0840e",
+      "upstreamSha": "0352f7cf2ca479365503629f964d7b67432e6375",
       "lastChangedAt": "2026-12-25T07:38:45Z",
       "stale": true,
-      "behind": 72,
+      "behind": 88,
       "pinnedAt": "2026-12-21T23:04:04Z",
       "filesChanged": 1,
       "additions": 4,
@@ -354,10 +438,10 @@
     },
     "ce-simplify-code": {
       "pinnedSha": "033b13e3c335cb399dba9008b508e00cf72e8731",
-      "upstreamSha": "4bcf108c41bba3d978080ffc1b30279a0ca0840e",
+      "upstreamSha": "0352f7cf2ca479365503629f964d7b67432e6375",
       "lastChangedAt": "2026-12-28T22:49:42Z",
       "stale": true,
-      "behind": 73,
+      "behind": 89,
       "pinnedAt": "2026-12-21T15:14:23Z",
       "filesChanged": 1,
       "additions": 21,
@@ -380,7 +464,7 @@
     },
     "ce-strategy": {
       "pinnedSha": "033b13e3c335cb399dba9008b508e00cf72e8731",
-      "upstreamSha": "4bcf108c41bba3d978080ffc1b30279a0ca0840e",
+      "upstreamSha": "0352f7cf2ca479365503629f964d7b67432e6375",
       "lastChangedAt": "2026-10-28T15:42:48Z",
       "stale": false,
       "behind": 0,
@@ -388,10 +472,10 @@
     },
     "ce-test-browser": {
       "pinnedSha": "b36a974c487bce058a2374a25a19958b21971777",
-      "upstreamSha": "4bcf108c41bba3d978080ffc1b30279a0ca0840e",
+      "upstreamSha": "0352f7cf2ca479365503629f964d7b67432e6375",
       "lastChangedAt": "2026-12-25T10:59:05Z",
       "stale": true,
-      "behind": 72,
+      "behind": 88,
       "pinnedAt": "2026-12-21T23:04:04Z",
       "filesChanged": 3,
       "additions": 9,
@@ -409,16 +493,46 @@
     },
     "ce-work": {
       "pinnedSha": "033b13e3c335cb399dba9008b508e00cf72e8731",
-      "upstreamSha": "4bcf108c41bba3d978080ffc1b30279a0ca0840e",
-      "lastChangedAt": "2026-12-29T09:56:57Z",
+      "upstreamSha": "0352f7cf2ca479365503629f964d7b67432e6375",
+      "lastChangedAt": "2026-12-30T02:43:00Z",
       "stale": true,
-      "behind": 73,
+      "behind": 89,
       "pinnedAt": "2026-12-21T15:14:23Z",
-      "filesChanged": 7,
-      "additions": 13,
-      "deletions": 7,
-      "skillMdDiff": "@@ -39,7 +39,9 @@ When triage selects Return-to-Caller Mode, read `references/return-to-caller.md`\n \n    If cross-model execution is selected, read `references/cross-model-execution.md` before any content or authority crosses to the other model. It defines controller initialization, the post-init engine lock, bounded egress, transactions, recovery, and receipts.\n \n-   On native execution, work that is one unit, or units that each depend on the one before, runs inline in this context without that reference. Otherwise, before choosing inline, serial, or parallel execution, and before dispatching any worker, read `references/execution-strategy.md`. It decides scheduling, worker packets, and integration. The host orchestrator keeps authoritative verification and makes the canonical commits.\n+   On native execution, work that is one unit, or units that each depend on the one before, runs inline in this context without that reference. Otherwise, before choosing inline, serial, or parallel execution, and before dispatching any worker, read `references/execution-strategy.md`.\n+\n+   Hand a step to a read-only subagent when it would fill this context with output you will not need again, such as a wide search, long logs, or a debugging hunt. Keep only its answer. Small steps, and the code a change needs, stay here.\n \n ### Phase 2: Execute\n ",
+      "filesChanged": 25,
+      "additions": 41,
+      "deletions": 355,
+      "skillMdDiff": "@@ -1,7 +1,7 @@\n ---\n name: ce-work\n description: Execute a plan or concrete work prompt end-to-end. Use when implementing from a plan document, a spec path, or a clear build request; use ce-debug for open-ended bugs. Use when an outer orchestrator needs implementation and local verification only, without the shipping tail.\n-argument-hint: \"[Plan path, work description, or recovery request with run id; blank uses latest] | [mode:return-to-caller [implementation_engine:<compact-json>] [implementation_run:<safe-id>] <plan path> for outer orchestrators]\"\n+argument-hint: \"[Plan path or work description; blank uses latest] | [mode:return-to-caller <plan path or work statement> for outer orchestrators]\"\n ---\n \n # Work Execution Command\n@@ -15,15 +15,13 @@ argument-hint: \"[Plan path, work description, or recovery request with run id; b\n \n ## Execution Workflow\n \n-**Bundled references must be read, never approximated.** Resolve each reference or script path named below from this skill's loaded `SKILL.md` directory, using the full skill path the harness supplied, and never glob the target repository to find a bundled file. Read each reference when you enter the phase it governs; a read made before that phase does not satisfy it. A reference this file says to read again is read again at its step only when its full text is no longer in context, as after a compaction. If the harness does not expose the skill directory, or a required file cannot be read, stop before the action it governs and report which file is missing. Do not reconstruct its rules from memory; report the missing reference instead of continuing natively.\n+**Bundled references must be read, never approximated.** Resolve each reference or script path named below from this skill's loaded `SKILL.md` directory, using the full skill path the harness supplied, and never glob the target repository to find a bundled file. Read each reference when you enter the phase it governs; a read made before that phase does not satisfy it. A reference this file says to read again is read again at its step only when its full text is no longer in context, as after a compaction. If the harness does not expose the skill directory, or a required file cannot be read, stop before the action it governs and report which file is missing. Do not reconstruct its rules from memory; report the missing reference instead of continuing without it.\n \n ### Phase 0: Input Triage\n \n-**Recovery activation comes first.** Before classifying the input as a plan, a path, a blank, or a bare prompt, recognize requests to resume, inspect, reap, or clean up an existing run. Recovery never dispatches a new worker, selects a new route, discovers another plan, reruns completed verification, or enters either shipping path. If the run id is missing, ask for it; never guess one.\n+Before any other input decision, read `references/input-triage.md`. It decides the source, control tokens, plan readiness, and bare-prompt sizing. Three rules from it hold here:\n \n-Before any other input decision, read `references/input-triage.md`. It decides the source, control tokens, recovery, read-only discovery, plan readiness, and bare-prompt sizing. Three rules from it hold here:\n-\n-- A bare prompt that is Trivial — one or two files, no behavioral change — skips the task list but still resolves its execution engine before writing. A purely mechanical diff also ships without a post-PR watch. When either is uncertain, take the fuller route.\n+- A bare prompt that is Trivial — one or two files, no behavioral change — skips the task list. A purely mechanical diff also ships without a post-PR watch. When either is uncertain, take the fuller route.\n - A bare prompt that `ce-plan` already sized in this session is executed, not planned again. A decision the user would weigh is asked as a question, never as a route back to `ce-plan` or `ce-brainstorm`.\n - If that reference cannot be read, stop; never treat control tokens or a non-executable artifact as code work.\n \n@@ -35,15 +33,19 @@ When triage selects Return-to-Caller Mode, read `references/return-to-caller.md`\n \n    **Do not commit or publish anything the user did not offer.** When a unit needs a file that was already dirty, standalone mode asks once whether to include or exclude that file. Return-to-Caller Mode neither asks nor edits it; it returns blocked, naming the collision and how to recover.\n \n-2. **Resolve the engine, then strategy.** After bounded plan intake and task derivation, but before selecting a unit for execution, writing, dispatching, or committing, read `references/execution-engines.md` and complete its route selection. It applies with or without a typed binding; native execution is eligible only when that reference selects it or exhausts an allowed fallback. The engine choice never changes which reference governs how the run ends.\n+2. **Settle who writes the code.** This session writes it, directly or through subagents, unless the user or the project's active instructions assign implementation to another model or harness. A model named in the feature's own content is not an assignment.\n+\n+   When there is an assignment, the named model writes all the code, through whatever interface this host can reach it by, such as its CLI, and at the reasoning effort the user named, if any. Read the \"Give each worker\" list in `references/execution-strategy.md` and brief it with that, for one unit or for the whole plan. Check what it changed, send fixes back to it, and make the commits yourself. The rules here and in the references about inline work, worker models, and failed launches apply only to code this session writes.\n+\n+   If the named model cannot run or cannot finish, do not write the code yourself or use a different model unless the assignment allows a fallback. Stop, and report what failed, what is already done, and how to resume. Say in the final report who wrote the code.\n \n-   If cross-model execution is selected, read `references/cross-model-execution.md` before any content or authority crosses to the other model. It defines controller initialization, the post-init engine lock, bounded egress, transactions, recovery, and receipts.\n+3. **Choose the strategy.** Work that is one unit, or units that each depend on the one before, runs inline in this context, unless this context is already crowded. Otherwise, before choosing inline, serial, or parallel execution, and before dispatching any subagent, read `references/execution-strategy.md`.\n \n-   On native execution, work that is one unit, or units that each depend on the one before, runs inline in this context without that reference. Otherwise, before choosing inline, serial, or parallel execution, and before dispatching any worker, read `references/execution-strategy.md`. It decides scheduling, worker packets, and integration. The host orchestrator keeps authoritative verification and makes the canonical commits.\n+   Hand a step to a read-only subagent when it would fill this context with output you will not need again, such as a wide search, long logs, or a debugging hunt. Keep only its answer. Small steps, and the code a change needs, stay here.\n \n ### Phase 2: Execute\n \n-Before the first implementation write, including on the Trivial route, read `references/implementation-loop.md`. It decides evidence, verification, per-unit commits, and simplification.\n+Before the first implementation write, including on the Trivial route, read `references/implementation-loop.md`. It decides what gets built, what proves it, and how each unit is committed.\n \n The commit rule from this file stays in force throughout: every implementation commit names only that unit's owned files. A bare `git commit` can absorb the user's pre-existing index, so it is forbidden.\n \n@@ -53,12 +55,12 @@ Keep going until every in-scope unit is done. A progress update does not end the\n \n After the tasks and local verification are complete, standalone mode reads `references/shipping-workflow.md` before any quality check or delivery. It decides simplification, code review, final validation, and delivery.\n \n-**Code-review completion gate (standalone only).** Before loading a commit or shipping skill, starting a project shipping process, or reporting shipment, verify and record a completed `ce-code-review` receipt, a project-declared review artifact, or an exact authorized skip backed by its required evidence. The shipping reference defines what qualifies. Stop before the handoff and name the missing review receipt if none qualifies. A mental self-review or findings applied earlier never qualify.\n+**Code-review completion gate (standalone only).** Before the final commit, loading a shipping skill, starting a project shipping process, or reporting shipment, verify and record a completed `ce-code-review` receipt, a project-declared review artifact, or an exact authorized skip backed by its required evidence. The shipping reference defines what qualifies. Stop before the handoff and name the missing review receipt if none qualifies. A mental self-review or findings applied earlier never qualify.\n \n ## Return-to-Caller Mode\n \n Return-to-Caller Mode performs implementation and local verification only. It must not enter Phase 3-4 or run final simplification, code review, PR creation, CI watching, babysitting, or any other standalone shipping action; the caller owns those steps.\n \n-Immediately before emitting the result, read `references/return-to-caller.md` again. It alone defines the full return result, the check that evidence is complete, the route and model records, recovery semantics, and `standalone_shipping_skipped: true`. Do not build a complete result from this file.\n+Immediately before emitting the result, read `references/return-to-caller.md` again. It alone defines the full return result, the check that evidence is complete, how a repeated run recovers, and `standalone_shipping_skipped: true`. Do not build a complete result from this file.\n \n-If that required read fails after planning or implementation created state, preserve every changed file, commit, workspace, and controller record. Return the minimum blocked result from this file: `status: blocked`, `plan_path`, `run_id` when known, `changed_state`, `blockers` naming the missing reference, and `recovery_path`. Do not erase partial state, report success, or fall into the standalone shipping path.\n+If that required read fails after planning or implementation created state, preserve every changed file, commit, and workspace. Return the minimum blocked result from this file: `status: blocked`, `plan_path`, `changed_state`, and `blockers` naming the missing reference and how to resume. Do not erase partial state, report success, or fall into the standalone shipping path.",
       "commits": [
+        {
+          "sha": "8470ac3c851c28030768488d25664b83e405e858",
+          "subject": "refactor(ce-work): review and ship with less than half the instructions (#2291)",
+          "author": "Trevin Chow",
+          "date": "2026-12-30T02:43:00Z"
+        },
+        {
+          "sha": "9dccccae78279c00bfdee4c0f3d6f5f83d51c153",
+          "subject": "refactor(ce-work): build plans faster with less than half the instructions (#2289)",
+          "author": "Trevin Chow",
+          "date": "2026-12-29T23:48:18Z"
+        },
+        {
+          "sha": "40111d3192533253e1f59b4bd16690282addb34f",
+          "subject": "refactor(skills): retire ce-commit and ce-worktree (#2284)",
+          "author": "Trevin Chow",
+          "date": "2026-12-29T22:35:21Z"
+        },
+        {
+          "sha": "88cba97323ac17e7f4dc45f8a3a741810a30b628",
+          "subject": "feat(ce-work): hand implementation to another model by asking (#2283)",
+          "author": "Trevin Chow",
+          "date": "2026-12-29T22:22:20Z"
+        },
+        {
+          "sha": "af02b1e600ec916da68c7134214583fb35854a51",
+          "subject": "fix(cross-model): list only model ids a peer accepts (#2280)",
+          "author": "Trevin Chow",
+          "date": "2026-12-29T14:24:53Z"
+        },
         {
           "sha": "d55e520afe323c7a026de890a37ce3335d240b59",
           "subject": "fix(cross-model): bump acpx to 0.27.4 (#2264)",
@@ -450,15 +564,44 @@
           "date": "2026-12-24T07:26:09Z"
         }
       ],
-      "summary": "5 upstream commits since your pin, 7 files (+13 / -7 lines): bump acpx to 0.27.4 (#2264); bump acpx to 0.27.1 (#2193); report decisions the plan left open in the PR body (#2253)."
+      "summary": "10 upstream commits since your pin, 25 files (+41 / -355 lines): review and ship with less than half the instructions (#2291); build plans faster with less than half the instructions (#2289); retire ce-commit and ce-worktree (#2284)."
     },
     "ce-worktree": {
       "pinnedSha": "b36a974c487bce058a2374a25a19958b21971777",
-      "upstreamSha": "4bcf108c41bba3d978080ffc1b30279a0ca0840e",
-      "lastChangedAt": "2026-08-24T06:27:35Z",
-      "stale": false,
-      "behind": 0,
-      "pinnedAt": "2026-12-21T23:04:04Z"
+      "upstreamSha": "0352f7cf2ca479365503629f964d7b67432e6375",
+      "error": "Upstream path missing.",
+      "goneReason": "path_removed",
+      "goneDetail": "Removed from EveryInc/compound-engineering-plugin",
+      "reattachCandidates": [
+        {
+          "repo": "EveryInc/compound-engineering-plugin",
+          "path": "skills/ce-work",
+          "ref": "main",
+          "score": 0.605,
+          "confidence": "medium",
+          "matchReason": "same_repo_similar_name",
+          "sameRepo": true,
+          "sameOwner": true
+        },
+        {
+          "repo": "kswisse/opencode-skill-pack",
+          "path": "skills/ce-worktree",
+          "ref": "HEAD",
+          "score": 0.7,
+          "confidence": "medium",
+          "matchReason": "skills_sh",
+          "sameRepo": false,
+          "sameOwner": false,
+          "thirdPartyLabel": "from kswisse, not your original source"
+        }
+      ],
+      "renameLookup": {
+        "fromPath": "skills/ce-worktree",
+        "toPath": null,
+        "checkedAt": "2026-12-30T12:59:39.111Z"
+      },
+      "candidatesCheckedAt": "2026-12-30T12:59:39.111Z",
+      "candidateRules": 3
     },
     "check-pr": {
       "pinnedSha": "3a8bb855b7df370e88f0bcc8e15f73e3fd81089b",
@@ -801,15 +944,39 @@
     },
     "lfg": {
       "pinnedSha": "033b13e3c335cb399dba9008b508e00cf72e8731",
-      "upstreamSha": "4bcf108c41bba3d978080ffc1b30279a0ca0840e",
-      "lastChangedAt": "2026-12-27T13:18:52Z",
+      "upstreamSha": "0352f7cf2ca479365503629f964d7b67432e6375",
+      "lastChangedAt": "2026-12-30T02:43:00Z",
       "stale": true,
-      "behind": 73,
+      "behind": 89,
       "pinnedAt": "2026-12-21T15:14:23Z",
-      "filesChanged": 3,
-      "additions": 8,
-      "deletions": 2,
+      "filesChanged": 7,
+      "additions": 0,
+      "deletions": 0,
       "commits": [
+        {
+          "sha": "8470ac3c851c28030768488d25664b83e405e858",
+          "subject": "refactor(ce-work): review and ship with less than half the instructions (#2291)",
+          "author": "Trevin Chow",
+          "date": "2026-12-30T02:43:00Z"
+        },
+        {
+          "sha": "9f8bbff4649a64294a0a930a8833e1622c39716a",
+          "subject": "fix(lfg): apply an implementation model to bug fixes too (#2292)",
+          "author": "Trevin Chow",
+          "date": "2026-12-30T02:42:45Z"
+        },
+        {
+          "sha": "9dccccae78279c00bfdee4c0f3d6f5f83d51c153",
+          "subject": "refactor(ce-work): build plans faster with less than half the instructions (#2289)",
+          "author": "Trevin Chow",
+          "date": "2026-12-29T23:48:18Z"
+        },
+        {
+          "sha": "88cba97323ac17e7f4dc45f8a3a741810a30b628",
+          "subject": "feat(ce-work): hand implementation to another model by asking (#2283)",
+          "author": "Trevin Chow",
+          "date": "2026-12-29T22:22:20Z"
+        },
         {
           "sha": "29fd09eaf228a09a6af8db1e2be3f0139571ea51",
           "subject": "feat(ce-work): report decisions the plan left open in the PR body (#2253)",
@@ -817,7 +984,7 @@
           "date": "2026-12-27T13:18:52Z"
         }
       ],
-      "summary": "1 upstream commit since your pin, 3 files (+8 / -2 lines): report decisions the plan left open in the PR body (#2253)."
+      "summary": "5 upstream commits since your pin, 7 files (+0 / -0 lines): review and ship with less than half the instructions (#2291); apply an implementation model to bug fixes too (#2292); build plans faster with less than half the instructions (#2289)."
     },
     "mcp-builder": {
       "pinnedSha": "c82f95bc9d46711013adb11f692bcd915f559ce0",
