@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-30T12:59:39.111Z",
+  "generatedAt": "2026-12-31T13:19:50.795Z",
   "skills": {
     "baoyu-article-illustrator": {
       "pinnedSha": "bf1ff076e25f8da4a339eb1c8cf03361fea5ea4c",
@@ -172,13 +172,13 @@
           "thirdPartyLabel": "from kswisse, not your original source"
         }
       ],
+      "candidatesCheckedAt": "2026-12-30T12:59:39.111Z",
+      "candidateRules": 3,
       "renameLookup": {
         "fromPath": "skills/ce-commit",
         "toPath": null,
         "checkedAt": "2026-12-30T12:59:39.111Z"
-      },
-      "candidatesCheckedAt": "2026-12-30T12:59:39.111Z",
-      "candidateRules": 3
+      }
     },
     "ce-commit-push-pr": {
       "pinnedSha": "b36a974c487bce058a2374a25a19958b21971777",
@@ -595,13 +595,13 @@
           "thirdPartyLabel": "from kswisse, not your original source"
         }
       ],
+      "candidatesCheckedAt": "2026-12-30T12:59:39.111Z",
+      "candidateRules": 3,
       "renameLookup": {
         "fromPath": "skills/ce-worktree",
         "toPath": null,
         "checkedAt": "2026-12-30T12:59:39.111Z"
-      },
-      "candidatesCheckedAt": "2026-12-30T12:59:39.111Z",
-      "candidateRules": 3
+      }
     },
     "check-pr": {
       "pinnedSha": "3a8bb855b7df370e88f0bcc8e15f73e3fd81089b",
@@ -1196,11 +1196,24 @@
     },
     "typesafe-ai": {
       "pinnedSha": "302eea662c54bca6730873fe245bec1d69ebc23d",
-      "upstreamSha": "302eea662c54bca6730873fe245bec1d69ebc23d",
-      "lastChangedAt": "2026-10-23T21:40:51Z",
-      "stale": false,
-      "behind": 0,
-      "pinnedAt": "2026-10-23T21:40:51Z"
+      "upstreamSha": "d8e0c1cf5c4f896804ce8498ea2a989af1aacdac",
+      "lastChangedAt": "2026-12-31T05:18:24Z",
+      "stale": true,
+      "behind": 1,
+      "pinnedAt": "2026-10-23T21:40:51Z",
+      "filesChanged": 1,
+      "additions": 2,
+      "deletions": 1,
+      "skillMdDiff": "@@ -53,7 +53,8 @@ model behavior. Read the relevant pages as part of the task.\n - Models, context limits, and rate limits: [models](https://docs.typesafe.ai/go/models.md). Known\n   model weak spots and their workarounds are on the\n   [jaggedness page](https://docs.typesafe.ai/go/jaggedness.md).\n-- Architecture: [how to build with TypeSafe](https://docs.typesafe.ai/go/how-to-build.md),\n+- Architecture: [best practices](https://docs.typesafe.ai/go/best-practices.md), starting with\n+  [decomposition](https://docs.typesafe.ai/go/decomposition.md),\n   [patterns](https://docs.typesafe.ai/go/patterns.md), and\n   [cookbooks](https://docs.typesafe.ai/go/cookbooks.md). The cookbook closest to your use case is a\n   good starting point for a new workflow.",
+      "commits": [
+        {
+          "sha": "d8e0c1cf5c4f896804ce8498ea2a989af1aacdac",
+          "subject": "Release v0.6.3",
+          "author": "typesafe-public-bot[bot]",
+          "date": "2026-12-31T05:18:24Z"
+        }
+      ],
+      "summary": "1 upstream commit since your pin, 1 file (+2 / -1 lines): Release v0.6.3."
     },
     "ub-mode": {
       "pinnedSha": "3da62bf3fcfd2034de41f30d920d2739e566171f",
