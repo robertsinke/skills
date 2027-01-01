@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-31T13:19:50.795Z",
+  "generatedAt": "2027-01-01T13:50:47.765Z",
   "skills": {
     "baoyu-article-illustrator": {
       "pinnedSha": "bf1ff076e25f8da4a339eb1c8cf03361fea5ea4c",
@@ -39,10 +39,10 @@
     },
     "ce-brainstorm": {
       "pinnedSha": "b36a974c487bce058a2374a25a19958b21971777",
-      "upstreamSha": "0352f7cf2ca479365503629f964d7b67432e6375",
+      "upstreamSha": "8a3dd33352e844d03bb2059e27fa23cf552313f6",
       "lastChangedAt": "2026-12-30T03:39:07Z",
       "stale": true,
-      "behind": 88,
+      "behind": 90,
       "pinnedAt": "2026-12-21T23:04:04Z",
       "filesChanged": 2,
       "additions": 98,
@@ -71,10 +71,10 @@
     },
     "ce-code-review": {
       "pinnedSha": "033b13e3c335cb399dba9008b508e00cf72e8731",
-      "upstreamSha": "0352f7cf2ca479365503629f964d7b67432e6375",
+      "upstreamSha": "8a3dd33352e844d03bb2059e27fa23cf552313f6",
       "lastChangedAt": "2026-12-30T03:39:07Z",
       "stale": true,
-      "behind": 89,
+      "behind": 91,
       "pinnedAt": "2026-12-21T15:14:23Z",
       "filesChanged": 5,
       "additions": 92,
@@ -145,7 +145,7 @@
     },
     "ce-commit": {
       "pinnedSha": "b36a974c487bce058a2374a25a19958b21971777",
-      "upstreamSha": "0352f7cf2ca479365503629f964d7b67432e6375",
+      "upstreamSha": "8a3dd33352e844d03bb2059e27fa23cf552313f6",
       "error": "Upstream path missing.",
       "goneReason": "path_removed",
       "goneDetail": "Removed from EveryInc/compound-engineering-plugin",
@@ -182,7 +182,7 @@
     },
     "ce-commit-push-pr": {
       "pinnedSha": "b36a974c487bce058a2374a25a19958b21971777",
-      "upstreamSha": "0352f7cf2ca479365503629f964d7b67432e6375",
+      "upstreamSha": "8a3dd33352e844d03bb2059e27fa23cf552313f6",
       "lastChangedAt": "2026-12-14T05:23:18Z",
       "stale": false,
       "behind": 0,
@@ -190,10 +190,10 @@
     },
     "ce-compound": {
       "pinnedSha": "033b13e3c335cb399dba9008b508e00cf72e8731",
-      "upstreamSha": "0352f7cf2ca479365503629f964d7b67432e6375",
+      "upstreamSha": "8a3dd33352e844d03bb2059e27fa23cf552313f6",
       "lastChangedAt": "2026-12-29T13:49:44Z",
       "stale": true,
-      "behind": 89,
+      "behind": 91,
       "pinnedAt": "2026-12-21T15:14:23Z",
       "filesChanged": 12,
       "additions": 145,
@@ -246,7 +246,7 @@
     },
     "ce-compound-refresh": {
       "pinnedSha": "b36a974c487bce058a2374a25a19958b21971777",
-      "upstreamSha": "0352f7cf2ca479365503629f964d7b67432e6375",
+      "upstreamSha": "8a3dd33352e844d03bb2059e27fa23cf552313f6",
       "error": "Upstream path missing.",
       "goneReason": "path_removed",
       "goneDetail": "Removed from EveryInc/compound-engineering-plugin",
@@ -262,21 +262,21 @@
           "sameOwner": true
         }
       ],
-      "candidatesCheckedAt": "2026-12-25T12:27:47.521Z",
-      "candidateRules": 3,
       "renameLookup": {
         "fromPath": "skills/ce-compound-refresh",
         "toPath": null,
-        "checkedAt": "2026-12-25T12:27:47.521Z",
+        "checkedAt": "2027-01-01T13:50:47.765Z",
         "sha": "fad10065909cd195723fc8996600fb80086b8c2c"
-      }
+      },
+      "candidatesCheckedAt": "2027-01-01T13:50:47.765Z",
+      "candidateRules": 3
     },
     "ce-debug": {
       "pinnedSha": "033b13e3c335cb399dba9008b508e00cf72e8731",
-      "upstreamSha": "0352f7cf2ca479365503629f964d7b67432e6375",
+      "upstreamSha": "8a3dd33352e844d03bb2059e27fa23cf552313f6",
       "lastChangedAt": "2026-12-29T22:35:21Z",
       "stale": true,
-      "behind": 89,
+      "behind": 91,
       "pinnedAt": "2026-12-21T15:14:23Z",
       "filesChanged": 1,
       "additions": 6,
@@ -294,10 +294,10 @@
     },
     "ce-doc-review": {
       "pinnedSha": "033b13e3c335cb399dba9008b508e00cf72e8731",
-      "upstreamSha": "0352f7cf2ca479365503629f964d7b67432e6375",
+      "upstreamSha": "8a3dd33352e844d03bb2059e27fa23cf552313f6",
       "lastChangedAt": "2026-12-30T03:39:07Z",
       "stale": true,
-      "behind": 89,
+      "behind": 91,
       "pinnedAt": "2026-12-21T15:14:23Z",
       "filesChanged": 3,
       "additions": 84,
@@ -356,7 +356,7 @@
     },
     "ce-ideate": {
       "pinnedSha": "033b13e3c335cb399dba9008b508e00cf72e8731",
-      "upstreamSha": "0352f7cf2ca479365503629f964d7b67432e6375",
+      "upstreamSha": "8a3dd33352e844d03bb2059e27fa23cf552313f6",
       "lastChangedAt": "2026-12-21T05:13:48Z",
       "stale": false,
       "behind": 0,
@@ -364,10 +364,10 @@
     },
     "ce-optimize": {
       "pinnedSha": "b36a974c487bce058a2374a25a19958b21971777",
-      "upstreamSha": "0352f7cf2ca479365503629f964d7b67432e6375",
+      "upstreamSha": "8a3dd33352e844d03bb2059e27fa23cf552313f6",
       "lastChangedAt": "2026-12-27T12:44:26Z",
       "stale": true,
-      "behind": 88,
+      "behind": 90,
       "pinnedAt": "2026-12-21T23:04:04Z",
       "filesChanged": 4,
       "additions": 41,
@@ -384,10 +384,10 @@
     },
     "ce-plan": {
       "pinnedSha": "033b13e3c335cb399dba9008b508e00cf72e8731",
-      "upstreamSha": "0352f7cf2ca479365503629f964d7b67432e6375",
+      "upstreamSha": "8a3dd33352e844d03bb2059e27fa23cf552313f6",
       "lastChangedAt": "2026-12-30T03:39:07Z",
       "stale": true,
-      "behind": 89,
+      "behind": 91,
       "pinnedAt": "2026-12-21T15:14:23Z",
       "filesChanged": 2,
       "additions": 45,
@@ -410,7 +410,7 @@
     },
     "ce-proof": {
       "pinnedSha": "033b13e3c335cb399dba9008b508e00cf72e8731",
-      "upstreamSha": "0352f7cf2ca479365503629f964d7b67432e6375",
+      "upstreamSha": "8a3dd33352e844d03bb2059e27fa23cf552313f6",
       "lastChangedAt": "2026-09-11T22:29:20Z",
       "stale": false,
       "behind": 0,
@@ -418,10 +418,10 @@
     },
     "ce-resolve-pr-feedback": {
       "pinnedSha": "b36a974c487bce058a2374a25a19958b21971777",
-      "upstreamSha": "0352f7cf2ca479365503629f964d7b67432e6375",
+      "upstreamSha": "8a3dd33352e844d03bb2059e27fa23cf552313f6",
       "lastChangedAt": "2026-12-25T07:38:45Z",
       "stale": true,
-      "behind": 88,
+      "behind": 90,
       "pinnedAt": "2026-12-21T23:04:04Z",
       "filesChanged": 1,
       "additions": 4,
@@ -438,10 +438,10 @@
     },
     "ce-simplify-code": {
       "pinnedSha": "033b13e3c335cb399dba9008b508e00cf72e8731",
-      "upstreamSha": "0352f7cf2ca479365503629f964d7b67432e6375",
+      "upstreamSha": "8a3dd33352e844d03bb2059e27fa23cf552313f6",
       "lastChangedAt": "2026-12-28T22:49:42Z",
       "stale": true,
-      "behind": 89,
+      "behind": 91,
       "pinnedAt": "2026-12-21T15:14:23Z",
       "filesChanged": 1,
       "additions": 21,
@@ -464,7 +464,7 @@
     },
     "ce-strategy": {
       "pinnedSha": "033b13e3c335cb399dba9008b508e00cf72e8731",
-      "upstreamSha": "0352f7cf2ca479365503629f964d7b67432e6375",
+      "upstreamSha": "8a3dd33352e844d03bb2059e27fa23cf552313f6",
       "lastChangedAt": "2026-10-28T15:42:48Z",
       "stale": false,
       "behind": 0,
@@ -472,10 +472,10 @@
     },
     "ce-test-browser": {
       "pinnedSha": "b36a974c487bce058a2374a25a19958b21971777",
-      "upstreamSha": "0352f7cf2ca479365503629f964d7b67432e6375",
+      "upstreamSha": "8a3dd33352e844d03bb2059e27fa23cf552313f6",
       "lastChangedAt": "2026-12-25T10:59:05Z",
       "stale": true,
-      "behind": 88,
+      "behind": 90,
       "pinnedAt": "2026-12-21T23:04:04Z",
       "filesChanged": 3,
       "additions": 9,
@@ -493,10 +493,10 @@
     },
     "ce-work": {
       "pinnedSha": "033b13e3c335cb399dba9008b508e00cf72e8731",
-      "upstreamSha": "0352f7cf2ca479365503629f964d7b67432e6375",
+      "upstreamSha": "8a3dd33352e844d03bb2059e27fa23cf552313f6",
       "lastChangedAt": "2026-12-30T02:43:00Z",
       "stale": true,
-      "behind": 89,
+      "behind": 91,
       "pinnedAt": "2026-12-21T15:14:23Z",
       "filesChanged": 25,
       "additions": 41,
@@ -568,7 +568,7 @@
     },
     "ce-worktree": {
       "pinnedSha": "b36a974c487bce058a2374a25a19958b21971777",
-      "upstreamSha": "0352f7cf2ca479365503629f964d7b67432e6375",
+      "upstreamSha": "8a3dd33352e844d03bb2059e27fa23cf552313f6",
       "error": "Upstream path missing.",
       "goneReason": "path_removed",
       "goneDetail": "Removed from EveryInc/compound-engineering-plugin",
@@ -674,10 +674,10 @@
     },
     "emil-design-eng": {
       "pinnedSha": "8660acef2380863cd8a6f40febd208e4f396d0d2",
-      "upstreamSha": "3ee2f065beba5b627beba0217d79d17b9c2a8423",
+      "upstreamSha": "68bb9f8d35d914dc699e2e2e0540ab88d80f3717",
       "lastChangedAt": "2026-12-26T22:19:08Z",
       "stale": true,
-      "behind": 28,
+      "behind": 30,
       "pinnedAt": "2026-12-13T12:40:03Z",
       "filesChanged": 3,
       "additions": 288,
@@ -944,10 +944,10 @@
     },
     "lfg": {
       "pinnedSha": "033b13e3c335cb399dba9008b508e00cf72e8731",
-      "upstreamSha": "0352f7cf2ca479365503629f964d7b67432e6375",
+      "upstreamSha": "8a3dd33352e844d03bb2059e27fa23cf552313f6",
       "lastChangedAt": "2026-12-30T02:43:00Z",
       "stale": true,
-      "behind": 89,
+      "behind": 91,
       "pinnedAt": "2026-12-21T15:14:23Z",
       "filesChanged": 7,
       "additions": 0,
